@@ -6,8 +6,10 @@
 
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <cerrno>
 #include <cmath>
+#include <cstdio>
 #include <cstring>
 #include <stdexcept>
 #include <utility>
@@ -282,6 +284,93 @@ void applyStretch(Session& session, const StretchPlan& plan, StretchFile& file) 
   if (!session.setSong(std::move(song), "Stretch clip", error)) throw std::runtime_error(error);
 }
 
+namespace {
+// A copy's file: this, then every channel's frames.
+struct CacheHeader {
+  std::array<char, 8> magic{'i', 'o', 'n', 'c', 'o', 'p', 'y', '1'};
+  int64_t channels = 0, frames = 0;
+};
+constexpr uintmax_t cacheLimit = uintmax_t{1} << 30;
+
+fs::path cacheFile(const fs::path& cache, const StretchCopy& copy, const Sample& source) {
+  uint64_t a = 1469598103934665603u, b = 0x9e3779b97f4a7c15u;
+  const auto mix = [&](uint64_t v) {
+    a = (a ^ v) * 1099511628211u;
+    b = std::rotl(b ^ (v * 0xff51afd7ed558ccdu), 29) * 5 + 0x52dce729u;
+  };
+  for (const auto v : {static_cast<uint64_t>(library().version != nullptr), static_cast<uint64_t>(source.channels), static_cast<uint64_t>(source.frames),
+                       static_cast<uint64_t>(copy.first), static_cast<uint64_t>(copy.samples), static_cast<uint64_t>(copy.frames), std::bit_cast<uint64_t>(copy.pitch)})
+    mix(v);
+  for (int c = 0; c < source.channels; ++c)
+    for (int64_t i = 0; i < source.frames; ++i) mix(std::bit_cast<uint32_t>(source.channel(c)[i]));
+  char name[48];
+  std::snprintf(name, sizeof name, "%016llx%016llx.copy", static_cast<unsigned long long>(a), static_cast<unsigned long long>(b));
+  return cache / name;
+}
+
+std::shared_ptr<const Sample> readCopy(const fs::path& file, int channels, int64_t frames) {
+  const std::unique_ptr<FILE, int (*)(FILE*)> in(std::fopen(file.c_str(), "rb"), &std::fclose);
+  if (!in) return nullptr;
+  CacheHeader header;
+  const auto magic = header.magic;
+  if (std::fread(&header, sizeof header, 1, in.get()) != 1 || header.magic != magic || header.channels != channels || header.frames != frames) return nullptr;
+  std::array<std::vector<float>, 2> audio;
+  for (int c = 0; c < channels; ++c) {
+    audio[static_cast<std::size_t>(c)].resize(static_cast<std::size_t>(frames));
+    if (std::fread(audio[static_cast<std::size_t>(c)].data(), sizeof(float), static_cast<std::size_t>(frames), in.get()) != static_cast<std::size_t>(frames)) return nullptr;
+  }
+  std::error_code ec;
+  fs::last_write_time(file, fs::file_time_type::clock::now(), ec);  // used again
+  return makeSample(audio[0].data(), channels == 2 ? audio[1].data() : nullptr, frames, {});
+}
+
+// Only saves time later, so a full disk or a read-only folder is no error.
+void keepCopy(const fs::path& file, const Sample& sample) {
+  std::error_code ec;
+  fs::create_directories(file.parent_path(), ec);
+  auto temp = (file.parent_path() / ".copy-XXXXXX").string();
+  const int fd = ::mkstemp(temp.data());
+  if (fd < 0) return;
+  FILE* out = ::fdopen(fd, "wb");
+  if (!out) {
+    ::close(fd);
+    ::unlink(temp.c_str());
+    return;
+  }
+  CacheHeader header;
+  header.channels = sample.channels;
+  header.frames = sample.frames;
+  bool ok = std::fwrite(&header, sizeof header, 1, out) == 1;
+  const auto count = static_cast<std::size_t>(sample.frames);
+  for (int c = 0; ok && c < sample.channels; ++c) ok = std::fwrite(sample.channel(c), sizeof(float), count, out) == count;
+  ok = std::fclose(out) == 0 && ok;
+  if (!ok || std::rename(temp.c_str(), file.c_str()) != 0) {
+    ::unlink(temp.c_str());
+    return;
+  }
+  struct Kept {
+    fs::file_time_type at;
+    uintmax_t bytes;
+    fs::path path;
+  };
+  std::vector<Kept> all;
+  uintmax_t total = 0;
+  for (const auto& entry : fs::directory_iterator(file.parent_path(), ec)) {
+    if (entry.path().extension() != ".copy") continue;
+    std::error_code gone;
+    Kept k{entry.last_write_time(gone), entry.file_size(gone), entry.path()};
+    if (gone) continue;
+    total += k.bytes;
+    all.push_back(std::move(k));
+  }
+  std::sort(all.begin(), all.end(), [](const auto& x, const auto& y) { return x.at < y.at; });
+  for (const auto& k : all) {
+    if (total <= cacheLimit) break;
+    if (fs::remove(k.path, ec)) total -= k.bytes;
+  }
+}
+}  // namespace
+
 Stretcher::~Stretcher() {
   {
     std::lock_guard lock(mutex_);
@@ -318,6 +407,8 @@ void Stretcher::run() {
     lock.unlock();
     Result result{job.copy.name, nullptr, {}};
     try {
+      const auto kept = cache_.empty() ? fs::path{} : cacheFile(cache_, job.copy, *job.source);
+      if (!kept.empty()) result.sample = readCopy(kept, job.source->channels, job.copy.frames);
       StretchPlan plan;
       plan.settings.pitch = job.copy.pitch;
       plan.settings.fine = library().version != nullptr;
@@ -325,7 +416,10 @@ void Stretcher::run() {
       plan.region.first = job.copy.first;
       plan.inputFrames = job.copy.samples;
       plan.outputFrames = job.copy.frames;
-      result.sample = stretchAudio(plan, *job.progress).sample;
+      if (!result.sample) {
+        result.sample = stretchAudio(plan, *job.progress).sample;
+        if (!kept.empty() && !job.progress->cancel) keepCopy(kept, *result.sample);
+      }
     } catch (const std::exception& error) {
       result.error = error.what();
     }

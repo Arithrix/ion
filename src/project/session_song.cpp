@@ -132,7 +132,7 @@ void Session::syncCopies() {
     made.used = copyUse_;
     if (made.progress) return;
     made.progress = std::make_shared<StretchProgress>();
-    if (!stretcher_) stretcher_ = std::make_unique<Stretcher>();
+    if (!stretcher_) stretcher_ = std::make_unique<Stretcher>(paths_.dataDir / "stretched");
     stretcher_->request(*copy, source, made.progress);
   };
   const auto& song = *song_;

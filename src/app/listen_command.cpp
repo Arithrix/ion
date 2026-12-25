@@ -57,6 +57,25 @@ Heard hear(Module& module, Session& s, BounceOptions options, const std::map<int
   return h;
 }
 
+// The mix alone, without what every track does in it.
+BounceResult measure(Module& module, Session& s, BounceOptions options) {
+  options.analyze = true;
+  return bounce(module, s, options);
+}
+// The loudest part of what was heard, half a minute or so, where the limiter works hardest.
+BounceOptions loudest(const Session& s, const Heard& h, BounceOptions options) {
+  const auto timeline = s.timeline(s.song());
+  const auto* best = &h.report.sections.front();
+  for (const auto& x : h.report.sections)
+    if (x.seconds >= 4 && (best->seconds < 4 || x.lufs > best->lufs)) best = &x;
+  options.from = best->row;
+  options.end = best->row + best->rows;
+  const int64_t most = 30 * static_cast<int64_t>(kSampleRate);
+  while (options.end - options.from > 16 && timeline->frameAt(options.end) - timeline->frameAt(options.from) > most) options.end -= 16;
+  options.tail = 0;
+  return options;
+}
+
 json describe(const Session& s, const Heard& h, const std::string& picture) {
   const auto& r = h.report;
   const auto db = [](float linear) { return linear > 0 ? json(round1(20 * std::log10(static_cast<double>(linear)))) : json(nullptr); };
@@ -185,33 +204,43 @@ json listenCommand(Module& module, Session& s, const std::vector<std::string>& a
   };
   set();
   // Hear it once more, and bring the loudest peak near −6 dB, before the master's limiter.
-  heard = hear(module, s, options, roles);
+  auto mix = measure(module, s, options);
   const ParamRef trim{static_cast<uint16_t>(kMasterScope), kTrim};
-  const double peak = 20 * std::log10(std::max(1e-5, static_cast<double>(heard.mix.truePeak))) + heard.mix.reduction - s.param(trim);
+  const double peak = 20 * std::log10(std::max(1e-5, static_cast<double>(mix.truePeak))) + mix.reduction - s.param(trim);
+  float move = 0;
   if (peak > -3 || peak < -9) {
     float top = kFaderMinDb;
     for (const auto& [t, value] : faders) top = std::max(top, value);
-    const float move = std::min(static_cast<float>(std::round((-6 - peak) * 2) / 2), 6 - top);
+    move = std::min(static_cast<float>(std::round((-6 - peak) * 2) / 2), 6 - top);
+  }
+  const ParamRef ceiling{static_cast<uint16_t>(kMasterScope), kLimitCeiling};
+  if (loud && mix.integrated > -70) {
+    // The master's trim brings the finished mix up; its limiter keeps the peaks
+    // in, and takes some of that back. How much shows in the loudest part.
+    const auto part = loudest(s, heard, options);
+    const double quiet = measure(module, s, part).integrated;
     for (auto& [t, value] : faders) value = std::max(value + move, kFaderMinDb + 1);
     set();
-  }
-  if (loud) {
-    // The master's trim brings the finished mix up; its limiter keeps the peaks in.
-    const auto up = [&](double by) {
-      s.setParam(trim, std::clamp(static_cast<float>(std::round((s.param(trim) + by) * 2) / 2), -24.f, 24.f));
-    };
-    const ParamRef ceiling{static_cast<uint16_t>(kMasterScope), kLimitCeiling};
-    if (s.param(ceiling) > -1) {
-      s.setParam(ceiling, -1);
-      params["master.limit.ceiling"] = -1;
+    if (s.param(ceiling) > -1) s.setParam(ceiling, -1);
+    BounceResult now;
+    const double wanted = quiet + *loud - mix.integrated;
+    double up = wanted - quiet - static_cast<double>(move);
+    for (int pass = 0; pass < 4; ++pass) {
+      s.setParam(trim, std::clamp(static_cast<float>(std::round((s.param(trim) + up) * 2) / 2), -24.f, 24.f));
+      now = measure(module, s, part);
+      const double away = wanted - now.integrated;
+      if (std::abs(away) < 0.4) break;
+      up = pass ? away * 1.5 : away;
     }
-    for (int pass = 0; pass < 3; ++pass) {
-      heard = hear(module, s, options, roles);
-      const double away = *loud - heard.mix.integrated;
-      if (heard.mix.integrated < -70 || std::abs(away) < 0.7 || pass == 2) break;
-      up(pass ? away * 1.5 : away);  // the limiter takes some of it back
-    }
+    // The limiter holds the samples; between them the wave goes a little higher.
+    if (const double over = 20 * std::log10(std::max(1e-5, static_cast<double>(now.truePeak))) + 1; over > 0)
+      s.setParam(ceiling, static_cast<float>(std::floor((s.param(ceiling) - over - 0.1) * 10) / 10));
+    mix = measure(module, s, options);
+    params["master.limit.ceiling"] = round1(s.param(ceiling));
     params["master.trim"] = round1(s.param(trim));
+  } else if (move) {
+    for (auto& [t, value] : faders) value = std::max(value + move, kFaderMinDb + 1);
+    set();
   }
   auto changes = json::array();
   for (const auto& t : heard.report.tracks) {
@@ -224,8 +253,9 @@ json listenCommand(Module& module, Session& s, const std::vector<std::string>& a
   if (!dry && !s.save(error)) throw std::runtime_error(error);
   json out = {{"project", s.name()}, {"revision", s.revision()}, {"written", !dry}, {"faders", std::move(changes)}, {"params", std::move(params)}};
   if (loud) {
-    out["lufs"] = round1(heard.mix.integrated);
-    out["limiter_db"] = round1(heard.mix.reduction);
+    out["lufs"] = round1(mix.integrated);
+    out["true_peak_db"] = round1(20 * std::log10(std::max(1e-5, static_cast<double>(mix.truePeak))));
+    out["limiter_db"] = round1(mix.reduction);
   }
   if (!kits.empty()) out["pads"] = std::move(kits);
   return out;

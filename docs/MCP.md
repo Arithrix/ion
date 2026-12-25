@@ -53,7 +53,7 @@ Use `ion_sounds` with `{"min_voices":7,"family":"Keys"}` to find patches for a l
 
 ## Build a song
 
-Ask for the `songs` guide (`ion://guide/songs`), or read [Build a song with ion](SONGS.md). The same steps with the tools: `ion_schema` with `short`, `ion_sounds` with `short`, `ion_parameters` with `catalog: "effects"`, `ion_samples`, `ion_multisamples` and `ion_patches` to choose; `ion_check` and `ion_new` or `ion_apply` to write; `ion_balance` and `ion_listen` (with `picture`) to hear it; `ion_live` to play or show a passage in the open program. `ion_freeze` lightens heavy tracks and `ion_render` makes files.
+Ask for the `songs` guide (`ion://guide/songs`), or read [Build a song with ion](SONGS.md). The same steps with the tools: `ion_schema` with `short`, `ion_sounds` with `short`, `ion_parameters` with `catalog: "effects"`, `ion_samples`, `ion_phrases` (what's inside a recording), `ion_multisamples` and `ion_patches` to choose; `ion_check` and `ion_new` or `ion_apply` to write; `ion_balance` and `ion_listen` (with `picture`) to hear it; `ion_live` to play or show a passage in the open program. `ion_freeze` lightens heavy tracks and `ion_render` makes files.
 
 `ion_samples` searches the folders set up in ion. Files in them can be used in edits without `--media-root`.
 

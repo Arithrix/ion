@@ -2,12 +2,15 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <filesystem>
+#include <map>
 #include <nlohmann/json.hpp>
 #include <numeric>
 #include <stdexcept>
 
 #include "engine/sampler/sampler_engine.h"
+#include "library/sample_index.h"
 #include "project/session.h"
 #include "studio/control_position.h"
 #include "studio/controls.h"
@@ -16,6 +19,17 @@
 #include "studio/polyphony.h"
 
 namespace ion {
+std::optional<double> wrongClipSpeed(const Session& session, const Clip& clip) {
+  if (clip.mode != ClipMode::Stretch || clip.beats <= 0 || (clip.offset <= 0 && clip.span <= 0)) return {};
+  const auto sample = session.clipSample(clip.file);
+  if (!sample) return {};
+  const double rest = sample->seconds() - clip.offset, seconds = clip.span > 0 ? std::min(rest, clip.span) : rest;
+  const double bpm = sampleAbout(session.paths(), session.resolveSample(clip.file)).bpm;
+  if (seconds <= 0 || bpm <= 0) return {};
+  const double speed = bpm / (clip.beats * 60 / seconds);  // beats too many: the part is drawn out
+  if (std::abs(speed - 1) < 0.04) return {};
+  return speed;
+}
 namespace {
 using nlohmann::json;
 using Level = Severity;
@@ -396,6 +410,9 @@ class Inspector {
       ControlPosition pos{s, time, here, at.absolute};
       route(pos, region.start, p.events[region.track], at);
     }
+    // One finding a file, counted: a chopped vocal can be a hundred clips.
+    std::map<std::string, int> outside;
+    std::map<std::pair<std::string, long>, int> fast;
     for (int i = -1; i < static_cast<int>(patterns.size()); ++i) {
       const auto& clips = i < 0 ? song.clips : song.patterns[i].clips;
       const auto& checked = i < 0 ? linear : patterns[i];
@@ -416,9 +433,17 @@ class Inspector {
           }
           continue;
         }
-        if (external(at.file))
+        if (external(at.file) && first(outside[at.file]))
           add(Level::Info, "external_clip", "Clip uses a file outside the project",
               "Collect media before moving the project to another computer.", Page::Clips, at);
+        if (const auto speed = wrongClipSpeed(s, c)) {
+          char text[96];
+          std::snprintf(text, sizeof text, "Clip plays %.2f times as fast as it was recorded", *speed);
+          if (auto& seen = fast[{c.file, std::lround(*speed * 100)}]; first(seen))
+            add(Level::Warning, "clip_speed", text,
+              "Its beats don't match its tempo from this offset on. Count the beats of the part it plays, or place it with the loop operation, offset and seconds.",
+              Page::Clips, at);
+        }
         const int missed = static_cast<int>(checked.starts.size()) - checked.clips[j];
         if (missed <= 0) continue;
         // A trim can be empty at only one of several arrangement tempos.

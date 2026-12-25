@@ -1,5 +1,8 @@
 // JSON Schema for the agent contract. Semantic constraints such as musical
 // bounds and parameter availability are checked by the dry-run command.
+#include <algorithm>
+#include <functional>
+#include <map>
 #include <nlohmann/json.hpp>
 #include <stdexcept>
 #include <string>
@@ -350,11 +353,13 @@ json operations() {
                         {"key", string(8, 1)},
                         {"gain", real(-96, 24)},
                         {"offset", real(0, 86400)},
+                        {"seconds", real(0.02, 300)},
                         {"replace", flag}},
                        {"op", "track", "file"}));
   ops.back()["description"] =
       "Place an audio loop that follows the song's tempo. Its tempo comes from beats, bpm, its name or the sample index. "
-      "key transposes it from its own key to this one, by at most 6 semitones. Length is in rows and defaults to the rest of the pattern.";
+      "key transposes it from its own key to this one, by at most 6 semitones. Length is in rows and defaults to the rest of the pattern. "
+      "offset and seconds take one phrase of the file, as ion-song phrases lists them: it plays once, as long as it lasts at the song's tempo.";
   for (std::string action : {"update", "remove", "copy"}) {
     json properties = {{"op", constant("note")},
                        {"action", constant(action)},
@@ -1047,12 +1052,34 @@ std::string rangeText(const json& v) {
   return (lo.is_null() ? "" : end(lo)) + ".." + (hi.is_null() ? "" : end(hi));
 }
 std::string fieldsText(const json& shape, const std::string& skip = {});
+// Every way of joining one of these with one of those, as a.b, reads shorter as that.
+std::string crossText(const json& list) {
+  std::vector<std::string> left, right;
+  const auto note = [](std::vector<std::string>& seen, std::string x) {
+    if (std::find(seen.begin(), seen.end(), x) == seen.end()) seen.push_back(std::move(x));
+  };
+  for (const auto& x : list) {
+    const auto text = x.is_string() ? x.get<std::string>() : std::string();
+    const auto dot = text.find('.');
+    if (dot == std::string::npos) return {};
+    note(left, text.substr(0, dot));
+    note(right, text.substr(dot + 1));
+  }
+  if (left.size() < 2 || right.size() < 2 || left.size() * right.size() != list.size()) return {};
+  const auto join = [](const std::vector<std::string>& words) {
+    std::string out;
+    for (const auto& w : words) out += (out.empty() ? "" : "|") + w;
+    return out;
+  };
+  return "(" + join(left) + ").(" + join(right) + ")";
+}
 std::string shapeText(const json& v) {
   auto plain = [](const json& x) { return x.is_string() ? x.get<std::string>() : x.dump(); };
   if (v.is_boolean()) return "any";
   if (v.contains("const")) return plain(v.at("const"));
   if (v.contains("enum")) {
-    std::string out;
+    std::string out = crossText(v.at("enum"));
+    if (!out.empty()) return out;
     for (const auto& x : v.at("enum")) out += (out.empty() ? "" : "|") + plain(x);
     return out;
   }
@@ -1081,8 +1108,11 @@ std::string fieldsText(const json& shape, const std::string& skip) {
   std::string out;
   const auto required = shape.value("required", json::array());
   auto needed = [&](const std::string& key) { return std::find(required.begin(), required.end(), key) != required.end(); };
+  const auto& all = shape.at("properties");
+  if (all.size() > 2 && all.contains("1") && std::all_of(all.begin(), all.end(), [&](const json& v) { return v == all.at("1"); }))
+    return "1.." + std::to_string(all.size()) + "?: " + shapeText(all.at("1"));
   for (const bool first : {true, false})
-    for (const auto& [key, value] : shape.at("properties").items())
+    for (const auto& [key, value] : all.items())
       if (key != skip && needed(key) == first) out += (out.empty() ? "" : ", ") + key + (first ? ": " : "?: ") + shapeText(value);
   if (shape.contains("patternProperties"))
     for (const auto& [key, value] : shape.at("patternProperties").items())
@@ -1127,6 +1157,41 @@ json schemaLines(const std::string& kind) {
       out["shapes"][name] = fieldsText(shape);
     else
       out["shapes"][name] = shapeText(shape);
+  }
+  // Long lists of choices that come back are spelled out once, under their field's name.
+  std::map<std::string, std::string> names;
+  const std::function<void(const json&)> collect = [&](const json& v) {
+    if (v.is_object() && v.contains("properties"))
+      for (const auto& [key, value] : v.at("properties").items())
+        if (value.is_object() && value.contains("enum"))
+          if (const auto text = shapeText(value); text.size() > 45) names.emplace(text, key);
+    if (v.is_structured())
+      for (const auto& x : v) collect(x);
+  };
+  collect(full);
+  auto text = out.dump();
+  json lists = json::object();
+  for (const auto& [choices, key] : names) {
+    const auto plain = json(choices).dump(), body = plain.substr(1, plain.size() - 2);
+    std::size_t count = 0;
+    const auto whole = [&](std::size_t at) {
+      const char before = text[at - 1], after = text[at + body.size()];
+      return before != '|' && after != '|';
+    };
+    for (std::size_t at = 0; (at = text.find(body, at)) != std::string::npos; at += body.size()) count += whole(at);
+    if (count < 2) continue;
+    auto name = key;
+    for (int n = 2; lists.contains(name); ++n) name = key + std::to_string(n);
+    lists[name] = choices;
+    for (std::size_t at = 0; (at = text.find(body, at)) != std::string::npos;) {
+      if (whole(at)) text.replace(at, body.size(), "<" + name + ">"), at += name.size();
+      else at += body.size();
+    }
+  }
+  out = json::parse(text);
+  if (!lists.empty()) {
+    out["reads"] = out["reads"].get<std::string>() + ", <x>: one of the choices under lists";
+    out["lists"] = std::move(lists);
   }
   return out;
 }

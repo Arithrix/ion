@@ -361,11 +361,18 @@ struct Term {
   std::string value;
   double lo = 0, hi = 0;
   std::string other, root;  // the relative key, and the key's root with no mode
+  // Short words have to begin one: "rim" isn't in "drone rims" twice, nor in "outerrim" at all.
+  static bool wordIn(const std::string& text, const std::string& word) {
+    if (word.size() > 3) return text.find(word) != std::string::npos;
+    for (std::size_t at = 0; (at = text.find(word, at)) != std::string::npos; ++at)
+      if (at == 0 || !std::isalpha(static_cast<unsigned char>(text[at - 1])) || !std::isalpha(static_cast<unsigned char>(word[0]))) return true;
+    return false;
+  }
   bool matches(const SampleEntry& e, uint16_t words = 0) const {
     auto inside = [&](double n) { return n > 0 && lo <= n && n <= hi; };
     switch (kind) {
       case Word:
-        return e.searchable.find(value) != std::string::npos;
+        return wordIn(e.searchable, value) || (!other.empty() && wordIn(e.searchable, other));
       case Tag: {
         sv tags = e.tags;
         while (!tags.empty()) {
@@ -397,7 +404,8 @@ struct Term {
       case Loop:
         return e.loop;
       case Genre:
-        return lower(e.about.genres + " " + e.about.words).find(value) != std::string::npos;
+        // The library's genres decide where it has them; the words of a pack are looser.
+        return lower(e.about.genres.empty() ? e.about.words : e.about.genres).find(value) != std::string::npos;
       case Is:
         return words >> static_cast<int>(lo) & 1;
       case Fits:
@@ -427,6 +435,8 @@ Term parseTerm(std::string word) {
   static constexpr sv names[] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
   if (word == "*")
     t.kind = Term::Starred;
+  else if (word == "rimshot" || word == "rimshots")
+    t.value = "rimshot", t.other = "rim";
   else if (word == "loop" || word == "loops" || word == "one-shot" || word == "oneshot" || word == "one-shots") {
     t.kind = Term::Loop;
     if (word.starts_with("one")) t.exclude = !t.exclude;
@@ -457,7 +467,7 @@ Term parseTerm(std::string word) {
     else if (field == "is") {
       const auto it = std::find(std::begin(soundNames), std::end(soundNames), t.value);
       if (it == std::end(soundNames))
-        throw std::invalid_argument("is: expects dark, bright, short, long, punchy, soft, noisy, tonal, sub, busy or sparse");
+        throw std::invalid_argument("is: expects dark, bright, short, long, punchy, soft, noisy, tonal, sub, busy, sparse, loop or one-shot");
       t.kind = Term::Is;
       t.lo = static_cast<double>(it - std::begin(soundNames));
     } else if (field == "tag")

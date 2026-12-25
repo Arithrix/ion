@@ -1,7 +1,9 @@
 """Exercise the indexed sample browser and an independent agent on a silent project."""
 import json
+import math
 import os
 from pathlib import Path
+import struct
 import subprocess
 import sys
 import tempfile
@@ -193,6 +195,65 @@ def run(build, root):
     print("Missing pad + clip, duplicate and renamed files repaired from Doctor in one reviewed edit")
 
 
+def phrases(build, root):
+    """A line of a vocal, found and placed without hearing it."""
+    env = dict(os.environ, HOME=str(root), ION_HOME=str(root), ION_LIVE="0")
+
+    def call(*args, edit=None):
+        p = subprocess.run([str(build / "ion-song"), "--compact", *args], env=env, capture_output=True, text=True,
+                           timeout=120, input=None if edit is None else json.dumps(edit))
+        assert p.returncode == 0, p
+        return json.loads(p.stdout) if p.stdout.startswith("{") else p.stdout
+
+    root.mkdir()
+    song = root / "120_Am_vox_line.wav"
+    parts = [(0.5, 1.0, 440.0), (2.0, 0.5, 523.25), (3.0, 0.75, 659.26)]  # A, C, E in four seconds
+    samples = [0.0] * (4 * 48000)
+    for start, length, hz in parts:
+        for i in range(int(length * 48000)):
+            samples[int(start * 48000) + i] = 0.5 * math.sin(2 * math.pi * hz * i / 48000)
+    with wave.open(str(song), "wb") as stream:
+        stream.setparams((1, 2, 48000, 0, "NONE", ""))
+        stream.writeframes(struct.pack(f"<{len(samples)}h", *(round(v * 32767) for v in samples)))
+    found = call("phrases", str(song))
+    assert found["bpm"] == 120 and found["key"] == "Am" and len(found["phrases"]) == 3, found
+    for line, (start, length, _), note in zip(found["phrases"], parts, "ACE"):
+        offset, seconds, beat, beats, _, tones = (x.strip() for x in line.split("|"))
+        assert abs(float(offset) - start) < 0.04 and abs(float(seconds) - length) < 0.06, line
+        assert abs(float(beat) - 2 * start) < 0.1 and tones.split()[0] == note, line
+
+    # Placed by phrase it lasts as long as it should; by hand with the whole file's beats it drags, and that's said.
+    piece = {"op": "loop", "pattern": "01", "track": 1, "file": str(song), "row": 8, "offset": 2.0, "seconds": 0.5}
+    slow = {"file": str(song), "track": 2, "row": 0, "length": 8, "mode": "stretch", "beats": 8, "offset": 2.0}
+    made = call("new", "Line", "-", edit={"song": {"bpm": 150}, "ops": [piece, {"op": "clips", "pattern": "01", "items": [slow]}]})
+    clip = call("song", "Line")["patterns"][0]["clips"][0]
+    assert clip["beats"] == 1 and clip["span"] == 0.5 and clip["length"] == 4 and clip["fade_out"] > 0, clip
+    assert len([w for w in made["warnings"] if "0.50 times as fast" in w]) == 1, made
+    speeds = [f for f in call("doctor", "Line")["findings"] if f["code"] == "clip_speed"]
+    assert len(speeds) == 1 and speeds[0]["location"]["track"] == 2, speeds
+
+    # The remade copies are kept, so the next command doesn't make them again.
+    call("listen", "Line")
+    kept = {p: p.read_bytes() for p in (root / "data" / "stretched").glob("*.copy")}
+    if call("capabilities").get("stretch"):
+        assert kept
+    first = call("render", "Line", str(root / "a.wav")), (root / "a.wav").read_bytes()
+    for p in kept:
+        p.write_bytes(b"damaged")  # remade, not played
+    call("render", "Line", str(root / "b.wav"))
+    assert first[1] == (root / "b.wav").read_bytes()
+    assert {p: p.read_bytes() for p in (root / "data" / "stretched").glob("*.copy")} == kept
+
+    # Only what plays in the range counts there.
+    quiet = call("listen", "Line", "--from", "32", "--end", "48")
+    assert not any("makes no sound" in note for note in quiet["notes"]), quiet["notes"]
+    mine = call("listen", "--help")
+    assert mine.startswith("ion-song listen NAME") and "ion-song render" not in mine
+    assert "hint" in call("samples", "--lines", "--query", "zither")
+    print("Phrases found by silence and pitch, placed in time, slow clips pointed out, copies kept")
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory(prefix="studio-samples-") as folder:
         run(Path(sys.argv[1]).resolve(), Path(folder))
+        phrases(Path(sys.argv[1]).resolve(), Path(folder) / "phrases")

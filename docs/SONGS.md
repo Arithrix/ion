@@ -26,6 +26,8 @@ Prefer the user's own samples for drums, vocals and texture: they chose them. Us
 - Sample words are plain (`kick`, `closed hat`, a folder's name). `is:` takes dark, bright, short, long, punchy, soft, noisy, tonal, sub, busy, sparse, loop, one-shot. `fits:Am` finds what sits in a key, `bpm:125-138` loops near a tempo, `--like FILE` what sounds alike. When a search finds nothing it says which word ruled everything out.
 - Each line shows kind, length, loudness and brightness. You can't hear the file, so choose from these, and pick files from one pack for a kit that belongs together.
 - `folder` plus the name on the line is the full path. Give full paths in edits.
+- `ion phrases FILE` shows what's inside a recording: where each phrase starts, how long it lasts and its strongest pitches. Look before you build harmony around a vocal, or chop one.
+- `genre:` reads the library's own genres. A plain word looks in names, folders, packs and tags too.
 
 ## 3. Write one edit
 
@@ -50,7 +52,20 @@ Pads take their file's name, a piece (kick, snare, clap, rim, closed, open, perc
 
 **Notes** are lines too, one word a row: `A0 . . C1:v80 - .`. `-` holds the note. `[Am9]` is a chord, `stride` the rows per word, `:v` velocity, `:p` chance, `:d` a late start (0 to 1 row). **C3 is middle C (60)**, so a bass lives between E0 and G1, chords around C3, a lead above.
 
+**Key.** `"song": {"harmony": {"key": 9, "scale": "minor"}}` is A minor (C is 0). Set it: the user's chord tools and scale colours follow it.
+
 **Loops** follow the song's tempo, and `key` shifts them into yours: `{"op": "loop", "pattern": "drop", "track": 5, "file": "…/130_Amin_vox.wav", "key": "Am"}`. Single hits and risers go in with `clips`, giving `file`, `track`, `row` and `length`.
+
+**Chopping a vocal.** Take phrases from `ion phrases`, and place each with its `offset` and `seconds`. It stays in time and plays once, as long as it lasts:
+
+```json
+{"op": "loop", "pattern": "voice", "track": 8, "file": "…/120_Fmin_vox.wav", "key": "Fm", "row": 8, "offset": 4.99, "seconds": 1.79},
+{"op": "loop", "pattern": "voice", "track": 8, "file": "…/120_Fmin_vox.wav", "key": "Fm", "row": 40, "offset": 3.90, "seconds": 0.87}
+```
+
+Leave gaps between phrases, answer them with another part, and keep the whole line for one place in the song. For stutters, repeat a short piece with a smaller `length`.
+
+**Space.** The reverb and delay are returns that tracks send to. `reverb.fx1.decay` sets how long the room rings, `delay.fx1.division` the echo's time (`ion params NAME reverb --short` lists them). They only return the effect, whatever `mix` says. Duck them from the kick like a track, and high-pass them (`reverb.eq.hp.on`).
 
 **Movement.** `{"op": "curve", "action": "draw", "target": "track4.eq.lp.freq", "wave": "ease", "from": 0, "through": 256, "a": 1200, "b": 14000}` opens a filter over the first 16 bars. Give a `pattern` to draw inside one pattern.
 
@@ -79,7 +94,7 @@ ion balance "After Rain" --loud -14
 ion listen "After Rain" --picture mix.png
 ```
 
-`balance` sets every fader for its part, evens out the pads in a kit of the user's samples, and `--loud` brings the mix up to a loudness (−14 LUFS is about what streaming plays; leave it out to keep headroom). It takes a few seconds a minute of music. Say `--role 6=pad` when a name doesn't tell.
+`balance` sets every fader for its part, evens out the pads in a kit of the user's samples, and `--loud` brings the mix up to a loudness (−14 LUFS is about what streaming plays; leave it out to keep headroom). It hears the song a few times, so a four-minute one takes a minute or two. Say `--role 6=pad` when a name doesn't tell. Running it again replaces faders you set by hand, so balance first and adjust after. To ride a level inside the song, automate `trackN.trim`: the fader stays free for the mix.
 
 `listen` is your ear. Look at the picture, then read:
 
@@ -88,6 +103,7 @@ ion listen "After Rain" --picture mix.png
 - `mix.bands` beside what records usually have. More than about 7 dB away is worth a reason.
 - `tracks[].clear`: how much of a track isn't covered by others, and by what. Under 60% it's hard to hear: raise it, move it to another octave, or thin what covers it.
 - `low_end_clashes`: two parts sharing the bottom. Duck one, or move its notes.
+- `energy` and `clear` are measured after the track's own EQ and effects.
 - `limiter_db` over 6: too loud for its mix. Balance to −16, or turn the drums down.
 
 Correct it with small edits and listen again. Two or three rounds are usually enough. `--from ROW --end ROW` hears one section, quicker. `ion doctor NAME --level warning` finds silence, missing files and clashing voices.
@@ -121,6 +137,8 @@ echo '{"params": {"track6.fader": -4}}' | ion apply "After Rain" -
 | boring | change the turn at bar 8, swap a sound in the second drop, take something out |
 | more human | swing, `groove`, velocities, ghost notes, a few `:d0.1` late notes |
 | the bass isn't there | an octave up or a sound with harmonics (`organ_bass`), drive; small speakers lose everything under 80 Hz |
+| airier | a brighter sound to begin with: `ion sounds --short`, or `patches --query "is:bright"`. EQ can't lift what isn't there. Then a high shelf (`eq.hs.gain` 3), an octave up on every other chord |
+| dusty, lo-fi | tape wobble: a `chorus` insert with `mix` 1, `width` 0, `rate` 0.6, `depth` 0.2. Drive `touch`, a low-pass near 6 kHz, vinyl or room noise from their samples, quietly |
 | dreamier | longer reverb send, wider pad, delay on the lead, fewer drums |
 
 Before a large change, `ion fork "After Rain" "After Rain B"` keeps both. `ion history` and `restore` bring back any earlier version. `ion render NAME out.wav --stems folder` makes files. A set of heavy tracks can be frozen with `ion freeze NAME 4 7`: they thaw by themselves when edited.

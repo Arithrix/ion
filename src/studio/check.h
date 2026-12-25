@@ -3,10 +3,12 @@
 #include <array>
 #include <cstddef>
 #include <nlohmann/json_fwd.hpp>
+#include <optional>
 #include <string>
 #include <vector>
 
 #include "core/params.h"
+#include "studio/song.h"
 
 namespace ion {
 class Session;
@@ -51,4 +53,8 @@ const char* severityName(Severity level);
 const char* checkPageName(CheckPage page);
 ProjectCheck checkProject(const Session& session);
 nlohmann::json checkReport(const Session& session, const CheckFilter& filter = {});
+// How much faster than its own tempo a clip that follows the song plays at that
+// tempo, when that's surely a mistake: `beats` has to count the part from its
+// offset on, for as long as its span, not the whole file.
+std::optional<double> wrongClipSpeed(const Session& session, const Clip& clip);
 }  // namespace ion

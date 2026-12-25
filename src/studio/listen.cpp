@@ -317,12 +317,15 @@ ListenReport describeMix(const Session& s, const Listener& heard, const BounceRe
     const auto* scope = heard.scope(t);
     int notes = 0;
     bool plays = false;
-    for (const auto& entry : song.order)
-      if (const int p = song.index(entry.pattern); p >= 0) {
-        for (const auto& n : song.patterns[static_cast<std::size_t>(p)].notes) notes += n.track == t && n.note >= 0;
-        for (const auto& c : song.patterns[static_cast<std::size_t>(p)].clips) plays |= c.track == t;
-      }
-    for (const auto& c : song.clips) plays |= c.track == t;
+    // Only what starts, or for clips sounds, in the rows that were heard.
+    for (int row = 0; row < timeline->count(); row = std::max(timeline->rows[static_cast<std::size_t>(row)].end, row + 1)) {
+      const auto& at = timeline->rows[static_cast<std::size_t>(row)];
+      if (at.pattern < 0 || at.end <= mix.from || at.first >= mix.end) continue;
+      const auto& p = song.patterns[static_cast<std::size_t>(at.pattern)];
+      for (const auto& n : p.notes) notes += n.track == t && n.note >= 0 && at.first + n.row >= mix.from && at.first + n.row < mix.end;
+      for (const auto& c : p.clips) plays |= c.track == t && at.first + c.row < mix.end && at.first + c.row + c.length > mix.from;
+    }
+    for (const auto& c : song.clips) plays |= c.track == t && c.row < mix.end && c.row + c.length > mix.from;
     if (!notes && !plays) continue;
     ListenTrack row;
     row.track = t;
@@ -497,7 +500,9 @@ ListenReport describeMix(const Session& s, const Listener& heard, const BounceRe
   // Shape matters more than the exact figure: the level of each band beside a line through all of them.
   double offset = 0;
   for (std::size_t b = 0; b < 9; ++b) offset += (out.bands[b] - out.typical[b]) / 9;
-  for (std::size_t b = 0; b < 9; ++b)
+  // A few quiet bars aren't meant to have a whole record's balance.
+  const bool whole = mix.end - mix.from >= timeline->count() || static_cast<double>(mix.frames) > 45 * kRate;
+  for (std::size_t b = 0; b < 9 && whole; ++b)
     if (const double d = out.bands[b] - out.typical[b] - offset; std::abs(d) > 7)
       notes.push_back(listenBand(static_cast<int>(b)) + " is " + number(std::abs(d)) + " dB " + (d > 0 ? "more" : "less") + " than most records have, beside the other bands");
   if (out.sections.size() > 2) {

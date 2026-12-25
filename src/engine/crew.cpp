@@ -17,6 +17,21 @@ void breathe() noexcept {
   __asm__ volatile("yield");
 #endif
 }
+// Waits on its toes at first. If that takes far longer than a track does, the
+// thread it waits for has lost its processor to another program, and may need this one.
+class Patience {
+ public:
+  void wait() noexcept {
+    if (++turns_ < 4000)
+      breathe();
+    else
+      sched_yield();
+  }
+  void renew() noexcept { turns_ = 0; }
+
+ private:
+  int turns_ = 0;
+};
 }  // namespace
 
 int Crew::suggested(int most) {
@@ -88,7 +103,8 @@ void Crew::run(int count, Call call, void* self) noexcept {
   ticket_.store(static_cast<uint64_t>(job + 1) << 32, std::memory_order_release);
   while (take(job + 1)) {
   }
-  while (done_.load(std::memory_order_acquire) != count) breathe();
+  Patience patience;
+  while (done_.load(std::memory_order_acquire) != count) patience.wait();
 }
 
 void* Crew::main(void* self) {
@@ -102,6 +118,7 @@ void Crew::help() noexcept {
   ids_[static_cast<std::size_t>(place_.fetch_add(1))] = gettid();
   arrived_.fetch_add(1, std::memory_order_release);
   auto shift = shift_.load(std::memory_order_acquire);
+  Patience patience;
   while (!quit_.load(std::memory_order_acquire)) {
     if (!awake_.load(std::memory_order_acquire)) {
       shift_.wait(shift, std::memory_order_acquire);
@@ -109,7 +126,10 @@ void Crew::help() noexcept {
       continue;
     }
     const auto job = static_cast<uint32_t>(ticket_.load(std::memory_order_acquire) >> 32);
-    if (!take(job)) breathe();
+    if (take(job))
+      patience.renew();
+    else
+      patience.wait();
   }
 }
 

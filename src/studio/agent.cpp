@@ -21,6 +21,7 @@
 #include "studio/chord_parts.h"
 #include "studio/chart.h"
 #include "studio/chord_read_json.h"
+#include "studio/check.h"
 #include "studio/clip_edit.h"
 #include "studio/comp_edit.h"
 #include "studio/controls.h"
@@ -554,7 +555,7 @@ void editClip(const Session& s, json& song, json& dest, const json& op);
 
 // An audio loop that follows the song: its beats come from what's known of the file.
 void placeLoop(const Session& s, json& song, json& dest, const json& op) {
-  keys(op, {"op", "pattern", "scope", "track", "file", "row", "length", "beats", "bpm", "pitch", "key", "gain", "offset", "replace"});
+  keys(op, {"op", "pattern", "scope", "track", "file", "row", "length", "beats", "bpm", "pitch", "key", "gain", "offset", "seconds", "replace"});
   const bool absolute = &song == &dest;
   const auto file = op.at("file").get<std::string>();
   const auto path = s.resolveSample(file);
@@ -562,19 +563,22 @@ void placeLoop(const Session& s, json& song, json& dest, const json& op) {
   require(std::filesystem::is_regular_file(path, ec), "There is no file " + file);
   const auto about = sampleAbout(s.paths(), path);
   require(about.status() == "ready", "Can't play " + file);
-  const double offset = op.value("offset", 0.0), seconds = about.info.seconds - offset;
-  require(seconds > 0, "offset is past the end of the file");
+  const double offset = op.value("offset", 0.0);
+  require(offset < about.info.seconds, "offset is past the end of the file");
+  const bool piece = op.contains("seconds");  // a phrase, not a loop
+  const double seconds = piece ? std::min(op.at("seconds").get<double>(), about.info.seconds - offset) : about.info.seconds - offset;
   LoopLength loop;
   if (op.contains("beats"))
     loop.beats = op.at("beats").get<double>();
   else {
     const double bpm = op.value("bpm", static_cast<double>(about.bpm));
     const auto found = loopLength(seconds, bpm);
+    require(bpm > 0 || !piece, "The tempo of " + path.filename().string() + " isn't known. Give the file's bpm, or place it as a clip with mode once, offset and span");
     char choices[128];
     std::snprintf(choices, sizeof choices, "4 beats is %.1f bpm, 8 is %.1f, 16 is %.1f, 32 is %.1f", 240 / seconds, 480 / seconds,
                   960 / seconds, 1920 / seconds);
     require(found.has_value(), "The tempo of " + path.filename().string() + " isn't known. Give beats or bpm: " + choices);
-    loop = *found;
+    loop = piece ? LoopLength{std::max(0.25, seconds * bpm / 60), 0} : *found;
   }
   double pitch = op.value("pitch", 0.0);
   if (op.contains("key")) {
@@ -587,6 +591,7 @@ void placeLoop(const Session& s, json& song, json& dest, const json& op) {
   const double perBeat = song.value("rows_per_beat", 4), row = op.value("row", 0.0);
   const double length = op.contains("length") ? op.at("length").get<double>()
                         : absolute            ? loop.beats * perBeat
+                        : piece               ? std::min(loop.beats * perBeat, dest.value("rows", 64) - row)
                                               : dest.value("rows", 64) - row;
   require(length > 0, "row is past the end of the pattern");
   auto& list = dest["clips"];
@@ -600,7 +605,12 @@ void placeLoop(const Session& s, json& song, json& dest, const json& op) {
                ? list.erase(it)
                : it + 1;
   json clip = {{"file", file}, {"track", track}, {"row", row}, {"length", length}, {"mode", "stretch"}, {"beats", loop.beats}};
-  if (loop.seconds > 0) clip["span"] = loop.seconds;
+  if (piece) {
+    clip["span"] = seconds;
+    clip["fade_in"] = 4;  // a cut in the middle of a sound would click
+    clip["fade_out"] = 20;
+  } else if (loop.seconds > 0)
+    clip["span"] = loop.seconds;
   if (offset > 0) clip["offset"] = offset;
   if (pitch != 0) clip["pitch"] = pitch;
   if (op.contains("gain")) clip["gain"] = op.at("gain");
@@ -1924,6 +1934,17 @@ json describeSession(const Session& s) {
     if (notes[i] && !anySample && (tr.engine == EngineType::Sampler || tr.engine == EngineType::Drum))
       warnings.push_back(label + " has no playable sample");
   }
+  const auto tooFast = [&](const Clip& c, const std::string& where) {
+    if (const auto speed = wrongClipSpeed(s, c)) {
+      char text[32];
+      std::snprintf(text, sizeof text, "%.2f", *speed);
+      warnings.push_back("The clip " + std::filesystem::path(c.file).filename().string() + " at row " + json(c.row).dump() + " of " + where + " plays " + text +
+                         " times as fast as it was recorded: beats has to count the part from its offset on. The loop operation with offset and seconds does that");
+    }
+  };
+  for (const auto& c : song.clips) tooFast(c, "the song");
+  for (const auto& p : song.patterns)
+    for (const auto& c : p.clips) tooFast(c, "pattern " + p.id);
   int draftRow = 0;
   const auto context = voiceDraft(song.harmony);
   for (const auto& v : context) {

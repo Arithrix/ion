@@ -1,5 +1,7 @@
 #include "app/sound_commands.h"
 
+#include <sstream>
+#include <iterator>
 #include <algorithm>
 #include <charconv>
 #include <nlohmann/json.hpp>
@@ -151,6 +153,21 @@ json patchCatalog(const Paths& paths, const std::vector<std::string>& args) {
     const auto& p = library->patches()[static_cast<std::size_t>(hits[static_cast<std::size_t>(i)])];
     items.push_back("dx7:" + std::to_string(p.id) + " | " + p.name + " | " + p.category + " | " + fmSoundText(p) + " | " + p.source +
                     (p.favourite ? " | starred" : ""));
+  }
+  if (!total && !query.empty()) {
+    // Voice names are ten letters, so most descriptions match nothing: say what would.
+    json without = json::object();
+    std::istringstream in(query);
+    const std::vector<std::string> terms{std::istream_iterator<std::string>(in), {}};
+    for (std::size_t skip = 0; terms.size() > 1 && terms.size() <= 12 && skip < terms.size(); ++skip) {
+      std::string fewer;
+      for (std::size_t i = 0; i < terms.size(); ++i)
+        if (i != skip) fewer += terms[i] + " ";
+      if (const auto n = library->filter(fewer, category, starred).size()) without[terms[skip]] = n;
+    }
+    json nothing = {{"total", 0}, {"hint", "Voices have short names such as E.PIANO 1. Use a --category (" + names + ") with is: " + words}};
+    if (!without.empty()) nothing["matches_without"] = std::move(without);
+    return nothing;
   }
   return {{"total", total},
           {"next", end < total ? json(end) : json(nullptr)},

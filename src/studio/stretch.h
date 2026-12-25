@@ -67,7 +67,9 @@ class StretchFile {
 };
 void applyStretch(Session& session, const StretchPlan& plan, StretchFile& file);
 
-// Makes the copies Stretch clips play, on a few threads of its own.
+// Makes the copies Stretch clips play, on a few threads of its own. Finished
+// ones are kept in `cache`, named by what went into them, for the next time a
+// song is opened or rendered: up to 1 GB, the least recently used going first.
 class Stretcher {
  public:
   struct Result {
@@ -75,7 +77,7 @@ class Stretcher {
     std::shared_ptr<const Sample> sample;  // null on error
     std::string error;
   };
-  Stretcher() = default;
+  explicit Stretcher(std::filesystem::path cache = {}) : cache_(std::move(cache)) {}
   ~Stretcher();
   Stretcher(const Stretcher&) = delete;
   Stretcher& operator=(const Stretcher&) = delete;
@@ -90,6 +92,7 @@ class Stretcher {
     std::shared_ptr<StretchProgress> progress;
   };
   void run();
+  std::filesystem::path cache_;
   std::mutex mutex_;
   std::condition_variable wake_;
   std::deque<Job> jobs_;

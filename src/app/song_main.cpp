@@ -1,3 +1,5 @@
+#include <sstream>
+#include <iterator>
 #include <algorithm>
 #include <atomic>
 #include <charconv>
@@ -96,6 +98,7 @@ ion-song catalog mixer|mod|ENGINE|EFFECT [--short]
 ion-song sounds [--short] [--query WORDS] [--engine ENGINE] [--family NAME] [--min-voices N] [--factory] [--limit N] [--offset N]
 ion-song sounds --id SOUND_ID
 ion-song multisamples [--query WORDS]   (folders with a file per note)
+ion-song phrases FILE [--longest SECONDS]   (where the phrases of a recording are, and their notes)
 ion-song samples --roots   (the folders set up in ion)
 ion-song patches [--query "WORDS is:dark -is:short"] [--category NAME] [--like dx7:ID] [--starred] [--limit N] [--offset N]
 ion-song save-sound NAME LABEL --track N [--revision TOKEN]
@@ -1061,7 +1064,7 @@ json run(std::vector<std::string> args) {
     require(args.size() == 3 && args[1] == "--id" && !args[2].empty(), "Use kits or kits --id ID");
     return kitCatalog(args[2]);
   }
-  if (command == "samples" || command == "multisamples" || command == "scan-samples" || command == "tag-sample") return sampleCommand(paths, args);
+  if (command == "samples" || command == "multisamples" || command == "phrases" || command == "scan-samples" || command == "tag-sample") return sampleCommand(paths, args);
   if (command == "capabilities" && args.size() == 1) return capabilities();
   if (command == "schema" && args.size() > 1 && std::erase(args, "--short")) return schemaLines(args.size() == 1 ? "edit" : args.at(1));
   if (command == "schema" && args.size() <= 2) return schema(args.size() == 1 ? "edit" : args[1]);
@@ -1560,6 +1563,18 @@ int main(int argc, char** argv) {
   }
   try {
     bool compact = argc >= 3 && std::string_view(argv[1]) == "--compact";
+    // COMMAND --help: only its own lines.
+    if (const std::string_view last = argv[argc - 1]; argc > 2 && (last == "--help" || last == "-h")) {
+      const std::string command = std::string("ion-song ") + argv[compact ? 2 : 1];
+      std::istringstream lines(usage);
+      bool mine = false, any = false;
+      for (std::string line; std::getline(lines, line);) {
+        if (!line.starts_with(" ")) mine = line.starts_with(command) && (line.size() == command.size() || line[command.size()] == ' ');
+        if (mine) std::cout << line << '\n', any = true;
+      }
+      if (any) return 0;
+      throw std::invalid_argument("There is no command of its own called " + command.substr(9) + "; see ion-song --help");
+    }
     auto result = run({argv + (compact ? 2 : 1), argv + argc});
     if (result.is_object() && !liveState.is_null() && !result.contains("open"))
       result["open_in_program"] = {{"row", liveState["row"]}, {"track", liveState["track"]}, {"screen", liveState["screen"]},

@@ -89,7 +89,7 @@ def exercise(build, root):
     done = ion("balance", "Idea", "--loud", "-16")
     levels = {p["pad"]: p["to"] for p in done["pads"]}
     assert levels["ohat_loud"] < -6 and levels["chat_loud"] < -6, done["pads"]
-    assert abs(done["lufs"] + 16) < 1.5 and done["params"]["master.limit.ceiling"] == -1, done
+    assert abs(done["lufs"] + 16) < 1.5 and -2 <= done["params"]["master.limit.ceiling"] <= -1 and done["true_peak_db"] <= -0.8, done
     again = ion("balance", "Idea", "--loud", "-16")
     assert "pads" not in again, "levels stay put once they're right"
     faders = lambda d: {f["name"]: f["to"] for f in d["faders"]}

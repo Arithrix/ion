@@ -162,6 +162,7 @@ add_library(ion_engine STATIC
   src/library/recording.cpp
   src/library/sample_loader.cpp
   src/library/sample_index.cpp
+  src/library/sample_phrases.cpp
   src/library/sample_sound.cpp
   src/library/sample_search.cpp
   src/library/slicer.cpp

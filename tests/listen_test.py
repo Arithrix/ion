@@ -37,7 +37,7 @@ def exercise(build, root):
     assert names == ["Start", "Full"], report["sections"]
     assert report["sections"][1]["lufs"] > report["sections"][0]["lufs"] + 6
     tracks = {t["name"]: t for t in report["tracks"]}
-    assert tracks["Quiet"]["silent"] and any("Quiet has 1 notes" in n for n in report["notes"]), report["notes"]
+    assert tracks["Quiet"]["silent"] and any("Quiet has 2 notes" in n for n in report["notes"]), report["notes"]
     assert tracks["Kick"]["role"] == "kick" and tracks["Pad"]["role"] == "pad"
     assert int(tracks["Pad"]["clear"][:-1]) < 60, tracks["Pad"]  # 47 dB down
     data = picture.read_bytes()

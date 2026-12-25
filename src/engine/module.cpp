@@ -191,7 +191,12 @@ void Module::process(float* out, std::size_t frames, int64_t cycleNs) noexcept {
 
   // Sharing starts at a load worth a few thread wake-ups. The sound is the
   // same either way, so moving back and forth is harmless.
-  if (crew_.helpers() && (share_ == Share::Always || (share_ == Share::Auto && load_ > .1f))) crew_.wake();
+  // Offline there's no hurry, and helpers that wait between small blocks only
+  // take processors from whatever else is running.
+  if (crew_.helpers()) {
+    if (share_ == Share::Always || (share_ == Share::Auto && load_ > .1f) || (share_ == Share::Offline && load_ > .25f)) crew_.wake();
+    if (share_ == Share::Offline && load_ < .04f) crew_.rest();
+  }
 
   std::size_t done = 0;
   while (done < frames) {
@@ -207,7 +212,7 @@ void Module::process(float* out, std::size_t frames, int64_t cycleNs) noexcept {
     blockPos_ += n;
     done += n;
   }
-  if (share_ != Share::Always) crew_.rest();
+  if (share_ != Share::Always && share_ != Share::Offline) crew_.rest();
   monitor_.apply(out, frames);
   outFrame_ += static_cast<int64_t>(frames);
 

@@ -211,8 +211,9 @@ class Module {
   Module& operator=(const Module&) = delete;
 
   // Threads that help render the tracks. Set up on the control thread before
-  // audio runs. Auto uses them only when there's enough work to share.
-  enum class Share : uint8_t { Auto, Always, Never };
+  // audio runs. Auto uses them only when there's enough work to share;
+  // Offline does too, but keeps them awake from one call to the next.
+  enum class Share : uint8_t { Auto, Always, Never, Offline };
   Crew& crew() { return crew_; }
   void share(Share how) { share_ = how; }
   // Renders faster than real time with every spare processor while it lives.
@@ -220,7 +221,7 @@ class Module {
    public:
     explicit Offline(Module& module) : module_(module) {
       if (module.crew_.helpers()) return;
-      module.share_ = Share::Always;
+      module.share_ = Share::Offline;
       module.crew_.start(Crew::suggested(7));
       started_ = true;
     }

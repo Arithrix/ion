@@ -128,7 +128,7 @@ def exercise(build, root):
     assert not result["warnings"], result
     first = next(p for p in song["patterns"] if p["id"] == song["order"][0]["pattern"])
     assert any(n["track"] == 2 for n in first["notes"])
-    for bad in ("--help", ".hidden", "-x"):
+    for bad in ("--hidden", ".hidden", "-x"):
         assert "error" in cli("new", bad, reject=True)
 
 

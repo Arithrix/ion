@@ -206,6 +206,7 @@ json briefReport(const Session& session, const json& options) {
   const auto line = chartLine(song.harmony, refs);
   json draft = {{"key", pitchClass(song.harmony.key)},
                 {"scale", song.harmony.scale},
+                {"key_chosen", !(song.harmony == Harmony{})},
                 {"slots", song.harmony.draft.size()},
                 {"smooth", song.harmony.smooth},
                 {"references", refs},
