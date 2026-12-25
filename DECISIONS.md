@@ -456,7 +456,8 @@ Measured first, changed second, measured again; anything that didn't help or cha
 
 ### D-66 · decided · Any number of tracks, up to 256
 - `kMaxTracks` is 256; a song says how many it has. Scopes are 0–255 tracks, 256 master, 257 delay, 258 reverb, 259–262 groups. Project format 12.
-- Tracks render on several processors: a `Crew` of up to five helpers, started through PipeWire's thread utils at real-time priority and dropped if they can't have it. The audio thread takes jobs too, so a missing helper costs time, never sound. More helpers than five didn't help on the i7-1270P (two fast cores, eight slow ones).
+- Tracks render on several processors: a `Crew` of up to five helpers, started through PipeWire's thread utils at real-time priority and dropped if they can't have it. The audio thread takes jobs too, so a missing helper costs time, never sound. More helpers than five didn't help on the i7-1270P (four fast cores, eight slow ones).
+- Offline, helpers join only above a quarter of real-time load. For an ordinary song they made rendering slower (they spin between 64-frame blocks), and badly so on a busy machine. A thread that has waited long gives up its turn.
 - Plaits' random source is per instance now; it was a global.
 
 ### D-67 · decided · Live editing over a local socket
@@ -477,6 +478,8 @@ Song, Edit, Sound, Mix, Browse. One table (`pages()` in app.cpp) makes the heade
 
 ### D-71 · decided · Loops stretch by copies made ahead
 A stretch clip plays a copy made by Rubber Band at the section's tempo, in the background; until it's ready it follows by speed. The audio thread never stretches. Rubber Band is loaded at run time if it's there.
+- Finished copies are kept in `~/.local/share/ion/stretched`, named by the audio and settings that made them, up to 1 GB, least recently used first out. Without that every command remade them: 21 CPU-seconds for a song with three loops.
+- `beats` counts the part a clip plays (from `offset`, for `span`). The first agent to use the guide took it for the whole file's, and its vocal chops played at about half speed without a word from ion. Hence `loop` with `offset` and `seconds`, `phrases`, and a warning when a clip doesn't match its file's tempo.
 
 ### D-72 · decided · Multisamples: 16 zones on the sampler's 16 pads
 Zones come from note names in file names. Packs disagree on which C is C3, so the files' measured pitch decides the octave. No velocity layers yet.

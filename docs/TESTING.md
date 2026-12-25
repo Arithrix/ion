@@ -34,7 +34,7 @@ Exercise the complete example with `python3 -B tests/walkthrough_test.py`. This 
 | studio-mastering | Independent calibration signals, channel and peak reports, stem rollback and terminal navigation to a measured peak |
 | studio-profile | Independent reconstruction of every stereo slice and peak from raw and normalized float WAV files. Terminal zoom, audition, pinning, mismatched timing, changed mix and row navigation |
 | studio-dynamics | Independent 6 dB gain measurement, a muted external key, range silence, scoped report navigation, temporary detector monitoring and jumping to the affected row |
-| studio-samples | Folder scan from a real terminal, independent CLI lookup, marked pad assignment, guarded replacement, undo, sampler and clip loading, rescan, tag persistence and repair of moved, renamed and duplicate files from Project Doctor |
+| studio-samples | Phrases found in a recording and placed in time, kept tempo copies, folder scan from a real terminal, independent CLI lookup, marked pad assignment, guarded replacement, undo, sampler and clip loading, rescan, tag persistence and repair of moved, renamed and duplicate files from Project Doctor |
 | studio-songs | A song made the way the guide does it: short lists and schema, errors with what fits, the whole order at once, kit and fader levels, loudness, sections and the complete example |
 | studio-listen | Section and track measurements, roles, covered parts, the picture and balancing |
 | studio-freeze | Recording tracks, thawing on a change, exports that stay live, clean-up of old files |

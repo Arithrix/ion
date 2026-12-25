@@ -1,6 +1,6 @@
 # ion — plan
 
-Status: **draft, waiting for Michael's go-ahead.** Companion files: `DECISIONS.md` (what I verified and what I propose), `STATUS.md` (where we are).
+Status: **done through 1.0** (phases 0–10). Phase 11 is ion 2.0: D-65 to D-76 in `DECISIONS.md`, progress in `STATUS.md`. The rest of this file is the plan as it was agreed.
 
 ## Shape of the code
 

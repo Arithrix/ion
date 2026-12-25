@@ -6,6 +6,17 @@
 
 ---
 
+> **Since 2.0 (December 2026)** this is the original brief. What still holds: how we work (§0), the real-time rules (§4), testing (§11) and versioning (§15). What Michael has changed since, with where it's written:
+>
+> | Here | Now |
+> | --- | --- |
+> | No sequencer (§1) | A tracker, arrangement, chords and audio clips (D-65) |
+> | Eight tracks (§5, §7) | As many as you add, up to 256, on several processors (D-66) |
+> | The keymap and screens (§8) | Five workspaces, and letters that play notes (D-68, D-69) |
+> | No agent | `ion-song` and the MCP server (D-67, D-73, D-75) |
+>
+> **The code now:** `src/core` queues and settings · `audio` and `midi` devices · `dsp` · `engine` the sound, one folder per instrument · `library` samples and DX7 voices · `project` the session, files, undo and the live socket · `studio` the song: patterns, timeline, chords, edits by agents, listening · `ui` the pages · `app` the programs. The MCP server is `agent/ion_mcp.py`. [docs/TESTING.md](docs/TESTING.md) has every way to test.
+
 ## 0. Read this first: how we work
 
 1. **Do not start building when you receive this.** Read the whole document and the mockups in `mockups/`. Then reply with:
