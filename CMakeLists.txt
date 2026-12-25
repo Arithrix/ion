@@ -127,6 +127,7 @@ add_library(ion_engine STATIC
   src/studio/reference.cpp
   src/studio/mix_reference.cpp
   src/studio/bounce.cpp
+  src/studio/listen.cpp
   src/studio/strip.cpp
   src/studio/song.cpp
   src/studio/arrange.cpp
@@ -303,7 +304,7 @@ add_executable(ion-bench src/app/bench.cpp)
 target_link_libraries(ion-bench PRIVATE ion_ui ion_engine ion_warnings)
 
 add_executable(ion-song src/app/song_main.cpp src/app/brief.cpp src/app/find_chords.cpp src/app/read_project.cpp src/app/version_commands.cpp
-  src/app/print_command.cpp src/app/sample_commands.cpp src/app/sound_commands.cpp)
+  src/app/print_command.cpp src/app/listen_command.cpp src/app/sample_commands.cpp src/app/sound_commands.cpp)
 target_link_libraries(ion-song PRIVATE ion_engine ion_warnings)
 add_dependencies(ion ion-song)
 

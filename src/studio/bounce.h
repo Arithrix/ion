@@ -1,6 +1,7 @@
 #pragma once
 #include <cstdint>
 #include <filesystem>
+#include <functional>
 #include <optional>
 #include <string>
 #include <vector>
@@ -21,6 +22,8 @@ struct BounceOptions {
   bool analyze = false;
   bool capOnly = false;  // apply peak protection even without a loudness target
   int profile = 0;       // optional equal-time master history, including tails
+  // Every track, return and group as it leaves its fader, and the master, in stereo pieces.
+  std::function<void(int scope, const float* stereo, std::size_t frames)> tap;
   int spectrum = -1;     // optional post-fader scope, master includes the limiter and gain
 };
 struct BounceLocation {

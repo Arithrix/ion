@@ -226,6 +226,7 @@ BounceResult bounce(Module& module, Session& session, const BounceOptions& optio
           module.copyStem(i, tap.data());
           levels[i].add(tap.data(), f, count, i);
           if (options.spectrum == i) spectrum->append(tap.data(), count);
+          if (options.tap) options.tap(i, tap.data(), count);
           if (i < kMaxTracks && sources[i]) sources[i]->append(tap.data(), count);
           if (stems[i]) {
             // Source files retain the whole track. Additive stems contain
@@ -240,6 +241,7 @@ BounceResult bounce(Module& module, Session& session, const BounceOptions& optio
     const float* src = buf.data() + 2 * start;
     if (options.spectrum == kMasterScope) spectrum->append(src, n);
     if (reference) reference->insert(reference->end(), src, src + 2 * n);
+    if (options.tap) options.tap(kMasterScope, src, n);
     measureOutput(meter, src, n, !scratch);
     if (scratch) {
       if (std::fwrite(src, 2 * sizeof(float), n, scratch.get()) != n)

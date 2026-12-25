@@ -10,6 +10,7 @@
 #include "app/find_chords.h"
 #include "app/print_command.h"
 #include "app/read_project.h"
+#include "app/listen_command.h"
 #include "app/sample_commands.h"
 #include "app/sound_commands.h"
 #include "app/version_commands.h"
@@ -161,6 +162,8 @@ ion-song timeline NAME --at ROW [--track N] [--param KEY ...] [--revision TOKEN]
 ion-song params NAME [KEY_PREFIX]
 ion-song compare NAME REFERENCE [--from ROW] [--bars 1..16] [--offset SECONDS] [--revision TOKEN]
                  [--mix NAME] [--pattern ID] [--edit EDIT.json|- | --proposal ID | --version ID]
+ion-song listen NAME [--picture FILE.png] [--from ROW --end ROW] [--role TRACK=ROLE ...] [--edit EDIT.json|-]
+ion-song balance NAME [--role TRACK=ROLE ...] [--from ROW --end ROW] [--dry-run]
 ion-song analyze NAME [--revision TOKEN] [--from ROW] [--end ROW] [--tail SECONDS] [--target LUFS] [--peak DBTP]
                  [--mix MIX] [--edit EDIT.json|-] [--spectrum SCOPE] [--profile 1..256]
 ion-song print NAME --source track1..track8|group1..group4|delay|reverb|master [--tap post|dry|instrument]
@@ -1046,7 +1049,7 @@ json run(std::vector<std::string> args) {
   const bool creating = command == "new" || importing;
   const bool proposing = command == "propose";
   const bool editing = command == "apply" || creating || proposing;
-  require(!dry || editing || command == "print", "--dry-run requires new, apply, propose or print");
+  require(!dry || editing || command == "print" || command == "balance", "--dry-run requires new, apply, propose, print or balance");
   std::string error;
   if (creating) {
     require(!std::filesystem::exists(paths.projectFile(name)) && !s.hasRecovery(name), "project already exists");
@@ -1163,6 +1166,17 @@ json run(std::vector<std::string> args) {
     out["written"] = !dry;
     if (!collection.empty()) out["warnings"].push_back(collection);
     return out;
+  }
+  if (command == "listen" || command == "balance") {
+    // --edit previews a change, as for analyze.
+    std::vector<std::string> rest(args.begin() + 2, args.end());
+    if (const auto at = std::find(rest.begin(), rest.end(), "--edit"); at != rest.end() && command == "listen") {
+      require(at + 1 != rest.end(), "missing value after --edit");
+      previewChanges(s, *(at + 1), std::nullopt);
+      rest.erase(at, at + 2);
+    }
+    require(s.waitForSamples(120000), "Timed out loading media");
+    return listenCommand(*module, s, rest, command == "balance", dry);
   }
   if (command == "render" || command == "analyze") {
     BounceOptions b;
