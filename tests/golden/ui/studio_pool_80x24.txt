@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ ion Song Edit Sound Mix Browse│ Arrange Chords Patterns Cues ↶ ↷   ●  no audio
  PATTERN POOL   Tab  All                                 Destination  01.1  #01
   /  Search by name, label, track or ID                    k  Ripple   o  Loop
 ╭ Patterns  2/3 ─────────╮╭ #Alt  Alternate ───────────────────────────────────╮

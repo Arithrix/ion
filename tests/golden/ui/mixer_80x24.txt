@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ ion Song Edit Sound Mix Browse│ Mixer Bus Check Export ↶ ↷         ●  no audio
  TRACKS  g Groups  o Routing  z Spectrum  V Mixes  F FX  B Bus
 ╭─────╮╭─────╮╭─────╮╭─────╮╭─────╮╭─────╮╭─────╮╭─────╮╭─────╮╭─────╮╭─────╮
 │1 FM ││2 CHI││3 FM ││4 DRU││5 ACI││6 SMP││7 PLT││8 —  ││D RTN││R RTN││M OUT│
@@ -21,4 +21,4 @@
 │                                  low-pass    ○    18.00 kHz ·        ·       │
 ╰──────────────────────────────────────────────────────────────────────────────╯
  midi MIDI off  ·  last: nothing yet
- ←→  Channel   ↑↓  Fader   V  Mixes   z  Spectrum   g  Tracks / groups
+ ^K  Find   ←→  Channel   ↑↓  Fader   V  Mixes   z  Spectrum

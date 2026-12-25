@@ -1,4 +1,4 @@
- ion S A C U D B E T I O M F R L ↶ ↷            ●  no audio
+ ion Sound› Track Instr Mod Fx MIDI ↶ ↷         ●  no audio
 ╭ Tracks ──────────────────────────────────────────────────╮
 │ #  ch  instrument     sound                    level     │
 │ 1  01  FM             SNAP TEST                ░░░░░░ ·  │
@@ -31,5 +31,5 @@
 ├──────────────────────────────────────────────────────────┤
 │ 7 of 8 tracks in use · 0 voices                          │
 ╰──────────────────────────────────────────────────────────╯
- ♪ PIANO · oct 3 · vel 100 · gate 300 ms · track 1
- Z…/ Q…P  Play   [ ]  Octave   \  Velocity   ←→  Value
+ ♪ PLAY · T1 · oct 3 · vel 100   midi MIDI off · nothing yet
+ ^K  Find   1-8  Track   ↑↓  Move   ←→  Fader   Tab  Pane

@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ ion Song Edit Sound Mix Browse│ Tracks Instr Mod Fx MIDI ↶ ↷       ●  no audio
  SOUNDS   Track 8 Empty                              Original  l Live  a Follow
  / sampler                                    Tab All  ↔ Any  v Fit  f ★  0 All
 ╭ 1 / 2 of 50 ─────────────────────╮╭ Instrument ──────────────────────────────╮
@@ -21,4 +21,4 @@
 ╰──────────────────────────────────╯╰──────────────────────────────────────────╯
  Enter opens this track · Ctrl+B in the editor browses samples
  midi MIDI off  ·  last: nothing yet
- ↑↓  Choose   ⏎  Open   /  Search   ←→  Engine   0  All   Esc  Close
+ ^K  Find   ↑↓  Choose   ⏎  Open   /  Search   ←→  Engine   0  All

@@ -28,7 +28,7 @@ class PartsPanel {
   std::optional<PartWrite> write_;
   std::vector<Voiced> voiced_;
   std::string notice_, problem_, placement_;
-  int main_ = 0, track_ = 0, field_ = 0, preset_ = 1, slot_ = 0, voice_ = 0, start_ = 0;
+  int main_ = 0, first_ = 0, track_ = 0, field_ = 0, preset_ = 1, slot_ = 0, voice_ = 0, start_ = 0;
   bool picking_ = false, confirm_ = false, guest_ = false;
   std::bitset<kMaxPlayVoices> mask_;
   std::bitset<kMaxTracks> vacant_;

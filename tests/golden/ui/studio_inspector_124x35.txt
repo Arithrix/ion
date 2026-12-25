@@ -1,6 +1,6 @@
- ion Seq Arrange Chords Auto Audio Bus Export Tracks Instr Mod Mixer Fx Rec Library ↶ undo ↷ redo         ● cpu 0% no audio
+ ion  Song  Edit  Sound  Mix  Browse  │  Sequence  Audio  Automation  Record  ↶ undo ↷ redo               ● cpu 0% no audio
  TRACKER   ■ 002.01.00  120 bpm 4/4  4 r/b  swing 0%                                              01 › 01 Pattern 01 016/64
- EDIT  ○ MIDI  J one  Q grid  Y Expr·pat  Follow   Oct 3  Step 1 Single                        ch 1  Keys  F7 loop  F8 stop
+ ○ EDIT  ○ MIDI  J one  Q grid  Y Expr·pat  Follow   Oct 3  Step 1 Single                      ch 1  Keys  F7 loop  F8 stop
 ╭ Pattern 01 · 64 rows ────────────────────────────────────────────────────────────────────────╮╭ Strip 01 ────────────────╮
 │ Row   1 Keys     2 Bass     3 Drums    4 Pad      5 Lead     6 Pluck    7 Bells    8 Texture ││ Keys                     │
 │       ░░░░░░░░░  ░░░░░░░░░  ░░░░░░░░░  ░░░░░░░░░  ░░░░░░░░░  ░░░░░░░░░  ░░░░░░░░░  ░░░░░░░░░ ││ FM · MIDI 1 · 16v        │
@@ -32,4 +32,4 @@
 ╰──────────────────────────────────────────────────────────────────────────────────────────────╯╰──────────────────────────╯
  Voice 1/7  Note G#2  Vel 96  Gate 7.6  Delay 0  Chance 100  Roll 1
  midi MIDI off  ·  last: nothing yet
- ?  Help   Spc  Play   ⏎  Write   G  Grid   F4  Info   F3  Row   k  Groove   P  Print   t  Steps   K  Kits   i  Setup
+ ^K  Find   Spc  Play   ⏎  Write   G  Grid   F4  Info   F3  Row   k  Groove   P  Print   t  Steps   K  Kits   i  Setup

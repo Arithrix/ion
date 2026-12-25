@@ -1,4 +1,4 @@
- ion S A C U D B E T I O M F R L ↶ ↷            ●  no audio
+ ion Song› Arran Chord Patte Cues ↶ ↷           ●  no audio
  FIND CHORDS   ■ 001.01.00  120 bpm          01 › 01 000/64
  C Major  k In key    r Root —  s Bass —  t Top —    b Solo
  Tab  ● Any  Simple 2–3  Color 4  Rich 5+  Airy  Tense
@@ -21,4 +21,4 @@
 ╰──────────────────────╯╰──────────────────────────────────╯
  g MIDI Off  Y Tracker  v auto                     / Search
  Tab for richer shapes · g for MIDI · Enter chooses
- ?  Help   ↑↓  Hear   Tab  Color   Spc  Replay   ⏎  Choose
+ ^K  Find   ↑↓  Hear   Tab  Color   Spc  Replay

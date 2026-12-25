@@ -1,6 +1,6 @@
- ion Seq Arrange Chords Auto Audio Bus Export Tracks Instr Mod Mixer Fx Rec Library ↶ undo ↷ redo      snapshot ● cpu 0% no audio
+ ion  Song  Edit  Sound  Mix  Browse  │  Tracks  Instrument  Modulation  Fx  MIDI ^O  ↶ undo ↷ redo    snapshot ● cpu 0% no audio
 ╭ Help · Ctrl+K search ─────────────────────────────────────────────────────────────────────╮╭ Quick reference ──────────────────╮
-│ Here   Screens   Studio   Input                                                    1 / 10 ││ Transport                         │
+│ Here   Pages   Tracks   Studio   Input                                             1 / 14 ││ Transport                         │
 │ / Find by action, screen or key                                                           ││ F5       From the start           │
 ├───────────────────────────────────────────────────────────────────────────────────────────┤│ F6       From cursor              │
 │ › 1-8            Track                                                                    ││ F7       Loop pattern             │
@@ -9,14 +9,14 @@
 │   ←→             Fader                                                                    ││ Project                           │
 │   Tab            Pane                                                                   ↵ ││ Ctrl+S   Save                     │
 │   ⏎              Edit                                                                   ↵ ││ Ctrl+Z   Undo                     │
-│   m              Mute                                                                   ↵ ││ Ctrl+Y   Redo                     │
-│   s              Solo                                                                   ↵ ││ Ctrl+G   Review external edits    │
-│   Spc            Audition                                                               ↵ ││ Ctrl+P   Agent proposals          │
-│   q              Quit                                                                   ↵ ││                                   │
-│                                                                                           ││ Using the guide                   │
-│                                                                                           ││ /        Search all pages         │
-│                                                                                           ││ Tab      Next page                │
-│                                                                                           ││ ↵        Runnable command         │
+│   a              Add track                                                              ↵ ││ Ctrl+Y   Redo                     │
+│   d              Duplicate                                                              ↵ ││ Ctrl+G   Review external edits    │
+│   Del            Remove                                                                 ↵ ││ Ctrl+P   Agent proposals          │
+│   ⇧↑↓            Move track                                                               ││                                   │
+│   m              Mute                                                                   ↵ ││ Using the guide                   │
+│   s              Solo                                                                   ↵ ││ /        Search all pages         │
+│   Spc            Audition                                                               ↵ ││ Tab      Next page                │
+│   q              Quit                                                                   ↵ ││ ↵        Runnable command         │
 │                                                                                           ││ ^        Hold Ctrl                │
 │                                                                                           ││                                   │
 │                                                                                           ││                                   │

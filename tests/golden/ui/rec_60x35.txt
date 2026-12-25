@@ -1,4 +1,4 @@
- ion S A C U D B E T I O M F R L ↶ ↷            ●  no audio
+ ion Edit› Seq Audio Auto Rec ↶ ↷               ●  no audio
 ╭ Setup ───────────────────────────────────────────────────╮
 │source   tracks                                           │
 │tracks    1  2  3  4  5  6  7  8                          │
@@ -32,4 +32,4 @@
 │Then you check the slices and ⏎ puts them on track 4.     │
 ╰──────────────────────────────────────────────────────────╯
  midi MIDI off · nothing yet
- Tab  Pane   r  Record   P  Punch   t  Loop takes
+ ^K  Find   Tab  Pane   r  Record   P  Punch

@@ -1,4 +1,4 @@
- ion Seq Arrange Chords Auto Audio Bus Export Tracks Instr Mod Mixer Fx Rec Library ↶ undo ↷ redo       cpu 0% no audio
+ ion  Song  Edit  Sound  Mix  Browse  │  Sequence  Audio  Automation  Record  ↶ undo ↷ redo             cpu 0% no audio
  STUDIO SETUPS   ■ 001.01.00  120 bpm 4/4  4 r/b  swing 0%                                    01 › 01 Pattern 01 000/64
  b Balance   x Skip                                                                           C Load + Chords  ⏎ Load 8
  Prism · Glass keys, low slide and bright percussion
@@ -32,4 +32,4 @@
  ,  . Swap  l Controller  o Original  [  ] Chord
  , . Swap & pin   c Chord   l MIDI   b Mix   Esc Cancel
  midi MIDI off  ·  last: nothing yet
- ?  Help   Spc  Hear   c  Chord   ↑ ↓  Track   ← →  Setup   x  Include   ⏎  Load   Esc  Cancel
+ ^K  Find   Spc  Hear   c  Chord   ↑ ↓  Track   ← →  Setup   x  Include   ⏎  Load   Esc  Cancel

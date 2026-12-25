@@ -481,8 +481,8 @@ bool PassPanel::handle(Context& c, const Event& e) {
     return true;
   }
   int digit = -1;
-  if (e.is_character() && e.character().size() == 1 && e.character()[0] >= '1' && e.character()[0] <= '8')
-    digit = e.character()[0] - '1';
+  if (trackKey(c, e))
+    digit = trackKey(c, e).value_or(-1);
   if (page_ == Page::Setup) {
     if (digit >= 0) {
       if (field_ == 1) {

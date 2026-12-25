@@ -218,7 +218,7 @@ Element TrackerInspector::render(Context& c, std::span<const int> ids, int selec
   auto used = [&]() { return static_cast<int>(list.size()); };
   auto name = trackLabel(c, c.track);
   std::string description = std::string(type == EngineType::None ? "Empty" : engineLabel(type)) + " · MIDI " +
-                            std::to_string(inst.channel + 1);
+                            channelText(inst.channel);
   const auto route = song.midiOut.tracks[c.track].channel;
   if (route)
     description += " → " + std::to_string(route);
@@ -302,7 +302,8 @@ Element TrackerInspector::render(Context& c, std::span<const int> ids, int selec
     add(hbox({text(" Pattern activity") | color(palette::text), filler(),
               text(std::to_string(p.rows) + "r ") | color(palette::dim)}) |
         bgcolor(palette::surface));
-    for (int i = 0; i < c.session.trackCount(); ++i) add(strip(c, i, w - 6));
+    const int tracks = c.session.trackCount(), rows = std::min(8, tracks), top = firstShown(c.track, tracks, rows);
+    for (int i = top; i < top + rows; ++i) add(strip(c, i, w - 6));
     add(hbox({c.button(badge("{ Prev", palette::value, false), Event::Character('{')), filler(),
               c.button(badge("} Next", palette::value, false), Event::Character('}'))}));
   }

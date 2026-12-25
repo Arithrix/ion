@@ -1,4 +1,4 @@
- ion Seq Arrange Chords Auto Audio Bus Export Tracks Instr Mod Mixer Fx Rec Library ↶ undo ↷ redo      snapshot ● cpu 0% no audio
+ ion  Song  Edit  Sound  Mix  Browse  │  Tracks  Instrument  Modulation  Fx  MIDI ^O  ↶ undo ↷ redo    snapshot ● cpu 0% no audio
 ╭ Samples ───────────────────────────────────╮╭ Drum Sampler · Track 4 · Garage 02 ──────────────────────────────────────────────╮
 │/tmp/ion-ui-snapshot/samples/garage/kicks/  ││01 C1               02 C#1              03 D1               04 D#1                │
 │/ filter                                    ││kick_tight_03       kick_sub_01         clap_room           snare_rim             │
@@ -33,4 +33,4 @@
 │0.42 s · 44.1k · mono · ⏎ onto pad 1        ││cc 71 → decay                                                                     │
 ╰────────────────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────╯
  midi MIDI off  ·  last: nothing yet
- ↑↓  Browse   ⏎  Load   h  Sounds & samplers   K  Drum kits   ←  Up   /  Filter   Spc  Pad   Tab  Pane   k  Save kit
+ ^K  Find   ↑↓  Browse   ⏎  Load   h  Sounds & samplers   K  Drum kits   ←  Up   /  Filter   Spc  Pad   Tab  Pane   k  Save kit

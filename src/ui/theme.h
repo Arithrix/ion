@@ -46,6 +46,12 @@ using Hints = std::vector<Hint>;
 ftxui::Element pane(const std::string& title, ftxui::Element content, ftxui::Color borderColor);
 ftxui::Element pane(const std::string& title, ftxui::Element content, bool focused);
 
+// Rows that may not all fit: takes the space left over and scrolls just enough
+// to keep row `selected` in view, with a scroll bar when there's more. `first`
+// is the top row, kept by the caller, so a click never moves the list under
+// the pointer.
+ftxui::Element scrollList(ftxui::Elements rows, int selected, int& first);
+
 // What a meter shows: RMS (the solid bar), peak (shaded on from the RMS) and
 // a held peak marker. All linear.
 struct MeterReading {

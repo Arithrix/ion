@@ -1,4 +1,4 @@
- ion S A C U D B E T I O M F R L ↶ ↷            ●  no audio
+ ion Edit› Seq Audio Auto Rec ↶ ↷               ●  no audio
  PRINT   ■ 001.01.00  120 bpm                01 › 01 000/64
 ╭ Resample ──────────────────╮╭ Preview ───────────────────╮
 │Source      T1 · FM         ││ T1 · FM                    │
@@ -19,4 +19,4 @@
 ╰────────────────────────────╯╰────────────────────────────╯
  Load the print on an empty pad
  midi MIDI off · nothing yet
- ?  Help   Spc  Listen / stop   ⏎  Print   Esc  Back
+ ^K  Find   Spc  Listen / stop   ⏎  Print   Esc  Back

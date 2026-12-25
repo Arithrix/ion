@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ ion Song Edit Sound Mix Browse│ Arrange Chords Patterns Cues ↶ ↷   ●  no audio
  CHORD BUILDER   ■ 001.01.00  120 bpm 4/4  4 r/b                 01 › 01 000/64
  Cmaj9  C3 E3 G3 B3 D4                                      o Original   b Solo
  1–7  Toggle tones from C Major
@@ -21,4 +21,4 @@
  5 sounding · FM   Backspace undoes a change
  i Inv 0   v close   s Bass auto                            r Reset  Enter Keep
  midi MIDI off  ·  last: nothing yet
- ?  Help   1–7  Tones   a  Toggle   Spc  Hear   o  Original   ⏎  Keep
+ ^K  Find   1–7  Tones   a  Toggle   Spc  Hear   o  Original   ⏎  Keep

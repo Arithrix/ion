@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ ion Song Edit Sound Mix Browse│ Arrange Chords Patterns Cues ↶ ↷   ●  no audio
  CHORD PADS   ■ 001.01.00  120 bpm 4/4  4 r/b                    01 › 01 000/64
  F9 MIDI  ch 7  My pads  Pads only                                 Solo T7 PLTS
  ▏ 01 1      C1 36  ▏ 02 2      C#1 37  ▏ 03 3      D1 38  ▏ 04 4      D#1 39
@@ -21,4 +21,4 @@
  02 C#1  D♭maj9♯11/A♭   G#2  C#3  F3  G#3  C4  D#4  G4                  Draft 0
  7 tones / 6 voices · F4 fits voices
  Set chord symbol · Ctrl+Z undoes
- ?  Help   Tab  Source   r  Assign   i  Fill scale   F9  Live   l  Learn
+ ^K  Find   Tab  Source   r  Assign   i  Fill scale   F9  Live   l  Learn

@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ ion Song Edit Sound Mix Browse│ Arrange Chords Patterns Cues ↶ ↷   ●  no audio
  CHORD PLAY   ■ 001.01.00  120 bpm 4/4  4 r/b                    01 › 01 000/64
  Cmaj11   y Shape  6 rows   − +                                          b Solo
 1 Stack  2 Pulse    3 Up    4 Down  5 Bounce 6 Out-in 7 In-out  8 Bass   9 Edit
@@ -21,4 +21,4 @@
 
  Space Hear   c Before   v Draft                               Enter Keep shape
  1–9 styles · a edits voices · o loops · v with the draft
- ?  Help   1–9  Style   Spc  Hear   o  Loop   c  Before   v  Draft
+ ^K  Find   1–9  Style   Spc  Hear   o  Loop   c  Before   v  Draft

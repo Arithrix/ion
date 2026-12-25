@@ -1,4 +1,4 @@
- ion S A C U D B E T I O M F R L ↶ ↷            ●  no audio
+ ion Edit› Seq Audio Auto Rec ↶ ↷               ●  no audio
  TIMING & GROOVE  01 · T1 · rows 0–63 ×2 linked  x All keys
  1Grid  2Tight  3Swing  4Late  5Push  6Loose  7Learn
 ╭ Attacks  < > · 16 groups ──────────╮╭ Learn timing ──────╮
@@ -19,4 +19,4 @@
  Stop learning before this row in the source pattern
  Space Hear  o Original            16 notes change  ↵ Apply
  midi MIDI off · nothing yet
- ?  Help   1–7  Preset   ↑↓  Field   ←→  Adjust   /  Type
+ ^K  Find   1–7  Preset   ↑↓  Field   ←→  Adjust   /  Type

@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ ion Song Edit Sound Mix Browse│ Tracks Instr Mod Fx MIDI ↶ ↷       ●  no audio
 ╭ Sampler · Track 6 · chords_124bpm_4bar · /tmp/ion-ui-snapshot/recordings/… ──╮
 │1   ·   ·   ·   2    ·   ·   ·  3    ·   ·   ·   4    ·   ·   ·               │
 │▇▆▆▆▆▆▆▆▅▅▅▅▅▄▄▄▄▃▃▇▆▆▆▆▆▆▆▅▅▅▅▅▄▄▄▄▃▃▃▇▆▆▆▆▆▆▆▅▅▅▅▅▄▄▄▄▃▃▇▆▆▆▆▆▆▆▅▅▅▅▅▄▄▄▄▃▃▃│
@@ -21,4 +21,4 @@
 │ High key    G8                       ││                                      │
 ╰──────────────────────────────────────╯╰──────────────────────────────────────╯
  midi MIDI off  ·  last: nothing yet
- Tab  Section   ↑↓  Param   h  Sounds & samplers   K  Drum kits   ←→  Adjust
+ ^K  Find   Tab  Section   ↑↓  Param   h  Sounds & samplers   K  Drum kits

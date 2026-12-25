@@ -32,7 +32,7 @@ class MidiPanel {
   AlsaSeqOutput* port_ = nullptr;
   std::vector<AlsaSeqOutput::Port> outputs_;
   Page page_ = Page::Routing;
-  int field_ = 0, slot_ = 0, device_ = 0;
+  int field_ = 0, slot_ = 0, device_ = 0, first_ = 0;
   bool entering_ = false;
   std::string text_, notice_;
 };

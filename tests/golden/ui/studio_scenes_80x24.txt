@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ ion Song Edit Sound Mix Browse│ Arrange Chords Patterns Cues ↶ ↷   ●  no audio
  SCENES   ■ 001.01.00  120 bpm 4/4  4 r/b                        01 › 01 000/64
  From 01  ·  64 rows    →    4 sections    256 rows
  f Build        b Expand pass 1        j Independent        k Move cues + lanes
@@ -21,4 +21,4 @@
  Pattern layers only · song clips stay at their absolute rows
  d copy   x remove   a label   + − repeats   Shift ↑ ↓ move   ? more
  Try 1–8 to change layers · Space loops the row · o hears all
- ?  Help   1–8  Layers   Spc  Scene   o  Hear all   ⏎  Review   f  Layout
+ ^K  Find   1–8  Layers   Spc  Scene   o  Hear all   ⏎  Review   f  Layout

@@ -1,4 +1,4 @@
- ion S A C U D B E T I O M F R L ↶ ↷            ●  no audio
+ ion Song› Arran Chord Patte Cues ↶ ↷           ●  no audio
  READ CHORDS   ■ 001.01.00  120 bpm          01 › 01 000/64
  [ 2 Empty ]  │ j From 000  k End 064  0 All        b +Song
  ◀ Group 1r ▶  │ − Min 2 keys + │ f Fold off │ t Trim end
@@ -21,4 +21,4 @@
 ╰──────────────────────────────────────────────────────────╯
   Source notes and draft unchanged
  From cursor · 0 all rows · ← → group rows · Enter keeps
- ?  Help   Spc  Draft   a  Source   s  Chord   o  Loop
+ ^K  Find   Spc  Draft   a  Source   s  Chord   o  Loop

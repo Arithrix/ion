@@ -96,9 +96,9 @@ class FxScreen final : public Screen {
 
   bool beforeGlobal(Context& ctx, const Event& e) override {
     if (presets_.visible()) return presets_.handle(ctx, e);
-    if (e.is_character() && e.character().size() == 1 && e.character()[0] >= '1' && e.character()[0] <= '8') {
+    if (trackKey(ctx, e)) {
       picking_ = false;
-      focusChannel(ctx, e.character()[0] - '1');
+      focusChannel(ctx, trackKey(ctx, e).value_or(-1));
       return true;
     }
     if (picking_) return false;

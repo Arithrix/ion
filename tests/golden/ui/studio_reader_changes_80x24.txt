@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ ion Song Edit Sound Mix Browse│ Arrange Chords Patterns Cues ↶ ↷   ●  no audio
  READ CHORDS   ■ 001.01.00  120 bpm 4/4  4 r/b                   01 › 01 000/64
  [ 1 Controller ]  │ j From 000  k End 064  0 All                       b +Song
  ◀ Group 1r ▶  │ − Min 2 keys + │ f Fold off │ t Trim end
@@ -21,4 +21,4 @@
  ≈ Review simplified notes before keeping
  Enter confirms appending these slots · Esc cancels
  From cursor · 0 all rows · ← → group rows · Enter keeps
- ?  Help   Spc  Draft   a  Source   s  Chord   o  Loop   z  Mark
+ ^K  Find   Spc  Draft   a  Source   s  Chord   o  Loop   z  Mark

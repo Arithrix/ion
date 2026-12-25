@@ -1,4 +1,4 @@
- ion S A C U D B E T I O M F R L ↶ ↷            ●  no audio
+ ion Sound› Track Instr Mod Fx MIDI ↶ ↷         ●  no audio
 ╭ Chain · Tab ⇄ ───────────────────────────────────────────╮
 │track 3 · SYN-BAS 4                                       │
 │   EQ          flat                                     ● │
@@ -32,4 +32,4 @@
 │                                                          │
 ╰──────────────────────────────────────────────────────────╯
  midi MIDI off · nothing yet
- ↑↓  Slot   ⏎  Edit   a  Add   h  Presets   g G  Racks
+ ^K  Find   ↑↓  Slot   ⏎  Edit   a  Add   h  Presets

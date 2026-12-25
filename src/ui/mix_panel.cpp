@@ -154,9 +154,8 @@ bool MixPanel::handle(Context& c, const Event& e) {
     const int next = cycle(slot + (e == Event::Tab ? 1 : -1), scopeSlots(tracks) + 1);
     range_.scope = next ? scopeAt(next - 1, tracks) : -1;
     update(c);
-  } else if (e.is_character() && e.character().size() == 1 && e.character()[0] >= '0' && e.character()[0] <= '8') {
-    const char ch = e.character()[0];
-    range_.scope = ch == '0' ? kMasterScope : ch - '1';
+  } else if (e == Event::Character('0') || trackKey(c, e)) {
+    range_.scope = trackKey(c, e).value_or(kMasterScope);
     update(c);
   } else if (e == key('*')) {
     range_ = {};

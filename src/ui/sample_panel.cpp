@@ -554,8 +554,8 @@ bool SamplePanel::handle(Context& c, const Event& e) {
     else if (e == key('[') || e == key(']') || e == Event::ArrowLeft || e == Event::ArrowRight) {
       target_ = Target::Drums;
       pad_ = cycle(pad_ + ((e == key(']') || e == Event::ArrowRight) ? 1 : -1), DrumEngine::kPads);
-    } else if (e.is_character() && e.character().size() == 1 && e.character()[0] >= '1' && e.character()[0] <= '8')
-      target(c, e.character()[0] - '1');
+    } else if (trackKey(c, e))
+      target(c, trackKey(c, e).value_or(-1));
   } catch (const std::exception& error) {
     notice_ = error.what();
   }

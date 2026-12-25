@@ -1,6 +1,6 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ ion Song Edit Sound Mix Browse│ Seq Audio Auto Rec ↶ ↷             ●  no audio
  TRACKER   ■ 001.01.00  120 bpm 4/4  4 r/b           01 › 01 ^N Referen… 000/64
- EDIT  ● MIDI  J all  Q free  Y Expr·song  Follow   Oct 3  Step 1 Single
+ ○ EDIT  ● MIDI  J all  Q free  Y Expr·song  Follow   Oct 3  Step 1 Single
 ╭ Pattern 01 · 64 rows ────────────────────────────────────────────────────────╮
 │ Row   1 FM     2 CHIP  M3 FM     4 DRUM   5 ACID   6 SMPL   7 PLTS   8 Empty │
 │       ░░░░░░░  ░░░░░░░  ░░░░░░░  ░░░░░░░  ░░░░░░░  ░░░░░░░  ░░░░░░░  ░░░░░░░ │
@@ -21,4 +21,4 @@
 ╰──────────────────────────────────────────────────────────────────────────────╯
  Note C-3  Vel 96  Gate 0.9  Delay 0  Chance 100  Roll 1
  All channels · notes + song expression · F9 ends
- ?  Help   Spc  Play   ⏎  Write   G  Grid   F4  Info   F3  Row   k  Groove
+ ^K  Find   Spc  Play   ⏎  Write   G  Grid   F4  Info   F3  Row   k  Groove

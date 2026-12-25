@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ ion Song Edit Sound Mix Browse│ Arrange Chords Patterns Cues ↶ ↷   ●  no audio
  CHORD TAKE   ■ 001.01.00  120 bpm 4/4  4 r/b                    01 › 01 000/64
  ● CAPTURE   CH 7   White key pads    Played timing                        Solo
  Waiting for MIDI
@@ -21,4 +21,4 @@
  Played timing during transport · even steps when stopped
  Enter appends to draft    x removes slot    Esc discards take
  Play on the controller · Tab switches keys and pads · F3 to review
- ?  Help   F3  Review   Tab  Keys / pads   Spc  Hear   t  Timing   ⏎  Append
+ ^K  Find   F3  Review   Tab  Keys / pads   Spc  Hear   t  Timing   ⏎  Append

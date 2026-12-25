@@ -38,6 +38,7 @@ struct PlayStatus {
   std::atomic<double> bpm{120};
   std::atomic<uint32_t> loops{0}, droppedInput{0}, run{0};
   std::atomic<double> elapsedRows{0};
+  std::atomic<double> position{0};  // the song row now, with its fraction
   std::atomic<LoopMode> mode{LoopMode::Once};
 };
 

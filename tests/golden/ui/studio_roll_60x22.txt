@@ -1,4 +1,4 @@
- ion S A C U D B E T I O M F R L ↶ ↷            ●  no audio
+ ion Edit› Seq Audio Auto Rec ↶ ↷               ●  no audio
  PIANO ROLL   ■ 001.01.00  120 bpm           01 › 01 000/64
  G ← 1 Keys  h Scale  d Draw  t Bars  [ 16r ]        ○ MIDI
  Row 000    00 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15
@@ -19,4 +19,4 @@
  1                   ██
  A#4  Vel 96  Gate 0.9  Delay 0  Chance 100  Roll 1
  Guide · CHIP on strip 2
- ?  Help   G  Tracker   ⏎  Hit   d  Tool   h  Lanes
+ ^K  Find   G  Tracker   ⏎  Hit   d  Tool   h  Lanes

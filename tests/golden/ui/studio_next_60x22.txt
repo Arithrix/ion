@@ -1,4 +1,4 @@
- ion S A C U D B E T I O M F R L ↶ ↷            ●  no audio
+ ion Song› Arran Chord Patte Cues ↶ ↷           ●  no audio
  NEXT CHORD   C Major          k Outside  t Simple  F9 MIDI
  ←  Mix  Settle  Bright  Dark  Float  Tension  Surprise  →
 ╭ 1–7 · hear a change ─────────────╮╭ Draft · slot 2 ──────╮
@@ -19,4 +19,4 @@
  Enter keeps · Esc returns to Chords
  Space Hear  o Try  O Kept                   b Solo  ↵ Keep
  midi MIDI off · nothing yet
- ?  Help   1–7  Hear   ⏎  Keep   ←→  Feel   t  Color
+ ^K  Find   1–7  Hear   ⏎  Keep   ←→  Feel   t  Color

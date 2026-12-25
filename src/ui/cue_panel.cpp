@@ -393,8 +393,8 @@ bool CuePanel::handle(Context& ctx, const Event& e) {
         return true;
       }
       cue.end = n + 1;
-    } else if (e.is_character() && e.character().size() == 1 && e.character()[0] >= '0' && e.character()[0] <= '8')
-      cue.track = e.character()[0] - '1';
+    } else if (e == Event::Character('0') || trackKey(ctx, e))
+      cue.track = trackKey(ctx, e).value_or(-1);
     else
       return true;
     edit(ctx, std::move(cue), "Cue updated");

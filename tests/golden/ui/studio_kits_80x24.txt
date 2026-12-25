@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ ion Song Edit Sound Mix Browse│ Seq Audio Auto Rec ↶ ↷             ●  no audio
  DRUM KITS   ■ 001.01.00  120 bpm 4/4  4 r/b                     01 › 01 000/64
  m Full kit   b Original                                         − 102 +  ⏎ Yes
 ╭ ← Kits → ─────╮╭ T1 · Dust · 16 pads ────────────────────────────────────────╮
@@ -21,4 +21,4 @@
  Warm saturation, low snare and dark, soft cymbals
  Replace this instrument? Enter confirms · Esc keeps it
  midi MIDI off  ·  last: nothing yet
- ?  Help   ⏎  Confirm replacement   Esc  Keep current instrument
+ ^K  Find   ⏎  Confirm replacement   Esc  Keep current instrument

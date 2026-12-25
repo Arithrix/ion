@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cstdlib>
+#include <cstring>
 #include <deque>
 #include <map>
 #include <filesystem>
@@ -34,6 +35,7 @@
 #include "ui/fm_browse.h"
 #include "ui/guide.h"
 #include "ui/instruments.h"
+#include "ui/key_state.h"
 #include "ui/timing_panel.h"
 #include "ui/midi_panel.h"
 #include "ui/proposal_panel.h"
@@ -93,6 +95,8 @@ std::string describeMidi(const MidiMessage& m) {
 }
 
 class App {
+  enum class Overlay { None, Help, Timing, Monitor, EnginePicker, Prompt, Quit, Recovery, External, Proposals, History, Check, Patterns, Samples, MidiOut, Cues };
+
  public:
   App(Session& session, Module& module, PipeWireOutput* audio, AlsaSeqInput* midi, AlsaSeqOutput* output=nullptr)
       : ctx_(session, module, audio, midi),
@@ -150,6 +154,8 @@ class App {
 
   void show(ScreenId id) {
     if (id == current_) return;
+    releasePiano();
+    leader_ = false;
     const auto channel = screen().focusedScope(ctx_);
     const auto slot = id == ScreenId::Fx ? screen().focusedInsert(ctx_) : std::nullopt;
     screen().leave(ctx_);
@@ -159,14 +165,28 @@ class App {
     ctx_.cursor.sync(ctx_.session);
   }
   void selectTrack(int t) { ctx_.track = std::clamp(t, 0, ctx_.session.trackCount() - 1); }
+  // Whether letters play notes on this page, rather than being its shortcuts.
   void setPiano(bool on) {
     if (!on) releasePiano();
-    // Drum tracks start at octave 1, so the Z row plays pads 1-16 (C1-D#2).
-    piano_.setOctave(ctx_.session.track(ctx_.track).engine == EngineType::Drum ? 1 : 3);
-    pianoOn_ = on;
+    leader_ = false;
+    letters_[static_cast<std::size_t>(current_)] = on ? 1 : 0;
+  }
+  // The program as it runs: letters play notes where there's something to
+  // play, and last as long as their key is held.
+  void openKeyboard() {
+    const char* letters = std::getenv("ION_LETTERS");  // 0: letters are only shortcuts (the terminal tests)
+    live = !letters || std::string_view(letters) != "0";
+    keyState_ = KeyState::open();
+    if (keyState_) piano_.watch([this](char key) { return keyState_->down(key); });
+  }
+  bool live = false;
+  bool holding() const { return piano_.holding(); }
+  // Let go of the notes whose keys are up.
+  void pollKeys() {
+    for (uint8_t n : piano_.expired(Clock::now())) keyUp(n);
   }
   void showHelp(bool search = false) {
-    guide_.open(pianoOn_ ? currentHints() : screen().guide(ctx_), search, ctx_.session.config().gateMs);
+    guide_.open(screen().guide(ctx_), commands(), search);
     overlay_ = Overlay::Help;
   }
   void offerRecovery() {
@@ -199,8 +219,8 @@ class App {
       return m.peakLeft.load(std::memory_order_relaxed) > 1e-5f || m.peakRight.load(std::memory_order_relaxed) > 1e-5f;
     };
     if (st.voices.load(std::memory_order_relaxed) > 0 || st.running.load(std::memory_order_relaxed) || loud(st.master)) return true;
-    for (const MeterStatus& m : st.track)
-      if (loud(m)) return true;
+    for (int t = 0; t < ctx_.session.trackCount(); ++t)
+      if (loud(st.track[static_cast<std::size_t>(t)])) return true;
     for (const MeterStatus& m : st.returns)
       if (loud(m)) return true;
     // Modulation moves markers (and the Mod screen's sources) only for the
@@ -220,18 +240,15 @@ class App {
   Element render(int width, int height) {
     ctx_.width = width;
     ctx_.height = height;
-    ctx_.piano = pianoOn_;
+    ctx_.piano = lettersPlay();
     ctx_.hits.clear();
     ctx_.cursor.sync(ctx_.session);
     if (overlay_ == Overlay::Help || overlay_ == Overlay::Proposals || overlay_ == Overlay::History ||
         overlay_ == Overlay::Check || overlay_ == Overlay::Patterns || overlay_ == Overlay::Samples || overlay_==Overlay::MidiOut ||
         overlay_ == Overlay::Cues) {
       auto top = header();
-      overlayHits_ = ctx_.hits.size();
-      auto controls = hintBar(currentHints(), width, [this](Element e, const Hint& h) {
-        const auto key = hintKey(h.key);
-        return key ? ctx_.button(std::move(e), *key) : e;
-      });
+      overlayHits_ = 0;  // the pages in the header stay clickable
+      auto controls = hintBar(currentHints(), width, [this](Element e, const Hint& h) { return hintButton(std::move(e), h); });
       auto page = overlay_ == Overlay::Help ? guide_.render(ctx_) :
                   overlay_ == Overlay::Check ? doctor_.render(ctx_) :
                   overlay_ == Overlay::Cues ? cues_.render(ctx_) :
@@ -242,10 +259,7 @@ class App {
       return vbox({top, page | flex, statusLine(), controls}) | bgcolor(palette::bg) | color(palette::text);
     }
     Element body = screen().render(ctx_);
-    Element hints = hintBar(currentHints(), width, [this](Element e, const Hint& h) {
-      const auto key = hintKey(h.key);
-      return key ? ctx_.button(std::move(e), *key) : e;
-    });
+    Element hints = hintBar(currentHints(), width, [this](Element e, const Hint& h) { return hintButton(std::move(e), h); });
     Element frame = vbox({header(), body | flex, statusLine(), hints}) | bgcolor(palette::bg) | color(palette::text);
     overlayHits_ = ctx_.hits.size();
     if (overlay_ != Overlay::None) {
@@ -255,6 +269,11 @@ class App {
       frame = dbox({frame, o | center});
     }
     return frame;
+  }
+
+  Element hintButton(Element e, const Hint& h) {
+    const auto key = hintKey(h.key);
+    return key ? ctx_.button(std::move(e), *key) : e;
   }
 
   // ---- input ----
@@ -327,7 +346,89 @@ class App {
     overlay_ = Overlay::Quit;
   }
 
-  bool handleEvent(const Event& e, bool global = false) {
+  // Where a key comes from. Keys pressed can be notes or typed text; a click, a
+  // command from the guide and Alt+letter always mean the shortcut. `Global`
+  // skips what the page would do with it.
+  enum class From { Keyboard, Command, Global };
+
+  // Alt+a arrives as Escape and a.
+  static std::optional<Event> altKey(const Event& e) {
+    const std::string& in = e.input();
+    if (e.is_character() || in.size() != 2 || in[0] != '\x1B' || in[1] <= ' ' || in[1] > '~' || in[1] == '[' || in[1] == 'O')
+      return e == kAltO ? std::optional(Event::Character('O')) : std::nullopt;
+    return Event::Character(in[1]);
+  }
+
+  // Whether letters are notes right now. `writing` pages always take notes.
+  bool lettersPlay() {
+    return overlay_ == Overlay::None && !screen().reviewing() && !screen().capturesText(ctx_) &&
+           (lettersOn() || screen().writing());
+  }
+  bool lettersOn() const {
+    if (const int8_t set = letters_[static_cast<std::size_t>(current_)]; set >= 0) return set > 0;
+    return live && ctx_.session.config().letterNotes && (current_ == ScreenId::Tracker || current_ == ScreenId::Instrument);
+  }
+
+  // A key while letters play notes. False: it isn't one for the keyboard.
+  bool pianoEvent(const Event& e) {
+    if (!e.is_character() || e.character().size() != 1) return false;
+    const char k = e.character()[0];
+    if (leader_) {
+      leader_ = false;
+      if (k == '`') {
+        setPiano(false);
+        flash("Letters are shortcuts on this page · ` plays notes again");
+      } else {
+        handleEvent(e, From::Command);
+      }
+      return true;
+    }
+    if (k == '`') {
+      leader_ = true;
+      return true;
+    }
+    if (screen().writing() && screen().typesValue(ctx_, e)) return true;
+    if (current_ != ScreenId::Tracker) {
+      int& octave = ctx_.octaveHere();
+      if (k == '[' || k == ']') {
+        octave = std::clamp(octave + (k == '[' ? -1 : 1), Piano::kLowestOctave, Piano::kHighestOctave);
+        return true;
+      }
+      if (k == '\\') {
+        piano_.cycleVelocity();
+        return true;
+      }
+    }
+    if (!piano_.isPianoKey(k)) return false;
+    piano_.setOctave(ctx_.octaveHere());
+    if (auto n = piano_.press(k, Clock::now(), screen().writing())) keyDown(n->note, n->velocity);
+    return true;
+  }
+
+  void keyDown(uint8_t pitch, int velocity) {
+    if (keys_[pitch].track >= 0) keyUp(pitch);
+    const auto play = screen().keyPlay(ctx_);
+    const int sounds = pitch + play.transpose;
+    if (auto issue = auditionProblem(ctx_, ctx_.track); !issue.empty()) flash(issue);
+    else if (sounds < 0 || sounds > 127) flash("Section transpose would silence this key");
+    else {
+      keys_[pitch] = {ctx_.track, static_cast<uint8_t>(sounds)};
+      ctx_.session.trackMidi(ctx_.track, {0x90, keys_[pitch].note, static_cast<uint8_t>(play.velocity > 0 ? play.velocity : velocity)});
+    }
+    screen().key(ctx_, pitch, true);
+    if (!ctx_.flash.empty()) flash(std::exchange(ctx_.flash, {}));
+  }
+  void keyUp(uint8_t pitch) {
+    if (auto& k = keys_[pitch]; k.track >= 0) {
+      if (k.track < ctx_.session.trackCount()) ctx_.session.trackMidi(k.track, {0x80, k.note, 0});
+      k.track = -1;
+    }
+    screen().key(ctx_, pitch, false);
+  }
+
+  bool handleEvent(const Event& e, From from = From::Keyboard) {
+    if (const auto shortcut = altKey(e)) return handleEvent(*shortcut, From::Command);
+    const bool global = from == From::Global;
     if (e == Event::CtrlC && screen().reviewing()) {
       flash("Finish the current review or press Esc to cancel");
       return true;
@@ -346,12 +447,33 @@ class App {
       ctx_.session.stop();
       return true;
     }
+    // Saving works everywhere but in the questions that are about saving.
+    if (e == Event::CtrlS && overlay_ != Overlay::Quit && overlay_ != Overlay::Recovery && overlay_ != Overlay::External) {
+      save();
+      return true;
+    }
+    if (e == Event::CtrlK && overlay_ != Overlay::Help && pageOverlay() && closeOverlay()) {
+      showHelp(true);
+      return true;
+    }
+    if (e == Event::CtrlQ && (overlay_ == Overlay::None || (pageOverlay() && closeOverlay()))) {
+      askQuit();
+      return true;
+    }
     if (overlay_ != Overlay::None) return overlayEvent(e);
     if (e == Event::F1 || e == Event::CtrlK) {
       showHelp(e == Event::CtrlK);
       return true;
     }
+    if (e == kAltLeft || e == kAltRight) {
+      turnPage(e == kAltLeft ? -1 : 1);
+      return true;
+    }
     if (screen().reviewing() && screen().beforeGlobal(ctx_, e)) { handleRequest(); return true; }
+    if (e == Event::ArrowUpCtrl || e == Event::ArrowDownCtrl) {
+      selectTrack(ctx_.track + (e == Event::ArrowUpCtrl ? -1 : 1));
+      return true;
+    }
     if (e == Event::CtrlZ) {
       undo();
       return true;
@@ -420,17 +542,15 @@ class App {
     }
     if (e == Event::CtrlW) {
       if (finishRecordingFirst()) return true;
-      if (pianoOn_) setPiano(false);
       if (current_ != ScreenId::Tracker) show(ScreenId::Tracker);
       screen().beforeGlobal(ctx_, e);
       handleRequest();
       return true;
     }
-    if (e == Event::CtrlS) { save(); return true; }
-    const bool samples=e==Event::CtrlB || (current_==ScreenId::Library && !pianoOn_ && e==Event::Character('b'));
+    const bool samples=e==Event::CtrlB || (current_==ScreenId::Library && !lettersPlay() && !screen().capturesText(ctx_) && e==Event::Character('b'));
     if (samples || e == Event::CtrlT || e == Event::CtrlP || e == Event::CtrlD || e == Event::F2 || e==Event::CtrlO || e==Event::CtrlN) {
       if (finishRecordingFirst()) return true;
-      if (pianoOn_) setPiano(false);
+      releasePiano();
       screen().leave(ctx_);
       if(e==Event::CtrlN){
         cues_.open(ctx_);
@@ -475,31 +595,12 @@ class App {
       }
       return true;
     }
-    if (pianoOn_) {
-      if (e == Event::Escape || e == Event::Character('`')) {
-        setPiano(false);
-        return true;
-      }
-      if (e == Event::Character('[')) { piano_.octaveDown(); return true; }
-      if (e == Event::Character(']')) { piano_.octaveUp(); return true; }
-      if (e == Event::Character('\\')) { piano_.cycleVelocity(); return true; }
-      if (e.is_character()) {
-        const std::string& c = e.character();
-        if (c.size() == 1 && piano_.isPianoKey(c[0])) {
-          if (auto n = piano_.press(c[0], Clock::now())) {
-            const uint8_t ch = static_cast<uint8_t>(s.track(ctx_.track).channel);
-            pianoChannel_[n->note] = ch;
-            s.sendMidi({static_cast<uint8_t>(0x90 | ch), n->note, n->velocity});
-          }
-        }
-        return true;  // letters and digits play notes, never shortcuts
-      }
-      return dispatchToScreen(e);  // arrows, Tab, ⏎ keep working
-    }
+    if (from == From::Keyboard && lettersPlay() && pianoEvent(e)) return true;
+    leader_ = false;
 
     if (!global && !screen().reviewing() && screen().beforeGlobal(ctx_,e)) { handleRequest(); return true; }
     // A screen taking typed text (the FM filter) gets letters before they're shortcuts.
-    if (!global && screen().capturesText(ctx_) && (e.is_character() || e == Event::Backspace)) return dispatchToScreen(e);
+    if (from == From::Keyboard && screen().capturesText(ctx_) && (e.is_character() || e == Event::Backspace)) return dispatchToScreen(e);
 
     if (e.is_character()) {
       const std::string& c = e.character();
@@ -508,20 +609,7 @@ class App {
           case 'S': show(ScreenId::Tracker); return true;
           case 'A': show(ScreenId::Arrange); return true;
           case 'C': show(ScreenId::Chords); return true;
-          case 'D': {
-            if (current_ == ScreenId::Tracker) {
-              const auto& local = pattern(ctx_);
-              auto begins = [&](const std::vector<Clip>& clips, int at) {
-                return std::any_of(clips.begin(), clips.end(), [&](const Clip& a) {
-                  return a.track == ctx_.track && static_cast<int>(a.row) == at;
-                });
-              };
-              const bool whole = begins(s.song().clips, ctx_.cursor.global(s));
-              if (whole != begins(local.clips, ctx_.cursor.row)) ctx_.cursor.songClips = whole;
-            }
-            show(ScreenId::Clips);
-            return true;
-          }
+          case 'D': showClips(); return true;
           case 'B': show(ScreenId::Master); return true;
           case 'E': show(ScreenId::Export); return true;
           case 'U':
@@ -544,12 +632,7 @@ class App {
             s.panic();
             flash("panic: all notes off");
             return true;
-          case 'q':
-            if (finishRecordingFirst()) return true;
-            quitError_.clear();
-            if (s.dirty()) overlay_ = Overlay::Quit;
-            else quit_ = true;
-            return true;
+          case 'q': askQuit(); return true;
           case 'w': save(); return true;
           case 'W': startSaveAs(); return true;
           case 'l': startLearn(); return true;
@@ -567,19 +650,163 @@ class App {
             handleRequest();
             return true;
           default:
-            if (c[0] >= '1' && c[0] <= '8') {
-              ctx_.track = c[0] - '1';
+            if (const auto track = trackKey(ctx_, e)) {
+              ctx_.track = *track;
               return true;
             }
+            if (c[0] >= '1' && c[0] <= '8') return true;
         }
       }
     }
     if (dispatchToScreen(e)) return true;
-    if (e == Event::Escape && current_ != ScreenId::Tracks) {
-      show(ScreenId::Tracks);
+    if (e == Event::Escape && current_ != ScreenId::Tracker) {
+      show(ScreenId::Tracker);
       return true;
     }
     return false;
+  }
+
+  // Audio clips, with the kind of clip that starts at the tracker's cursor.
+  void showClips() {
+    if (current_ == ScreenId::Tracker) {
+      const auto& local = pattern(ctx_);
+      auto begins = [&](const std::vector<Clip>& clips, int at) {
+        return std::any_of(clips.begin(), clips.end(), [&](const Clip& a) {
+          return a.track == ctx_.track && static_cast<int>(a.row) == at;
+        });
+      };
+      const bool whole = begins(ctx_.session.song().clips, ctx_.cursor.global(ctx_.session));
+      if (whole != begins(local.clips, ctx_.cursor.row)) ctx_.cursor.songClips = whole;
+    }
+    show(ScreenId::Clips);
+  }
+
+  // ---- pages ----
+
+  // The panels that fill the window are pages like the screens.
+  bool pageOverlay() const {
+    switch (overlay_) {
+      case Overlay::Help: case Overlay::Proposals: case Overlay::History: case Overlay::Check: case Overlay::Patterns:
+      case Overlay::Samples: case Overlay::MidiOut: case Overlay::Cues: return true;
+      default: return false;
+    }
+  }
+  // Backs out as Escape does, step by step. False if something needs an answer first.
+  bool closeOverlay() {
+    for (int i = 0; i < 6 && overlay_ != Overlay::None; ++i) overlayEvent(Event::Escape);
+    return overlay_ == Overlay::None;
+  }
+
+  struct Page {
+    int space;
+    const char* name;
+    const char* brief;
+    const char* key;  // a letter of the name, or shown after it
+    Event event;
+    ScreenId screen;
+    Overlay overlay;
+    const char* about;
+  };
+  static constexpr std::array<const char*, 5> kSpaces = {"Song", "Edit", "Sound", "Mix", "Browse"};
+  static const std::vector<Page>& pages() {
+    static const std::vector<Page> all = {
+        {0, "Arrange", "Arrange", "A", Event::Character('A'), ScreenId::Arrange, Overlay::None, "order of patterns, tempo, swing, MIDI import"},
+        {0, "Chords", "Chords", "C", Event::Character('C'), ScreenId::Chords, Overlay::None, "scales, voicings and progressions"},
+        {0, "Patterns", "Patterns", "F2", Event::F2, ScreenId::Count, Overlay::Patterns, "compare, combine and reuse patterns"},
+        {0, "Cues", "Cues", "^N", Event::CtrlN, ScreenId::Count, Overlay::Cues, "markers, notes and tasks"},
+        {1, "Sequence", "Seq", "S", Event::Character('S'), ScreenId::Tracker, Overlay::None, "tracker and note grid"},
+        {1, "Audio", "Audio", "d", Event::Character('D'), ScreenId::Clips, Overlay::None, "place, trim and stretch audio clips"},
+        {1, "Automation", "Auto", "u", Event::Character('U'), ScreenId::Automation, Overlay::None, "curves for the focused control"},
+        {1, "Record", "Rec", "R", Event::Character('R'), ScreenId::Rec, Overlay::None, "capture audio and review takes"},
+        {2, "Tracks", "Tracks", "T", Event::Character('T'), ScreenId::Tracks, Overlay::None, "add, copy, move and remove tracks; instruments and MIDI channels"},
+        {2, "Instrument", "Instr", "I", Event::Character('I'), ScreenId::Instrument, Overlay::None, "edit the synth, drum kit or sample"},
+        {2, "Modulation", "Mod", "o", Event::Character('O'), ScreenId::Mod, Overlay::None, "LFOs, envelopes and their routes"},
+        {2, "Fx", "Fx", "F", Event::Character('F'), ScreenId::Fx, Overlay::None, "EQ and inserts"},
+        {2, "MIDI", "MIDI", "^O", Event::CtrlO, ScreenId::Count, Overlay::MidiOut, "external synths, CC knobs and clock"},
+        {3, "Mixer", "Mixer", "M", Event::Character('M'), ScreenId::Mixer, Overlay::None, "faders, sends, EQ, routing and spectrum"},
+        {3, "Bus", "Bus", "B", Event::Character('B'), ScreenId::Master, Overlay::None, "mastering, loudness, width and reference"},
+        {3, "Check", "Check", "^D", Event::CtrlD, ScreenId::Count, Overlay::Check, "project doctor: silence, voice limits, missing files, automation"},
+        {3, "Export", "Export", "E", Event::Character('E'), ScreenId::Export, Overlay::None, "analyze; render WAV, stems or MIDI"},
+        {4, "Library", "Library", "L", Event::Character('L'), ScreenId::Library, Overlay::None, "projects, sounds and FM banks"},
+        {4, "Samples", "Samples", "^B", Event::CtrlB, ScreenId::Count, Overlay::Samples, "find samples; load them or place them as clips"},
+        {4, "Versions", "Vers", "^T", Event::CtrlT, ScreenId::Count, Overlay::History, "checkpoints, earlier saves and recovery"},
+        {4, "Proposals", "Inbox", "^P", Event::CtrlP, ScreenId::Count, Overlay::Proposals, "edits waiting for your answer"},
+        {4, "Settings", "Set", ",", Event::Character(','), ScreenId::Settings, Overlay::None, "audio, MIDI, keyboard and sample folders"},
+    };
+    return all;
+  }
+  std::size_t pageIndex() const {
+    const auto& all = pages();
+    const bool panel = overlay_ != Overlay::None && overlay_ != Overlay::Help && pageOverlay();
+    for (std::size_t i = 0; i < all.size(); ++i)
+      if (panel ? all[i].overlay == overlay_ : all[i].overlay == Overlay::None && all[i].screen == current_) return i;
+    return 0;
+  }
+  // Opens a page whatever is going on, unless that needs an answer first.
+  void go(std::size_t index) {
+    const Page& page = pages()[index];
+    if (!closeOverlay()) return;
+    for (int i = 0; i < 6 && screen().reviewing(); ++i) {
+      screen().beforeGlobal(ctx_, Event::Escape);
+      handleRequest();
+    }
+    if (screen().reviewing()) {
+      flash("Finish this first, or cancel it with Esc");
+      return;
+    }
+    handleEvent(page.event, From::Global);
+    if (page.overlay == Overlay::None && page.screen != current_) show(page.screen);
+    lastPage_[static_cast<std::size_t>(page.space)] = index;
+  }
+  void goSpace(int space) {
+    std::size_t to = lastPage_[static_cast<std::size_t>(space)];
+    if (pages()[to].space != space)
+      for (to = 0; pages()[to].space != space;) ++to;
+    go(to);
+  }
+  void turnPage(int direction) {
+    const auto& all = pages();
+    const std::size_t at = pageIndex();
+    std::vector<std::size_t> here;
+    std::size_t place = 0;
+    for (std::size_t i = 0; i < all.size(); ++i)
+      if (all[i].space == all[at].space) {
+        if (i == at) place = here.size();
+        here.push_back(i);
+      }
+    go(here[(place + here.size() + static_cast<std::size_t>(direction + 1) - 1) % here.size()]);
+  }
+
+  // What the guide offers besides keys.
+  std::vector<Guide::Command> commands() {
+    std::vector<Guide::Command> out;
+    for (std::size_t i = 0; i < pages().size(); ++i) {
+      const Page& p = pages()[i];
+      const std::string key = p.key[1] ? p.key : std::string(1, static_cast<char>(std::toupper(p.key[0])));
+      out.push_back({Guide::Pages, {key, std::string(p.name) + " · " + p.about}, [this, i] { go(i); }});
+    }
+    const auto track = [&](std::string key, std::string label, TrackEdit what) {
+      out.push_back({Guide::Tracks, {std::move(key), std::move(label)}, [this, what] {
+                       editTrack(ctx_, what);
+                       if (!ctx_.flash.empty()) flash(std::exchange(ctx_.flash, {}));
+                     }});
+    };
+    track("", "Add a track", TrackEdit::Add);
+    track("", "Duplicate this track", TrackEdit::Duplicate);
+    track("", "Remove this track", TrackEdit::Remove);
+    track("", "Move this track up", TrackEdit::Up);
+    track("", "Move this track down", TrackEdit::Down);
+    for (int t = 0; t < ctx_.session.trackCount(); ++t)
+      out.push_back({Guide::Tracks, {std::to_string(t + 1), "Go to track " + std::to_string(t + 1) + " · " + trackLabel(ctx_, t)},
+                     [this, t] { selectTrack(t); }});
+    return out;
+  }
+
+  void askQuit() {
+    if (finishRecordingFirst()) return;
+    quitError_.clear();
+    if (ctx_.session.dirty()) overlay_ = Overlay::Quit;
+    else quit_ = true;
   }
 
   bool finishRecordingFirst() {
@@ -660,7 +887,7 @@ class App {
     if (std::string m = s.takeMessage(); !m.empty()) flash(m);
     const auto now = Clock::now();
     piano_.setGate(s.config().gateMs);
-    for (uint8_t n : piano_.expired(now)) s.sendMidi({static_cast<uint8_t>(0x80 | pianoChannel_[n]), n, 0});
+    pollKeys();
     std::erase_if(auditionOffs_, [&](const Audition& a) {
       if (a.off > now) return false;
       s.trackMidi(a.track,{0x80, a.note, 0});
@@ -771,8 +998,8 @@ class App {
     if (hit.stroke) stroke_ = hit;
     if (hit.at) hit.at(ctx_, m.x - hit.box.x_min, m.y - hit.box.y_min);
     handleRequest();
-    if (hit.click) handleEvent(*hit.click);
-    else if (twice && hit.open) handleEvent(*hit.open);
+    if (hit.click) handleEvent(*hit.click, From::Command);
+    else if (twice && hit.open) handleEvent(*hit.open, From::Command);
     if (hit.drag != Hit::Drag::None) drag_ = Drag{hit.drag == Hit::Drag::Vertical, hit.drag == Hit::Drag::Vertical ? m.y : m.x, 0};
     return true;
   }
@@ -793,8 +1020,6 @@ class App {
   Clock::time_point lastClick_{};
   Box lastClickBox_{};
   std::size_t overlayHits_ = 0;
-
-  enum class Overlay { None, Help, Timing, Monitor, EnginePicker, Prompt, Quit, Recovery, External, Proposals, History, Check, Patterns, Samples, MidiOut, Cues };
 
   Screen& screen() { return *screens_[static_cast<int>(current_)]; }
 
@@ -817,6 +1042,7 @@ class App {
         overlay_ = Overlay::EnginePicker;
         break;
       }
+      case Context::Request::ShowHome:
       case Context::Request::ShowTracker: show(ScreenId::Tracker); break;
       case Context::Request::ShowArrange: show(ScreenId::Arrange); break;
       case Context::Request::ShowPunch:
@@ -1017,8 +1243,7 @@ class App {
   }
 
   void releasePiano() {
-    for (uint8_t n : piano_.releaseAll())
-      ctx_.session.sendMidi({static_cast<uint8_t>(0x80 | pianoChannel_[n]), n, 0});
+    for (uint8_t n : piano_.releaseAll()) keyUp(n);
   }
 
   // ---- overlays ----
@@ -1141,10 +1366,8 @@ class App {
       case Overlay::Help: {
         const auto result = guide_.handle(e, ctx_.height);
         if (result.close) overlay_ = Overlay::None;
-        if (result.action) {
-          if (pianoOn_ && result.global) setPiano(false);
-          handleEvent(*result.action, result.global);
-        }
+        if (result.run) result.run();
+        else if (result.action) handleEvent(*result.action, result.global ? From::Global : From::Command);
         return true;
       }
       case Overlay::Monitor:
@@ -1402,39 +1625,59 @@ class App {
   Element header() {
     const ModuleStatus& st = ctx_.module.status();
     const bool wide = ctx_.wide(), narrow = ctx_.narrow();
-    // Each tab: its name split around its key (Mod's key is the O inside it).
-    struct Tab {
-      ScreenId id;
-      char key;
-      const char *before, *keyText, *after, *shortAfter;
-    };
-    static const Tab kTabs[] = {{ScreenId::Tracker,'S',"","S","eq","q"}, {ScreenId::Arrange,'A',"","A","rrange","r"},
-                                {ScreenId::Chords,'C',"","C","hords","h"}, {ScreenId::Automation,'U',"A","u","to",""},
-                                {ScreenId::Clips,'D',"Au","d","io",""}, {ScreenId::Master,'B',"","B","us","s"},
-                                {ScreenId::Export,'E',"","E","xport","x"},
-                                {ScreenId::Tracks, 'T', "", "T", "racks", "rk"}, {ScreenId::Instrument, 'I', "", "I", "nstr", "ns"},
-                                {ScreenId::Mod, 'O', "M", "o", "d", "d"},         {ScreenId::Mixer, 'M', "", "M", "ixer", "ix"},
-                                {ScreenId::Fx, 'F', "", "F", "x", "x"},           {ScreenId::Rec, 'R', "", "R", "ec", "ec"},
-                                {ScreenId::Library, 'L', "", "L", "ibrary", "ib"}};
+    // The workspaces, then the pages of the one that's open, each with its key.
+    const auto& all = pages();
+    const std::size_t at = pageIndex();
+    const int here = all[at].space;
+    lastPage_[static_cast<std::size_t>(here)] = at;
     Elements tabs;
     int tabWidth = 0;
-    for (const Tab& tb : kTabs) {
-      const bool on = current_ == tb.id;
-      const Color dimC = on ? palette::bg : palette::dim;
-      if (ctx_.width < 76) {
-        tabWidth += 2;
-        tabs.push_back(ctx_.button(text(std::string(1,tb.key)) | bold | color(on ? palette::bg : palette::accent)
-          | bgcolor(on ? palette::accent : palette::bg),Event::Character(tb.key)));
-        tabs.push_back(text(" "));
-        continue;
+    const auto add = [&](Element e, int columns) {
+      tabs.push_back(std::move(e));
+      tabWidth += columns;
+    };
+    if (ctx_.width < 76) {
+      // No room for them all: the workspace's name leads to the next one.
+      const std::string name = kSpaces[static_cast<std::size_t>(here)];
+      add(ctx_.action(text(name + "›") | bold | color(palette::lilac),
+                      [this, here](Context&) { goSpace((here + 1) % static_cast<int>(kSpaces.size())); }),
+          string_width(name) + 1);
+    } else {
+      for (int i = 0; i < static_cast<int>(kSpaces.size()); ++i) {
+        const std::string name = std::string(wide ? " " : i ? " " : "") + kSpaces[static_cast<std::size_t>(i)] + (wide ? " " : "");
+        add(ctx_.action(text(name) | color(i == here ? palette::lilac : palette::dim) | (i == here ? bold : nothing),
+                        [this, i](Context&) { goSpace(i); }),
+            string_width(name));
       }
-      tabWidth += string_width(tb.before) + 2 + string_width(ctx_.width < 112 ? tb.shortAfter : tb.after);
-      tabs.push_back(ctx_.button(hbox({text(tb.before) | color(dimC), text(tb.keyText) | bold | color(on ? palette::bg : palette::accent),
-                                       text(ctx_.width < 112 ? tb.shortAfter : tb.after) | color(dimC)}) |
-                                     bgcolor(on ? palette::accent : palette::bg),
-                                 Event::Character(tb.key)));
-      tabs.push_back(text(" "));
+      add(text(wide ? " │ " : "│") | color(palette::borderSubtle), wide ? 3 : 1);
     }
+    for (std::size_t i = 0; i < all.size(); ++i) {
+      const Page& p = all[i];
+      if (p.space != here) continue;
+      const bool on = i == at;
+      std::string name = wide ? p.name : p.brief;
+      if (ctx_.width < 76) name = name.substr(0, 5);
+      const Color ink = on ? palette::bg : palette::text, keyInk = on ? palette::bg : palette::accent;
+      const auto split = p.key[1] ? std::string::npos : name.find(p.key[0]);
+      Elements label;
+      int columns = string_width(name) + (wide ? 2 : 0);
+      if (wide) label.push_back(text(" "));
+      if (split == std::string::npos) {
+        label.push_back(text(name) | color(ink));
+        if (wide) {
+          label.push_back(text(" " + std::string(p.key)) | color(keyInk));
+          columns += 1 + string_width(p.key);
+        }
+      } else {
+        label.push_back(text(name.substr(0, split)) | color(ink));
+        label.push_back(text(name.substr(split, 1)) | bold | color(keyInk));
+        label.push_back(text(name.substr(split + 1)) | color(ink));
+      }
+      if (wide) label.push_back(text(" "));
+      if (!wide) add(text(" "), 1);
+      add(ctx_.action(hbox(std::move(label)) | bgcolor(on ? palette::accent : palette::bg), [this, i](Context&) { go(i); }), columns);
+    }
+    add(text(" "), 1);
     // Undo and redo, for the mouse (Ctrl+Z, Ctrl+Y on the keyboard).
     const Session& ss = ctx_.session;
     Element undoButton = ctx_.button(text(wide ? "↶ undo" : "↶") | color(ss.canUndo() ? palette::text : palette::faint), Event::CtrlZ);
@@ -1525,14 +1768,20 @@ class App {
       return hbox({text(" ● learn ") | bold | color(palette::record),
                    text("move a control on the OXI for " + s.paramLabel(*s.learning())) | color(palette::text), filler(),
                    text("Esc cancels ") | color(palette::faint)});
-    if (pianoOn_) {
-      char buf[96];
-      std::snprintf(buf, sizeof buf, " ♪ PIANO · oct %d · vel %d · gate %d ms · track %d", piano_.octave(), piano_.velocity(),
-                    piano_.gateMs(), ctx_.track + 1);
-      return hbox({text(buf) | bold | color(palette::value), filler(),
-                   text(Clock::now() < flashUntil_ ? flash_ + " " : "") | color(palette::accent)});
+    if (leader_)
+      return hbox({text(" ` ") | bold | color(palette::bg) | bgcolor(palette::accent),
+                   text(" then a letter for its shortcut · ` again makes letters shortcuts on this page") | color(palette::text), filler()});
+    Element keys;
+    if (lettersPlay()) {
+      const bool writes = screen().writing();
+      const auto play = screen().keyPlay(ctx_);
+      std::string label = writes ? " ♪ WRITE" : " ♪ PLAY";
+      label += " · T" + std::to_string(ctx_.track + 1) + " · oct " + std::to_string(ctx_.octaveHere()) + " · vel " +
+              std::to_string(play.velocity > 0 ? play.velocity : piano_.velocity());
+      if (!piano_.sustains() && !ctx_.narrow()) label += " · gate " + std::to_string(piano_.gateMs()) + " ms";
+      keys = text(label + "  ") | bold | color(writes ? palette::record : palette::value);
     }
-    if (Clock::now() < flashUntil_) return hbox({text(" " + flash_) | color(palette::accent), filler()});
+    if (Clock::now() < flashUntil_) return hbox({keys ? keys : text(""), text(" " + flash_) | color(palette::accent), filler()});
     if (diskChanged_) {
       auto tip = s.dirty() ? "Ctrl+G reviews edits · W saves a copy" : "New version · Ctrl+G reviews · Ctrl+R reloads";
       return hbox({text(" " + s.name() + "   ") | bold | color(palette::text),
@@ -1551,6 +1800,7 @@ class App {
     Elements line;
     if (proposals_.pending() && overlay_ == Overlay::None)
       line.push_back(ctx_.button(badge("^P " + std::to_string(proposals_.pending()) + " inbox", palette::lilac), Event::CtrlP));
+    if (keys) line.push_back(keys);
     line.push_back(text(" midi ") | color(palette::dim));
     line.push_back(text(midi) | color(palette::text));
     line.push_back(text(ctx_.narrow() ? " · " : "  ·  last: ") | color(palette::dim));
@@ -1580,9 +1830,21 @@ class App {
       case Overlay::Recovery: return {{"r", "Recover"}, {"d", "Discard"}, {"Esc", "Later"}};
       case Overlay::None: break;
     }
-    if (pianoOn_) return {{"Z…/ Q…P", "Play"}, {"[ ]", "Octave"}, {"\\", "Velocity"}, {"←→", "Value"}, {"Esc", "Leave piano"}};
     auto hints=screen().hints(ctx_);
-    if (current_>=ScreenId::Tracker) hints.insert(hints.begin(),{"?","Help"});
+    std::erase_if(hints, [](const Hint& h) { return h.key == "?" || h.key == "q"; });
+    if (lettersPlay()) {
+      // Shortcuts on the letters that play notes need Alt: together, after the rest.
+      const auto needsAlt = [&](const Hint& h) {
+        return h.key.size() == 1 && (piano_.isPianoKey(h.key[0]) || (current_ != ScreenId::Tracker && std::strchr("[]\\", h.key[0])));
+      };
+      const auto split = std::stable_partition(hints.begin(), hints.end(), [&](const Hint& h) { return !needsAlt(h); });
+      if (split != hints.end()) {
+        const auto at = split - hints.begin();
+        if (at > 5) std::rotate(hints.begin() + 5, split, hints.end());
+        hints.insert(hints.begin() + std::min<std::ptrdiff_t>(at, 5), {"Alt+", ""});
+      }
+    }
+    hints.insert(hints.begin(),{"^K","Find"});
     return hints;
   }
 
@@ -1607,9 +1869,20 @@ class App {
   Overlay overlay_ = Overlay::None;
   bool quit_ = false;
   std::string quitError_, offeredRecovery_;
-  bool pianoOn_ = false;
+  std::array<int8_t, kScreenCount> letters_ = [] {  // whether letters play notes on a page; −1: as the settings say
+    std::array<int8_t, kScreenCount> none{};
+    none.fill(-1);
+    return none;
+  }();
+  bool leader_ = false;                       // ` was pressed: the next letter is a shortcut
   Piano piano_;
-  std::array<uint8_t, 128> pianoChannel_{};
+  std::unique_ptr<KeyState> keyState_;
+  struct Key {
+    int track = -1;  // −1: not sounding
+    uint8_t note = 0;
+  };
+  std::array<Key, 128> keys_{};  // by the pitch played
+  std::array<std::size_t, kSpaces.size()> lastPage_{};
   std::vector<Audition> auditionOffs_;
   std::string flash_;
   Clock::time_point flashUntil_{}, nextCheck_{};
@@ -1680,6 +1953,7 @@ std::optional<Event> hintKey(const std::string& key) {
   if (key == "Del") return Event::Delete;
   if (key == "^R") return Event::CtrlR;
   if (key == "^K") return Event::CtrlK;
+  if (key == "^Q") return Event::CtrlQ;
   if (key == "^Z") return Event::CtrlZ;
   if (key == "^Y") return Event::CtrlY;
   // One character (or one UTF-8 character that's a printable key).
@@ -1694,6 +1968,7 @@ int run(Session& session, Module& module, const RunOptions& options) {
   App app(session, module, options.audio, options.midi,options.midiOut);
   app.show(options.start);
   app.openLive();
+  app.openKeyboard();
   if (!options.notice.empty()) app.flash(options.notice);
   if (options.offerRecovery) app.offerRecovery();
 
@@ -1711,15 +1986,21 @@ int run(Session& session, Module& module, const RunOptions& options) {
   // nothing does (D-62); keys and clicks always redraw at once.
   std::atomic<bool> running{true};
   std::atomic<int> intervalMs{33};
+  std::atomic<bool> held{false};
   auto root2 = CatchEvent(root, [&](Event e) {
     // A key or click may have started something: tick fast until the next tick says otherwise.
     intervalMs = e != Event::Custom || app.animating() ? 33 : 250;
+    held = app.holding();
     return false;
   });
   std::thread ticker([&] {
     while (running) {
       // Sleep in short steps so a key that starts something moving speeds it up quickly.
-      for (int slept = 0; running && slept < intervalMs.load(); slept += 33) std::this_thread::sleep_for(std::chrono::milliseconds(33));
+      // While piano keys are down, look every few milliseconds whether they still are.
+      for (int slept = 0; running && slept < intervalMs.load(); slept += held ? 8 : 33) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(held ? 8 : 33));
+        if (held) screen.Post([&] { app.pollKeys(); });
+      }
       screen.PostEvent(Event::Custom);
     }
   });
@@ -1767,7 +2048,7 @@ std::string snapshot(Session& session, Module& module, ScreenId id, int width, i
       {"Return", Event::Return}, {"Tab", Event::Tab},        {"TabReverse", Event::TabReverse}, {"Escape", Event::Escape},
       {"Backspace", Event::Backspace}, {"Delete",Event::Delete}, {"Insert",Event::Insert},
       {"PageUp",Event::PageUp},{"PageDown",Event::PageDown},{"Home",Event::Home},{"End",Event::End},
-      {"^K",Event::CtrlK},{"F1",Event::F1},{"^S",Event::CtrlS},{"^G",Event::CtrlG},{"^U",Event::CtrlU},{"^R",Event::CtrlR},{"^V",Event::CtrlV},{"^X",Event::CtrlX},
+      {"^K",Event::CtrlK},{"^Q",Event::CtrlQ},{"AltLeft",kAltLeft},{"AltRight",kAltRight},{"CtrlUp",Event::ArrowUpCtrl},{"CtrlDown",Event::ArrowDownCtrl},{"F1",Event::F1},{"^S",Event::CtrlS},{"^G",Event::CtrlG},{"^U",Event::CtrlU},{"^R",Event::CtrlR},{"^V",Event::CtrlV},{"^X",Event::CtrlX},
       {"ShiftUp",kShiftUp},{"ShiftDown",kShiftDown},{"ShiftLeft",kShiftLeft},{"ShiftRight",kShiftRight},
       {"F2",Event::F2},{"F3",Event::F3},{"F4",Event::F4},{"F5",Event::F5},{"F6",Event::F6},{"F7",Event::F7},{"F8",Event::F8},{"F9",Event::F9},{"F10",Event::F10},{"F11",Event::F11},{"F12",Event::F12}};
   // Mouse, as "click:x,y", "dclick:x,y", "wheelup:x,y", "wheeldown:x,y", "drag:x,y,toX[,toY]".
@@ -1803,6 +2084,10 @@ std::string snapshot(Session& session, Module& module, ScreenId id, int width, i
     }
     if (k == "^Z" || k == "^Y") {
       app.onEvent(k == "^Z" ? Event::CtrlZ : Event::CtrlY);
+      continue;
+    }
+    if (k.starts_with("Alt+") && k.size() == 5) {
+      app.onEvent(Event::Special("\x1B" + k.substr(4)));
       continue;
     }
     const auto it = named.find(k);

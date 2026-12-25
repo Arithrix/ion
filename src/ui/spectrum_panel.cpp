@@ -116,8 +116,8 @@ bool SpectrumPanel::handle(Context& c, const Event& e, int initialScope, int ini
     select(c, stepScope(scope_, e == Event::Tab ? 1 : -1, session.trackCount()));
   } else if (e == key('0')) {
     select(c, kMasterScope);
-  } else if (e.is_character() && e.character().size() == 1 && e.character()[0] >= '1' && e.character()[0] <= '8') {
-    select(c, e.character()[0] - '1');
+  } else if (trackKey(c, e)) {
+    select(c, trackKey(c, e).value_or(-1));
   } else if (e == key('[') || e == key(']')) {
     selectBand(band_ + (e == key(']') ? 1 : -1));
   } else if (e == key('t')) {

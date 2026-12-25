@@ -1,4 +1,4 @@
- ion Seq Arrange Chords Auto Audio Bus Export Tracks Instr Mod Mixer Fx Rec Library ↶ undo ↷ redo      snapshot ● cpu 0% no audio
+ ion  Song  Edit  Sound  Mix  Browse  │  Sequence  Audio  Automation  Record  ↶ undo ↷ redo            snapshot ● cpu 0% no audio
 ╭ Setup ───────────────────────────────╮╭ Recording ─────────────────────────────────────────────────────────────────────────────╮
 │source   tracks                       ││READY                                     next bar · F5 starts song · or send MIDI clock│
 │tracks    1  2  3  4  5  6  7  8      ││                                                                                        │
@@ -33,4 +33,4 @@
 │them on track 4.                      ││                                                                                        │
 ╰──────────────────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────╯
  midi MIDI off  ·  last: nothing yet
- r  Record   P  Punch   t  Loop takes   ↑↓  Option   ←→  Change   ⏎  Toggle track   Esc  Back
+ ^K  Find   r  Record   P  Punch   t  Loop takes   ↑↓  Option   ←→  Change   ⏎  Toggle track   Esc  Back

@@ -220,7 +220,7 @@ Element ChordTakePanel::render(Context& c) {
   auto header =
       hbox({c.button(badge(take_.armed() ? "● CAPTURE" : "REVIEW", take_.armed() ? palette::record : palette::green),
                      Event::F3),
-            text("  CH " + std::to_string(take_.channel() + 1) + "  ") | color(palette::dim),
+            text("  CH " + channelText(take_.channel()) + "  ") | color(palette::dim),
             c.button(badge(take_.mapped() ? "Mapped pads"
                            : take_.pads() ? "White key pads"
                                           : "Played keys",

@@ -298,7 +298,9 @@ class RecScreen final : public Screen {
                           (row == Row::Source || row == Row::Tracks || row == Row::Tap || row == Row::Length || row == Row::Start);
       if (row == Row::Tracks) {
         Elements cells = {text(fit(rowLabel(row), labelW)) | size(WIDTH, EQUAL, labelW) | color(on ? palette::accent : palette::text), text(" ")};
-        for (int t = 0; t < ctx.session.trackCount(); ++t) {
+        const int tracks = ctx.session.trackCount(), fits = std::clamp(valueW / (tracks > 9 ? 4 : 3), 1, tracks);
+        const int from = firstShown(trackCursor_, tracks, fits);
+        for (int t = from; t < from + fits; ++t) {
           const bool in = s.recSetup().tracks[static_cast<std::size_t>(t)];
           const bool cursor = on && t == trackCursor_;
           Element c = text(std::to_string(t + 1));

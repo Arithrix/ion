@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ ion Song Edit Sound Mix Browse│ Arrange Chords Patterns Cues ↶ ↷   ●  no audio
  CHORD PARTS   ■ 001.01.00  120 bpm 4/4  4 r/b                   01 › 01 000/64
  1 Single  2 Split  3 Trio  4 Layers  5 Roll  6 Weave  7 Divide
 ╭ Slots 1–1 · 16 rows · 8 notes ───────────────────────────────────────────────╮
@@ -21,4 +21,4 @@
  ! First  N New  i Cursor  X Replace                    After 01 · 1 new  ⏎ Yes
  Write? · Add 2 sounds · Enter confirms
  midi MIDI off  ·  last: nothing yet
- ?  Help   ⏎  Confirm write   Esc  Go back
+ ^K  Find   ⏎  Confirm write   Esc  Go back

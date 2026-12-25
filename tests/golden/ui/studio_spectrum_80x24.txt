@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ ion Song Edit Sound Mix Browse│ Mixer Bus Check Export ↶ ↷         ●  no audio
  SPECTRUM   ■ 001.01.00  120 bpm 4/4  4 r/b                      01 › 01 000/64
  Master   t Output   c Stereo                                   h Peak   f Live
 ╭ Spectrum · dBFS    /    EQ · dB ─────────────────────────────────────────────╮
@@ -21,4 +21,4 @@
  e On   Freq 400 Hz   Gain +6.0 dB   Q 1.00                      . field  ⏎ set
  n pin reference    Drag a dot to edit EQ                      o tune   z close
  midi MIDI off  ·  last: nothing yet
- ?  Help   [ ]  Band   ←→  Frequency   ↑↓  Gain / slope   − +  Q
+ ^K  Find   [ ]  Band   ←→  Frequency   ↑↓  Gain / slope   − +  Q

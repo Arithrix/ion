@@ -1,17 +1,16 @@
- ion S A C U D B E T I O M F R L ↶ ↷            ●  no audio
+ ion Mix› Mixer Bus Check Expor ↶ ↷             ●  no audio
  TRACKS  g Groups  o Routing  z Spectrum  V Mixes
 ╭ Channels ────────────────────────────────────────────────╮
-│ 1 FM     ░░░░░░ 0.0 dB   L30  ▄▅▆▅▅▅                     │
-│ 2 CHIP   ░░░░░░ 0.0 dB   C    ▅▅▅▅▅▅                     │
-│ 3 FM     ░░░░░░ -9.0 dB  C    ▅▅▅▅▅▅ M                   │
-│ 4 DRUM   ░░░░░░ 0.0 dB   C    ▅▅▅▅▅▅                     │
-│ 5 ACID   ░░░░░░ 0.0 dB   C    ▅▅▅▅▅▅                     │
-│ 6 SMPL   ░░░░░░ 0.0 dB   C    ▅▅▅▅▅▅                     │
-│ 7 PLTS   ░░░░░░ 0.0 dB   C    ▅▅▅▅▅▅                     │
-│ 8 —      ░░░░░░ 0.0 dB   C    ▅▅▅▅▅▅                     │
-│ D delay  ░░░░░░ 0.0 dB   C    ▅▅▅▅▅▅                     │
-│ R reverb ░░░░░░ -4.5 dB  C    ▅▅▅▅▅▅                     │
-│ M master ░░░░░░ 0.0 dB        ▅▅▅▅▅▅                     │
+│ 1 FM     ░░░░░░ 0.0 dB   L30  ▄▅▆▅▅▅                    ┃│
+│ 2 CHIP   ░░░░░░ 0.0 dB   C    ▅▅▅▅▅▅                    ┃│
+│ 3 FM     ░░░░░░ -9.0 dB  C    ▅▅▅▅▅▅ M                  ┃│
+│ 4 DRUM   ░░░░░░ 0.0 dB   C    ▅▅▅▅▅▅                    ┃│
+│ 5 ACID   ░░░░░░ 0.0 dB   C    ▅▅▅▅▅▅                    ┃│
+│ 6 SMPL   ░░░░░░ 0.0 dB   C    ▅▅▅▅▅▅                    ┃│
+│ 7 PLTS   ░░░░░░ 0.0 dB   C    ▅▅▅▅▅▅                    ┃│
+│ 8 —      ░░░░░░ 0.0 dB   C    ▅▅▅▅▅▅                    ┃│
+│ D delay  ░░░░░░ 0.0 dB   C    ▅▅▅▅▅▅                    ┃│
+│ R reverb ░░░░░░ -4.5 dB  C    ▅▅▅▅▅▅                    ││
 ╰──────────────────────────────────────────────────────────╯
 ╭ EQ · Track 1 · SNAP TEST ────────────────────────────────╮
 │             ⡁                 ⢈                  ⡁       │
@@ -21,6 +20,7 @@
 │⣀⠔⠊⠁         ⠄                 ⠠                  ⠄       │
 │             ⠂                 ⠐                  ⠂       │
 │20          100               1k                10k  20k  │
+│±18 dB                                                    │
 ├──────────────────────────────────────────────────────────┤
 │band        on   freq      gain     Q                     │
 │high-pass   ●    40 Hz     12 dB    ·                     │
@@ -32,4 +32,4 @@
 │                                                          │
 ╰──────────────────────────────────────────────────────────╯
  midi MIDI off · nothing yet
- ↑↓  Channel   ←→  Fader   V  Mixes   z  Spectrum
+ ^K  Find   ↑↓  Channel   ←→  Fader   V  Mixes

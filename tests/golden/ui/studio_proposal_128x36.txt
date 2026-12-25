@@ -1,4 +1,4 @@
- ion Seq Arrange Chords Auto Audio Bus Export Tracks Instr Mod Mixer Fx Rec Library ↶ undo ↷ redo      Review   cpu 0% no audio
+ ion  Song  Edit  Sound  Mix  Browse  │  Library  Samples ^B  Versions ^T  Proposals ^P  Settings ,  ↶ undo ↷ redo     no audio
  PROPOSALS   Inbox 1   Archive                                                                                           Review
 ╭ ← →  1/1 ────────────────────╮╭ Review ──────────────────────────────────────────────────────────────────────────────────────╮
 │ › Take levels                ││ ‹  1/1  ›  Take levels                                                                       │

@@ -1,4 +1,4 @@
- ion Seq Arrange Chords Auto Audio Bus Export Tracks Instr Mod Mixer Fx Rec Library ↶ undo ↷ redo      snapshot ● cpu 0% no audio
+ ion  Song  Edit  Sound  Mix  Browse  │  Tracks  Instrument  Modulation  Fx  MIDI ^O  ↶ undo ↷ redo    snapshot ● cpu 0% no audio
 ╭ Library · FM ────────────────────────────────────────────────────────╮╭ Patch ─────────────────────────────────────────────────╮
 │/ filter by name, tag, category or bank                               ││SNAP TEST                                               │
 │17 of 17                                                       ◀ all ▶││from unit · not in the library                          │
@@ -33,4 +33,4 @@
 │moving loads the patch · preview on move ○ off (Settings)             ││                                                        │
 ╰──────────────────────────────────────────────────────────────────────╯╰────────────────────────────────────────────────────────╯
  midi MIDI off  ·  last: nothing yet
- ↑↓  Browse   /  Filter   h  Sounds & samplers   K  Drum kits   ←→  View   *  Fav   t  Tag   ⏎  Audition   Tab  Macros
+ ^K  Find   ↑↓  Browse   /  Filter   h  Sounds & samplers   K  Drum kits   ←→  View   *  Fav   t  Tag   ⏎  Audition

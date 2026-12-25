@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ ion Song Edit Sound Mix Browse│ Tracks Instr Mod Fx MIDI ↶ ↷       ●  no audio
  SOUNDS   Track 1 FM                                 Original  l Live  a Follow
  / Search                                      Tab All  ↔ Any  v 7+  f ★  0 All
 ╭ 2 / 27 of 50 ────────────────────╮╭ Instrument ──────────────────────────────╮
@@ -21,4 +21,4 @@
 ╰──────────────────────────────────╯╰──────────────────────────────────────────╯
  Space tries a sound · l listens to MIDI · s saves the current instrument
  midi MIDI off  ·  last: nothing yet
- ↑↓  Sound   Spc  Hear   l  Live keys   o  Original   ⏎  Load   Esc  Close
+ ^K  Find   ↑↓  Sound   Spc  Hear   l  Live keys   o  Original   ⏎  Load

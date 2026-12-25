@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷              no audio
+ ion Song Edit Sound Mix Browse│ Arrange Chords Patterns Cues ↶ ↷      no audio
  CHORD SHEET   ■ 001.01.00  120 bpm 4/4  4 r/b                   01 › 01 000/64
  Tab Review   m Append  t 3  16r/bar                           b Alone  F6 Hear
 ╭ Type names or 1–7 · Enter adds a bar ────────────────────────────────────────╮
@@ -21,4 +21,4 @@
  C major · T1 Empty
  Tab reviews · Enter adds | · F6 loops · Esc cancels
  midi MIDI off  ·  last: nothing yet
- ?  Help   Tab  Review   F6  Hear   ⏎  Bar   ^R  Read draft   ^U  Clear
+ ^K  Find   Tab  Review   F6  Hear   ⏎  Bar   ^R  Read draft   ^U  Clear

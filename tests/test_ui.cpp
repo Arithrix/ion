@@ -46,11 +46,12 @@ TEST_CASE("piano: Renoise layout, octaves, velocity") {
   CHECK(p.press('s', t0)->note == 61);
   CHECK(p.press('/', t0)->note == 76);  // E above the next C: 17 keys
   CHECK(p.press('q', t0)->note == 72);  // upper row starts an octave higher
-  CHECK(p.press('P', t0)->note == 88);  // case doesn't matter
+  CHECK(p.press('p', t0)->note == 88);
+  CHECK_FALSE(p.press('S', t0));        // capitals are shortcuts
   CHECK_FALSE(p.press('a', t0));        // not a piano key
-  p.octaveDown();
+  p.setOctave(2);
   CHECK(p.press('x', t0 + std::chrono::seconds(1))->note == 50);
-  for (int i = 0; i < 20; ++i) p.octaveUp();
+  p.setOctave(20);
   CHECK(p.octave() == 8);
   CHECK_FALSE(p.press('/', t0 + std::chrono::seconds(2)));  // above 127
   p.cycleVelocity();
@@ -615,9 +616,12 @@ TEST_CASE("mouse: tabs, rows, double-click, wheel and drag do what their keys do
   Session& s = r.session;
   const std::string tracks = ui::snapshot(s, *r.module, ui::ScreenId::Tracks, 130, 36);
 
-  // A header tab is a button.
-  const std::string mixer = ui::snapshot(s, *r.module, ui::ScreenId::Tracks, 130, 36, false, false, 0, {at("click", cellOf(tracks, "Mixer"))});
+  // The header's workspaces and pages are buttons.
+  const std::string mixer = ui::snapshot(s, *r.module, ui::ScreenId::Tracks, 130, 36, false, false, 0, {at("click", cellOf(tracks, " Mix "), 1)});
   CHECK(mixer.find("EQ · Track 1") != std::string::npos);
+  const std::string bus = ui::snapshot(s, *r.module, ui::ScreenId::Tracks, 130, 36, false, false, 0,
+                                       {at("click", cellOf(tracks, " Mix "), 1), at("click", cellOf(mixer, "Bus"))});
+  CHECK(bus.find("Input trim") != std::string::npos);
 
   // A click on a track row selects it (the mixer's EQ follows the selected track).
   const auto row3 = cellOf(tracks, " 3  03");
@@ -638,8 +642,8 @@ TEST_CASE("mouse: tabs, rows, double-click, wheel and drag do what their keys do
   const std::string picker = ui::snapshot(s, *r.module, ui::ScreenId::Tracks, 130, 36, false, false, 0, {at("dclick", row8)});
   CHECK(picker.find("Instrument for track 8") != std::string::npos);
 
-  // A hint is a button: "? Help".
-  const std::string help = ui::snapshot(s, *r.module, ui::ScreenId::Tracks, 130, 36, false, false, 0, {at("click", cellOf(tracks, " ? "))});
+  // A hint is a button: "^K Find".
+  const std::string help = ui::snapshot(s, *r.module, ui::ScreenId::Tracks, 130, 36, false, false, 0, {at("click", cellOf(tracks, " ^K "))});
   CHECK(help.find("╭ Help") != std::string::npos);
   CHECK(help.find("Ctrl+K search") != std::string::npos);
   auto input = ui::snapshot(s, *r.module, ui::ScreenId::Tracks, 130, 36, false, true, 0, {"Left"});
@@ -650,6 +654,116 @@ TEST_CASE("mouse: tabs, rows, double-click, wheel and drag do what their keys do
   const float pan = s.param({0, kPan});
   ui::snapshot(s, *r.module, ui::ScreenId::Tracks, 130, 36, false, false, 0, {at("wheelup", cellOf(detail, "pan "))});
   CHECK(s.param({0, kPan}) > pan);
+}
+
+TEST_CASE("pages: a tab works whatever is open, and Alt with the arrows turns pages") {
+  SnapshotRig r;
+  const auto view = [&](const std::vector<std::string>& keys) {
+    return ui::snapshot(r.session, *r.module, ui::ScreenId::Tracker, 130, 36, false, false, 0, keys);
+  };
+  // From inside a panel with a search field that takes letters.
+  const auto pool = view({"F2", "/", "x"});
+  CHECK(pool.find("PATTERN POOL") != std::string::npos);
+  CHECK(view({"F2", "/", "x", at("click", cellOf(pool, "Chords"))}).find("CHORDS") != std::string::npos);
+  CHECK(view({"AltRight"}).find("AUDIO CLIPS") != std::string::npos);
+  CHECK(view({"AltRight", "AltLeft"}).find("TRACKER") != std::string::npos);
+  // The guide runs track edits and goes to tracks.
+  view({"^K", "add a track", "Return"});
+  CHECK(r.session.trackCount() == 9);
+  view({"CtrlDown", "^K", "remove this track", "Return"});
+  CHECK(r.session.trackCount() == 8);
+  CHECK(r.session.undo() == "remove track 2");
+  CHECK(r.session.trackCount() == 9);
+}
+
+TEST_CASE("keyboard: letters play notes, Alt or ` makes them shortcuts, Edit writes them") {
+  SnapshotRig r;
+  Session& s = r.session;
+  const auto notes = [&] { return s.song().patterns[0].notes; };
+  const auto keys = [&](const std::vector<std::string>& pressed, bool letters = true, int track = 0) {
+    return ui::snapshot(s, *r.module, ui::ScreenId::Tracker, 130, 36, letters, false, track, pressed);
+  };
+  const auto original = notes();
+  auto frame = keys({"z", "m"});
+  CHECK(frame.find("♪ PLAY") != std::string::npos);
+  CHECK(notes() == original);  // playing isn't writing
+  CHECK(keys({"t"}).find("♪ PLAY") != std::string::npos);
+  CHECK(keys({"Alt+t"}).find("♪ PLAY") == std::string::npos);  // the step text panel
+  CHECK(keys({"`", "t"}).find("♪ PLAY") == std::string::npos);
+  CHECK(keys({"`", "`"}).find("♪ PLAY") == std::string::npos);
+
+  // An empty track, so what's written is all there is.
+  s.addTracks();
+  const int t = s.trackCount() - 1;
+  s.setEngine(t, EngineType::Plaits);
+  const auto mine = [&] {
+    std::vector<Note> out;
+    for (const auto& n : notes())
+      if (n.track == t) out.push_back(n);
+    return out;
+  };
+  frame = keys({"Escape", "z", "s", "]", "q", "a"}, true, t);
+  CHECK(frame.find("♪ WRITE") != std::string::npos);
+  auto written = mine();
+  REQUIRE(written.size() == 4);
+  CHECK(written[0].note == 60);
+  CHECK(written[1].note == 61);
+  CHECK(written[1].row == 1);
+  CHECK(written[2].note == 84);
+  CHECK(written[3].note == -1);
+  // With the velocity column selected, digits are values and letters still notes.
+  keys({"Escape", "Home", "Tab", "7", "3", "Down", "9", "z"}, true, t);
+  written = mine();
+  CHECK(written[0].velocity == 73);
+  CHECK(written[1].velocity == 9);
+  CHECK(written[1].note == 60);
+  // Edit takes notes even where letters are otherwise shortcuts.
+  keys({"Return", "End", "x"}, false, t);
+  CHECK(mine().back().note == 62);
+  s.undo();
+}
+
+TEST_CASE("keyboard: a note lasts as long as its key is held when that can be seen") {
+  ui::Piano p("zsxdcvgbhnjm,l.;/", "q2w3er5t6y7ui9o0p", 300);
+  std::string down = "z";
+  p.watch([&](char key) { return down.find(key) != std::string::npos; });
+  const auto t0 = Clock::now();
+  const auto ms = [&](int n) { return t0 + std::chrono::milliseconds(n); };
+  REQUIRE(p.press('z', t0));
+  CHECK_FALSE(p.press('z', ms(500)));  // the terminal's repeats
+  CHECK_FALSE(p.press('z', ms(550)));
+  CHECK(p.expired(ms(5000)).empty());
+  down = "x";
+  REQUIRE(p.press('x', ms(5001)));
+  CHECK(p.expired(ms(5002)) == std::vector<uint8_t>{60});
+  down.clear();
+  CHECK(p.expired(ms(5003)).empty());  // a tap still sounds for a moment
+  CHECK(p.expired(ms(5030)) == std::vector<uint8_t>{62});
+  CHECK_FALSE(p.holding());
+}
+
+TEST_CASE("tracks: every page draws and reaches a track past the eighth") {
+  SnapshotRig r;
+  Session& s = r.session;
+  s.addTracks(32);
+  for (ui::ScreenId id : {ui::ScreenId::Tracks, ui::ScreenId::Mixer, ui::ScreenId::Tracker, ui::ScreenId::Fx, ui::ScreenId::Settings,
+                          ui::ScreenId::Rec, ui::ScreenId::Library, ui::ScreenId::Arrange, ui::ScreenId::Instrument, ui::ScreenId::Export})
+    for (auto [w, h] : {std::pair{60, 24}, {80, 24}, {130, 36}}) CHECK(!ui::snapshot(s, *r.module, id, w, h, false, false, 37).empty());
+  for (const std::vector<std::string>& keys : std::vector<std::vector<std::string>>{{"^O"}, {"^D"}, {"F2"}, {"^N"}, {"^B"}})
+    CHECK(!ui::snapshot(s, *r.module, ui::ScreenId::Tracker, 80, 24, false, false, 37, keys).empty());
+  CHECK(ui::snapshot(s, *r.module, ui::ScreenId::Tracks, 80, 24, false, false, 37).find("38") != std::string::npos);
+  CHECK(ui::snapshot(s, *r.module, ui::ScreenId::Mixer, 130, 36, false, false, 37, {"o"}).find("›") != std::string::npos);
+  // Digits pick within the selected track's eight; a click on a header picks what it shows.
+  CHECK(ui::snapshot(s, *r.module, ui::ScreenId::Tracks, 130, 36, false, false, 37, {"1"}).find("Track 33") != std::string::npos);
+  const auto tracker = ui::snapshot(s, *r.module, ui::ScreenId::Tracker, 130, 36, false, false, 20);
+  CHECK(ui::snapshot(s, *r.module, ui::ScreenId::Tracker, 130, 36, false, false, 20, {at("click", cellOf(tracker, " 24 "), 2)}).find("Strip 24") !=
+        std::string::npos);
+  // Scrolled lists stay put under the pointer.
+  const auto list = ui::snapshot(s, *r.module, ui::ScreenId::Tracks, 130, 24, false, false, 37);
+  const auto row = cellOf(list, "35  ");
+  const auto picked = ui::snapshot(s, *r.module, ui::ScreenId::Tracks, 130, 24, false, false, 37, {at("click", row)});
+  CHECK(picked.find("Track 35") != std::string::npos);
+  CHECK(cellOf(picked, "35  ") == row);
 }
 
 TEST_CASE("modulation: v on a value routes LFO 1 to it; the Mod screen edits it") {
@@ -781,7 +895,7 @@ TEST_CASE("studio guide: search works in write mode, references stay inert and c
   CHECK(view(ScreenId::Chords, {"^K", "zzzz", "Return"}).find("No matches") != std::string::npos);
   CHECK(view(ScreenId::Chords, {"^K", "♯", "Backspace", "z", "^U", "t", "e", "m", "p", "o", "Return"}).find("ARRANGE") !=
         std::string::npos);
-  CHECK(view(ScreenId::Chords, {"?", "Tab", "End", "Return"}).find("MIDI monitor") != std::string::npos);
+  CHECK(view(ScreenId::Chords, {"^K", "monitor", "Return"}).find("MIDI monitor") != std::string::npos);
   CHECK(view(ScreenId::Chords, {"^K", "midi", " ", "import", "Escape"}).find("CHORDS") != std::string::npos);
   CHECK(rig.session.song() == original);
 }

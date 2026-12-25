@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷                     ● cpu 0% no audio
+ ion Song Edit Sound Mix Browse│ Seq Audio Auto Rec ↶ ↷                       ● cpu 0% no audio
  STEP TEXT   ■ 001.01.00  120 bpm 4/4  4 r/b                          01 › 01 Pattern 01 000/64
 ╭ Line · Tab to edit ──────────────────────────────────────────────────────────────────────────╮
 │‹ .... | .... | .... | .... | .... | .... | .... | .... | .... | .... | .... | .... | ....    │
@@ -25,4 +25,4 @@
 ╰────────────────────────────╯╰────────────────────────────────────────────────────────────────╯
  2 uses  +1  −1                                         Replace only x hits at the chosen pitch
  Read key C3 · single-key replacement
- ?  Help   Spc  Listen   o  Original   Tab  Type   ⏎  Write   Esc  Cancel
+ ^K  Find   Spc  Listen   o  Original   Tab  Type   ⏎  Write   Esc  Cancel

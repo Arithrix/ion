@@ -486,7 +486,9 @@ void Sequencer::update() noexcept {
   const auto& row = timeline_->rows[global];
   status_.global.store(global);
   status_.frame.store(position_);
-  status_.elapsedRows.store(timeline_->rowAt(position_) +
+  const double at = timeline_->rowAt(position_);
+  status_.position.store(at);
+  status_.elapsedRows.store(at +
                             static_cast<double>(status_.loops.load()) * (endRow_ - firstRow_));
   status_.row.store(row.row);
   status_.order.store(row.order);

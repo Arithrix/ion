@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ ion Song Edit Sound Mix Browse│ Seq Audio Auto Rec ↶ ↷             ●  no audio
  AUDIO CLIPS   ■ 001.02.01  120 bpm 4/4  4 r/b       01 › 01 ^N Listen … 005/64
 ╭ chords_124bpm_4bar.wav   Once · 1× ──────────────────────────────────────────╮
 │⣥⣤⣼⣭⣭⣭⣭⣭⣭⣍⣉⣉⣇⣀⣀⣀⣀⣀⣀⣈⣀⣀⣀⣀⣀⣀⣀⣀ ⡁       ⢀⣤⣥⣤⣤⣤⣤⣤⣤⣤⣀⣈⣀⣀⣀⣀⣀⣀⣀⣀⣀⣁⣀⣀⣀⣀⣀⣀⣀  ⡁      ⢠⣤⣬│
@@ -21,4 +21,4 @@
 ╰──────────────────────────────────────╯╰──────────────────────────────────────╯
  t keep range   x erase range   y copy   V paste   z clear mark
  midi MIDI off  ·  last: nothing yet
- ?  Help   G  Song clips   Tab  Browser   a  Hear   o  Loop   z  Mark
+ ^K  Find   G  Song clips   Tab  Browser   a  Hear   o  Loop   z  Mark

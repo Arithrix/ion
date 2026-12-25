@@ -1,4 +1,4 @@
- ion S A C U D B E T I O M F R L ↶ ↷            ●  no audio
+ ion Sound› Track Instr Mod Fx MIDI ↶ ↷         ●  no audio
  MIDI OUT   ■ 001.01.00  120 bpm             01 › 01 000/64
  e Open d Ports  Disabled for this run
  o Knobs   c Clock Run  a Hear on                  [ 0 ms ]

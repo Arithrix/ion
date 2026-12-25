@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷              no audio
+ ion Song Edit Sound Mix Browse│ Seq Audio Auto Rec ↶ ↷                no audio
  STUDIO SETUPS   ■ 001.01.00  120 bpm 4/4  4 r/b                 01 › 01 000/64
  b Keep mix   x Include                               C Load + Chords  ⏎ Load 7
  Organ · Drawbars, acid bass and close hats
@@ -21,4 +21,4 @@
  A light, open upper register for large chords
  , . Swap & pin   c Chord   l MIDI   b Mix   Esc Cancel
  midi MIDI off  ·  last: nothing yet
- ?  Help   Spc  Hear   c  Chord   ↑ ↓  Track   ← →  Setup   x  Include
+ ^K  Find   Spc  Hear   c  Chord   ↑ ↓  Track   ← →  Setup   x  Include

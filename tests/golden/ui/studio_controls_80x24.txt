@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ ion Song Edit Sound Mix Browse│ Seq Audio Auto Rec ↶ ↷             ●  no audio
  AUTOMATION   ■ 001.01.00  120 bpm 4/4  4 r/b        01 › 01 ^N Referen… 000/64
  / plaits▎                                                           22 results
  All strips    All                              P  Pattern   S  Song   CC  Knob
@@ -21,4 +21,4 @@
  track7.plaits.model  ·  PLTS
  Instrument   Virtual analog … Chiptune  ·  Hold only
  midi MIDI off  ·  last: nothing yet
- ?  Help   ↑↓  Choose   ⏎  Target   Tab  Group   ←→  Strip   ^U  Reset
+ ^K  Find   ↑↓  Choose   ⏎  Target   Tab  Group   ←→  Strip   ^U  Reset

@@ -1,4 +1,4 @@
- ion Seq Arrange Chords Auto Audio Bus Export Tracks Instr Mod Mixer Fx Rec Library ↶ undo ↷ redo    snapshot ● cpu 0% no audio
+ ion  Song  Edit  Sound  Mix  Browse  │  Sequence  Audio  Automation  Record  ↶ undo ↷ redo          snapshot ● cpu 0% no audio
  STEP TEXT   ■ 001.01.00  120 bpm 4/4  4 r/b  swing 0%                                                01 › 01 Pattern 01 000/64
 ╭ Line · Tab to edit ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │ @0:v94 - .!                                                                                                                  │
@@ -33,4 +33,4 @@
 ╰────────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────────╯
  2 uses  +8  −0                                                                          Keep other voices in the selected rows
  midi MIDI off  ·  last: nothing yet
- ?  Help   Spc  Listen   o  Original   Tab  Type   ⏎  Write   Esc  Cancel   1–4  Empty / overlay / replace / hit key
+ ^K  Find   Spc  Listen   o  Original   Tab  Type   ⏎  Write   Esc  Cancel   1–4  Empty / overlay / replace / hit key

@@ -1,4 +1,4 @@
- ion S A C U D B E T I O M F R L ↶ ↷            ●  no audio
+ ion Sound› Track Instr Mod Fx MIDI ↶ ↷         ●  no audio
 ╭ Track 7 · PLTS · String machine ─────────────────────────╮
 │  Harmonics  █████▊░░░░░░░░░ m7        chord              │
 │▸ Timbre     ██████████┃░░░░ 68%       chorus · filter    │
@@ -32,4 +32,4 @@
 │each voice is one Plaits engine · 0 sounding              │
 ╰──────────────────────────────────────────────────────────╯
  midi MIDI off · nothing yet
- ↑↓  Param   ←→  Change   h  Sounds & samplers
+ ^K  Find   ↑↓  Param   ←→  Change   h  Sounds & samplers

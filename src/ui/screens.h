@@ -81,13 +81,15 @@ struct Context {
   std::array<int, kMaxTracks> pad{};  // selected pad on each drum track, 0-15 (Space plays it)
   int width = 130;      // terminal size this frame
   int height = 36;
-  bool piano = false;   // piano mode on (pane borders change colour)
+  bool piano = false;   // letters play notes here: shortcuts need Alt (pane borders change colour)
+  int octave = 3, drumOctave = 1;  // where the Z row starts; drums have their pads from C1
+  int& octaveHere();               // the one for the selected track
 
   bool wide() const { return width >= 110; }
   bool narrow() const { return width < 80; }
 
   // Requests from screens to the app.
-  enum class Request { None, ChooseEngine, ShowTracker, ShowArrange, ShowClips, ShowPunch, ShowChords, ShowAutomation, ShowMixer, ShowInstrument, ShowFx, Prompt, Audition, Import };
+  enum class Request { None, ShowHome, ChooseEngine, ShowTracker, ShowArrange, ShowClips, ShowPunch, ShowChords, ShowAutomation, ShowMixer, ShowInstrument, ShowFx, Prompt, Audition, Import };
   Request request = Request::None;
   // Setups can highlight a different strip. Keep the actual track selection
   // untouched while the player looks through the instrument list.
@@ -143,6 +145,14 @@ struct Context {
     h.open = std::move(open);
     return hit(std::move(e), std::move(h));
   }
+  // A button that does something of its own, whatever the keyboard is doing.
+  ftxui::Element action(ftxui::Element e, std::function<void(Context&)> run) {
+    Hit h;
+    h.focus = std::move(run);
+    h.open.reset();
+    h.wheel = Hit::Wheel::None;
+    return hit(std::move(e), std::move(h));
+  }
   // A button: a click presses `key`.
   ftxui::Element button(ftxui::Element e, ftxui::Event key, std::function<void(Context&)> focus = {}) {
     Hit h;
@@ -163,6 +173,10 @@ inline const ftxui::Event kShiftLeft = ftxui::Event::Special("\x1B[1;2D");
 inline const ftxui::Event kShiftRight = ftxui::Event::Special("\x1B[1;2C");
 inline const ftxui::Event kShiftUp = ftxui::Event::Special("\x1B[1;2A");
 inline const ftxui::Event kShiftDown = ftxui::Event::Special("\x1B[1;2B");
+
+inline const ftxui::Event kAltLeft = ftxui::Event::Special("\x1B[1;3D");
+inline const ftxui::Event kAltRight = ftxui::Event::Special("\x1B[1;3C");
+inline const ftxui::Event kAltO = ftxui::Event::Special("\x1BO");
 
 // ← → (Shift or Ctrl = coarse) as a step direction, or 0.
 struct Nudge {
@@ -202,6 +216,18 @@ class Screen {
   // True while the screen is taking typed text (a filter): letters, digits and
   // Backspace then go to onEvent instead of being shortcuts.
   virtual bool capturesText(Context&) { return false; }
+  // ---- the computer keyboard as a piano (the app plays the notes) ----
+  // True while notes played are also written, so letters are notes whatever the settings.
+  virtual bool writing() const { return false; }
+  // What to add to a key's pitch, and the velocity to play it with (−1 = the keyboard's own).
+  struct KeyPlay {
+    int transpose = 0, velocity = -1;
+  };
+  virtual KeyPlay keyPlay(Context&) { return {}; }
+  // A piano key went down or came up (`pitch` before KeyPlay's transpose).
+  virtual void key(Context&, int /*pitch*/, bool /*down*/) {}
+  // Keys that mean something else than a note while writing: digits for a value, `a` for note off.
+  virtual bool typesValue(Context&, const ftxui::Event&) { return false; }
   // Space, when the screen has something of its own to play (a slice); false
   // leaves it to the global audition.
   virtual bool audition(Context&) { return false; }

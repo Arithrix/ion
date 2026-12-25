@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ ion Song Edit Sound Mix Browse│ Seq Audio Auto Rec ↶ ↷             ●  no audio
  TIMING & GROOVE  01 · T1 · rows 0–63                     ×2 linked  x All keys
  1 Grid  2 Tight  3 Swing  4 Late  5 Push  6 Loose  7 Learn
 ╭ Attacks  < > · 16 groups ──────────────────────────╮╭ Learn timing ──────────╮
@@ -21,4 +21,4 @@
  Borrow the source dynamics · preserve differences inside chords
  Space Hear  o Original                                16 notes change  ↵ Apply
  midi MIDI off  ·  last: nothing yet
- ?  Help   1–7  Preset   ↑↓  Field   ←→  Adjust   /  Type   Spc  Hear
+ ^K  Find   1–7  Preset   ↑↓  Field   ←→  Adjust   /  Type   Spc  Hear

@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ ion Song Edit Sound Mix Browse│ Arrange Chords Patterns Cues ↶ ↷   ●  no audio
  VOICE LEADING  Draft                Travel 120 → 120 st  Tab Flow  g Fit draft
  l Pin  h Top  d Bass  w Loop  b Backing                            n C-2  t G8
  ◆01 D♭maj9♯…  02 D♭maj9♯…  03 D♭maj9♯…  04 D♭maj9♯…  05 D♭maj9♯…  06 D♭maj9♯…
@@ -21,4 +21,4 @@
  Hear on edit off
  z Voice  Space Chord  a Pair  o Loop                      Enter Keep  Esc Exit
  midi MIDI off  ·  last: nothing yet
- ?  Help   Tab  Style   g  Fit draft   v  Fit slot   + −  Octave
+ ^K  Find   Tab  Style   g  Fit draft   v  Fit slot   + −  Octave

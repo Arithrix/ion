@@ -1,4 +1,4 @@
- ion S A C U D B E T I O M F R L ↶ ↷            ●  no audio
+ ion Mix› Mixer Bus Check Expor ↶ ↷             ●  no audio
  MIXES   ■ 001.01.00  120 bpm                01 › 01 000/64
  ● A CURRENT    ○ B PREVIEW                        M — LUFS
 ╭ Mixes 2/16 ──────╮╭ Compare · Session ───────────────────╮
@@ -21,4 +21,4 @@
  Tab  Track 1   [ ]  Levels                 Blend ████ 100%
   F5 Play   F8 Stop   r Rename   x Delete
  midi MIDI off · nothing yet
- ?  Help   n  Store   Spc  A/B   ↑↓  Mix   ←→  Blend
+ ^K  Find   n  Store   Spc  A/B   ↑↓  Mix   ←→  Blend

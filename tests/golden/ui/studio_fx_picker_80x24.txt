@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ ion Song Edit Sound Mix Browse│ Tracks Instr Mod Fx MIDI ↶ ↷       ●  no audio
 ╭ Signal chain ────────────────────╮╭ Add effect ──────────────────────────────╮
 │track 2 · — empty —               ││put an effect in Track 2 slot 1           │
 │   EQ       flat                ● ││                                          │
@@ -21,4 +21,4 @@
 │   LIMIT    ceiling −0.3 dB     ● ││                                          │
 ╰──────────────────────────────────╯╰──────────────────────────────────────────╯
  midi MIDI off  ·  last: nothing yet
- ↑↓  Effect   ⏎  Add   Esc  Cancel
+ ^K  Find   ↑↓  Effect   ⏎  Add   Esc  Cancel

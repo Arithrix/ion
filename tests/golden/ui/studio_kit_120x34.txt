@@ -1,4 +1,4 @@
- ion Seq Arrange Chords Auto Audio Bus Export Tracks Instr Mod Mixer Fx Rec Library ↶ undo ↷ redo     ● cpu 0% no audio
+ ion  Song  Edit  Sound  Mix  Browse  │  Sequence  Audio  Automation  Record  ↶ undo ↷ redo           ● cpu 0% no audio
  DRUM GRID   ■ 001.01.00  120 bpm 4/4  4 r/b  swing 0%                                        01 › 01 Pattern 01 000/64
  G ← 4 Kit  h Kit  d Paint  t Bars  [ 32r ]  i Off  f Follow  k D#1                                              ○ MIDI
  Row 000                00 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31
@@ -31,4 +31,4 @@
  1
  D#1 Entry  Vel 96  Gate 0.9  Delay 0  Chance 100  Roll 1                                     / Enter value  + − Adjust
  Arrows move · Enter toggles a hit · d mouse tool · G tracker
- ?  Help   G  Tracker   ⏎  Hit   d  Tool   h  Lanes   t  Bars   Tab  Field   z  Hear   Spc  Play   b  Box   g  Loop
+ ^K  Find   G  Tracker   ⏎  Hit   d  Tool   h  Lanes   t  Bars   Tab  Field   z  Hear   Spc  Play   b  Box   g  Loop

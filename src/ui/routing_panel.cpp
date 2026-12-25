@@ -76,8 +76,8 @@ bool RoutingPanel::handle(Context& c, const Event& e) {
     leave();
   else if (e == Event::ArrowUp || e == Event::ArrowDown)
     pick(c, c.track + (e == Event::ArrowDown ? 1 : -1));
-  else if (e.is_character() && e.character().size() == 1 && e.character()[0] >= '1' && e.character()[0] <= '8')
-    pick(c, e.character()[0] - '1');
+  else if (trackKey(c, e))
+    pick(c, trackKey(c, e).value_or(-1));
   else if (e == Event::ArrowLeft || e == Event::TabReverse)
     dest_ = around(dest_ - 1, kGroupCount + 1);
   else if (e == Event::ArrowRight || e == Event::Tab)
@@ -92,7 +92,7 @@ bool RoutingPanel::handle(Context& c, const Event& e) {
     if (checked_.any())
       checked_.reset();
     else
-      checked_.set();
+      for (int t = 0; t < c.session.trackCount(); ++t) checked_.set(t);
   } else if (e == key('n'))
     name(c);
   else if (e == Event::Return)
@@ -138,6 +138,7 @@ Element RoutingPanel::render(Context& c) {
         c.item(el, [this, i](Context&) { dest_ = i; }, {}, i ? std::optional<Event>(key('n')) : std::nullopt));
   }
   matrix.push_back(hbox(std::move(columns)));
+  Elements lines;
   std::array<std::string, kGroupCount> members;
   for (int t = 0; t < c.session.trackCount(); ++t) {
     int route = assigned(c, t);
@@ -178,8 +179,9 @@ Element RoutingPanel::render(Context& c) {
     }
     auto row = hbox(std::move(cells));
     if (current || checked_[t]) row = row | bgcolor(palette::raised);
-    matrix.push_back(std::move(row));
+    lines.push_back(std::move(row));
   }
+  matrix.push_back(scrollList(std::move(lines), c.track, first_));
   auto selected =
       checked_.any() ? std::to_string(checked_.count()) + " marked" : "Track " + std::to_string(c.track + 1);
   auto labelText = " " + selected + " → " + nameAt(s, dest_) + "   ·   Enter to route";
@@ -197,7 +199,7 @@ Element RoutingPanel::render(Context& c) {
     auto row = hbox(
         {text(" G" + std::to_string(i + 1) + " ") | bold | color(dest_ == i + 1 ? palette::accent : palette::lilac),
          text(fit(nameAt(s, i + 1), nameWidth - 1)) | size(WIDTH, EQUAL, nameWidth),
-         text(members[i].empty() ? "—" : members[i]) | size(WIDTH, EQUAL, 17) | color(palette::dim),
+         text(members[i].empty() ? "—" : fit(members[i], 16)) | size(WIDTH, EQUAL, 17) | color(palette::dim),
          text(std::string(state) + " ") | color(mute ? palette::record : palette::green),
          text(formatValue(mixerParam(kFader), s.param({scope, kFader}))) | size(WIDTH, EQUAL, 11),
          levelBar({peak, peak, peak}, meter), filler(), text(" " + dbText(peak) + " ") | color(palette::value)});
@@ -205,7 +207,7 @@ Element RoutingPanel::render(Context& c) {
   }
   auto hint = c.width >= 84 ? " Click to choose · double-click to route   n name   g destination fader   o close"
                             : " ● saved  ◆ live   x mark   n name   g fader   o close";
-  return vbox({studioBar(c, "ROUTING"), banner, pane("Track outputs", vbox(std::move(matrix)), true),
+  return vbox({studioBar(c, "ROUTING"), banner, pane("Track outputs", vbox(std::move(matrix)), true) | flex_shrink,
                pane("Groups · members / fader / peak", vbox(std::move(groups)), false), filler(),
                text(fit(hint, c.width - 1)) | color(palette::dim)});
 }

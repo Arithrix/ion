@@ -184,8 +184,8 @@ class Master final : public Screen {
     }
     if (mixes_.handle(c, e)) return true;
     if (mixes_.visible()) return false;
-    if (e.is_character() && e.character().size() == 1 && e.character()[0] >= '1' && e.character()[0] <= '8') {
-      select(c, e.character()[0] - '1');
+    if (trackKey(c, e)) {
+      select(c, trackKey(c, e).value_or(-1));
       return true;
     }
     return false;

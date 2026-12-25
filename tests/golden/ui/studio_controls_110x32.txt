@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ undo ↷ redo                         ● cpu 0% no audio
+ ion  Song  Edit  Sound  Mix  Browse  │  Sequence  Audio  Automation  Record  ↶ undo ↷ redo ● cpu 0% no audio
  AUTOMATION   ■ 001.01.00  120 bpm 4/4  4 r/b  swing 0%                           01 › 01 ^N Reference 000/64
  / bell▎                                                                                          120 results
  All strips    All                                                            P  Pattern   S  Song   CC  Knob
@@ -29,4 +29,4 @@
  track7.eq.b1.on  ·  PLTS
  EQ   off … on  ·  Hold only
  midi MIDI off  ·  last: nothing yet
- ?  Help   ↑↓  Choose   ⏎  Target   Tab  Group   ←→  Strip   ^U  Reset   Esc  Back
+ ^K  Find   ↑↓  Choose   ⏎  Target   Tab  Group   ←→  Strip   ^U  Reset   Esc  Back

@@ -1,4 +1,4 @@
- ion Seq Arrange Chords Auto Audio Bus Export Tracks Instr Mod Mixer Fx Rec Library ↶ undo ↷ redo  ● ▶ 120.0 ext clock  no audio
+ ion  Song  Edit  Sound  Mix  Browse  │  Sequence  Audio  Automation  Record  ↶ undo ↷ redo resamp… ● ▶ 120.0 ext clock  no audio
 ╭ Setup ───────────────────────────────╮╭ Recording ─────────────────────────────────────────────────────────────────────────────╮
 │source   tracks                       ││SLICES · 4 · ⏎ puts them on pads 13–16                                           track 2│
 │tracks    1  2  3  4  5  6  7  8      ││                                                                                        │
@@ -33,4 +33,4 @@
 │them on track 2.                      ││                                                                                        │
 ╰──────────────────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────╯
  midi MIDI off  ·  last: note on   ch01 C3 vel 127
- ⏎  To pads   Spc  Play   ↑↓  Slice   ←→  Nudge   a  Add   x  Remove   Esc  Keep, no pads   u  Undo take
+ ^K  Find   ⏎  To pads   Spc  Play   ↑↓  Slice   ←→  Nudge   a  Add   x  Remove   Esc  Keep, no pads   u  Undo take

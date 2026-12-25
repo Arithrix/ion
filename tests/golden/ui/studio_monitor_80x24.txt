@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ ion Song Edit Sound Mix Browse│ Mixer Bus Check Export ↶ ↷         ●  no audio
  BUS   ■ 001.01.00  120 bpm 4/4  4 r/b                           01 › 01 000/64
 ╭ Master · 1/21 ───────────────────────╮╭ Loudness · LUFS ─────────────────────╮
 │Input trim        0.0 dB              ││ M —             S —              I — │
@@ -21,4 +21,4 @@
 ╰──────────────────────────────────────╯╰──────────────────────────────────────╯
  master.trim                  h Meters   a Monitor  Side −18 dB  i Dim  x Reset
  Monitor dimmed 18 dB · leaving Bus restores level
- ?  Help   V  Mixes   z  Spectrum   j  Reference   1–8  Track   0  Master
+ ^K  Find   V  Mixes   z  Spectrum   j  Reference   1–8  Track   0  Master

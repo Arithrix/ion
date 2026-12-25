@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ ion Song Edit Sound Mix Browse│ Seq Audio Auto Rec ↶ ↷             ●  no audio
  STUDIO SETUPS   ■ 001.01.00  120 bpm 4/4  4 r/b                 01 › 01 000/64
  b Balance   In use                                   C Load + Chords  ⏎ Load 1
  Tape · Reedy keys, finger bass and dark cymbals
@@ -21,4 +21,4 @@
  Occupied tracks, audio clips and MIDI outputs stay in place
  Track in use · choose a vacant strip
  midi MIDI off  ·  last: nothing yet
- ?  Help   Spc  Hear   c  Chord   ↑ ↓  Track   ← →  Setup   x  Include
+ ^K  Find   Spc  Hear   c  Chord   ↑ ↓  Track   ← →  Setup   x  Include

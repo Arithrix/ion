@@ -1,4 +1,4 @@
- ion Seq Arrange Chords Auto Audio Bus Export Tracks Instr Mod Mixer Fx Rec Library ↶ undo ↷ redo     ● cpu 0% no audio
+ ion  Song  Edit  Sound  Mix  Browse  │  Arrange  Chords  Patterns F2  Cues ^N  ↶ undo ↷ redo         ● cpu 0% no audio
  REVIEW   ■ 001.01.00  120 bpm 4/4  4 r/b  swing 0%                                           01 › 01 Pattern 01 000/64
  From 01  ·  64 rows    →    5 sections    384 rows
  f Custom                      b Expand pass 1                       j Linked                       k Move cues + lanes
@@ -29,4 +29,4 @@
  +4 patterns · 384 song rows
  Enter writes all sections in one edit · Esc returns to layers
  Review pattern IDs · Enter writes once · Esc edits
- ?  Help   ⏎  Write sections   Esc  Edit   Spc  Scene   o  Hear all   ↑↓  Choose
+ ^K  Find   ⏎  Write sections   Esc  Edit   Spc  Scene   o  Hear all   ↑↓  Choose

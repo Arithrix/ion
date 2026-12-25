@@ -1,5 +1,7 @@
 #pragma once
 
+#include <functional>
+
 #include "ui/screens.h"
 
 namespace ion::ui {
@@ -12,8 +14,16 @@ class Guide {
     bool close = false;
     bool global = false;
     std::optional<ftxui::Event> action;
+    std::function<void()> run;
   };
-  void open(const Hints& local, bool search, int gateMs);
+  // Something the app offers besides keys: a page, a track, a track edit.
+  enum Group { Here, Pages, Tracks, Studio, Keys };
+  struct Command {
+    Group group;
+    Hint hint;
+    std::function<void()> run;
+  };
+  void open(const Hints& local, std::vector<Command> commands, bool search);
   Result handle(const ftxui::Event& e, int height);
   ftxui::Element render(Context& c);
 
@@ -23,6 +33,8 @@ class Guide {
     Hint hint;
     std::string query;
     std::optional<ftxui::Event> action;
+    std::function<void()> run;
+    bool runs() const { return action || run; }
   };
   std::vector<Row> rows_;
   std::vector<int> view_;

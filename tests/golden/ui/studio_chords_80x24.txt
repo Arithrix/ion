@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ ion Song Edit Sound Mix Browse│ Arrange Chords Patterns Cues ↶ ↷   ●  no audio
  CHORDS   ■ 001.01.00  120 bpm 4/4  4 r/b                        01 › 01 000/64
    1  I      2  ii      3  iii     4  IV       5  V      6  vi     7  vii°
     C          Dm         Em         F          G          Am        Bdim
@@ -21,4 +21,4 @@
 ╰───────────────────────────╯╰─────────────────────────────────────────────────╯
  C Major   1 FM  F9 MIDI   g Listen              b Solo  V Drafts 0  › 01 · 000
  midi MIDI off  ·  last: nothing yet
- ?  Help   1–7  Hear   ⏎  Add   w  Next   t  Extend   /  Find   f  Explore
+ ^K  Find   1–7  Hear   ⏎  Add   w  Next   t  Extend   /  Find   f  Explore

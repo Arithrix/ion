@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ ion Song Edit Sound Mix Browse│ Mixer Bus Check Export ↶ ↷         ●  no audio
  MIXES   ■ 001.01.00  120 bpm 4/4  4 r/b                         01 › 01 000/64
  ○ A CURRENT    ● B PREVIEW                                            M — LUFS
 ╭ Mixes 2/16 ────────────╮╭ Compare · Session ─────────────────────────────────╮
@@ -21,4 +21,4 @@
  Tab  All strips   [ ]  All controls         Blend ██████████████████▍░░░░  80%
   F5 Play   F7 Loop   F8 Stop      r Rename   u Replace   x Delete   * All
  midi MIDI off  ·  last: nothing yet
- n  Store   Spc  A/B   ↑↓  Mix   ←→  Blend   ⏎  Apply   Esc  Exit   Tab  Scope
+ ^K  Find   n  Store   Spc  A/B   ↑↓  Mix   ←→  Blend   ⏎  Apply   Esc  Exit

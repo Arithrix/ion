@@ -273,8 +273,8 @@ bool MidiPanel::handle(Context& c, const Event& e) {
   } else if (key('o')) {
     page_ = page_ == Page::Routing ? Page::Controllers : Page::Routing;
     field_ = 0;
-  } else if (e.is_character() && e.character().size() == 1 && e.character()[0] >= '1' && e.character()[0] <= '8')
-    c.track = e.character()[0] - '1';
+  } else if (trackKey(c, e))
+    c.track = trackKey(c, e).value_or(-1);
   else if (e == Event::ArrowDown || e == Event::ArrowUp || e == Event::Home || e == Event::End) {
     int index = page_ == Page::Routing ? c.track : slot_;
     int n = page_ == Page::Routing ? c.session.trackCount() : kMidiOutSlots;
@@ -381,6 +381,7 @@ Element MidiPanel::routes(Context& c) {
     fields.push_back(header("Sent notes", 12));
   }
   rows.push_back(hbox(std::move(fields)));
+  Elements lines;
   for (int t = 0; t < c.session.trackCount(); ++t) {
     const auto& track = c.session.track(t);
     const auto& send = settings.tracks[t];
@@ -390,7 +391,7 @@ Element MidiPanel::routes(Context& c) {
     auto name = trackLabel(c, t);
     if (name == "Empty" && channel) name = "Out only";
     auto first = hbox({box((selected ? "›" : " ") + show(t + 1), 4, ink), box(name, width, ink),
-                       box(show(track.channel + 1), 4, palette::lilac)});
+                       box(channelText(track.channel), 4, palette::lilac)});
     auto input = c.item(std::move(first), [this, t](Context& ctx) { select(ctx, t, 0); });
     Elements cells{input,
                    cell(c, t, 0, channel ? show(channel) : "off", 5),
@@ -405,9 +406,9 @@ Element MidiPanel::routes(Context& c) {
     }
     cells.push_back(filler());
     auto line = hbox(std::move(cells));
-    rows.push_back(selected ? line | bgcolor(palette::raised) : line);
+    lines.push_back(selected ? line | bgcolor(palette::raised) : line);
   }
-  rows.push_back(filler());
+  rows.push_back(scrollList(std::move(lines), c.track, first_));
   if (c.height >= 26) {
     rows.push_back(text(" Select with 1–8 · Tab changes columns · Enter switches or edits") | color(palette::dim));
     if (c.width >= 80)

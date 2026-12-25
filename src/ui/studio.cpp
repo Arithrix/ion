@@ -1,5 +1,10 @@
 #include "ui/studio.h"
 
+#include <cctype>
+#include <filesystem>
+
+#include "engine/drum/drum_engine.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -99,6 +104,47 @@ std::string decimal(double n, int precision) {
   }
   return s;
 }
+int& Context::octaveHere() { return session.track(track).engine == EngineType::Drum ? drumOctave : octave; }
+std::optional<int> trackKey(const Context& ctx, const Event& e, int from) {
+  if (!e.is_character() || e.character().size() != 1) return std::nullopt;
+  const char k = e.character()[0];
+  const int track = (from < 0 ? ctx.track : from) / 8 * 8 + (k - '1');
+  if (k < '1' || k > '8' || track >= ctx.session.trackCount()) return std::nullopt;
+  return track;
+}
+int firstShown(int at, int count, int visible) {
+  return std::clamp(at - visible / 2, 0, std::max(0, count - visible));
+}
+std::string channelText(int channel) { return channel < 0 ? "—" : std::to_string(channel + 1); }
+std::string audioLabel(const std::string& file) {
+  std::string name = std::filesystem::path(file).stem().string();
+  std::size_t digits = 0;
+  while (digits < name.size() && std::isdigit(static_cast<unsigned char>(name[digits]))) ++digits;
+  if (digits >= 2 && digits <= 3 && digits + 1 < name.size() && (name[digits] == '_' || name[digits] == ' ' || name[digits] == '-'))
+    name.erase(0, digits + 1);
+  return name;
+}
+std::string drumLabel(const Context& ctx, int track, int pitch) {
+  const auto& s = ctx.session;
+  if (pitch < 0 || s.track(track).engine != EngineType::Drum) return {};
+  int pad = 0;
+  while (pad < DrumEngine::kPads &&
+         std::lround(s.param(engineParamRef(track, DrumEngine::param(pad, DrumEngine::kNote)))) != pitch)
+    ++pad;
+  if (pad == DrumEngine::kPads) return {};
+  std::string name = audioLabel(s.padName(track, pad));
+  for (char& c : name) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+  static constexpr std::pair<const char*, const char*> known[] = {
+      {"open hat", "ohat"}, {"openhat", "ohat"}, {"open_hat", "ohat"}, {"hat_open", "ohat"}, {"hat open", "ohat"},
+      {"kick", "kick"},     {"snare", "snar"},   {"clap", "clap"},     {"rim", "rim"},       {"hat", "hat"},
+      {"crash", "crsh"},    {"ride", "ride"},    {"cymbal", "cymb"},   {"shaker", "shkr"},   {"tamb", "tamb"},
+      {"cowbell", "cowb"},  {"clave", "clav"},   {"conga", "cong"},    {"bongo", "bong"},    {"tom", "tom"},
+      {"snap", "snap"},     {"perc", "perc"},    {"808", "808"},       {"sub", "sub"},       {"bass", "bass"}};
+  for (const auto& [word, label] : known)
+    if (name.find(word) != std::string::npos) return label;
+  while (name.size() > 4 || (!name.empty() && (static_cast<unsigned char>(name.back()) & 0x80))) name.pop_back();
+  return name;
+}
 std::string trackLabel(Context& ctx, int track) {
   const auto& name = ctx.session.song().names[track];
   if (name.empty() && ctx.session.track(track).engine == EngineType::None &&
@@ -107,6 +153,46 @@ std::string trackLabel(Context& ctx, int track) {
   return !name.empty()                                         ? name
          : ctx.session.track(track).engine == EngineType::None ? "Empty"
                                                                : engineLabel(ctx.session.track(track).engine);
+}
+void editTrack(Context& ctx, TrackEdit what) {
+  auto& s = ctx.session;
+  const int t = ctx.track, last = s.trackCount() - 1;
+  const auto name = "track " + std::to_string(t + 1) + " · " + trackLabel(ctx, t);
+  std::string error;
+  bool done = false;
+  switch (what) {
+    case TrackEdit::Add:
+      if (const int at = s.addTracks(); at >= 0) {
+        ctx.track = at;
+        ctx.flash = "Added track " + std::to_string(at + 1) + " · e chooses its instrument";
+      } else {
+        ctx.flash = "A song can have up to " + std::to_string(kMaxTracks) + " tracks";
+      }
+      return;
+    case TrackEdit::Duplicate:
+      if ((done = s.duplicateTrack(t, error))) {
+        ctx.track = t + 1;
+        ctx.flash = "Copied " + name + " to track " + std::to_string(t + 2);
+      }
+      break;
+    case TrackEdit::Remove:
+      if ((done = s.removeTrack(t, error))) {
+        ctx.track = std::min(t, s.trackCount() - 1);
+        ctx.flash = "Removed " + name + " · Ctrl+Z brings it back";
+      }
+      break;
+    case TrackEdit::Up:
+    case TrackEdit::Down: {
+      const int to = t + (what == TrackEdit::Up ? -1 : 1);
+      if (to < 0 || to > last) return;
+      if ((done = s.moveTrack(t, to, error))) {
+        ctx.track = to;
+        ctx.flash = "Moved " + name + " to " + std::to_string(to + 1);
+      }
+      break;
+    }
+  }
+  if (!done) ctx.flash = error;
 }
 std::string auditionProblem(const Context& ctx, int track) {
   if (ctx.session.track(track).engine != EngineType::None) return {};

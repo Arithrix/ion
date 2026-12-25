@@ -342,7 +342,12 @@ class LibraryScreen final : public Screen {
       if (!summary.savedAt.empty()) info.push_back(text("saved " + summary.savedAt.substr(0, 16)) | color(palette::faint));
       info.push_back(text(""));
       info.push_back(text("tracks") | color(palette::dim));
-      for (int t = 0; t < ctx.session.trackCount(); ++t) {
+      const int tracks = static_cast<int>(summary.tracks.size()), room = std::max(4, ctx.height - 18);
+      for (int t = 0; t < tracks; ++t) {
+        if (tracks > room && t == room - 1) {
+          info.push_back(text(" … " + std::to_string(tracks - t) + " more") | color(palette::dim));
+          break;
+        }
         const auto& tr = summary.tracks[static_cast<std::size_t>(t)];
         info.push_back(hbox({text(" " + std::to_string(t + 1) + "  "), text(tr.engine == EngineType::None ? "—   " : engineLabel(tr.engine)) |
                                                                              size(WIDTH, EQUAL, 6) | color(engineColor(tr.engine)),

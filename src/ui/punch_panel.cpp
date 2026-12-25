@@ -235,8 +235,8 @@ bool PunchPanel::handle(Context& c, const Event& e) {
   } else if (auto delta = nudgeOf(e); delta.direction) {
     const int step = delta.coarse && (field_ == First || field_ == End) ? grid_->rowsPerBeat : 1;
     set(c, field_, value(field_) + delta.direction * step);
-  } else if (e.is_character() && e.character().size() == 1 && e.character()[0] >= '1' && e.character()[0] <= '8') {
-    set(c, Strip, e.character()[0] - '0');
+  } else if (trackKey(c, e)) {
+    set(c, Strip, *trackKey(c, e) + 1);
   } else
     c.flash = "Esc returns to the recorder setup";
   return true;

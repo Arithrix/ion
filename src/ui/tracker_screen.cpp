@@ -34,7 +34,7 @@ struct Rect {
 };
 
 class Tracker final : public Screen {
-  int field_ = 0, voice_ = 0, octave_ = 3, step_ = 1;
+  int field_ = 0, voice_ = 0, step_ = 1;
   bool entry_ = false, add_ = false, armed_ = false, quantize_ = true, quick_ = false;
   uint64_t generation_ = 0;
   std::string project_;
@@ -57,6 +57,19 @@ class Tracker final : public Screen {
     Clock::time_point end;
   };
   std::vector<Audition> auditions_;
+  // A number being typed into the field, digit by digit, and the cell it's for.
+  std::string typed_;
+  std::array<int, 4> typedAt_{};
+  // Notes played on the computer keyboard while the pattern plays, waiting for their length.
+  struct Playing {
+    int pitch;
+    std::string pattern;
+    Note note;
+    double start;
+  };
+  std::vector<Playing> playing_;
+  uint32_t run_ = 0;
+  uint64_t group_ = 0;
   Rect selection(const Context& c) const {
     const auto [r, t] = anchor_.value_or(std::pair{c.cursor.row, c.track});
     return {std::min(r, c.cursor.row), std::max(r, c.cursor.row), std::min(t, c.track), std::max(t, c.track)};
@@ -113,7 +126,7 @@ class Tracker final : public Screen {
     c.session.trackMidi(c.track, {0x90, static_cast<uint8_t>(pitch), static_cast<uint8_t>(velocity)});
     auditions_.push_back({c.track, pitch, Clock::now() + std::chrono::milliseconds(c.session.config().gateMs)});
   }
-  void insert(Context& c, int pitch, bool stack) {
+  void insert(Context& c, int pitch, bool stack, bool audible = true) {
     Song s = c.session.song();
     auto& notes = pattern(c, s).notes;
     const auto existing = cell(c);
@@ -130,9 +143,74 @@ class Tracker final : public Screen {
       notes.push_back(n);
     }
     if (!change(c, std::move(s), "Tracker · note")) return;
-    hear(c, n.note, n.velocity);
+    if (audible) hear(c, n.note, n.velocity);
     if (!stack) move(c, step_);
     anchor_.reset();
+  }
+  bool live(Context& c) const {
+    const auto& tr = c.module.transport();
+    return tr.playing.load() && !tr.preview.load() && c.cursor.follow;
+  }
+  // Played with the pattern running: the note goes where the song is, not at the cursor.
+  void record(Context& c, int pitch) {
+    const auto& tr = c.module.transport();
+    if (run_ != tr.run.load()) {
+      run_ = tr.run.load();
+      group_ = c.session.newEditGroup();
+      playing_.clear();
+    }
+    auto song = c.session.song();
+    double at = tr.position.load();
+    const auto here = locateCue(song, static_cast<int>(at));
+    if (quantize_) {
+      at = std::round(at);
+      // Just ahead of the loop point: the note belongs to the next pass.
+      const int start = song.startRow(here.order, here.repeat), rows = song.patterns[song.index(song.order[here.order].pattern)].rows;
+      if (tr.mode.load() == LoopMode::Pattern && at >= start + rows) at = start;
+      if (at >= song.totalRows()) at = tr.mode.load() == LoopMode::Song ? 0 : song.totalRows() - 1;
+    }
+    const int row = static_cast<int>(at);
+    const auto place = locateCue(song, row);
+    auto& p = song.patterns[song.index(song.order[place.order].pattern)];
+    auto n = defaults_;
+    n.row = place.local;
+    n.track = c.track;
+    n.note = pitch;
+    n.delay = at - row;
+    std::erase_if(p.notes, [&](const Note& old) {
+      return old.track == n.track && old.row == n.row && (old.note == n.note || (!add_ && old.note < 0));
+    });
+    p.notes.push_back(n);
+    const auto id = p.id;
+    commit(c, std::move(song));
+    playing_.push_back({pitch, id, n, tr.elapsedRows.load()});
+  }
+  void commit(Context& c, Song song) {
+    std::string error;
+    c.session.commitEdit();
+    if (!c.session.setSong(std::move(song), "Tracker · play in", error)) c.flash = error;
+    c.session.commitEdit(group_);
+  }
+  void finish(Context& c, int pitch) {
+    const auto& tr = c.module.transport();
+    for (auto it = playing_.begin(); it != playing_.end();) {
+      if (it->pitch != pitch) {
+        ++it;
+        continue;
+      }
+      auto song = c.session.song();
+      const int index = song.index(it->pattern);
+      if (index >= 0 && run_ == tr.run.load()) {
+        auto& notes = song.patterns[index].notes;
+        // Whatever changed the note meanwhile (undo, an edit) keeps it.
+        auto n = std::find(notes.begin(), notes.end(), it->note);
+        if (n != notes.end()) {
+          n->gate = std::clamp(tr.elapsedRows.load() - it->start, .1, 512.);
+          commit(c, std::move(song));
+        }
+      }
+      it = playing_.erase(it);
+    }
   }
   void adjust(Context& c, double value, bool relative) {
     const auto ids = cell(c);
@@ -224,6 +302,12 @@ class Tracker final : public Screen {
     auto warning = recorder_.drain(c.session, c.module, target, finish);
     if (!warning.empty()) c.flash = warning;
     if (target.row != c.cursor.row) move(c, target.row - c.cursor.row);
+  }
+  void edit(Context& c, bool on) {
+    entry_ = on;
+    typed_.clear();
+    c.flash = on ? "Edit on · notes are written at the cursor, or where the song is while it plays"
+                 : "Edit off · keys only play";
   }
   void arm(Context& c, bool on) {
     if (on) {
@@ -320,20 +404,40 @@ class Tracker final : public Screen {
       }
       return true;
     }
-    if (!entry_ || !e.is_character() || e.character().size() != 1) return false;
-    char k = e.character()[0];
-    const auto& cfg = c.session.config();
-    int offset = -1;
-    if (auto i = cfg.lowerRow.find(k); i != std::string::npos)
-      offset = static_cast<int>(i);
-    else if (auto j = cfg.upperRow.find(k); j != std::string::npos)
-      offset = 12 + static_cast<int>(j);
-    if (offset < 0) return false;
-    const int note = 12 * (octave_ + 2) + offset;
-    if (note > 127)
-      c.flash = "Above MIDI 127 · [ lowers the octave";
+    return false;
+  }
+  bool writing() const override { return entry_ && !reviewing(); }
+  KeyPlay keyPlay(Context& c) override {
+    return {c.session.song().order[c.cursor.order].transpose, entry_ ? defaults_.velocity : -1};
+  }
+  void key(Context& c, int pitch, bool down) override {
+    if (!down) {
+      finish(c, pitch);
+      return;
+    }
+    if (!writing() || grid_.visible()) return;
+    sync(c);
+    if (live(c))
+      record(c, pitch);
     else
-      insert(c, note, add_);
+      insert(c, pitch, add_, false);
+  }
+  bool typesValue(Context& c, const Event& e) override {
+    if (!writing() || !e.is_character() || e.character().size() != 1) return false;
+    const char k = e.character()[0];
+    if (k == 'a') {
+      insert(c, -1, false);
+      return true;
+    }
+    if (field_ == 0 || !((k >= '0' && k <= '9') || (k == '.' && (field_ == 2 || field_ == 3)))) return false;
+    const std::array<int, 4> at = {c.cursor.global(c.session), c.track, field_, voice_};
+    if (at != typedAt_) typed_.clear();
+    typedAt_ = at;
+    typed_ += k;
+    double value = std::atof(typed_.c_str());
+    // Another digit than the field has room for starts a new number.
+    if (value > maximum[field_] || typed_.size() > 5) value = std::atof((typed_ = k).c_str());
+    if (value >= minimum[field_] && value <= maximum[field_]) adjust(c, value, false);
     return true;
   }
   bool onEvent(Context& c, const Event& e) override {
@@ -346,21 +450,21 @@ class Tracker final : public Screen {
     if (print_.active()) return print_.handle(c, e);
     if (groove_.active()) return groove_.handle(c, e);
     if (grid_.visible() && grid_.event(c, e)) return true;
-    if (key('i') && !grid_.visible() && !entry_) {
+    if (key('i') && !grid_.visible()) {
       if (armed_)
         c.flash = "End MIDI recording with F9 before setting up tracks";
       else
         setups_.open(c);
       return true;
     }
-    if (key('K') && !grid_.visible() && !entry_) {
+    if (key('K') && !grid_.visible()) {
       if (armed_)
         c.flash = "End MIDI recording with F9 before auditioning kits";
       else
         kits_.open(c);
       return true;
     }
-    if (key('t') && !grid_.visible() && !entry_) {
+    if (key('t') && !grid_.visible()) {
       if (armed_) {
         c.flash = "End MIDI recording with F9 before typing steps";
         return true;
@@ -371,7 +475,7 @@ class Tracker final : public Screen {
       text_.open(c, r.top, anchor_ ? r.bottom + 1 : pattern(c).rows, pitch);
       return true;
     }
-    if (key('P') && !grid_.visible() && !entry_) {
+    if (key('P') && !grid_.visible()) {
       if (armed_) {
         c.flash = "End MIDI recording with F9 before printing";
         return true;
@@ -381,7 +485,7 @@ class Tracker final : public Screen {
       print_.open(c, start + (anchor_ ? r.top : 0), start + (anchor_ ? r.bottom + 1 : pattern(c).rows));
       return true;
     }
-    if (key('k') && !grid_.visible() && !entry_) {
+    if (key('k') && !grid_.visible()) {
       if (armed_) {
         c.flash = "End MIDI recording with F9 before editing timing";
         return true;
@@ -410,9 +514,9 @@ class Tracker final : public Screen {
       }
       return true;
     }
-    if (!entry_ && key(';')) {
+    if (key(';')) {
       inspector_.toggleHolds(c);
-    } else if (!entry_ && key('\'')) {
+    } else if (key('\'')) {
       inspector_.update(c);
       const auto& hold = inspector_.source(c.track, c.cursor.row);
       if (hold.head < 0) {
@@ -444,19 +548,16 @@ class Tracker final : public Screen {
     } else if (key('{') || key('}')) {
       inspector_.jump(c, key('{') ? -1 : 1);
       voice_ = 0;
-    } else if (e == Event::Escape && (entry_ || anchor_ || armed_)) {
-      if (entry_)
-        entry_ = false;
-      else if (anchor_)
+    } else if (e == Event::Escape) {
+      // First what's in progress, then Edit on and off.
+      if (anchor_)
         anchor_.reset();
-      else
+      else if (armed_)
         arm(c, false);
+      else
+        edit(c, !entry_);
     } else if (e == Event::Return) {
-      entry_ = !entry_;
-      if (entry_) {
-        if (c.session.track(c.track).engine == EngineType::Drum) octave_ = 1;
-        c.flash = "Write · z s x d c …  /  q 2 w 3 e …    Esc leaves · Ctrl+S saves";
-      }
+      edit(c, !entry_);
     } else if (key('e'))
       c.request = Context::Request::ChooseEngine;
     else if (e == Event::ArrowUp)
@@ -481,7 +582,7 @@ class Tracker final : public Screen {
     } else if (key('f'))
       c.cursor.follow = !c.cursor.follow;
     else if (key('[') || key(']'))
-      octave_ = std::clamp(octave_ + (key('[') ? -1 : 1), -2, 8);
+      c.octaveHere() = std::clamp(c.octaveHere() + (key('[') ? -1 : 1), -2, 8);
     else if (key('h') || key('H'))
       add_ = !add_;
     else if (key('!'))
@@ -686,7 +787,7 @@ class Tracker final : public Screen {
     const Note& n = ids.empty() ? defaults_ : pat.notes[ids[voice_]];
     auto rect = selection(c);
     Elements tools = {
-        c.button(badge(entry_ ? "WRITE" : "EDIT", entry_ ? palette::record : palette::value, entry_), Event::Return),
+        c.button(badge(entry_ ? "● EDIT" : "○ EDIT", entry_ ? palette::record : palette::dim, entry_), Event::Return),
         c.button(badge(armed_ ? "● MIDI" : "○ MIDI", armed_ ? palette::record : palette::dim, armed_), Event::F9),
         c.button(badge(allChannels_ ? "J all" : "J one", allChannels_ ? palette::accent : palette::dim, false),
                  Event::Character('J')),
@@ -698,7 +799,7 @@ class Tracker final : public Screen {
                  Event::Character('Y')),
         c.button(badge(cur.follow ? "Follow" : "Free", cur.follow ? palette::green : palette::dim, false),
                  Event::Character('f')),
-        text("  Oct " + std::to_string(octave_) + "  Step " + std::to_string(step_)) | color(palette::text),
+        text("  Oct " + std::to_string(c.octaveHere()) + "  Step " + std::to_string(step_)) | color(palette::text),
         c.button(badge(add_ ? "Stack" : "Single", add_ ? palette::lilac : palette::dim, false), Event::Character('H')),
         filler()};
     if (anchor_)
@@ -706,7 +807,7 @@ class Tracker final : public Screen {
                            std::to_string(rect.right - rect.left + 1) + " ") |
                       color(palette::accent));
     else if (c.width >= 100)
-      tools.push_back(text(" ch " + std::to_string(c.session.track(c.track).channel + 1) + "  " +
+      tools.push_back(text(" ch " + channelText(c.session.track(c.track).channel) + "  " +
                            fit(trackLabel(c, c.track), 14) + " ") |
                       color(palette::dim));
     if (c.width >= 124) {
@@ -716,7 +817,9 @@ class Tracker final : public Screen {
     inspector_.update(c);
     const int side = inspector_.width(c);
     const int width = std::max(12, c.width - 8 - side);
-    const int columns = std::clamp(width / 9, 1, c.session.trackCount());
+    // All the tracks if they fit, or fewer that can be read.
+    const int tracks = c.session.trackCount();
+    const int columns = std::clamp(width / (tracks * 9 <= width ? 9 : 11), 1, tracks);
     const int cw = width / columns;
     const int left = std::clamp(c.track - columns / 2, 0, c.session.trackCount() - columns);
     const int count = std::max(1, c.height - 10);
@@ -734,19 +837,22 @@ class Tracker final : public Screen {
                     color(mute   ? palette::record
                           : solo ? palette::green
                                  : color1),
-                text(fit(trackLabel(c, track), cw - 4)) | color(track == c.track ? palette::text : color1), filler()}) |
+                text(fit(trackLabel(c, track), cw - static_cast<int>(tag.size()) - 1)) | color(track == c.track ? palette::text : color1), filler()}) |
           size(WIDTH, EQUAL, cw) | bgcolor(track == c.track ? palette::raised : palette::surface);
-      headers.push_back(c.button(h, Event::Character(static_cast<char>('1' + track))));
+      headers.push_back(c.action(h, [this, track](Context& ctx) {
+        ctx.track = track;
+        voice_ = 0;
+      }));
       const auto& meter = c.module.status().track[track];
       meters.push_back(
           hbox({text(" "), levelBar(std::max(meter.peakLeft.load(), meter.peakRight.load()), cw - 2), text(" ")}));
     }
     Elements grid = {hbox(headers), hbox(meters)};
     const int occurrence = song.cues.empty() && song.clips.empty() ? 0 : song.startRow(cur.order, cur.repeat);
-    std::array<unsigned, kMaxRows> globalAudio{};
+    std::vector<std::vector<const Clip*>> globalAudio(static_cast<std::size_t>(pat.rows));
     for (const auto& a : song.clips) {
       const int r = static_cast<int>(a.row) - occurrence;
-      if (r >= 0 && r < pat.rows) globalAudio[r] |= 1u << a.track;
+      if (r >= 0 && r < pat.rows) globalAudio[static_cast<std::size_t>(r)].push_back(&a);
     }
     auto it =
         std::lower_bound(pat.notes.begin(), pat.notes.end(), top, [](const Note& a, int row) { return a.row < row; });
@@ -789,11 +895,13 @@ class Tracker final : public Screen {
         const auto paper = selected                           ? (entry_ ? palette::record : palette::accent)
                            : anchor_ && rect.contains(row, t) ? Color::RGB(60, 48, 81)
                                                               : bg;
-        const bool whole = (globalAudio[row] >> t) & 1;
-        bool clip = false;
+        const auto& audio = globalAudio[static_cast<std::size_t>(row)];
+        const auto at = std::find_if(audio.begin(), audio.end(), [t](const Clip* a) { return a->track == t; });
+        const Clip* whole = at == audio.end() ? nullptr : *at;
+        const Clip* clip = nullptr;
         for (const auto& a : pat.clips)
           if (a.track == t && row == static_cast<int>(a.row)) {
-            clip = true;
+            clip = &a;
             break;
           }
         Elements bits;
@@ -801,7 +909,8 @@ class Tracker final : public Screen {
         bits.push_back(text(" "));
         if (voices) {
           auto& note = first[selected ? voice_ % voices : 0];
-          const auto pitch = displayNote(note.note);
+          const auto drum = drumLabel(c, t, note.note);
+          const auto pitch = drum.empty() ? displayNote(note.note) : drum;
           bits.push_back(text(pitch) | bold | color(selected ? palette::bg : note.note < 0 ? palette::record : ink));
           const bool fx = cw >= 16 && (note.ratchet > 1 || note.chance < 100 || note.delay > 0);
           const int room = cw - 2 - static_cast<int>(pitch.size()) - (fx ? 2 : 0);
@@ -824,8 +933,7 @@ class Tracker final : public Screen {
         } else if (const auto& held = inspector_.hold(t, row); !whole && !clip && held.voices) {
           bits.push_back(text(held.mark()) | color(selected ? palette::bg : beat ? palette::dim : palette::faint));
         } else
-          bits.push_back(text(whole  ? (clip ? "▥ MIX" : "▥ SNG")
-                              : clip ? "▥ WAV"
+          bits.push_back(text(whole || clip ? fit("▥ " + audioLabel(whole ? whole->file : clip->file), cw - 2)
                               : beat ? "···  ··"
                                      : " ·   · ") |
                          color(selected ? palette::bg
@@ -862,7 +970,8 @@ class Tracker final : public Screen {
                                 : " Voice " + std::to_string(voice_ + 1) + "/" + std::to_string(ids.size()) + " ") |
                        color(palette::dim));
     for (int i = 0; i < 6; ++i) {
-      const auto label = std::string(fields[i]) + " " + (i == 0 ? displayNote(n.note) : decimal(fieldValue(n, i), 3));
+      const auto label = std::string(fields[i]) + " " + (i != 0 ? decimal(fieldValue(n, i), 3)
+                                                          : displayNote(n.note) + (drumLabel(c, c.track, n.note).empty() ? "" : " " + drumLabel(c, c.track, n.note)));
       detail.push_back(c.item(
           badge(label, field_ == i ? palette::accent : palette::value, field_ == i),
           [this, i](Context&) { field_ = i; }, {}, Event::Character('/')));

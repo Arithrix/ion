@@ -1,4 +1,4 @@
- ion S A C U D B E T I O M F R L ↶ ↷               no audio
+ ion Song› Arran Chord Patte Cues ↶ ↷              no audio
  CHORD SHEET   ■ 001.01.00  120 bpm          01 › 01 000/64
  Tab Review   m Append  t 3  4r                     F6 Hear
 ╭ Type names or 1–7 · Enter adds a bar ────────────────────╮
@@ -19,4 +19,4 @@
 ╰──────────────────────────────────────────────────────────╯
  Tab reviews · Enter adds | · F6 loops · Esc cancels
  midi MIDI off · nothing yet
- ?  Help   Tab  Review   F6  Hear   ⏎  Bar
+ ^K  Find   Tab  Review   F6  Hear   ⏎  Bar

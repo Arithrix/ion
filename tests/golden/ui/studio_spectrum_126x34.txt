@@ -1,4 +1,4 @@
- ion Seq Arrange Chords Auto Audio Bus Export Tracks Instr Mod Mixer Fx Rec Library ↶ undo ↷ redo  snapshot ● cpu 0% no audio
+ ion  Song  Edit  Sound  Mix  Browse  │  Mixer  Bus  Check ^D  Export  ↶ undo ↷ redo               snapshot ● cpu 0% no audio
  SPECTRUM   ■ 001.01.00  120 bpm 4/4  4 r/b  swing 0%                                               01 › 01 Pattern 01 000/64
  Master   t Pre EQ   c Mid                                                                                    h Peak   f Live
 ╭ Spectrum · dBFS    /    EQ · dB ───────────────────────────────────────────────────────────────────────────────────────────╮
@@ -31,4 +31,4 @@
  e On   Freq 2.50 kHz   Gain 0.0 dB   Q 1.00                                                                   . field  ⏎ set
  n pin reference    Drag a dot to edit EQ                                                                    o tune   z close
  midi MIDI off  ·  last: nothing yet
- [ ]  Band   ←→  Frequency   ↑↓  Gain / slope   − +  Q   e  Band on/off   t  Tap   c  Stereo / Mid / Side / L / R
+ ^K  Find   [ ]  Band   ←→  Frequency   ↑↓  Gain / slope   − +  Q   e  Band on/off   t  Tap   c  Stereo / Mid / Side / L / R

@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ ion Song Edit Sound Mix Browse│ Tracks Instr Mod Fx MIDI ↶ ↷       ●  no audio
 ╭ Signal chain ────────────────────╮╭ 3-BAND · Track 2 slot 1 · 20/20 ─────────╮
 │track 2 · — empty —               ││↑ Mid gain    █████████▋░░░░░░ 0.0 dB     │
 │   EQ       flat                ● ││  High thr    ████████████░░░░ -18.0 dB   │
@@ -21,4 +21,4 @@
 │   LIMIT    ceiling −0.3 dB     ● ││                                          │
 ╰──────────────────────────────────╯╰──────────────────────────────────────────╯
  Monitor only · t next · Esc restores mix
- ↑↓  Param   ←→  Adjust   /  Type   t  Listen   h  Presets   b  Bypass
+ ^K  Find   ↑↓  Param   ←→  Adjust   /  Type   t  Listen   h  Presets

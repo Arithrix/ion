@@ -1,4 +1,4 @@
- ion S A C U D B E T I O M F R L ↶ ↷               no audio
+ ion Edit› Seq Audio Auto Rec ↶ ↷                  no audio
  STUDIO SETUPS   ■ 001.01.00  120 bpm        01 › 01 000/64
  b Balance   x Skip                                ⏎ Load 8
  Tape · Reedy keys, finger bass and dark cymbals
@@ -19,4 +19,4 @@
  Glass kit · prism · MIDI 3 · Kick
  , . Swap & pin   [ ] Pads   l MIDI   b Mix   Esc Cancel
  midi MIDI off · nothing yet
- ?  Help   Spc  Hear   c  Chord   ↑ ↓  Track   ← →  Setup
+ ^K  Find   Spc  Hear   c  Chord   ↑ ↓  Track   ← →  Setup

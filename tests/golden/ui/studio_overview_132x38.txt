@@ -1,4 +1,4 @@
- ion Seq Arrange Chords Auto Audio Bus Export Tracks Instr Mod Mixer Fx Rec Library ↶ undo ↷ redo        snapshot ● cpu 0% no audio
+ ion  Song  Edit  Sound  Mix  Browse  │  Arrange  Chords  Patterns F2  Cues ^N  ↶ undo ↷ redo            snapshot ● cpu 0% no audio
  SONG VIEW   ■ 001.01.00  120 bpm 4/4  4 r/b  swing 0%                                                  01 › 01 ^N Reference 000/64
 ╭ Overview · notes / audio / automation ───────────────────────────────────────────────────────────────────────────────────────────╮
 │  Order             ▏1 Pattern 01                                                                                                 │
@@ -35,4 +35,4 @@
  ▅ Notes  ▃ Audio  ◆ Automation  │ Occurrence  ·  +/- zoom  0 fit
  Pattern 01 ×1/1   View 0…63                                                                               Click or drag to select
  midi MIDI off  ·  last: nothing yet
- ?  Help   H  Order   z  Range   + −  Zoom   G  Loop   P  Punch   D  Clip   ⏎  Tracker   e  Move   c  Split   h  Crossfade
+ ^K  Find   H  Order   z  Range   + −  Zoom   G  Loop   P  Punch   D  Clip   ⏎  Tracker   e  Move   c  Split   h  Crossfade

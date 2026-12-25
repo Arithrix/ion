@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ ion Song Edit Sound Mix Browse│ Mixer Bus Check Export ↶ ↷         ●  no audio
  ROUTING   ■ 001.01.00  120 bpm 4/4  4 r/b                       01 › 01 000/64
  2 marked → Group 1   ·   Enter to route
 ╭ Track outputs ───────────────────────────────────────────────────────────────╮
@@ -21,4 +21,4 @@
 
  ● saved  ◆ live   x mark   n name   g fader   o close
  midi MIDI off  ·  last: nothing yet
- ↑↓  Track   ←→  Destination   ⏎  Route   x  Mark   *  All / clear
+ ^K  Find   ↑↓  Track   ←→  Destination   ⏎  Route   x  Mark   *  All / clear

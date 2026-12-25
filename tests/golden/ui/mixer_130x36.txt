@@ -1,4 +1,4 @@
- ion Seq Arrange Chords Auto Audio Bus Export Tracks Instr Mod Mixer Fx Rec Library ↶ undo ↷ redo      snapshot ● cpu 0% no audio
+ ion  Song  Edit  Sound  Mix  Browse  │  Mixer  Bus  Check ^D  Export  ↶ undo ↷ redo                   snapshot ● cpu 0% no audio
  TRACKS  g Groups  o Routing  z Spectrum  V Mixes  F FX  B Bus
 ╭─────────╮╭─────────╮╭─────────╮╭─────────╮╭─────────╮╭─────────╮╭─────────╮╭─────────╮╭─────────╮╭─────────╮╭─────────╮
 │1 FM     ││2 CHIP   ││3 FM     ││4 DRUM   ││5 ACID   ││6 SMPL   ││7 PLTS   ││8 —      ││D RTN    ││R RTN    ││M OUT    │
@@ -33,4 +33,4 @@
 │±18 dB                                                                              EQ before inserts                           │
 ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
  midi MIDI off  ·  last: nothing yet
- ←→  Channel   ↑↓  Fader   V  Mixes   z  Spectrum   g  Tracks / groups   o  Routing   0  Master   [ ]  Pan   Tab  EQ   b  Bypass
+ ^K  Find   ←→  Channel   ↑↓  Fader   V  Mixes   z  Spectrum   g  Tracks / groups   o  Routing   0  Master   [ ]  Pan   Tab  EQ

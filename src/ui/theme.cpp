@@ -4,6 +4,8 @@
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <ftxui/dom/node.hpp>
+#include <ftxui/screen/screen.hpp>
 #include <ftxui/screen/string.hpp>
 
 namespace ion::ui {
@@ -32,6 +34,75 @@ Element pane(const std::string& title, Element content, Color borderColor) {
 
 Element pane(const std::string& title, Element content, bool focused) {
   return pane(title, std::move(content), focused ? palette::accent : palette::border);
+}
+
+namespace {
+class ScrollList : public Node {
+ public:
+  ScrollList(Elements rows, int selected, int& first) : Node(std::move(rows)), selected_(selected), first_(first) {}
+
+  void ComputeRequirement() override {
+    requirement_ = Requirement{};
+    for (auto& row : children_) {
+      row->ComputeRequirement();
+      requirement_.min_x = std::max(requirement_.min_x, row->requirement().min_x);
+      requirement_.min_y += row->requirement().min_y;
+    }
+    requirement_.flex_grow_y = requirement_.flex_shrink_y = 1;
+  }
+
+  void SetBox(Box box) override {
+    Node::SetBox(box);
+    const int count = static_cast<int>(children_.size());
+    const int height = box.y_max - box.y_min + 1;
+    const auto tall = [&](int i) { return children_[static_cast<std::size_t>(i)]->requirement().min_y; };
+    if (requirement_.min_y <= height || height <= 0) {
+      first_ = 0;
+      last_ = height <= 0 ? 0 : count;
+    } else {
+      // The furthest row that still leaves the space full, then the selected
+      // row with one of context on each side.
+      int most = count, room = height;
+      while (most > 0 && tall(most - 1) <= room) room -= tall(--most);
+      const int at = std::clamp(selected_, 0, count - 1);
+      int least = std::min(at + 2, count);
+      room = height;
+      while (least > 0 && tall(least - 1) <= room) room -= tall(--least);
+      least = std::min(least, at);
+      first_ = std::clamp(std::clamp(first_, least, std::max(least, at - 1)), 0, most);
+      room = height;
+      last_ = first_;
+      while (last_ < count && tall(last_) <= room) room -= tall(last_++);
+      --box.x_max;
+    }
+    for (int i = first_; i < last_; ++i) {
+      box.y_max = box.y_min + tall(i) - 1;
+      children_[static_cast<std::size_t>(i)]->SetBox(box);
+      box.y_min = box.y_max + 1;
+    }
+  }
+
+  void Render(Screen& screen) override {
+    for (int i = first_; i < last_; ++i) children_[static_cast<std::size_t>(i)]->Render(screen);
+    const int count = static_cast<int>(children_.size()), height = box_.y_max - box_.y_min + 1;
+    if (last_ - first_ >= count || height <= 0) return;
+    const int size = std::max(1, height * (last_ - first_) / count);
+    const int top = (height - size) * first_ / std::max(1, count - (last_ - first_));
+    for (int y = 0; y < height; ++y) {
+      auto& cell = screen.CellAt(box_.x_max, box_.y_min + y);
+      cell.character = y >= top && y < top + size ? "┃" : "│";
+      cell.foreground_color = y >= top && y < top + size ? palette::dim : palette::borderSubtle;
+    }
+  }
+
+ private:
+  int selected_, last_ = 0;
+  int& first_;
+};
+}  // namespace
+
+Element scrollList(Elements rows, int selected, int& first) {
+  return std::make_shared<ScrollList>(std::move(rows), selected, first);
 }
 
 float toDb(float linear) { return linear > 1e-6f ? 20.0f * std::log10(linear) : -120.0f; }
@@ -163,6 +234,11 @@ Element hintBar(const Hints& hints, int width, const std::function<Element(Eleme
     return n;
   };
   for (const Hint& h : hints) {
+    if (h.label.empty()) {  // a heading for what follows
+      items.push_back(text(" " + h.key) | bold | ftxui::color(palette::accent));
+      used += cells(h.key) + 1;
+      continue;
+    }
     const int w = cells(h.key) + cells(h.label) + 5;
     if (used + w > width) break;
     used += w;

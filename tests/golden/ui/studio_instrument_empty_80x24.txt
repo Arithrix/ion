@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ ion Song Edit Sound Mix Browse│ Tracks Instr Mod Fx MIDI ↶ ↷       ●  no audio
 ╭ Track 8 · — ─────────────────────────────────────────────────────────────────╮
 │ e  Choose an instrument  ·  Enter opens the list                             │
 ├──────────────────────────────────────────────────────────────────────────────┤
@@ -21,4 +21,4 @@
 │                                                                              │
 ╰──────────────────────────────────────────────────────────────────────────────╯
  midi MIDI off  ·  last: nothing yet
- ⏎  Instrument   e  Sampler, Drum Sampler or synth   h  Sounds & samplers
+ ^K  Find   ⏎  Instrument   e  Sampler, Drum Sampler or synth

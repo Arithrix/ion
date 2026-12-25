@@ -1,4 +1,4 @@
- ion Seq Arrange Chords Auto Audio Bus Export Tracks Instr Mod Mixer Fx Rec Library ↶ undo ↷ redo     ● cpu 0% no audio
+ ion  Song  Edit  Sound  Mix  Browse  │  Tracks  Instrument  Modulation  Fx  MIDI ^O  ↶ undo ↷ redo   ● cpu 0% no audio
  DRUM KITS   ■ 001.01.00  120 bpm 4/4  4 r/b  swing 0%                                        01 › 01 Pattern 01 000/64
  m Full kit   b Original                                                                                − 102 +  ⏎ Load
 ╭ ← Kits → ──────────╮╭ T1 · Glass · 16 pads ──────────────────────────────────────────────────────────────────────────╮
@@ -32,4 +32,4 @@
  t Keep your trigger notes
  Reset pad settings · keep the strip mix · Keep keys
  midi MIDI off  ·  last: nothing yet
- Spc  Hit   ← →  Kit   b  Listen   o  Original   m  Mode   ⏎  Load   Esc  Back   z…v a…f q…r 1…4  Play 16 pieces
+ ^K  Find   Spc  Hit   ← →  Kit   b  Listen   o  Original   m  Mode   ⏎  Load   Esc  Back

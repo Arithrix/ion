@@ -1,4 +1,4 @@
- ion Seq Arrange Chords Auto Audio Bus Export Tracks Instr Mod Mixer Fx Rec Library ↶ undo ↷ redo    Dynamics ● cpu 0% no audio
+ ion  Song  Edit  Sound  Mix  Browse  │  Tracks  Instrument  Modulation  Fx  MIDI ^O  ↶ undo ↷ redo  Dynamics ● cpu 0% no audio
 ╭ Signal chain ─────────────────────────────────────╮╭ 3-BAND · Track 2 slot 1 ────────────────────────────────────────────────╮
 │track 2 · — empty —                                ││  On                                   on                                │
 │   EQ          flat                              ● ││  Low split   ███████████▍░░░░░░░░░░░░ 160 Hz                            │
@@ -31,4 +31,4 @@
 │                                                   ││                                                                         │
 ╰───────────────────────────────────────────────────╯╰─────────────────────────────────────────────────────────────────────────╯
  midi MIDI off  ·  last: nothing yet
- ↑↓  Param   ←→  Adjust   /  Type   t  Listen   h  Presets   b  Bypass   Tab  Chain   n  Store   g G  Change rack   l  Learn
+ ^K  Find   ↑↓  Param   ←→  Adjust   /  Type   t  Listen   h  Presets   b  Bypass   Tab  Chain   n  Store   g G  Change rack

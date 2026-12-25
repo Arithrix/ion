@@ -1,6 +1,6 @@
- ion S A C U D B E T I O M F R L ↶ ↷            ●  no audio
+ ion Edit› Seq Audio Auto Rec ↶ ↷               ●  no audio
  TRACKER   ■ 001.01.00  120 bpm              01 › 01 000/64
- EDIT ○ MIDI J one Q grid Y Expr·pa Follow  Oct 3  Ste Singl
+ ○ EDIT ○ MIDI J one Q grid Y Expr·pa Follo  Oct 3  Ste Sing
 ╭ Pattern 01 · 64 rows ────────────────────────────────────╮
 │                                                          │
 │ ╭ Instrument for track 8 ──────────────────────────────╮ │
@@ -15,7 +15,7 @@
 │ │ Letter or ↑↓ to select · Enter opens this track only │ │
 │ ╰──────────────────────────────────────────────────────╯ │
 │                                                          │
-│ 011 │  ·   ·  │  ·   ·  │  ·   ·  │  ·   ·  │  ·   ·     │
+│ 011 │  ·   ·     │  ·   ·     │  ·   ·     │  ·   ·      │
 ╰──────────────────────────────────────────────────────────╯
  Note C-3  Vel 96  Gate 0.9  Delay 0  Chance 100  Roll 1
  midi MIDI off · nothing yet

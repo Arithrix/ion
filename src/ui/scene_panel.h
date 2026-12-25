@@ -28,7 +28,7 @@ class ScenePanel {
   std::array<PatternInventory::Track, kMaxTracks> info_{};
   std::optional<PlacedPattern> review_;
   std::string error_;
-  int pass_ = 0, strip_ = 0, pattern_ = 0;
+  int pass_ = 0, strip_ = 0, pattern_ = 0, left_ = 0;
   int preview_ = -2;  // -1 whole run, -2 off
   void preset(int index);
   void remember(Context& c);

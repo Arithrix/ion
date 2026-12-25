@@ -1,4 +1,4 @@
- ion Seq Arrange Chords Auto Audio Bus Export Tracks Instr Mod Mixer Fx Rec Library ↶ undo ↷ redo    snapshot ● cpu 0% no audio
+ ion  Song  Edit  Sound  Mix  Browse  │  Sequence  Audio  Automation  Record  ↶ undo ↷ redo          snapshot ● cpu 0% no audio
  PRINT   ■ 001.01.02  120 bpm 4/4  4 r/b  swing 0%                                                    01 › 01 Pattern 01 002/64
 ╭ Resample ──────────────────────╮╭ Preview ───────────────────────────────────────────────────────────────────────────────────╮
 │Source      Master              ││ Master  →  File only                                                                       │
@@ -33,4 +33,4 @@
 ╰────────────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
  Include sustained notes and effects from earlier rows
  midi MIDI off  ·  last: nothing yet
- ?  Help   Spc  Listen / stop   ⏎  Print   Esc  Back   ↑ ↓  Field   ← →  Adjust   /  Set
+ ^K  Find   Spc  Listen / stop   ⏎  Print   Esc  Back   ↑ ↓  Field   ← →  Adjust   /  Set

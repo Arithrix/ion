@@ -1,4 +1,4 @@
- ion S A C U D B E T I O M F R L ↶ ↷            ●  no audio
+ ion Sound› Track Instr Mod Fx MIDI ↶ ↷         ●  no audio
 ╭ Tracks ──────────────────────────────────────────────────╮
 │ #  ch  instrument     sound                    level     │
 │ 1  01  FM             SNAP TEST                ░░░░░░ ·  │
@@ -32,4 +32,4 @@
 │ 7 of 8 tracks in use · 0 voices                          │
 ╰──────────────────────────────────────────────────────────╯
  midi MIDI off · nothing yet
- 1-8  Track   ↑↓  Move   e  Instrument   ←→  Fader
+ ^K  Find   1-8  Track   ↑↓  Move   e  Instrument

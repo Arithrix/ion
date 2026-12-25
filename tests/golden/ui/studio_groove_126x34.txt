@@ -1,4 +1,4 @@
- ion Seq Arrange Chords Auto Audio Bus Export Tracks Instr Mod Mixer Fx Rec Library ↶ undo ↷ redo  snapshot ● cpu 0% no audio
+ ion  Song  Edit  Sound  Mix  Browse  │  Sequence  Audio  Automation  Record  ↶ undo ↷ redo        snapshot ● cpu 0% no audio
  TIMING & GROOVE  01 · T1 · rows 0–63                                                                   ×2 linked  x All keys
  1 Grid             2 Tight             3 Swing             4 Late             5 Push             6 Loose             7 Learn
 ╭ Attacks  < > · 16 groups ────────────────────────────────────────────────────────────────╮╭ Loose ─────────────────────────╮
@@ -31,4 +31,4 @@
  Vary velocity by up to this many units per attack
  Space Hear  o Original                                                                              16 notes change  ↵ Apply
  midi MIDI off  ·  last: nothing yet
- ?  Help   1–7  Preset   ↑↓  Field   ←→  Adjust   /  Type   Spc  Hear   o  Original   ⏎  Apply   Esc  Cancel   F8  Stop
+ ^K  Find   1–7  Preset   ↑↓  Field   ←→  Adjust   /  Type   Spc  Hear   o  Original   ⏎  Apply   Esc  Cancel   F8  Stop

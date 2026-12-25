@@ -1,4 +1,4 @@
- ion Seq Arrange Chords Auto Audio Bus Export Tracks Instr Mod Mixer Fx Rec Library ↶ undo ↷ redo      snapshot ● cpu 0% no audio
+ ion  Song  Edit  Sound  Mix  Browse  │  Tracks  Instrument  Modulation  Fx  MIDI ^O  ↶ undo ↷ redo    snapshot ● cpu 0% no audio
 ╭ Track 2 · CHIP · lo-fi wave synth ─────────────────────────────────────────────────────────────────────────────────────────────╮
 │███                                                                                                                             │
 │███                                                                                                                             │
@@ -33,4 +33,4 @@
 │l learns a CC · v modulates a value (an envelope on tune makes a pitch sweep)                                                   │
 ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
  midi MIDI off  ·  last: nothing yet
- ↑↓  Setting   ←→  Change   h  Sounds & samplers   K  Drum kits   l  Learn   v  Modulate   ⏎  Play   Esc  Back   ?  Help
+ ^K  Find   ↑↓  Setting   ←→  Change   h  Sounds & samplers   K  Drum kits   l  Learn   v  Modulate   ⏎  Play   Esc  Back

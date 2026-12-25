@@ -263,6 +263,11 @@ bool PatternPanel::type(Context& c, const Event& e) {
   return true;
 }
 
+void PatternPanel::mark(Context& c, int track) {
+  if (input_ != Input::Browse || pending_) return;
+  c.track = track;
+  handle(c, Event::Character(static_cast<char>('1' + track % 8)));
+}
 bool PatternPanel::handle(Context& c, const Event& e) {
   auto key = [&](char k) { return e == Event::Character(k); };
   if (e == Event::F8) {
@@ -326,7 +331,7 @@ bool PatternPanel::handle(Context& c, const Event& e) {
   else if (e == Event::ArrowLeft || e == Event::ArrowRight)
     moveVisit(e == Event::ArrowLeft ? -1 : 1);
   else if (key('o') || key('f') || key('k') ||
-           (e.is_character() && e.character().size() == 1 && e.character()[0] >= '0' && e.character()[0] <= '8')) {
+           (e == Event::Character('0') || trackKey(c, e))) {
     const auto prior = audition_;
     bool resume = c.module.transport().playing.load() && c.module.transport().preview.load();
     stop(c);
@@ -340,7 +345,7 @@ bool PatternPanel::handle(Context& c, const Event& e) {
     else if (key('0'))
       tracks_.reset();
     else
-      tracks_.flip(e.character()[0] - '1');
+      tracks_.flip(*trackKey(c, e));
     if (resume && prior != Preview::None) listen(c, prior);
   } else if (index() >= 0) {
     const auto& p = s.patterns[index()];
@@ -489,10 +494,10 @@ Element PatternPanel::tracks(Context& c, const Pattern& p, const PatternInventor
     }
     auto row = hbox(line);
     if (chosen) row = row | bgcolor(palette::raised);
-    if (input_ == Input::Browse) row = c.button(row, Event::Character(static_cast<char>('1' + t)));
+    if (input_ == Input::Browse) row = c.action(row, [this, t](Context& ctx) { mark(ctx, t); });
     rows.push_back(row);
   }
-  return vbox(rows);
+  return scrollList(std::move(rows), c.track, first_);
 }
 
 Element PatternPanel::render(Context& c) {
@@ -564,7 +569,7 @@ Element PatternPanel::render(Context& c) {
       }
       detail.push_back(text(fit(links, right - 4)) | color(palette::dim));
     }
-    detail.push_back(filler());
+    if (c.height < 21) detail.push_back(filler());
     Elements line{text(" "), text(tracks_.none() ? "1–8  Mark tracks" : "T " + selection(tracks_)) | bold |
                                  color(palette::accent)};
     line.push_back(filler());

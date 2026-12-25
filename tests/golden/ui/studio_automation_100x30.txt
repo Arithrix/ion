@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷                         ● cpu 0% no audio
+ ion Song Edit Sound Mix Browse│ Seq Audio Auto Rec ↶ ↷                           ● cpu 0% no audio
  AUTOMATION   ■ 001.01.00  120 bpm 4/4  4 r/b  swing 0%                 01 › 01 ^N Reference 000/64
  PATTERN  track1.fader                                                                 Q 1/4  F9 CC
 ╭ Track 1 · Fader ─────────────────────────────────────────────────╮╭ Lanes · 0 ───────────────────╮
@@ -27,4 +27,4 @@
 ╰──────────────────────────────────────────────────────────────────╯╰──────────────────────────────╯
  Row 0  0.0 dB  linear   ◇ interpolated
  midi MIDI off  ·  last: nothing yet
- ?  Help   ↑↓  Row   ←→  Value   ⏎  Set   c  Curve   Tab  Lane   g  Song/grid   n  Target
+ ^K  Find   ↑↓  Row   ←→  Value   ⏎  Set   c  Curve   Tab  Lane   g  Song/grid   n  Target

@@ -1,4 +1,4 @@
- ion S A C U D B E T I O M F R L ↶ ↷            ●  no audio
+ ion Edit› Seq Audio Auto Rec ↶ ↷               ●  no audio
  STEP TEXT   ■ 001.01.00  120 bpm            01 › 01 000/64
 ╭ Type steps ──────────────────────────────────────────────╮
 │   Type steps or Ctrl+R to load this strip                │
@@ -19,4 +19,4 @@
 ╰──────────────────────╯╰──────────────────────────────────╯
  2 uses                        Only write on an empty range
  midi MIDI off · nothing yet
- ?  Help   ⏎  Review   ^R  Read strip   ^L  Read key
+ ^K  Find   ⏎  Review   ^R  Read strip   ^L  Read key

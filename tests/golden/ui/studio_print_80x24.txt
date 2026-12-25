@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ ion Song Edit Sound Mix Browse│ Seq Audio Auto Rec ↶ ↷             ●  no audio
  PRINT   ■ 001.01.00  120 bpm 4/4  4 r/b                         01 › 01 000/64
 ╭ Resample ──────────────────────╮╭ Preview ───────────────────────────────────╮
 │Source      T1 · FM             ││ track1 · Post fader  →  Song clip          │
@@ -21,4 +21,4 @@
 ╰────────────────────────────────╯╰────────────────────────────────────────────╯
  Mute the whole source, even outside this range
  midi MIDI off  ·  last: nothing yet
- ?  Help   Spc  Listen / stop   ⏎  Print   Esc  Back   ↑ ↓  Field
+ ^K  Find   Spc  Listen / stop   ⏎  Print   Esc  Back   ↑ ↓  Field

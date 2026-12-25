@@ -1,4 +1,4 @@
- ion S A C U D B E T I O M F R L ↶ ↷            ●  no audio
+ ion Sound› Track Instr Mod Fx MIDI ↶ ↷         ●  no audio
 ╭ Track 2 · CHIP · lo-fi wave synth ───────────────────────╮
 │███                                                       │
 │███                                                       │
@@ -32,4 +32,4 @@
 │l learns a CC · v modulates a value (an envelope on tun…  │
 ╰──────────────────────────────────────────────────────────╯
  midi MIDI off · nothing yet
- ↑↓  Setting   ←→  Change   h  Sounds & samplers
+ ^K  Find   ↑↓  Setting   ←→  Change

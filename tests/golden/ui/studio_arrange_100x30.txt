@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷                         ● cpu 0% no audio
+ ion Song Edit Sound Mix Browse│ Arrange Chords Patterns Cues ↶ ↷                 ● cpu 0% no audio
  ARRANGE   ■ 001.01.00  120 bpm 4/4  4 r/b  swing 0%                    01 › 01 ^N Reference 000/64
 ╭ Order · 1 ─────────────────────────────────────────────────────╮╭ Section & song ────────────────╮
 │  #   ID   Section              ×  Key   BPM    Row   Notes     ││Pattern          01             │
@@ -27,4 +27,4 @@
 │ 64 rows   1 pattern   1 use of 01                              ││ Independent pattern            │
 ╰────────────────────────────────────────────────────────────────╯╰────────────────────────────────╯
  midi MIDI off  ·  last: nothing yet
- ?  Help   ⏎  Grid   H  Song view   f  Build scenes   Tab  Setup   n  New   z  Block
+ ^K  Find   ⏎  Grid   H  Song view   f  Build scenes   Tab  Setup   n  New   z  Block

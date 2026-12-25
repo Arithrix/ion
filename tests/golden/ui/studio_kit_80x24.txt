@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ ion Song Edit Sound Mix Browse│ Seq Audio Auto Rec ↶ ↷             ●  no audio
  DRUM GRID   ■ 001.01.00  120 bpm 4/4  4 r/b                     01 › 01 000/64
  G ← 4 Kit  h Kit  d Paint  t Bars  [ 16r ]  i Off                       ○ MIDI
  Row 000        00  01  02  03  04  05  06  07  08  09  10  11  12  13  14  15
@@ -21,4 +21,4 @@
 
  C1 Entry  Vel 96  Gate 0.9  Delay 0  Chance 100  Roll 1
  Arrows move · Enter toggles a hit · d mouse tool · G tracker
- ?  Help   G  Tracker   ⏎  Hit   d  Tool   h  Lanes   t  Bars   Tab  Field
+ ^K  Find   G  Tracker   ⏎  Hit   d  Tool   h  Lanes   t  Bars   Tab  Field

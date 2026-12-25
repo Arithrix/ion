@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ ion Song Edit Sound Mix Browse│ Seq Audio Auto Rec ↶ ↷             ●  no audio
  PUNCH IN   ■ 001.03.00  120 bpm 4/4  4 r/b                      01 › 01 008/64
 ╭ Punch range ─────────────────────╮╭ Song timing ─────────────────────────────╮
 │Destination   T3 · FM             ││ 0:00.63   ·   5 rows                     │
@@ -21,4 +21,4 @@
 ╰──────────────────────────────────────────────────────────────────────────────╯
  Range from arrangement
  midi MIDI off  ·  last: nothing yet
- r  Record   Spc  Rehearse   [ ]  Cue range   ⏎  Set   Esc  Back
+ ^K  Find   r  Record   Spc  Rehearse   [ ]  Cue range   ⏎  Set   Esc  Back

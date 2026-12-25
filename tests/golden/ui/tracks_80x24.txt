@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ ion Song Edit Sound Mix Browse│ Tracks Instr Mod Fx MIDI ↶ ↷       ●  no audio
 ╭ Tracks ──────────────────────────────────╮╭ Track 1 · FM ────────────────────╮
 │ # ch instrument   sound  level   dB      ││SNAP TEST                         │
 │ 1 01 FM           SNAP T ░░░░░   0.0  ·  ││from unit                         │
@@ -21,4 +21,4 @@
 │ 7 of 8 tracks in use · 0 voices          ││fader      ███████▏░░ 0.0 dB      │
 ╰──────────────────────────────────────────╯╰──────────────────────────────────╯
  midi MIDI off  ·  last: nothing yet
- 1-8  Track   ↑↓  Move   e  Instrument   ←→  Fader   Tab  Pane   ⏎  Edit
+ ^K  Find   1-8  Track   ↑↓  Move   e  Instrument   ←→  Fader   Tab  Pane

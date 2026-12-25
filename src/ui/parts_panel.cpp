@@ -592,12 +592,9 @@ Element PartsPanel::render(Context& c) {
   if (width >= 90) labels.push_back(cell("Range", 12));
   if (width >= 105) labels.push_back(cell("Notes", 12));
   if (width >= 73) labels.push_back(cell("Keys", 7));
-  Elements tracks = {hbox(labels)};
-  for (int i = 0; i < c.session.trackCount(); ++i) {
-    tracks.push_back(strip(c, i, width));
-    if (c.height >= 33 && i + 1 < c.session.trackCount()) tracks.push_back(filler());
-  }
-  tracks.push_back(filler());
+  Elements lines;
+  for (int i = 0; i < c.session.trackCount(); ++i) lines.push_back(strip(c, i, width));
+  Elements tracks = {hbox(labels), scrollList(std::move(lines), track_, first_)};
   std::string title = "Slots " + std::to_string(plan_.first + 1) + "–" + std::to_string(end());
   if (score_)
     title +=

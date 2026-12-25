@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ ion Song Edit Sound Mix Browse│ Arrange Chords Patterns Cues ↶ ↷   ●  no audio
  CHORD PARTS   ■ 001.01.00  120 bpm 4/4  4 r/b                   01 › 01 000/64
  Voice numbers from lowest to highest · 0 clears
 ╭ Slots 1–1 · 16 rows · 24 notes ──────────────────────────────────────────────╮
@@ -21,4 +21,4 @@
  1 1   2 2   3 3   4 4   5 5   6 6   7 7   8 8   9 9   a 10  b 11  c 12  d 13
  1–9 a–d toggle voices · Enter keeps · Esc returns
  midi MIDI off  ·  last: nothing yet
- ?  Help   1…9 a…d  Toggle 1–13   0  Clear   Spc  Toggle   ⏎  Keep
+ ^K  Find   1…9 a…d  Toggle 1–13   0  Clear   Spc  Toggle   ⏎  Keep

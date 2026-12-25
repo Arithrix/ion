@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷                         ● cpu 0% no audio
+ ion Song Edit Sound Mix Browse│ Mixer Bus Check Export ↶ ↷                       ● cpu 0% no audio
  BUS   ■ 001.01.00  120 bpm 4/4  4 r/b  swing 0%                          01 › 01 Pattern 01 000/64
 ╭ Master · 1/21 ─────────────────────────────────╮╭ Master · since reset ──────────────────────────╮
 │Input trim        ████████░░░░░░░░ 0.0 dB       ││ OUTPUT  /  dBFS                                │
@@ -27,4 +27,4 @@
 ╰────────────────────────────────────────────────╯╰────────────────────────────────────────────────╯
  master.trim                                          h History   a Monitor  Stereo  i Dim  x Reset
  midi MIDI off  ·  last: nothing yet
- ?  Help   V  Mixes   z  Spectrum   j  Reference   1–8  Track   0  Master   Tab  Scope
+ ^K  Find   V  Mixes   z  Spectrum   j  Reference   1–8  Track   0  Master   Tab  Scope

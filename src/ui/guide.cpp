@@ -11,47 +11,26 @@
 namespace ion::ui {
 namespace {
 using namespace ftxui;
-enum Group { Here, Screens, Studio, Keys };
-constexpr std::array<const char*, 4> names = {"Here", "Screens", "Studio", "Input"};
+constexpr std::array<const char*, 5> names = {"Here", "Pages", "Tracks", "Studio", "Input"};
 std::string lower(std::string text) {
   for (char& c : text) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
   return text;
 }
 }  // namespace
 
-void Guide::open(const Hints& local, bool search, int gateMs) {
+void Guide::open(const Hints& local, std::vector<Command> commands, bool search) {
   rows_.clear();
   auto add = [&](int group, const Hints& hints) {
     for (const auto& h : hints) {
       if (h.key == "?" || h.key == "^K") continue;
       auto action = group == Keys ? std::nullopt : hintKey(h.key);
-      rows_.push_back({group, h, lower(h.key + " " + h.label), action});
+      rows_.push_back({group, h, lower(h.key + " " + h.label), action, {}});
     }
   };
   add(Here, local);
-  add(Screens, {
-                   {"S", "Tracker · sequence notes, steps and blocks"},
-                   {"A", "Arrange · patterns, tempo, swing and MIDI import"},
-                   {"C", "Chords · explore scales, voicings and drafts"},
-                   {"U", "Automation · curves for the focused control"},
-                   {"D", "Audio clips · place, trim and reverse"},
-                   {"M", "Mixer · faders, sends, EQ and spectrum (z)"},
-                   {"B", "Bus and mastering · j Reference · loudness and width"},
-                   {"F", "Effects · EQ and inserts"},
-                   {"E", "Export · analyze, render WAV, stems or MIDI"},
-                   {"T", "Tracks · choose engines and MIDI channels"},
-                   {"I", "Instrument · edit synth, drums or samples"},
-                   {"O", "Modulation · assign LFO routes"},
-                   {"R", "Record · capture audio and review takes"},
-                   {"L", "Library · projects, sounds and banks"},
-                   {",", "Settings · controller and keyboard"},
-                   {"~", "MIDI monitor · check incoming messages"},
-               });
+  for (auto& c : commands)
+    rows_.push_back({c.group, c.hint, lower(c.hint.key + " " + c.hint.label), std::nullopt, std::move(c.run)});
   add(Studio, {
-                  {"F2", "Pattern pool · explore, compare and combine tracks"},
-                  {"^N", "Cues and notes · mark passages, assign tasks and reply"},
-                  {"^B", "Samples · Sampler, Drum Sampler and audio clips"},
-                  {"^O", "MIDI output · external synth, CC knobs and clock"},
                   {"^E", "Metronome and count-in · level, accent, beat split"},
                   {"^L", "Toggle click throughout playback"},
                   {"^W", "Count in and record a pattern with MIDI"},
@@ -72,15 +51,14 @@ void Guide::open(const Hints& local, bool search, int gateMs) {
                   {"^Z", "Undo"},
                   {"^Y", "Redo"},
                   {"^G", "Review and merge external changes"},
-                  {"^T", "Versions · checkpoints, earlier saves and recovery"},
-                  {"^D", "Project doctor · silence, voice limits, media and automation"},
-                  {"^P", "Agent proposals · inbox and archive"},
                   {"^R", "Reload a clean project from disk"},
-                  {"`", "Play on the computer keyboard"},
-                  {"q", "Quit"},
+                  {"~", "MIDI monitor · check incoming messages"},
+                  {"^Q", "Quit"},
               });
   add(Keys, {
-                {"1 – 8", "Select track outside pad and note entry modes"},
+                {"1 – 8", "Select a track, in the group of eight the selected one is in"},
+                {"Ctrl+↑ ↓", "Previous or next track, on any page"},
+                {"Alt+← →", "Previous or next page of the workspace"},
                 {"↑ ↓ ← →", "Move or adjust a value · Shift for larger steps"},
                 {"Tab", "Switch panes or fields"},
                 {"⏎", "Open or edit"},
@@ -92,15 +70,18 @@ void Guide::open(const Hints& local, bool search, int gateMs) {
                 {"double-click", "Open or edit a selected item"},
                 {"wheel", "Scroll a list or change a value"},
                 {"drag", "Adjust a value or selection"},
-                {"`", "Piano mode · " + std::to_string(gateMs) + " ms key gate"},
-                {"Z S X D C…", "Piano · lower row from C"},
-                {"Q 2 W 3 E…", "Piano · upper octave"},
-                {"[ ]", "Piano · change octave"},
-                {"\\", "Piano · velocity 64, 100 or 127"},
-                {"drums", "Piano · Z row starts on pad 1 in octave 1"},
-                {"Esc", "Leave piano or tracker write mode"},
+                {"Z S X D C…", "Play notes · lower row from C"},
+                {"Q 2 W 3 E…", "Play notes · an octave higher"},
+                {"[ ]", "Keyboard octave"},
+                {"\\", "Keyboard velocity 64, 100 or 127"},
+                {"Alt + letter", "A shortcut, while letters play notes"},
+                {"` letter", "The same, where the terminal keeps Alt for its menus"},
+                {"` `", "Letters: notes or shortcuts on this page"},
+                {"Esc", "Sequence · Edit on or off: whether notes played are written"},
+                {"a", "Sequence · note off, while Edit is on"},
+                {"0 – 9", "Sequence · type a value into the field, while Edit is on"},
             });
-  turn(search || local.empty() ? Screens : Here);
+  turn(search || local.empty() ? Pages : Here);
   typing_ = search;
 }
 
@@ -134,7 +115,7 @@ void Guide::update() {
     const auto first = words.front();
     auto score = [&](int i) {
       const auto& row = rows_[i];
-      return (row.action ? 0 : 4) + (lower(row.hint.label).starts_with(first) ? 0 : 2) + (row.group == Here ? 0 : 1);
+      return (row.runs() ? 0 : 4) + (lower(row.hint.label).starts_with(first) ? 0 : 2) + (row.group == Here ? 0 : 1);
     };
     std::stable_sort(view_.begin(), view_.end(), [&](int a, int b) { return score(a) < score(b); });
   }
@@ -144,11 +125,11 @@ void Guide::update() {
 Guide::Result Guide::handle(const Event& e, int height) {
   if (e == Event::Escape || e == Event::F1 || e == Event::CtrlK || e == Event::Character('?') ||
       (!typing_ && (e == Event::Character('q') || e == Event::Character('~'))))
-    return {true, false, {}};
+    return {true, false, {}, {}};
   if (e == Event::Return) {
     if (view_.empty()) return {};
     const auto& row = rows_[view_[selected_]];
-    return {row.action.has_value(), row.group != Here, row.action};
+    return {row.runs(), row.group != Here, row.action, row.run};
   }
   if (e == Event::ArrowDown)
     ++selected_;
@@ -215,14 +196,14 @@ Element Guide::render(Context& c) {
         text(fit(row.hint.label, width - keyWidth - groupWidth - 6)) | color(on ? palette::accent : palette::text),
         filler()};
     if (groupWidth) cols.push_back(text(names[row.group]) | color(palette::dim) | size(WIDTH, EQUAL, groupWidth));
-    cols.push_back(text(row.action ? " ↵ " : "   ") | color(on ? palette::lilac : palette::faint));
+    cols.push_back(text(row.runs() ? " ↵ " : "   ") | color(on ? palette::lilac : palette::faint));
     body.push_back(c.item(hbox(cols) | bgcolor(on ? palette::raised : palette::bg), [this, i](Context&) {
       selected_ = std::clamp(i, 0, std::max(0, static_cast<int>(view_.size()) - 1));
     }));
   }
   for (int i = std::max(count, 1); i < visible; ++i) body.push_back(text(""));
   body.push_back(filler());
-  const auto action = count && rows_[view_[selected_]].action.has_value();
+  const auto action = count && rows_[view_[selected_]].runs();
   body.push_back(separator());
   body.push_back(hbox({text(" ↑↓ Move   Tab Page   ") | color(palette::dim),
                        text(action ? "Enter Run" : "Reference") | color(action ? palette::value : palette::dim),

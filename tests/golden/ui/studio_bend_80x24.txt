@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ ion Song Edit Sound Mix Browse│ Seq Audio Auto Rec ↶ ↷             ●  no audio
  AUTOMATION   ■ 001.01.01  120 bpm 4/4  4 r/b                    01 › 01 001/64
  PATTERN  track7.midi.bend                                       Q 1/4  F9 MIDI
 ╭ Track 7 · MIDI Pitch bend ───────────────────────────╮╭ Lanes · 1 ───────────╮
@@ -21,4 +21,4 @@
 ╰──────────────────────────────────────────────────────╯╰──────────────────────╯
  Row 1  0  linear   ◇ interpolated
  Track 7 · MIDI Pitch bend · Y cycles · F9 records
- ?  Help   ↑↓  Row   ←→  Value   ⏎  Set   c  Curve   Tab  Lane   g  Song/grid
+ ^K  Find   ↑↓  Row   ←→  Value   ⏎  Set   c  Curve   Tab  Lane   g  Song/grid

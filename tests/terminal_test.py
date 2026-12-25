@@ -23,6 +23,7 @@ class Terminal:
         self.fd, slave = pty.openpty()
         self.process = None
         self.resize(cols, rows)
+        env = {"ION_LETTERS": "0", **env}  # keys here are shortcuts unless a test asks for notes
         try:
             self.process = subprocess.Popen(argv, stdin=slave, stdout=slave, stderr=slave, env=env)
         finally:

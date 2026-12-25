@@ -1,4 +1,4 @@
- ion Seq Arrange Chords Auto Audio Bus Export Tracks Instr Mod Mixer Fx Rec Library ↶ undo ↷ redo      snapshot ● cpu 0% no audio
+ ion  Song  Edit  Sound  Mix  Browse  │  Tracks  Instrument  Modulation  Fx  MIDI ^O  ↶ undo ↷ redo    snapshot ● cpu 0% no audio
 ╭ Signal chain ──────────────────────────────────────╮╭ Add effect ──────────────────────────────────────────────────────────────╮
 │track 3 · SYN-BAS 4                                 ││put an effect in Track 3 slot 3                                           │
 │   EQ          flat                               ● ││                                                                          │
@@ -33,4 +33,4 @@
 │                                                    ││                                                                          │
 ╰────────────────────────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────╯
  midi MIDI off  ·  last: nothing yet
- ↑↓  Effect   ⏎  Add   Esc  Cancel
+ ^K  Find   ↑↓  Effect   ⏎  Add   Esc  Cancel

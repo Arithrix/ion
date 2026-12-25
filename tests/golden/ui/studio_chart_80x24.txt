@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷              no audio
+ ion Song Edit Sound Mix Browse│ Arrange Chords Patterns Cues ↶ ↷      no audio
  CHORD SHEET   ■ 001.01.00  120 bpm 4/4  4 r/b                   01 › 01 000/64
  Tab Type   m Append  t 3  16r/bar                              b Alone  ⏎ Keep
 ╭ Sheet · Tab to edit ─────────────────────────────────────────────────────────╮
@@ -21,4 +21,4 @@
  C major · T1 Empty · 1 new · 16 rows · 1 bar
  ↑ ↓ Select · z Hear slot · o Original · Q Keep + Parts
  midi MIDI off  ·  last: nothing yet
- ?  Help   Spc  Loop   Tab  Type   t  Color   m  Mode   ⏎  Keep
+ ^K  Find   Spc  Loop   Tab  Type   t  Color   m  Mode   ⏎  Keep

@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ ion Song Edit Sound Mix Browse│ Arrange Chords Patterns Cues ↶ ↷   ●  no audio
  NEXT CHORD   C Major                             k In key  t Any size  F9 MIDI
  ←    Mix    Settle    Bright     Dark     Float     Tension     Surprise     →
 ╭ 1–7 · hear a change ───────────────────────────────╮╭ Draft · slot 1 ────────╮
@@ -21,4 +21,4 @@
  Enter keeps one chord and offers the next · Esc returns with kept chords
  Space Hear  o With choice  O Kept only                          b Solo  ↵ Keep
  midi MIDI off  ·  last: nothing yet
- ?  Help   1–7  Hear   ⏎  Keep   ←→  Feel   t  Color   F9  MIDI   Esc  Done
+ ^K  Find   1–7  Hear   ⏎  Keep   ←→  Feel   t  Color   F9  MIDI   Esc  Done

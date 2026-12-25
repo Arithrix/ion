@@ -227,8 +227,8 @@ bool ScenePanel::event(Context& c, const Event& e) {
       c.flash = undo ? "Scene edit undone" : "Scene edit restored";
     } else
       c.flash = "No more scene edits in that direction";
-  } else if (e.is_character() && e.character().size() == 1 && e.character()[0] >= '1' && e.character()[0] <= '8')
-    toggle(c, index, e.character()[0] - '1');
+  } else if (trackKey(c, e, strip_))
+    toggle(c, index, *trackKey(c, e, strip_));
   else if (key('.'))
     toggle(c, index, strip_);
   else if (key('0') || key('*')) {
@@ -328,8 +328,10 @@ Element ScenePanel::render(Context& c) {
   const int count = static_cast<int>(items.size()), duration = passes(plan) * p.rows;
   const int at = plan.after ? source_->startRow(plan.order + 1) : source_->startRow(plan.order, pass_);
   const int width = c.width - 4;
-  const int cell = std::clamp((width - 42) / c.session.trackCount(), 3, 10);
-  const int label = std::clamp(width - 28 - cell * c.session.trackCount(), 8, 38);
+  const int strips = std::clamp((width - 42) / 3, 1, c.session.trackCount());
+  const int cell = std::clamp((width - 42) / strips, 3, 10);
+  const int label = std::clamp(width - 28 - cell * strips, 8, 38);
+  left_ = std::clamp(std::clamp(left_, strip_ - strips + 1, strip_), 0, c.session.trackCount() - strips);
   auto field = [](const std::string& s, int w, Color ink) {
     return text(fit(s, w)) | size(WIDTH, EQUAL, w) | color(ink);
   };
@@ -344,7 +346,7 @@ Element ScenePanel::render(Context& c) {
                        button(plan.ripple ? "k Move cues + lanes" : "k Fixed cues + lanes", 'k', palette::text)});
   Elements heading = {field("  #  ", 5, palette::dim), field("Label", label, palette::dim),
                       field("×", 5, palette::dim)};
-  for (int i = 0; i < c.session.trackCount(); ++i) {
+  for (int i = left_; i < left_ + strips; ++i) {
     auto name = std::to_string(i + 1);
     if (cell > 5) name += " " + fit(trackLabel(c, i), cell - 4);
     auto title = field(" " + name, cell, strip_ == i ? palette::accent : palette::dim);
@@ -421,7 +423,7 @@ Element ScenePanel::render(Context& c) {
                                   padded(i + 1),
                               5, running ? palette::green : ink),
                         field(scene.label, label, ink), field("×" + padded(scene.repeat), 5, palette::lilac)};
-      for (int t = 0; t < c.session.trackCount(); ++t) {
+      for (int t = left_; t < left_ + strips; ++t) {
         bool on = scene.tracks[t] && used_[t];
         const auto mark = !used_[t] ? " ·" : on ? " ◆" : " ○";
         auto tile = field(mark, cell,
@@ -438,12 +440,12 @@ Element ScenePanel::render(Context& c) {
       if (sel) row = row | bgcolor(palette::surface) | bold;
       Hit hit;
       hit.open.reset();
-      hit.at = [this, i, label, cell](Context& ctx, int x, int) {
+      hit.at = [this, i, label, cell, strips](Context& ctx, int x, int) {
         int offset = x - (10 + label);
-        if (offset < 0 || offset >= ctx.session.trackCount() * cell)
+        if (offset < 0 || offset >= strips * cell)
           select(ctx, i);
         else
-          toggle(ctx, i, offset / cell);
+          toggle(ctx, i, left_ + offset / cell);
       };
       rows.push_back(c.hit(row, std::move(hit)));
     }

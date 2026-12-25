@@ -1,4 +1,4 @@
- ion Seq Arrange Chords Auto Audio Bus Export Tracks Instr Mod Mixer Fx Rec Library ↶ undo ↷ redo      snapshot ● cpu 0% no audio
+ ion  Song  Edit  Sound  Mix  Browse  │  Tracks  Instrument  Modulation  Fx  MIDI ^O  ↶ undo ↷ redo    snapshot ● cpu 0% no audio
 ╭ Track 7 · modulators ──────────────────────────────────────╮╭ Route 3 → which value? ──────────────────────────────────────────╮
 │LFO 1 ▅▇█▇▅▄▂▁▂▄ ░░░░░░       LFO 2 ▆▇█▇▆▃▂▁▂▃ ░░░░░░       ││filter env                                                        │
 │  Shape     triangle            Shape     sine              ││ PLTS Env→pitch                                                   │
@@ -33,4 +33,4 @@
 │LFOs run all the time; envelopes fire on the track's notes  ││                                                                  │
 ╰────────────────────────────────────────────────────────────╯╰──────────────────────────────────────────────────────────────────╯
  midi MIDI off  ·  last: nothing yet
- type  Filter   ↑↓  Value   ⏎  Choose   Esc  Cancel
+ ^K  Find   type  Filter   ↑↓  Value   ⏎  Choose   Esc  Cancel

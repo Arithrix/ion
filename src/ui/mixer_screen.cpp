@@ -106,8 +106,8 @@ class MixerScreen final : public Screen {
       routing_.enter(ctx);
       return true;
     }
-    if (e.is_character() && e.character().size() == 1 && e.character()[0] >= '1' && e.character()[0] <= '8') {
-      focusChannel(ctx, e.character()[0] - '1');
+    if (trackKey(ctx, e)) {
+      focusChannel(ctx, trackKey(ctx, e).value_or(-1));
       return true;
     }
     if (e == Event::Character('g')) {
@@ -421,10 +421,17 @@ class MixerScreen final : public Screen {
   }
 
   Element stripRow(Context& ctx) {
-    const int width = std::max(5, ctx.width / stripCount() - 2);
+    // As many tracks as fit at a readable width, with the returns and the master always there.
+    const int bank = bankSize();
+    const int slots = std::max(4, ctx.width / ((bank + 3) * kNarrowest <= ctx.width ? kNarrowest : kReadable));
+    const int shown = std::min(bank, slots - 3);
+    const int width = std::max(5, ctx.width / (shown + 3) - 2);
+    if (strip_ < bank) leftmost_ = std::clamp(leftmost_, strip_ - shown + 1, strip_);
+    leftmost_ = std::clamp(leftmost_, 0, bank - shown);
     const int meterHeight = std::clamp(ctx.height - 25, ctx.height < 25 ? 2 : 3, 12);
     Elements strips;
-    for (int i = 0; i < stripCount(); ++i) strips.push_back(strip(ctx, i, width, meterHeight));
+    for (int i = leftmost_; i < leftmost_ + shown; ++i) strips.push_back(strip(ctx, i, width, meterHeight));
+    for (int i = bank; i < stripCount(); ++i) strips.push_back(strip(ctx, i, width, meterHeight));
     return hbox(strips);
   }
 
@@ -475,7 +482,7 @@ class MixerScreen final : public Screen {
       h.drag = Hit::Drag::Horizontal;
       rows.push_back(ctx.hit(sel ? row | color(palette::bg) | bgcolor(palette::accent) : row, std::move(h)));
     }
-    return pane("Channels", vbox(rows), pane_ == 0 ? palette::accent : palette::border);
+    return pane("Channels", scrollList(std::move(rows), strip_, first_), pane_ == 0 ? palette::accent : palette::border);
   }
 
   Element curve(Context& ctx, int t, int cols, int rows) {
@@ -584,6 +591,8 @@ class MixerScreen final : public Screen {
     return pane(title, body, pane_ == 1 ? palette::accent : palette::border);
   }
 
+  static constexpr int kNarrowest = 7, kReadable = 11;  // a strip with its border
+  int first_ = 0, leftmost_ = 0;        // the top of the list; the first strip drawn
   int tracks_ = kNewTracks;
   bool groups_ = false;
   int lastGroup_ = 0;

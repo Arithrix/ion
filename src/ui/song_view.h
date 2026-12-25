@@ -36,7 +36,7 @@ class SongView {
   };
   bool shown_ = false;
   uint64_t generation_ = 0;
-  int zoom_ = 0, left_ = 0, span_ = 0, width_ = 0, snap_ = 0, anchor_ = -1;
+  int zoom_ = 0, left_ = 0, top_ = 0, span_ = 0, width_ = 0, snap_ = 0, anchor_ = -1;
   int focus_ = -1;
   int gridWidth_ = 0, labelWidth_ = 0;
   bool center_ = false;

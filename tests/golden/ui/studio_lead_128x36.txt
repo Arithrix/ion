@@ -1,4 +1,4 @@
- ion Seq Arrange Chords Auto Audio Bus Export Tracks Instr Mod Mixer Fx Rec Library ↶ undo ↷ redo    snapshot ● cpu 0% no audio
+ ion  Song  Edit  Sound  Mix  Browse  │  Arrange  Chords  Patterns F2  Cues ^N  ↶ undo ↷ redo        snapshot ● cpu 0% no audio
  VOICE LEADING  5 edits                                                            Travel 120 → 72 st  Tab Compact  g Fit draft
  l Pin  h Top  d Bass  w Loop  b Backing                                                                            n C-2  t G8
    ◆01 D♭maj9♯11/A♭     ·02 D♭maj9♯11/A♭     ◆03 D♭maj9♯11/A♭     ·04 D♭maj9♯11/A♭     ·05 D♭maj9♯11/A♭     ·06 D♭maj9♯11/A♭
@@ -33,4 +33,4 @@
  Pinned for whole-draft fits · manual moves still work
  z Voice  Space Chord  a Pair  o Loop                                                                      Enter Keep  Esc Exit
  midi MIDI off  ·  last: nothing yet
- ?  Help   Tab  Style   g  Fit draft   v  Fit slot   + −  Octave   a A  Pair / before   ⏎  Apply   Esc  Cancel   ←→  Chord
+ ^K  Find   Tab  Style   g  Fit draft   v  Fit slot   + −  Octave   a A  Pair / before   ⏎  Apply   Esc  Cancel   ←→  Chord

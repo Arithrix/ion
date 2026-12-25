@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ ion Song Edit Sound Mix Browse│ Mixer Bus Check Export ↶ ↷         ●  no audio
  EXPORT   ■ 001.01.00  120 bpm 4/4  4 r/b                        01 › 01 000/64
  /tmp/ion-ui-snapshot/exports/snapshot.wav
 ╭ Mixdown ─────────────────────────────╮╭ Report ──────────────────────────────╮
@@ -21,4 +21,4 @@
 │ 48 kHz · stereo · no overwrite       ││                                      │
 ╰──────────────────────────────────────╯╰──────────────────────────────────────╯
  midi MIDI off  ·  last: nothing yet
- ?  Help   a  Save & analyze   b  Save & render   Tab  Levels / peaks
+ ^K  Find   a  Save & analyze   b  Save & render   Tab  Levels / peaks

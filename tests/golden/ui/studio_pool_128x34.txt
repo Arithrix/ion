@@ -1,4 +1,4 @@
- ion Seq Arrange Chords Auto Audio Bus Export Tracks Instr Mod Mixer Fx Rec Library ↶ undo ↷ redo    Patterns ● cpu 0% no audio
+ ion  Song  Edit  Sound  Mix  Browse  │  Arrange  Chords  Patterns F2  Cues ^N  ↶ undo ↷ redo        Patterns ● cpu 0% no audio
  PATTERN POOL   Tab  All                                                                                 Destination  01.2  #01
   /  Search by name, label, track or ID                                                                    k  Ripple   o  Loop
 ╭ Patterns  2/3 ─────────────────────────╮╭ #Alt  Alternate ───────────────────────────────────────────────────────────────────╮
@@ -13,18 +13,18 @@
 │                                        ││  6  Empty           ┊·········································     000 n  0 c  0 a │
 │                                        ││  7  Empty           ┊·········································     000 n  0 c  0 a │
 │                                        ││  8  Empty           ┊·········································     000 n  0 c  0 a │
+│                                        ││                                                                                    │
+│                                        ││                                                                                    │
+│                                        ││                                                                                    │
+│                                        ││                                                                                    │
+│                                        ││                                                                                    │
+│                                        ││                                                                                    │
+│                                        ││                                                                                    │
+│                                        ││                                                                                    │
+│                                        ││                                                                                    │
+│                                        ││                                                                                    │
+│                                        ││                                                                                    │
 │                                        ││ ▅ notes   █ stack   ╳ cut   ━ clip   ┊ bar                                         │
-│                                        ││                                                                                    │
-│                                        ││                                                                                    │
-│                                        ││                                                                                    │
-│                                        ││                                                                                    │
-│                                        ││                                                                                    │
-│                                        ││                                                                                    │
-│                                        ││                                                                                    │
-│                                        ││                                                                                    │
-│                                        ││                                                                                    │
-│                                        ││                                                                                    │
-│                                        ││                                                                                    │
 │                                        ││ T 1,5                                                            0  All   f  Rows  │
 ╰────────────────────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────╯
  Take T 1,5 from #Alt at 01.2  #01?

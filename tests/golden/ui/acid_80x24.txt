@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ ion Song Edit Sound Mix Browse│ Tracks Instr Mod Fx MIDI ↶ ↷       ●  no audio
 ╭ Track 5 · ACID · 303-style bass ─────────────────────────────────────────────╮
 │  Waveform   ░░░░░░░░░░░░░░░░ saw      saw ↔ square                           │
 │  Cutoff     █████▋░░░░░░░░░░ 620 Hz   where the filter sits                  │
@@ -21,4 +21,4 @@
 │from the OXI: cc 74 → cutoff                                                  │
 ╰──────────────────────────────────────────────────────────────────────────────╯
  midi MIDI off  ·  last: nothing yet
- ↑↓  Knob   ←→  Turn   h  Sounds & samplers   K  Drum kits   l  Learn
+ ^K  Find   ↑↓  Knob   ←→  Turn   h  Sounds & samplers   K  Drum kits

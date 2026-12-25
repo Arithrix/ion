@@ -129,13 +129,13 @@ bool CheckPanel::handle(Context& c, const Event& e) {
   } else if (is('/'))
     typing_ = true;
   else if (e == Event::Tab || e == Event::TabReverse ||
-           (e.is_character() && e.character().size() == 1 && e.character()[0] >= '0' && e.character()[0] <= '8')) {
+           (e == Event::Character('0') || trackKey(c, e, track_))) {
     if (e == Event::Tab)
       through_ = (through_ + 2) % 3;
     else if (e == Event::TabReverse)
       through_ = (through_ + 1) % 3;
     else {
-      int want = e.character()[0] - '1';
+      int want = trackKey(c, e, track_).value_or(-1);
       track_ = track_ == want ? -1 : want;
     }
     selected_ = 0;
@@ -212,13 +212,16 @@ Element CheckPanel::render(Context& c) {
   heading.push_back(toggle("Tab  " + std::string(levels[through_]), palette::lilac, Event::Tab, true));
   heading.push_back(text(" "));
   Elements strips{text(" "), toggle("0  All", palette::value, Event::Character('0'), track_ < 0)};
-  for (int i = 0; i < c.session.trackCount(); ++i) {
+  const int bank = std::max(0, track_ < 0 ? c.track : track_) / 8 * 8;
+  if (bank) strips.push_back(text(" …") | color(palette::dim));
+  for (int i = bank; i < std::min(bank + 8, c.session.trackCount()); ++i) {
     const auto count = report_.attacks[i] + report_.clips[i];
     auto col = count ? palette::green : palette::dim;
     strips.push_back(text(" "));
     strips.push_back(toggle(std::to_string(i + 1) + (width < 94 ? "" : " " + fit(std::to_string(count), 5)), col,
-                            Event::Character(static_cast<char>('1' + i)), track_ == i));
+                            Event::Character(static_cast<char>('1' + i - bank)), track_ == i));
   }
+  if (bank + 8 < c.session.trackCount()) strips.push_back(text(" …") | color(palette::dim));
   strips.push_back(filler());
   if (width >= 100) strips.push_back(text("attacks + clips  ") | color(palette::dim));
   Elements top{hbox(heading), hbox(strips)};

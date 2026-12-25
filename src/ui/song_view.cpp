@@ -378,8 +378,8 @@ bool SongView::moveEvent(Context& c, const Event& e) {
     seek(c, c.cursor.global(c.session) + (back ? -distance : distance));
   } else if (e == Event::ArrowUp || e == Event::ArrowDown)
     c.track = std::clamp(c.track + (e == Event::ArrowUp ? -1 : 1), 0, c.session.trackCount() - 1);
-  else if (e.is_character() && e.character().size() == 1 && e.character()[0] >= '1' && e.character()[0] <= '8')
-    c.track = e.character()[0] - '1';
+  else if (trackKey(c, e))
+    c.track = trackKey(c, e).value_or(-1);
   else if (e == Event::Home)
     seek(c, 0);
   else if (e == Event::End)
@@ -810,16 +810,21 @@ Element SongView::render(Context& c) {
   // Two lane rows per strip fit at 80 × 24. At 35 lines and above,
   // automation has an independent lane and each track has a meter.
   int available = c.height - 8 - (frame ? 2 : 0) - (c.height >= 28 ? 1 : 0);
-  int lanes = std::clamp(available / c.session.trackCount(), 1, 4);
+  const int count = c.session.trackCount();
+  // Songs with more tracks than lines show the ones around the selected track.
+  const int shown = std::clamp(available / (count > 8 ? 2 : 1), 1, count);
+  int lanes = std::clamp(available / shown, 1, 4);
+  top_ = std::clamp(std::clamp(top_, c.track - shown + 1, c.track), 0, count - shown);
   Elements grid = {header(c)};
-  for (int track = 0; track < c.session.trackCount(); ++track) {
-    int h = lanes + (track == c.track && available > lanes * c.session.trackCount() && lanes < 3 ? 1 : 0);
+  for (int track = top_; track < top_ + shown; ++track) {
+    int h = lanes + (track == c.track && available > lanes * shown && lanes < 3 ? 1 : 0);
     grid.push_back(strip(c, track, h));
   }
   grid.push_back(filler());
   auto view = vbox(std::move(grid));
   if (frame)
-    view = pane(move_ ? "Place song clip" : "Overview · notes / audio" + std::string(lanes >= 3 ? " / automation" : ""),
+    view = pane(move_ ? "Place song clip" : "Overview · notes / audio" + std::string(lanes >= 3 ? " / automation" : "") +
+                                             (shown < count ? " · tracks " + std::to_string(top_ + 1) + "–" + std::to_string(top_ + shown) + " of " + std::to_string(count) : ""),
                 view, true);
   else
     view = hbox({text(" "), view, text(" ")});

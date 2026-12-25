@@ -17,6 +17,10 @@ using namespace std::chrono_literals;
 int wrap(int x, int count) {
   return (x + count) % count;
 }
+// Setups fill the first eight tracks.
+int roles(const Context& c) {
+  return std::min(kSetupRoles, c.session.trackCount());
+}
 int count() {
   return static_cast<int>(studioSetups().size());
 }
@@ -45,9 +49,9 @@ void SetupPanel::open(Context& c) {
     choice_.tracks.emplace();
     generation_ = c.session.projectGeneration();
     occupied_ = setupOccupancy(c.session);
-    for (int t = 0; t < c.session.trackCount(); ++t) choice_.tracks->set(t, free(t));
-    track_ = c.track;
-    for (int t = 0; !free(track_) && t < c.session.trackCount(); ++t)
+    for (int t = 0; t < roles(c); ++t) choice_.tracks->set(t, free(t));
+    track_ = std::min(c.track, roles(c) - 1);
+    for (int t = 0; !free(track_) && t < roles(c); ++t)
       if (free(t)) track_ = t;
     pad_ = chord_ = 0;
     chords_ = voiceDraft(c.session.song().harmony);
@@ -160,7 +164,7 @@ void SetupPanel::commit(Context& c, bool chords) {
   stop(c);
   auto selected = choice_;
   int first = -1;
-  for (int t = 0; t < c.session.trackCount(); ++t) {
+  for (int t = 0; t < roles(c); ++t) {
     if (!(*selected.tracks)[t])
       selected.variants[t].reset();
     else if (first < 0)
@@ -200,9 +204,9 @@ bool SetupPanel::handle(Context& c, const Event& e) {
     else if (e == Event::ArrowLeft || e == Event::ArrowRight || e == Event::Tab || e == Event::TabReverse)
       choose(c, wrap(choice_.base + (e == Event::ArrowLeft || e == Event::TabReverse ? -1 : 1), count()));
     else if (e == Event::ArrowUp || e == Event::ArrowDown)
-      select(c, wrap(track_ + (e == Event::ArrowUp ? -1 : 1), c.session.trackCount()));
-    else if (e.is_character() && e.character().size() == 1 && e.character()[0] >= '1' && e.character()[0] <= '8')
-      select(c, e.character()[0] - '1');
+      select(c, wrap(track_ + (e == Event::ArrowUp ? -1 : 1), roles(c)));
+    else if (trackKey(c, e))
+      select(c, trackKey(c, e).value_or(-1));
     else if (key(' ') || key('c') || key('l'))
       audition(c, key('l') ? Mode::Controller : key('c') ? Mode::Chord : Mode::Key);
     else if (key('o'))
@@ -223,7 +227,7 @@ bool SetupPanel::handle(Context& c, const Event& e) {
       else
         status_ = "Studio keeps tracks already in use";
     } else if (key('a')) {
-      for (int t = 0; t < c.session.trackCount(); ++t) choice_.tracks->set(t, free(t));
+      for (int t = 0; t < roles(c); ++t) choice_.tracks->set(t, free(t));
     } else if (key('s')) {
       if (free(track_)) {
         choice_.tracks->reset();
@@ -305,7 +309,7 @@ Element SetupPanel::row(Context& c, int t, int w) {
                    text(vacant && pinned ? "◆ " : "  ") | color(secondary),
                    labelCell(title, 16, secondary) | bold,
                    filler()};
-  if (w >= 70) main.push_back(labelCell("ch " + std::to_string(c.session.track(t).channel + 1), 7, ink));
+  if (w >= 70) main.push_back(labelCell("ch " + channelText(c.session.track(t).channel), 7, ink));
   if (showInstrument) main.push_back(labelCell(engine == EngineType::None ? "" : instrumentOption(engine).name, 14, type));
   if (w >= 40)
     main.push_back(labelCell(vacant ? (sound ? std::to_string(sound->voices()) + " v" : "16 pads") : "kept", 8, ink));
@@ -343,9 +347,9 @@ Element SetupPanel::render(Context& c) {
   if (c.height >= 23) names.push_back(button('a', "a All free", palette::value));
   if (c.height >= 27) names.push_back(button('0', "0 Unpin", palette::lilac));
   Elements table;
-  for (int i = 0; i < c.session.trackCount(); ++i) {
+  for (int i = 0; i < roles(c); ++i) {
     table.push_back(row(c, i, c.width - left - 2));
-    if (tall && i + 1 < c.session.trackCount()) table.push_back(filler());
+    if (tall && i + 1 < roles(c)) table.push_back(filler());
   }
   table.push_back(filler());
   std::string label = " " + std::string(current.name) + " · " + std::string(current.description);
@@ -379,7 +383,7 @@ Element SetupPanel::render(Context& c) {
     auto key =
         sound ? std::string(example_ ? "Test " : "Draft ") + chords_[chord_].name : std::string(kDrumPieces[pad_].name);
     detail = sourceName(src, track_) + " · " + std::string(source.id) + " · MIDI " +
-             std::to_string(c.session.track(track_).channel + 1) + " · " + key;
+             channelText(c.session.track(track_).channel) + " · " + key;
     if (c.width >= 92) detail += " · " + std::string(source.source[track_]);
   }
   if (c.height >= 21) body.push_back(text(" " + fit(detail, c.width - 2)) | color(palette::value) | bold);

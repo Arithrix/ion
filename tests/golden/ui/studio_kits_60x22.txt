@@ -1,4 +1,4 @@
- ion S A C U D B E T I O M F R L ↶ ↷            ●  no audio
+ ion Edit› Seq Audio Auto Rec ↶ ↷               ●  no audio
  DRUM KITS   ■ 001.01.00  120 bpm            01 › 01 000/64
  m One pad → 16   b Original                − 102 +  ⏎ Load
 ╭ ← Kits → ──╮╭ T1 · Sub · 16 pads ────────────────────────╮
@@ -19,4 +19,4 @@
  Pad 16  ←  Sub Rim
  Swap one sample · keep its controls · , . choose pad
  midi MIDI off · nothing yet
- ?  Help   Spc  Hit   ← →  Kit   b  Listen   o  Original
+ ^K  Find   Spc  Hit   ← →  Kit   b  Listen   o  Original

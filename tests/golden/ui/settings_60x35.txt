@@ -1,13 +1,13 @@
- ion S A C U D B E T I O M F R L ↶ ↷            ●  no audio
+ ion Browse› Libra Sampl Vers Inbox Set ↶ ↷     ●  no audio
 ╭ Audio · 1/6 ─────────────────────────────────────────────╮
 │backend        PipeWire (native)                          │
 │device         default output · follows the system        │
 │sample rate    48000                                      │
 │buffer         128 frames                                 │
+│processors     automatic                                  │
 │running        no audio                                   │
-│128 frames at 48 kHz = 2.7 ms · buffer changes apply on   │
+│128 frames at 48 kHz = 2.7 ms · audio changes apply on    │
 │restart                                                   │
-│                                                          │
 │                                                          │
 │                                                          │
 │                                                          │
@@ -32,4 +32,4 @@
 │                                                          │
 ╰──────────────────────────────────────────────────────────╯
  midi MIDI off · nothing yet
- Tab  Section   ↑↓  Field   ←→  Change   ⏎  Edit
+ ^K  Find   Tab  Section   ↑↓  Field   ←→  Change

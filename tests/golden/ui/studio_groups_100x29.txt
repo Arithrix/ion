@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷                         ● cpu 0% no audio
+ ion Song Edit Sound Mix Browse│ Mixer Bus Check Export ↶ ↷                       ● cpu 0% no audio
  GROUPS  g Tracks  o Routing  z Spectrum  V Mixes  F FX  B Bus
 ╭────────────╮╭────────────╮╭────────────╮╭────────────╮╭────────────╮╭────────────╮╭────────────╮
 │G1 BUS      ││G2 BUS      ││G3 BUS      ││G4 BUS      ││D RTN       ││R RTN       ││M OUT       │
@@ -26,4 +26,4 @@
 │                                                      EQ before inserts                           │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
  midi MIDI off  ·  last: nothing yet
- ←→  Channel   ↑↓  Fader   V  Mixes   z  Spectrum   g  Tracks / groups   o  Routing   0  Master
+ ^K  Find   ←→  Channel   ↑↓  Fader   V  Mixes   z  Spectrum   g  Tracks / groups   o  Routing

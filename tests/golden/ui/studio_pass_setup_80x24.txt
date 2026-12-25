@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ ion Song Edit Sound Mix Browse│ Seq Audio Auto Rec ↶ ↷             ●  no audio
  TAKES   ■ 001.01.00  120 bpm 4/4  4 r/b                         01 › 01 000/64
  r Record   b Browse   Space Rehearse                            0 full pattern
 ╭ Loop recording ──────────────────────╮╭ Timing ──────────────────────────────╮
@@ -21,4 +21,4 @@ open setup.
 
  Enter sets a value · Tab returns to your last edit · Esc recorder
  midi MIDI off  ·  last: nothing yet
- r  Record   b  Browse takes   Spc  Rehearse   ↑↓  Option   ←→  Value
+ ^K  Find   r  Record   b  Browse takes   Spc  Rehearse   ↑↓  Option

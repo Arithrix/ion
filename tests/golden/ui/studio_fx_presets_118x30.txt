@@ -1,4 +1,4 @@
- ion Seq Arrange Chords Auto Audio Bus Export Tracks Instr Mod Mixer Fx Rec Library ↶ undo ↷ redo   ● cpu 0% no audio
+ ion  Song  Edit  Sound  Mix  Browse  │  Tracks  Instrument  Modulation  Fx  MIDI ^O  ↶ undo ↷ redo ● cpu 0% no audio
  FX PRESETS   ■ 001.01.00  120 bpm 4/4  4 r/b  swing 0%                                     01 › 01 Pattern 01 000/64
  ○ A CURRENT    ● B PREVIEW                                                                       Track 3  SHAPER · 1
 ╭ Presets 5/5 ─────────────────────╮╭ Reduce room ───────────────────────────────────────────────────────────────────╮
@@ -27,4 +27,4 @@
  / Find  Tab ★ Mine                                               Blend ██████████████████████████████████████░░  95%
   F5 Play   F7 Loop   F8 Stop      n Store A   * Full blend   x Clear filter
  midi MIDI off  ·  last: nothing yet
- ↑↓  Preset   Spc  A/B   ←→  Blend   ⏎  Apply   Esc  Exit   n  Store A   /  Find   Tab  Mine   j k  Scroll
+ ^K  Find   ↑↓  Preset   Spc  A/B   ←→  Blend   ⏎  Apply   Esc  Exit   n  Store A   /  Find   Tab  Mine

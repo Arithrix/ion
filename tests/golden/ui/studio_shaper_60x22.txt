@@ -1,4 +1,4 @@
- ion S A C U D B E T I O M F R L ↶ ↷            ●  no audio
+ ion Sound› Track Instr Mod Fx MIDI ↶ ↷         ●  no audio
 ╭ SHAPER · Track 3 slot 1 · Tab ⇄ ─────────────────────────╮
 │  On                                   on                 │
 │▸ Attack      ████████████████▊░░░░░░░ +3.0 dB            │
@@ -19,4 +19,4 @@
 │                                                          │
 ╰──────────────────────────────────────────────────────────╯
  midi MIDI off · nothing yet
- ↑↓  Param   ←→  Adjust   /  Type   t  Listen   h  Presets
+ ^K  Find   ↑↓  Param   ←→  Adjust   /  Type   t  Listen

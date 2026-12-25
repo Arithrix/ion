@@ -527,7 +527,7 @@ Element ChordPadPanel::render(Context& c) {
                      : live_ ? palette::green
                              : palette::dim),
                Event::F9),
-      text(" ch " + std::to_string(channel + 1) + " ") | color(palette::dim),
+      text(" ch " + channelText(channel) + " ") | color(palette::dim),
       c.button(badge(title, palette::lilac), Event::Tab),
       c.button(badge(h.padThru ? " + Keys" : "Pads only", h.padThru ? palette::green : palette::dim, false), key('t')),
       filler()};
@@ -574,7 +574,7 @@ Element ChordPadPanel::render(Context& c) {
     frame.push_back(keyboardView | hcenter);
   }
   std::string textLine =
-      learn_       ? "Play the trigger for pad " + padded(selected_ + 1) + " on channel " + std::to_string(channel + 1)
+      learn_       ? "Play the trigger for pad " + padded(selected_ + 1) + " on channel " + channelText(channel)
       : data.chord ? v.name + "   " + pitchNames(v.pitches)
                    : "Empty · r assigns " + now.name + " · i fills seven scale pads";
   auto info = hbox({badge(padded(selected_ + 1) + " " + noteName(trigger), palette::accent),

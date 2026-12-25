@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ ion Song Edit Sound Mix Browse│ Tracks Instr Mod Fx MIDI ↶ ↷       ●  no audio
  FX PRESETS   ■ 001.01.00  120 bpm 4/4  4 r/b                    01 › 01 000/64
  ○ A CURRENT    ● B PREVIEW                                 Track 1  DYN EQ · 1
 ╭ Presets 2/8 ───────────╮╭ De-ess ────────────────────────────────────────────╮
@@ -21,4 +21,4 @@
  / Find  Tab ★ Mine            Blend █████████████████████████████████████ 100%
   F5 Play   F7 Loop   F8 Stop      n Store A   * Full blend   x Clear filter
  midi MIDI off  ·  last: nothing yet
- ↑↓  Preset   Spc  A/B   ←→  Blend   ⏎  Apply   Esc  Exit   n  Store A
+ ^K  Find   ↑↓  Preset   Spc  A/B   ←→  Blend   ⏎  Apply   Esc  Exit

@@ -1,4 +1,4 @@
- ion Seq Arrange Chords Auto Audio Bus Export Tracks Instr Mod Mixer Fx Rec Library ↶ undo ↷ redo            snapshot ● cpu 0% no audio
+ ion  Song  Edit  Sound  Mix  Browse  │  Arrange  Chords  Patterns F2  Cues ^N  ↶ undo ↷ redo                snapshot ● cpu 0% no audio
  CHORD PADS   ■ 001.01.00  120 bpm 4/4  4 r/b  swing 0%                                                       01 › 01 Pattern 01 000/64
  LEARN  ch 7  My pads  Pads only                                                                                           Solo T7 PLTS
  ▏ 01 1            C1 36  ▏ 02 2           C#1 37  ▏ 03 3            D1 38  ▏ 04 4           D#1 39   ╭ Pad 01 ────────────────────────╮
@@ -33,4 +33,4 @@
  01 C1  Play the trigger for pad 01 on channel 7                                                                                Draft 0
  Trigger notes swap on collision · Esc cancels
  Press a controller key on channel 7 · Esc cancels
- ?  Help   Esc  Cancel learning   ⏎  Keep map
+ ^K  Find   Esc  Cancel learning   ⏎  Keep map

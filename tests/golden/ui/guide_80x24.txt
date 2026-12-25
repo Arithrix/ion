@@ -1,6 +1,6 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ ion Song Edit Sound Mix Browse│ Arrange Chords Patterns Cues ↶ ↷   ●  no audio
 ╭ Help · Ctrl+K search ────────────────────────────────────────────────────────╮
-│ Here   Screens   Studio   Input                                       1 / 46 │
+│ Here   Pages   Tracks   Studio   Input                                1 / 46 │
 │ / Find by action, screen or key                                              │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │ › 1–7            Audition scale degrees                                      │

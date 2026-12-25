@@ -1,4 +1,4 @@
- ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ ion Song Edit Sound Mix Browse│ Mixer Bus Check Export ↶ ↷         ●  no audio
  REFERENCE   Ready                              Tab Levels  h Matched  m Stereo
  a  MIX   g row 0  c cursor   [ ] shift    -  4 bars  +               ⏎ Measure
  b  FILE  e 0:00.00  ←→  o Choose a local audio file
@@ -21,4 +21,4 @@
 
 
  midi MIDI off  ·  last: nothing yet
- ?  Help   o  File   ⏎  Measure   Spc  Play / swap   F8  Stop   h  Match
+ ^K  Find   o  File   ⏎  Measure   Spc  Play / swap   F8  Stop   h  Match
