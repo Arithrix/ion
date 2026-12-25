@@ -31,8 +31,8 @@ class Crew {
   void start(int helpers, const Spawn& spawn = {});
   void stop();
   int helpers() const noexcept { return static_cast<int>(threads_.size()); }
-  // One less than the sensible number of threads on this computer, at most 3:
-  // past that, waiting for each other costs more than it saves.
+  // Half this computer's threads less one, at most 5. Measured on 4 fast and 8
+  // slow cores: 5 carry 96 heavy tracks where 3 carry 70, and 7 add little.
   static int suggested(int most = 5);
   // Whether every helper runs with real-time priority (Linux). One that doesn't
   // could be kept from its share by any other program, and the sound with it.

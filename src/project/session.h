@@ -483,6 +483,8 @@ class Session {
   void markDirty() { dirty_ = autosavedDirty_ = true; }
   void rememberLastProject() const;
   bool writeAutosave(std::string& error);
+  std::filesystem::path freeConflictPath() const;
+  void clearAutosave();
   bool saveLocked(std::string& error);
   void sendPrograms();
   void linkLibrary(TrackState& tr);  // finds the track's voice in the library

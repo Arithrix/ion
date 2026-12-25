@@ -20,6 +20,7 @@
 #include <limits>
 #include <sstream>
 #include <thread>
+#include <tuple>
 #include <utility>
 
 #include <nlohmann/json.hpp>
@@ -27,6 +28,7 @@
 #define TOML_EXCEPTIONS 0
 #include <toml.hpp>
 
+#include "core/staged_file.h"
 #include "core/text.h"
 #include "core/version.h"
 #include "engine/drum/drum_engine.h"
@@ -1050,6 +1052,26 @@ std::string Session::previewError(const fs::path& path) const { return path == p
 
 namespace {
 
+// The copy appears under its name only once it's whole.
+bool copyNewFile(const fs::path& from, const fs::path& to, std::string& error) {
+  try {
+    std::ifstream in(from, std::ios::binary);
+    if (!in) throw std::runtime_error("can't read it");
+    StagedFile out(to);
+    std::vector<char> piece(1 << 20);
+    while (in.read(piece.data(), static_cast<std::streamsize>(piece.size())) || in.gcount() > 0)
+      if (out.write(piece.data(), static_cast<std::size_t>(in.gcount())) != static_cast<std::size_t>(in.gcount())) break;
+    if (in.bad()) throw std::runtime_error("can't read it");
+    out.finish();
+    if (!out.publish(to)) throw std::runtime_error("a file appeared at " + to.string());
+    out.commit();
+    return true;
+  } catch (const std::exception& e) {
+    error = "can't copy " + from.string() + ": " + e.what();
+    return false;
+  }
+}
+
 bool sameContent(const fs::path& a, const fs::path& b) {
   std::error_code ec;
   if (fs::file_size(a, ec) != fs::file_size(b, ec) || ec) return false;
@@ -1096,10 +1118,7 @@ int Session::collectSamples(std::string& error) {
     for (int n = 2; fs::exists(dest, ec) && !sameContent(src, dest); ++n)
       dest = dir / (src.stem().string() + " " + std::to_string(n) + src.extension().string());
     if (!fs::exists(dest, ec)) {
-      if (!fs::copy_file(src, dest, ec)) {
-        error = "can't copy " + src.string() + ": " + ec.message();
-        return false;
-      }
+      if (!copyNewFile(src, dest, error)) return false;
       ++count;
     }
     path = (fs::path("samples") / dest.filename()).string();
@@ -1173,6 +1192,12 @@ bool Session::loadKit(int t, const fs::path& file, std::string& error) {
     error = "not an ion kit";
     return false;
   }
+  for (const json& jp : j["pads"])
+    if (!jp.is_object() || !jp.contains("pad") || !jp["pad"].is_number_integer() ||
+        (jp.contains("sample") && !jp["sample"].is_string()) || (jp.contains("params") && !jp["params"].is_object())) {
+      error = "damaged kit file";
+      return false;
+    }
   // Kits from before the uniform envelope (0.3, 0.4) are version 1.
   if (j["ion_kit"].is_number() && j["ion_kit"].get<int>() < 2)
     for (json& jp : j["pads"])
@@ -1201,7 +1226,7 @@ bool Session::loadKit(int t, const fs::path& file, std::string& error) {
     error = std::string("bad kit file: ") + e.what();
     return false;
   }
-  tracks_[static_cast<std::size_t>(t)].kit = j.value("name", file.stem().string());
+  tracks_[static_cast<std::size_t>(t)].kit = j.contains("name") && j["name"].is_string() ? j["name"].get<std::string>() : file.stem().string();
   markDirty();
   return true;
 }
@@ -1339,7 +1364,8 @@ bool Session::loadPlaitsPreset(int t, const std::string& name, std::string& erro
     return false;
   }
   const json j = json::parse(text, nullptr, false);
-  if (j.is_discarded() || !j.is_object() || j.value("engine", std::string()) != "plaits" || !j.contains("params")) {
+  if (j.is_discarded() || !j.is_object() || !j.contains("engine") || j["engine"] != "plaits" || !j.contains("params") ||
+      !j["params"].is_object()) {
     error = "not a Plaits preset";
     return false;
   }
@@ -1355,7 +1381,8 @@ bool Session::loadPlaitsPreset(int t, const std::string& name, std::string& erro
   if (j.contains("patches") && j["patches"].is_array())
     for (const json& jp : j["patches"]) {
       syx::Voice v{};
-      if (fromHex(jp.value("voice", std::string()), v.data(), v.size())) patches.push_back(v);
+      if (jp.is_object() && jp.contains("voice") && jp["voice"].is_string() && fromHex(jp["voice"].get<std::string>(), v.data(), v.size()))
+        patches.push_back(v);
     }
   if (patches != tracks_[static_cast<std::size_t>(t)].plaitsPatches) setPlaitsPatches(t, std::move(patches));
   markDirty();
@@ -1971,6 +1998,10 @@ bool Session::fromJson(const std::string& text, std::string& error) {
     error = std::string("bad project file: ") + e.what();
     return false;
   }
+  // Reading the rest replaces what's open. If the file turns out damaged after
+  // all, put the open project back: half a song must never be saved over it.
+  const auto before = toJson();
+  const auto keptMarks = std::tuple(saved_, autosaved_, dirty_, autosavedDirty_);
   try {
     reset();
     if (loadedMixes) mixes_ = std::move(loadedMixes);
@@ -2044,9 +2075,11 @@ bool Session::fromJson(const std::string& text, std::string& error) {
       sendPrograms();
     }
     if (j.contains("rec") && j["rec"].is_object()) recFromJson(j["rec"]);
-  } catch (const json::exception& e) {
+  } catch (const std::exception& e) {
     error = std::string("bad project file: ") + e.what();
     clearHistory();
+    std::string ignored;
+    if (before != text && fromJson(before, ignored)) std::tie(saved_, autosaved_, dirty_, autosavedDirty_) = keptMarks;
     return false;
   }
   clearHistory();
@@ -2426,13 +2459,44 @@ bool Session::saveLocked(std::string& error) {
   }
   conflictFile_.clear();
   conflictRevision_.clear();
-  recoveryText_.clear();
-  std::error_code ec;
-  fs::remove(paths_.autosaveFile(name_), ec);
+  clearAutosave();
   saved_ = autosaved_ = values_;
   dirty_ = autosavedDirty_ = false;
   rememberLastProject();
   return true;
+}
+
+fs::path Session::freeConflictPath() const {
+  const auto base = "project.conflict-" + std::to_string(getpid());
+  std::error_code ec;
+  for (int i = 0; i < 10000; ++i) {
+    auto path = paths_.projectDir(name_) / (base + (i ? "-" + std::to_string(i) : "") + ".json");
+    if (!fs::exists(fs::symlink_status(path, ec))) return path;
+  }
+  return {};
+}
+
+// After a save, the project holds the work of our own autosave. One from
+// another session that nobody has looked at becomes a recovery file instead.
+void Session::clearAutosave() {
+  std::error_code ec;
+  const auto path = paths_.autosaveFile(name_);
+  if (std::string left; readFile(path, left) && left != recoveryText_ && !sameProjectContent(left, diskText_)) {
+    const auto keep = freeConflictPath();
+    if (!keep.empty()) fs::rename(path, keep, ec);
+    if (keep.empty() || ec) historyWarning_ = "Kept an older autosave · " + path.string();
+  } else {
+    fs::remove(path, ec);
+  }
+  recoveryText_.clear();
+  // Half-written files of a crash. A day is longer than any write takes.
+  const auto old = fs::file_time_type::clock::now() - std::chrono::hours(24);
+  for (const auto& entry : fs::directory_iterator(paths_.projectDir(name_), ec)) {
+    std::error_code each;
+    if (entry.path().filename().string().starts_with(".ion.writing-") && fs::is_regular_file(entry.symlink_status(each)) &&
+        entry.last_write_time(each) < old && !each)
+      fs::remove(entry.path(), each);
+  }
 }
 
 bool Session::saveAs(const std::string& name, std::string& error) {
@@ -2463,12 +2527,7 @@ bool Session::saveAs(const std::string& name, std::string& error) {
       error = "a different file already exists at " + to.string();
       return false;
     }
-    fs::create_directories(to.parent_path(), ec);
-    if (ec || !fs::copy_file(from, to, ec)) {
-      error = "can't copy " + from.string() + ": " + ec.message();
-      return false;
-    }
-    return true;
+    return copyNewFile(from, to, error);
   };
   if (!old.empty()) {
     // Keep unreferenced takes, their sidecars and any collected samples too.
@@ -2522,18 +2581,13 @@ bool Session::writeAutosave(std::string& error) {
         (!fs::is_regular_file(fs::symlink_status(conflictFile_, ec)) || !readFile(conflictFile_, existing) ||
          revisionOf(existing) != conflictRevision_)) conflictFile_.clear();
     if (conflictFile_.empty()) {
-      const auto base = "project.conflict-" + std::to_string(getpid());
-      for (int i = 0; i < 10000; ++i) {
-        const auto path = paths_.projectDir(name_) / (base + (i ? "-" + std::to_string(i) : "") + ".json");
-        if (fs::exists(fs::symlink_status(path, ec))) continue;
-        if (!writeNewFileAtomic(path, text, error)) return false;
-        conflictFile_ = path;
-        break;
-      }
-      if (conflictFile_.empty()) {
+      const auto path = freeConflictPath();
+      if (path.empty()) {
         error = "Too many recovery files in the project folder";
         return false;
       }
+      if (!writeNewFileAtomic(path, text, error)) return false;
+      conflictFile_ = path;
     } else if (!writeFileAtomic(conflictFile_, text, error)) return false;
     conflictRevision_ = revisionOf(text);
     error = "external edit, preserved your work in " + conflictFile_.string() + " · Ctrl+T reviews versions";
