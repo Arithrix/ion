@@ -135,8 +135,14 @@ void track(const Object& obj) {
   const auto engine = obj.text("engine");
   const auto type = engineFromKey(engine.c_str());
   require(!obj.current || engine.empty() || engine == engineKey(type), "unknown engine in " + obj.path);
-  obj.allow({"track", "channel", "engine", "mixer", "inserts", "mod", engine});
+  obj.allow({"track", "channel", "engine", "mixer", "inserts", "mod", "frozen", engine});
   obj.number("channel", 0, 16);
+  if (obj.data.contains("frozen")) {
+    const auto frozen = obj.child("frozen");
+    frozen.allow({"file", "key"});
+    frozen.text("file");
+    frozen.text("key");
+  }
   strip(obj, true);
   if (obj.data.contains("mod")) {
     auto mod = obj.child("mod");

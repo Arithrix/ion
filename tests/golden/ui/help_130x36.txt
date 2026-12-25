@@ -1,23 +1,23 @@
  ion  Song  Edit  Sound  Mix  Browse  │  Tracks  Instrument  Modulation  Fx  MIDI ^O  ↶ undo ↷ redo    snapshot ● cpu 0% no audio
 ╭ Help · Ctrl+K search ─────────────────────────────────────────────────────────────────────╮╭ Quick reference ──────────────────╮
-│ Here   Pages   Tracks   Studio   Input                                             1 / 14 ││ Transport                         │
+│ Here   Pages   Tracks   Studio   Input                                             1 / 15 ││ Transport                         │
 │ / Find by action, screen or key                                                           ││ F5       From the start           │
 ├───────────────────────────────────────────────────────────────────────────────────────────┤│ F6       From cursor              │
 │ › 1-8            Track                                                                    ││ F7       Loop pattern             │
 │   ↑↓             Move                                                                     ││ F8       Stop anywhere            │
-│   e              Choose an instrument · Sampler, Drum Sampler or synth                  ↵ ││                                   │
+│   e              Choose an instrument · synths, drum kits, DX7 voices and samples       ↵ ││                                   │
 │   ←→             Fader                                                                    ││ Project                           │
 │   Tab            Pane                                                                   ↵ ││ Ctrl+S   Save                     │
 │   ⏎              Edit                                                                   ↵ ││ Ctrl+Z   Undo                     │
 │   a              Add track                                                              ↵ ││ Ctrl+Y   Redo                     │
 │   d              Duplicate                                                              ↵ ││ Ctrl+G   Review external edits    │
-│   Del            Remove                                                                 ↵ ││ Ctrl+P   Agent proposals          │
-│   ⇧↑↓            Move track                                                               ││                                   │
-│   m              Mute                                                                   ↵ ││ Using the guide                   │
-│   s              Solo                                                                   ↵ ││ /        Search all pages         │
-│   Spc            Audition                                                               ↵ ││ Tab      Next page                │
-│   q              Quit                                                                   ↵ ││ ↵        Runnable command         │
-│                                                                                           ││ ^        Hold Ctrl                │
+│   f              Freeze or thaw · a recording plays, and the processor rests            ↵ ││ Ctrl+P   Agent proposals          │
+│   Del            Remove                                                                 ↵ ││                                   │
+│   ⇧↑↓            Move track                                                               ││ Using the guide                   │
+│   m              Mute                                                                   ↵ ││ /        Search all pages         │
+│   s              Solo                                                                   ↵ ││ Tab      Next page                │
+│   Spc            Audition                                                               ↵ ││ ↵        Runnable command         │
+│   q              Quit                                                                   ↵ ││ ^        Hold Ctrl                │
 │                                                                                           ││                                   │
 │                                                                                           ││                                   │
 │                                                                                           ││                                   │

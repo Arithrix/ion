@@ -56,6 +56,13 @@ struct PadState {
   bool operator==(const PadState&) const = default;
 };
 
+// A recording a track can play instead of its instrument and clips (session_freeze.cpp).
+struct FrozenAudio {
+  std::string file;  // in the project folder; empty when the track isn't frozen
+  std::string key;   // stands for everything that shaped the sound
+  bool operator==(const FrozenAudio&) const = default;
+};
+
 struct TrackState {
   EngineType engine = EngineType::None;
   int channel = 0;  // 0-15, −1 listens to none
@@ -78,6 +85,7 @@ struct TrackState {
     a.fill(-1);
     return a;
   }();
+  FrozenAudio frozen;
   bool operator==(const TrackState&) const = default;
 };
 
@@ -453,6 +461,15 @@ class Session {
   // A captured performance or a parameter drag can span many UI frames.
   // Group consecutive song edits or consecutive value moves as one step.
   uint64_t newEditGroup() { return ++nextGroup_; }
+
+  // ---- frozen tracks ----
+  // On: the recording plays. Changed: the track would sound different now, so it plays live.
+  enum class Freeze { Off, On, Changed, Missing };
+  Freeze freezeState(int track) const;
+  void setFrozen(int track, FrozenAudio audio);  // {} thaws it
+  std::string frozenKey(int track, const Song& song) const;
+  std::string freezeProblem(int track) const;  // why it can't be frozen, or ""
+  void playFrozen(bool on) { playFrozen_ = on; timelineDirty_ = true; }
   void commitEdit(uint64_t group=0);
   bool canUndo() const { return !undo_.empty() || !docUnchanged() || values_ != undoValues_; }
   bool canRedo() const { return !redo_.empty(); }
@@ -522,6 +539,11 @@ class Session {
   bool previewMix_ = false;
   void startMixPreview(std::unique_ptr<MixPreview> preview);
   void refreshTimeline();
+  std::vector<FrozenTrack> frozenTracks(const Song& song) const;
+  const std::string& frozenKeyNow(int track) const;
+  void checkFrozen();
+  bool playFrozen_ = true;
+  std::vector<int> playingFrozen_;  // as the Module's timeline has it
   void publishTimeline(std::unique_ptr<Timeline> result);
   std::shared_ptr<const Song> song_ = std::make_shared<Song>();
   bool timelineDirty_ = true, previewTimeline_ = false;
@@ -588,6 +610,13 @@ class Session {
   using Values = std::vector<float>;  // kValues of them: too many for the stack
   static constexpr std::size_t kValues = ParamStore::kScopes * ParamStore::kPerScope;
   Values values_ = Values(kValues);
+  struct FreezeKey {
+    std::shared_ptr<const Song> song;
+    TrackState state;
+    std::vector<float> values;
+    std::string key;
+  };
+  mutable std::map<int, FreezeKey> freezeKeys_;
   Values lastStore_ = Values(kValues);  // ParamStore as seen at the last tick
   Values saved_ = Values(kValues);      // values at the last save/load
   Values autosaved_ = Values(kValues);  // values at the last autosave

@@ -46,7 +46,7 @@ class TracksScreen final : public Screen {
                          text("sound") | flex, text(" "), text("level") | size(WIDTH, EQUAL, meterWidth),
                          text(ctx.narrow() ? "" : "   dB  "), text("    ")}) |
                    color(palette::dim));
-    int used = 0;
+    int used = 0, still = 0;
     Elements trackRows;
     for (int t = 0; t < ctx.session.trackCount(); ++t) {
       const TrackState& tr = s.track(t);
@@ -71,6 +71,8 @@ class TracksScreen final : public Screen {
       std::snprintf(head, sizeof head, compact ? "%2d " : "%2d  ", t + 1);
       char ch[16];
       std::snprintf(ch, sizeof ch, tr.channel < 0 ? " — " : "%02d ", tr.channel + 1);
+      const auto frozen = s.freezeState(t);
+      still += frozen == Session::Freeze::On;
       const float fader = s.param({static_cast<uint16_t>(t), kFader});
       std::string ms;
       if (s.param({static_cast<uint16_t>(t), kSolo}) >= 0.5f) ms = "S";
@@ -84,7 +86,9 @@ class TracksScreen final : public Screen {
           text(compact ? std::string(ch) : std::string(ch) + " ") | color(dimFg),
           text(empty ? "—" : instrumentOption(tr.engine).name) | size(WIDTH, EQUAL, instrumentWidth) | bold |
               color(inverse ? palette::bg : engineColor(tr.engine)),
-          text(trackSoundName(s, t)) | color(fg) | flex,
+          hbox({text(frozen == Session::Freeze::Off ? "" : "❄ ") |
+                    color(inverse ? palette::bg : frozen == Session::Freeze::On ? palette::value : palette::faint),
+                text(trackSoundName(s, t)) | color(fg)}) | flex,
           text(" "),
           levelBar(reading, meterWidth, inverse),
       };
@@ -108,7 +112,7 @@ class TracksScreen final : public Screen {
     rows.push_back(separatorLight() | color(palette::borderSubtle));
     char footer[96];
     std::snprintf(footer, sizeof footer, " %d of %d tracks in use · %d voices", used, s.trackCount(), st.voices.load());
-    rows.push_back(text(footer) | color(palette::dim));
+    rows.push_back(text(footer + (still ? " · " + std::to_string(still) + " frozen" : std::string())) | color(palette::dim));
     const Color listBorder = ctx.piano ? palette::value : (listFocused ? palette::accent : palette::border);
     Element list = pane("Tracks", vbox(rows), listBorder);
 
@@ -163,6 +167,10 @@ class TracksScreen final : public Screen {
         return true;
       }
     }
+    if (e == Event::Character('f')) {
+      ctx.request = Context::Request::FreezeTrack;
+      return true;
+    }
     if (e == Event::Character('e')) {
       ctx.request = Context::Request::ChooseSound;
       return true;
@@ -176,14 +184,17 @@ class TracksScreen final : public Screen {
               {"l", "Learn"}, {"?", "Help"}, {"q", "Quit"}};
     const bool empty = ctx.session.track(ctx.track).engine == EngineType::None;
     return {{"1-8", "Track"}, {"↑↓", "Move"}, {"e", "Instrument"}, {"←→", "Fader"}, {"Tab", "Pane"}, {"⏎", empty ? "Choose" : "Edit"},
-            {"a", "Add track"}, {"d", "Duplicate"}, {"Del", "Remove"}, {"⇧↑↓", "Move track"},
+            {"a", "Add track"}, {"d", "Duplicate"}, {"f", "Freeze"}, {"Del", "Remove"}, {"⇧↑↓", "Move track"},
             {"m", "Mute"},    {"s", "Solo"},  {"Spc", "Audition"}, {"?", "Help"}, {"q", "Quit"}};
   }
 
   Hints guide(Context& ctx) override {
     auto items = hints(ctx);
     for (auto& hint : items)
-      if (hint.key == "e") hint.label = "Choose an instrument · Sampler, Drum Sampler or synth";
+      if (hint.key == "e")
+        hint.label = "Choose an instrument · synths, drum kits, DX7 voices and samples";
+      else if (hint.key == "f")
+        hint.label = "Freeze or thaw · a recording plays, and the processor rests";
     return items;
   }
 

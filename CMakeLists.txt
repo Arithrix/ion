@@ -105,6 +105,7 @@ add_library(ion_engine STATIC
   src/studio/effect_preset.cpp
   src/studio/curves.cpp
   src/studio/print.cpp
+  src/studio/freeze.cpp
   src/studio/next_chord.cpp
   src/studio/groove.cpp
   src/studio/groove_json.cpp
@@ -207,6 +208,7 @@ add_library(ion_engine STATIC
   src/project/session_song.cpp
   src/project/session_rec.cpp
   src/project/session_undo.cpp
+  src/project/session_freeze.cpp
 )
 add_dependencies(ion_engine ion_version_header)
 target_include_directories(ion_engine PUBLIC src ${ION_GENERATED_DIR})
@@ -276,6 +278,7 @@ add_library(ion_ui STATIC
   src/ui/drum_screen.cpp
   src/ui/envelope_view.cpp
   src/ui/fm_browse.cpp
+  src/ui/freezer.cpp
   src/ui/fx_screen.cpp
   src/ui/instrument_screen.cpp
   src/ui/library_screen.cpp

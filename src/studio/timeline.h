@@ -75,6 +75,7 @@ struct Timeline {
   std::vector<uint32_t> songRegions, songClockRegions;
   std::vector<double> clockPins;
   std::vector<std::string> warnings;
+  std::vector<int> frozen;  // tracks that play a recording of themselves
   int rowsPerBeat = 4, beatsPerBar = 4;
   ChaseMode chase = ChaseMode::Pitched;
   // Contiguous attack indices grouped by strip and pitch. At most one
@@ -116,7 +117,11 @@ struct StretchCopy {
 std::optional<StretchCopy> stretchCopy(const Clip& clip, double bpm, const Sample& source);
 using TargetLookup = std::function<std::optional<std::pair<ParamRef, const ParamInfo*>>(const std::string&)>;
 using ClipLookup = std::function<std::shared_ptr<const Sample>(const std::string&)>;
+struct FrozenTrack {
+  int track;
+  std::string file;  // asked of ClipLookup
+};
 std::unique_ptr<Timeline> compileTimeline(const Song& song, const TargetLookup& target = {},
-                                          const ClipLookup& clip = {});
+                                          const ClipLookup& clip = {}, const std::vector<FrozenTrack>& frozen = {});
 
 }  // namespace ion

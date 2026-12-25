@@ -33,4 +33,4 @@
 │ 7 of 8 tracks in use · 0 voices                                               ││midi ch 6 · 0 voices                           │
 ╰───────────────────────────────────────────────────────────────────────────────╯╰───────────────────────────────────────────────╯
  midi MIDI off  ·  last: nothing yet
- ^K  Find   1-8  Track   ↑↓  Move   e  Instrument   ←→  Fader   Tab  Pane   ⏎  Edit   a  Add track   d  Duplicate   Del  Remove
+ ^K  Find   1-8  Track   ↑↓  Move   e  Instrument   ←→  Fader   Tab  Pane   ⏎  Edit   a  Add track   d  Duplicate   f  Freeze

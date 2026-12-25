@@ -60,6 +60,7 @@ json strips(const Session& s, const Pattern& p, const Span& span) {
     if (route) strip["output"] = scopeKey(kFirstGroup + route - 1);
     if (param(kMute) > .5f) strip["mute"] = true;
     if (param(kSolo) > .5f) strip["solo"] = true;
+    if (const auto frozen = s.freezeState(i); frozen != Session::Freeze::Off) strip["frozen"] = frozen == Session::Freeze::On;
     if (hardware.channel) strip["midi_out"] = {{"channel", hardware.channel}, {"transpose", hardware.transpose}};
     if (span.includes(i)) {
       strip["fader"] = param(kFader);

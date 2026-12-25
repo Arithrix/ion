@@ -374,7 +374,7 @@ void summarizeTable(std::vector<std::string>& changes, const json& a, const json
         changes.push_back(title + "  " + old.value("engine", std::string()) + " → " + engine);
       else if (!engine.empty())
         summary(changes, old, now, engine.c_str(), title + "  instrument");
-      for (const auto* k : {"channel", "inserts", "mixer", "mod"}) summary(changes, old, now, k, title + "  " + k);
+      for (const auto* k : {"channel", "inserts", "mixer", "mod", "frozen"}) summary(changes, old, now, k, title + "  " + k);
     } else {
       for (const auto* k : {"name", "rows", "notes", "automation", "clips"})
         summary(changes, old, now, k, title + "  " + k);

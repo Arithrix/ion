@@ -1855,6 +1855,7 @@ json Session::trackJson(int t) const {
     }
   jm["routes"] = routes;
   jt["mod"] = jm;
+  if (!tr.frozen.file.empty()) jt["frozen"] = {{"file", tr.frozen.file}, {"key", tr.frozen.key}};
   return jt;
 }
 
@@ -1910,6 +1911,14 @@ void Session::trackFromJson(int t, const json& jt) {
       sendModTarget(t, r);
     }
   setChannel(t, jt.value("channel", freshChannel(t) + 1) - 1);
+  FrozenAudio frozen;
+  if (jt.contains("frozen") && jt["frozen"].is_object())
+    frozen = {jt["frozen"].value("file", std::string()), jt["frozen"].value("key", std::string())};
+  if (tr.frozen != frozen) {
+    tr.frozen = std::move(frozen);
+    timelineDirty_ = true;
+    syncClips();
+  }
   if (jt.contains("mixer")) mixerFromJson(t, jt["mixer"]);
   if (jt.contains("inserts")) insertsFromJson(t, jt["inserts"]);
   const EngineType type = engineFromKey(jt.value("engine", std::string("none")).c_str());
@@ -2550,8 +2559,10 @@ bool Session::saveAs(const std::string& name, std::string& error) {
           *relative.begin() == "recordings" || !fs::is_regular_file(source / relative, ec)) return true;
       return copy(relative);
     };
-    for (const auto& track : tracks_)
+    for (const auto& track : tracks_) {
       for (const auto& pad : track.pads) if (!builtinDrum(pad.sample) && !media(pad.sample)) return false;
+      if (!media(track.frozen.file)) return false;
+    }
     for (const auto& pattern : song().patterns)
       for (const auto& clip : pattern.clips) if (!media(clip.file)) return false;
     for (const auto& clip : song().clips) if (!media(clip.file)) return false;

@@ -75,6 +75,7 @@ add_executable(ion-tests
   test_version.cpp
   test_playback_faults.cpp
   test_project_faults.cpp
+  test_freeze.cpp
   test_tracks.cpp
   test_loops.cpp
 )
@@ -98,6 +99,7 @@ if(Python3_Interpreter_FOUND)
   add_test(NAME studio-terminal COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/terminal_test.py $<TARGET_FILE_DIR:ion>)
   add_test(NAME studio-keyboard COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/keyboard_test.py $<TARGET_FILE_DIR:ion>)
   add_test(NAME studio-listen COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/listen_test.py $<TARGET_FILE_DIR:ion>)
+  add_test(NAME studio-freeze COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/freeze_test.py $<TARGET_FILE_DIR:ion>)
   add_test(NAME studio-profile COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/profile_test.py $<TARGET_FILE_DIR:ion>)
   add_test(NAME studio-mastering COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/mastering_test.py $<TARGET_FILE_DIR:ion>)
   add_test(NAME studio-groups COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/groups_test.py $<TARGET_FILE:ion-song>)

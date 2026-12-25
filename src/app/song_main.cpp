@@ -1,10 +1,13 @@
 #include <algorithm>
+#include <atomic>
+#include <charconv>
 #include <cmath>
 #include <fstream>
 #include <iostream>
 #include <nlohmann/json.hpp>
 #include <set>
 #include <stdexcept>
+#include <thread>
 
 #include "app/brief.h"
 #include "app/find_chords.h"
@@ -24,6 +27,7 @@
 #include "studio/bounce.h"
 #include "studio/check.h"
 #include "studio/chord_read_json.h"
+#include "studio/freeze.h"
 #include "studio/groove_json.h"
 #include "studio/steps_json.h"
 #include "studio/chord_parts.h"
@@ -167,6 +171,7 @@ ion-song compare NAME REFERENCE [--from ROW] [--bars 1..16] [--offset SECONDS] [
                  [--mix NAME] [--pattern ID] [--edit EDIT.json|- | --proposal ID | --version ID]
 ion-song listen NAME [--picture FILE.png] [--from ROW --end ROW] [--role TRACK=ROLE ...] [--edit EDIT.json|-]
 ion-song balance NAME [--role TRACK=ROLE ...] [--from ROW --end ROW] [--dry-run]
+ion-song freeze NAME TRACK...|--all    play recordings of heavy tracks until they change; unfreeze NAME TRACK...|--all
 ion-song analyze NAME [--revision TOKEN] [--from ROW] [--end ROW] [--tail SECONDS] [--target LUFS] [--peak DBTP]
                  [--mix MIX] [--edit EDIT.json|-] [--spectrum SCOPE] [--profile 1..256]
 ion-song print NAME --source track1..track8|group1..group4|delay|reverb|master [--tap post|dry|instrument]
@@ -605,6 +610,80 @@ json compareCommand(Module& module, Session& s, const std::vector<std::string>& 
   return result;
 }
 
+// Tracks play recordings of themselves, made here, until something about them changes.
+json freezeCommand(Session& s, const std::vector<std::string>& args) {
+  const bool thaw = args[0] == "unfreeze";
+  require(args.size() >= 3, "Which tracks? Give their numbers, or --all");
+  std::vector<int> tracks;
+  bool all = false;
+  for (std::size_t i = 2; i < args.size(); ++i) {
+    if (args[i] == "--all") {
+      all = true;
+      continue;
+    }
+    int track = 0;
+    const auto end = args[i].data() + args[i].size();
+    const auto read = std::from_chars(args[i].data(), end, track);
+    require(read.ec == std::errc{} && read.ptr == end, "Expected a track number, not " + args[i]);
+    requireTrack(track - 1, s.trackCount());
+    if (std::find(tracks.begin(), tracks.end(), track - 1) == tracks.end()) tracks.push_back(track - 1);
+  }
+  require(all == tracks.empty(), "Give track numbers or --all, not both");
+  if (all)
+    for (int t = 0; t < s.trackCount(); ++t) tracks.push_back(t);
+  json skipped = json::array(), done = json::array();
+  std::vector<FreezeJob> jobs;
+  bool changed = false;
+  for (const int t : tracks) {
+    if (thaw) {
+      if (s.track(t).frozen.file.empty()) continue;
+      s.setFrozen(t, {});
+      done.push_back(t + 1);
+      changed = true;
+    } else if (const auto why = s.freezeProblem(t); !why.empty()) {
+      require(all, "Track " + std::to_string(t + 1) + ": " + why);
+      if (s.track(t).engine != EngineType::None) skipped.push_back({{"track", t + 1}, {"why", why}});
+    } else if (s.freezeState(t) != Session::Freeze::On)
+      jobs.push_back(planFreeze(s, t));
+    else
+      done.push_back(t + 1);
+  }
+  const auto renderer = std::filesystem::read_symlink("/proc/self/exe");
+  const auto folder = s.paths().projectDir(s.name());
+  std::vector<FrozenAudio> made(jobs.size());
+  std::vector<std::string> failed(jobs.size());
+  std::atomic<std::size_t> next = 0;
+  std::atomic<bool> cancel = false;
+  {
+    std::vector<std::jthread> workers;
+    const auto count = std::min<std::size_t>({jobs.size(), 8, std::max(1u, std::thread::hardware_concurrency() / 2)});
+    for (std::size_t w = 0; w < count; ++w)
+      workers.emplace_back([&] {
+        for (std::size_t i; (i = next++) < jobs.size();) try {
+            made[i] = renderFreeze(renderer, s.name(), folder, jobs[i], cancel);
+          } catch (const std::exception& e) {
+            failed[i] = e.what();
+          }
+      });
+  }
+  for (std::size_t i = 0; i < jobs.size(); ++i) {
+    if (!failed[i].empty()) {
+      skipped.push_back({{"track", jobs[i].track + 1}, {"why", failed[i]}});
+      continue;
+    }
+    s.setFrozen(jobs[i].track, made[i]);
+    done.push_back(jobs[i].track + 1);
+    changed = true;
+  }
+  std::string error;
+  editName = thaw ? "Unfreeze tracks" : "Freeze tracks";
+  if (changed && !s.save(error)) throw std::runtime_error(error);
+  if (changed) pruneFrozen(s);
+  std::sort(done.begin(), done.end());
+  json out = {{"project", s.name()}, {thaw ? "unfrozen" : "frozen", done}, {"written", changed}, {"revision", s.revision()}};
+  if (!skipped.empty()) out["skipped"] = std::move(skipped);
+  return out;
+}
 json timelineCommand(Session& session, const std::vector<std::string>& args) {
   TimelineQuery q;
   std::set<std::string> used;
@@ -1099,6 +1178,7 @@ json run(std::vector<std::string> args) {
     previewChanges(s, request.edit, request.proposal, request.version);
     return printCommand(*module, s, request, revision, dry);
   }
+  if (command == "freeze" || command == "unfreeze") return freezeCommand(s, args);
   if (command == "compare") return compareCommand(*module, s, args);
   if (command == "save-sound") return storeSound(s,args);
   if (command == "timeline") return timelineCommand(s, args);

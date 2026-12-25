@@ -51,6 +51,12 @@ BounceResult bounce(Module& module, Session& session, const BounceOptions& optio
   check(options.profile >= 0 && options.profile <= kMaxProfileColumns, "invalid master profile length");
   check(options.spectrum >= -1 && options.spectrum < kScopeCount, "invalid spectrum scope");
   if (isTrack(options.spectrum)) requireTrack(options.spectrum, session.trackCount());
+  // Exports always play the instruments themselves, so the last notes ring out in full.
+  struct Live {
+    Session& session;
+    ~Live() { session.playFrozen(true); }
+  } live{session};
+  session.playFrozen(false);
   check(session.waitForSamples(60000), "media load timeout");
   auto t = session.timeline(session.song());
   const int end = options.end ? options.end : t->count();

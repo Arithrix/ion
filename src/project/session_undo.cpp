@@ -229,10 +229,16 @@ void Session::restoreDoc(const Doc& d) {
       if (insert(scope, slot) != d.inserts[static_cast<std::size_t>(scope)][static_cast<std::size_t>(slot)])
         installInsert(scope, slot, d.inserts[static_cast<std::size_t>(scope)][static_cast<std::size_t>(slot)]);
   syncTracks();
+  bool refrozen = false;
   for (int t = 0; t < static_cast<int>(d.tracks.size()); ++t) {
     TrackState& tr = tracks_[static_cast<std::size_t>(t)];
     const TrackState& want = d.tracks[static_cast<std::size_t>(t)];
     if (tr == want) continue;
+    if (tr.frozen != want.frozen) {
+      tr.frozen = want.frozen;
+      timelineDirty_ = refrozen = true;
+      if (tr == want) continue;
+    }
     if (tr.channel != want.channel) setChannel(t, want.channel);
     // A different engine, or an FM track going back to having no patch: a
     // fresh engine, which loads the voice or the pads it's given.
@@ -257,6 +263,7 @@ void Session::restoreDoc(const Doc& d) {
     }
     syncModTargets(t, want);
   }
+  if (refrozen) syncClips();
   for (int i = 0; i < kMaxCcMappings; ++i) {
     if (cc_[static_cast<std::size_t>(i)] == d.cc[static_cast<std::size_t>(i)]) continue;
     cc_[static_cast<std::size_t>(i)] = d.cc[static_cast<std::size_t>(i)];

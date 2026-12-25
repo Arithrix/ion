@@ -326,6 +326,11 @@ tool("ion_balance", "Set every sounding track's fader to a usual level for its r
      {"project": PROJECT, "dry_run": BOOL, "from": integer(0, 131071), "end": integer(1, 131072),
       "roles": {"type": "object", "maxProperties": 256, "additionalProperties": text(maximum=16)}},
      ("project",), writes=True, direct=True)
+tool("ion_freeze", "Let heavy tracks play a recording of their instrument and clips, so the computer can carry more. Effects, "
+     "fader and sends stay live, and a track whose notes, sound or tempo change plays live again by itself. Give "
+     "tracks, or all. thaw undoes it.",
+     {"project": PROJECT, "tracks": {"type": "array", "items": integer(1, 256), "minItems": 1, "maxItems": 256},
+      "all": BOOL, "thaw": BOOL}, ("project",), writes=True, direct=True)
 tool("ion_render", "Render the song to exports/NAME.wav, or the stems too. target sets the loudness in LUFS.",
      {"project": PROJECT, "stems": BOOL, "target": number(-60, 0), "peak": number(-12, 0), "bits": {"enum": [16, 24, 32]},
       "from": integer(0, 131071), "end": integer(1, 131072)}, ("project",), writes=True)
@@ -470,7 +475,7 @@ class Bridge:
             self.tools.pop("ion_checkpoint")
             self.tools.pop("ion_print")
             self.tools.pop("ion_restore")
-            for name in ("ion_balance", "ion_render", "ion_fork", "ion_collect"):
+            for name in ("ion_balance", "ion_freeze", "ion_render", "ion_fork", "ion_collect"):
                 self.tools.pop(name)
         if settings.mode == "read":
             self.tools.pop("ion_new")
@@ -834,6 +839,10 @@ class Bridge:
             return run("samples", "--lines", *roots, *options("query", "category", "like", "starred", "sort", "offset", "limit"))
         if name == "ion_patches":
             return run("patches", *options("query", "category", "like", "starred", "offset", "limit"))
+        if name == "ion_freeze":
+            require(bool(args.get("tracks")) != bool(args.get("all")), "Give tracks or all")
+            which = [str(track) for track in args.get("tracks", [])] or ["--all"]
+            return run("unfreeze" if args.get("thaw") else "freeze", project, *which)
         if name in ("ion_listen", "ion_balance"):
             flags = options("from", "end", "dry_run")
             for track, role in args.get("roles", {}).items():

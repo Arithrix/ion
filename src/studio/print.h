@@ -51,7 +51,7 @@ ReferenceAudio renderPrint(const std::filesystem::path& renderer, const std::str
 class PrintFile {
  public:
   PrintFile(const std::filesystem::path& project, const PrintSource& source, const ReferenceAudio& audio,
-            const std::atomic<bool>* cancel = nullptr);
+            const std::atomic<bool>* cancel = nullptr, std::string folder = "prints");
   ~PrintFile();
   std::string publish();
   void commit() noexcept;
@@ -59,7 +59,7 @@ class PrintFile {
  private:
   std::unique_ptr<WaveWriter> writer_;
   std::filesystem::path project_;
-  std::string name_;
+  std::string name_, folder_;
 };
 
 nlohmann::json printEdit(const PrintPlan& plan, const PrintSource& source, const PrintTarget& target,

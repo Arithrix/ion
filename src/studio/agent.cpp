@@ -108,7 +108,7 @@ ParamRef resolve(const Session& s, const std::string& key) {
   return *ref;
 }
 void configureTrack(Session& s, std::map<int, std::string>& labels, const json& track) {
-  keys(track, {"track", "engine", "sound", "kit", "kit_mode", "reset_keys", "channel", "name", "samples", "multisample", "fm_patch", "output"});
+  keys(track, {"track", "engine", "sound", "kit", "kit_mode", "reset_keys", "channel", "name", "samples", "multisample", "fm_patch", "output", "inserts", "params"});
   require(track.contains("kit") || (!track.contains("kit_mode") && !track.contains("reset_keys")),
           "kit_mode and reset_keys require a kit");
   const int i = integer(track, "track", 1, kMaxTracks) - 1;
@@ -1563,7 +1563,59 @@ std::string padKeyName(const Session& s, int track, int key) {
   return noteName(key);
 }
 
-void applyEdit(Session& s, const json& edit) {
+namespace {
+// A track may bring its effects and settings with it, and an effect its
+// settings: {"track": 2, "sound": "reese", "params": {"fader": -4}, "inserts":
+// [{"type": "drive", "params": {"mix": 0.4}}]}. They join the edit's own lists.
+json gathered(json edit) {
+  json inserts = json::array(), params = json::object();
+  auto settings = [&](const json& from, const std::string& prefix) {
+    require(from.is_object(), "params must be an object of names and values");
+    for (const auto& [name, value] : from.items())
+      require(params.emplace(prefix + name, value).second, prefix + name + " is set twice");
+  };
+  auto effect = [&](json entry) {
+    if (entry.is_object() && entry.contains("params")) {
+      settings(entry.at("params"), entry.at("scope").get<std::string>() + ".fx" + std::to_string(integer(entry, "slot", 1, kInsertSlots)) + ".");
+      entry.erase("params");
+    }
+    inserts.push_back(std::move(entry));
+  };
+  if (edit.contains("tracks") && edit.at("tracks").is_array())
+    for (auto& track : edit.at("tracks")) {
+      if (!track.is_object() || (!track.contains("inserts") && !track.contains("params"))) continue;
+      const auto scope = scopeKey(integer(track, "track", 1, kMaxTracks) - 1);
+      if (track.contains("params")) settings(track.at("params"), scope + ".");
+      if (track.contains("inserts")) {
+        require(track.at("inserts").is_array(), scope + " inserts must be an array");
+        int slot = 0;
+        for (auto entry : track.at("inserts")) {
+          require(entry.is_object() && !entry.contains("scope"), scope + " inserts are objects such as {\"type\": \"delay\"}");
+          slot = entry.contains("slot") ? integer(entry, "slot", 1, kInsertSlots) : slot + 1;
+          require(slot <= kInsertSlots, scope + " has room for " + std::to_string(kInsertSlots) + " inserts");
+          entry["scope"] = scope;
+          entry["slot"] = slot;
+          effect(std::move(entry));
+        }
+      }
+      track.erase("inserts");
+      track.erase("params");
+    }
+  if (edit.contains("inserts") && edit.at("inserts").is_array()) {
+    for (auto& entry : edit.at("inserts")) effect(std::move(entry));
+    edit.erase("inserts");
+  }
+  if (!inserts.empty()) edit["inserts"] = std::move(inserts);
+  if (!params.empty()) {
+    if (edit.contains("params")) settings(edit.at("params"), "");
+    edit["params"] = std::move(params);
+  }
+  return edit;
+}
+}  // namespace
+
+void applyEdit(Session& s, const json& given) {
+  const json edit = given.is_object() && (given.contains("tracks") || given.contains("inserts")) ? gathered(given) : given;
   keys(edit, {"label", "revision", "track_edits", "setup", "tracks", "inserts", "swap_inserts", "params", "routes", "cc", "song", "ops", "write_draft",
               "insert_draft", "mixes", "relink"});
   if (edit.contains("revision")) require(edit["revision"] == s.revision(), "revision conflict; read the project again");
@@ -1767,6 +1819,7 @@ json describeSession(const Session& s) {
                       {"output", scopeKey(route ? kFirstGroup + route - 1 : kMasterScope)},
                       {"notes", notes[i]}});
     auto& item = tracks.back();
+    if (const auto frozen = s.freezeState(i); frozen != Session::Freeze::Off) item["frozen"] = frozen == Session::Freeze::On;
     for (const auto& sound : factorySounds())
       if (sameSound(s, i, sound)) {
         item["factory_sound"] = sound.id;

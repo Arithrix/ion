@@ -75,8 +75,8 @@ Clip clipFor(const PrintPlan& p, const PrintSource& source, const PrintTarget& t
 EngineType device(const PrintTarget& t) {
   return t.kind == PrintTo::Sampler ? EngineType::Sampler : EngineType::Drum;
 }
-void projectFolder(const fs::path& root) {
-  check(!fs::is_symlink(root) && !fs::is_symlink(root / "prints"), "Choose a project without a linked print folder");
+void projectFolder(const fs::path& root, const std::string& folder) {
+  check(!fs::is_symlink(root) && !fs::is_symlink(root / folder), "Choose a project without a linked print folder");
 }
 }  // namespace
 
@@ -169,6 +169,12 @@ PrintPlan planPrint(const Session& s, const PrintSource& source, const PrintTarg
 }
 
 ReferenceAudio makePrint(Module& module, Session& session, const PrintSource& source) {
+  // As in an export, instruments play themselves and ring out.
+  struct Live {
+    Session& session;
+    ~Live() { session.playFrozen(true); }
+  } live{session};
+  session.playFrozen(false);
   check(session.waitForSamples(60000), "Timed out loading audio");
   auto t = session.timeline(session.song());
   auto plan = layout(*t, source);
@@ -204,7 +210,11 @@ ReferenceAudio makePrint(Module& module, Session& session, const PrintSource& so
     ~Reset() { module.offlineInput(nullptr); }
   } reset{module};
   if (input) module.offlineInput(&dry);
-  Module::Offline processors(module);
+  // One instrument by itself has nothing to share among processors.
+  int instruments = 0;
+  for (int i = 0; i < session.trackCount(); ++i) instruments += session.track(i).engine != EngineType::None;
+  std::optional<Module::Offline> processors;
+  if (instruments > 1) processors.emplace(module);
   std::array<float, 2 * kBlockSize> audio{}, stem{};
   ProgrammeMeter meter;
   out.stereo.reserve(static_cast<size_t>(plan.frames) * 2);
@@ -238,19 +248,19 @@ ReferenceAudio makePrint(Module& module, Session& session, const PrintSource& so
 }
 
 PrintFile::PrintFile(const fs::path& project, const PrintSource& source, const ReferenceAudio& audio,
-                     const std::atomic<bool>* cancel)
-    : project_(project) {
+                     const std::atomic<bool>* cancel, std::string folder)
+    : project_(project), folder_(std::move(folder)) {
   check(!project.empty() && source.scope >= 0 && source.scope < kScopeCount && !printTapKey(source.tap).empty(),
         "Choose a project and print source");
   check(audio.frames() > 0 && audio.frames() <= static_cast<size_t>(SampleLoader::kMaxSeconds * kSampleRate) &&
             audio.stereo.size() == 2 * audio.frames() && audio.from == source.from && audio.end == source.end,
         "Invalid print audio");
-  projectFolder(project_);
-  fs::create_directories(project_ / "prints");
-  projectFolder(project_);
+  projectFolder(project_, folder_);
+  fs::create_directories(project_ / folder_);
+  projectFolder(project_, folder_);
   name_ = scopeKey(source.scope) + "-" + printTapKey(source.tap) + "-" + std::to_string(source.from) + "-" +
           std::to_string(source.end);
-  writer_ = std::make_unique<WaveWriter>(project_ / "prints" / (name_ + ".wav"), 32,
+  writer_ = std::make_unique<WaveWriter>(project_ / folder_ / (name_ + ".wav"), 32,
                                          static_cast<int64_t>(audio.frames()), WaveWriter::Name::SelectAfterWrite);
   for (size_t i = 0; i < audio.frames(); i += 32768) {
     if (cancel && cancel->load()) throw std::runtime_error("Print cancelled");
@@ -263,9 +273,9 @@ void PrintFile::commit() noexcept {
   writer_->commit();
 }
 std::string PrintFile::publish() {
-  projectFolder(project_);
+  projectFolder(project_, folder_);
   for (int i = 1; i <= 10000; ++i) {
-    auto path = "prints/" + name_ + (i == 1 ? "" : "-" + std::to_string(i)) + ".wav";
+    auto path = folder_ + "/" + name_ + (i == 1 ? "" : "-" + std::to_string(i)) + ".wav";
     if (writer_->publishAs(project_ / path)) return path;
   }
   throw std::runtime_error("No free print filename");

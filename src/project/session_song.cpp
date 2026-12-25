@@ -103,6 +103,8 @@ void Session::syncMidiOutput() {
 void Session::syncClips() {
   std::set<std::string> want;
   for (const auto& c : song_->clips) want.insert(c.file);
+  for (int t = 0; t < trackCount(); ++t)
+    if (const auto& file = tracks_[static_cast<std::size_t>(t)].frozen.file; !file.empty()) want.insert(file);
   for (const auto& p : song_->patterns)
     for (const auto& c : p.clips) want.insert(c.file);
   std::erase_if(clips_, [&](const auto& pair) { return !want.contains(pair.first); });
@@ -191,10 +193,11 @@ std::unique_ptr<Timeline> Session::timeline(const Song& song) const {
         if (auto ref = findControl(*this, key)) return std::pair{*ref, paramInfo(*ref)};
         return std::nullopt;
       },
-      [&](const std::string& path) { return clipSample(path); });
+      [&](const std::string& path) { return clipSample(path); }, frozenTracks(song));
 }
 void Session::publishTimeline(std::unique_ptr<Timeline> result) {
   if (!result->warnings.empty()) message_ = result->warnings.front();
+  playingFrozen_ = result->frozen;
   Command c;
   c.type = Command::Type::SetTimeline;
   c.timeline = result.release();
@@ -204,6 +207,7 @@ void Session::refreshTimeline() {
   // Keep a pass grid stable through a take, including lead and drain. Pending
   // song edits become audible on the next transport start.
   if (take_ && (take_->passFrames > 0 || take_->stream)) return;
+  checkFrozen();
   if (!timelineDirty_ || previewTimeline_ || (!followClock_ && !module_.transport().playing.load())) return;
   publishTimeline(timeline(*song_));
   timelineDirty_ = false;

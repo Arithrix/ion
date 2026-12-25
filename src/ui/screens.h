@@ -89,7 +89,7 @@ struct Context {
   bool narrow() const { return width < 80; }
 
   // Requests from screens to the app.
-  enum class Request { None, ShowHome, ChooseEngine, ChooseSound, ShowTracker, ShowArrange, ShowClips, ShowPunch, ShowChords, ShowAutomation, ShowMixer, ShowInstrument, ShowFx, Prompt, Audition, Import };
+  enum class Request { None, ShowHome, ChooseEngine, ChooseSound, ShowTracker, ShowArrange, ShowClips, ShowPunch, ShowChords, ShowAutomation, ShowMixer, ShowInstrument, ShowFx, FreezeTrack, Prompt, Audition, Import };
   Request request = Request::None;
   // Setups can highlight a different strip. Keep the actual track selection
   // untouched while the player looks through the instrument list.

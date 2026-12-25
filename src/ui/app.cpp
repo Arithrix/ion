@@ -33,6 +33,7 @@
 #include "midi/alsa_seq_in.h"
 #include "project/session.h"
 #include "ui/fm_browse.h"
+#include "ui/freezer.h"
 #include "ui/guide.h"
 #include "ui/instruments.h"
 #include "ui/key_state.h"
@@ -232,7 +233,7 @@ class App {
     }
     const Session& s = ctx_.session;
     return Clock::now() < flashUntil_ || s.take() || s.samplesLoading() > 0 || st.previewing.load(std::memory_order_relaxed) ||
-           !auditionOffs_.empty() || piano_.holding() || import_.valid() || overlay_ == Overlay::Monitor || s.learning().has_value();
+           !auditionOffs_.empty() || piano_.holding() || import_.valid() || freezer_.busy() || overlay_ == Overlay::Monitor || s.learning().has_value();
   }
 
   // ---- frame ----
@@ -874,6 +875,7 @@ class App {
     Session& s = ctx_.session;
     s.tick();
     if (live_) live_->poll();
+    freezer_.tick(ctx_);
     timing_.tick(ctx_);
     samplePanel_.tick(ctx_,overlay_==Overlay::Samples);
     if (overlay_ == Overlay::Proposals) proposals_.tick(ctx_);
@@ -1072,6 +1074,7 @@ class App {
       case Context::Request::ShowMixer: show(ScreenId::Mixer); break;
       case Context::Request::ShowInstrument: show(ScreenId::Instrument); break;
       case Context::Request::ShowFx: show(ScreenId::Fx); break;
+      case Context::Request::FreezeTrack: freezer_.toggle(ctx_, ctx_.track); break;
       case Context::Request::Audition: audition(); break;
       case Context::Request::Import: startImport(ctx_.importPath); break;
       case Context::Request::Prompt:
@@ -1902,6 +1905,7 @@ class App {
   uint64_t watchedGeneration_ = 0;
   std::string watchedName_;
   bool diskChanged_ = false;
+  Freezer freezer_;
   ProposalPanel proposals_;
   HistoryPanel versions_;
   CheckPanel doctor_;

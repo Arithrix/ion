@@ -172,6 +172,10 @@ void Timeline::overlayDraft(const Song& draft, int first, int track) {
   std::erase_if(events, [&](const Trigger& e) {
     return e.track == track || (e.frame < lo && (!e.velocity || e.until <= lo)) || e.frame >= hi;
   });
+  // The draft takes the place of a frozen track's recording, too.
+  if (std::find(frozen.begin(), frozen.end(), track) != frozen.end())
+    for (auto& region : regions)
+      if (region.track == track && region.index < 0) region.gain = 0;
   const auto existing = events.size();
   int at = first;
   for (const auto& o : draft.order) {
@@ -221,7 +225,8 @@ std::unique_ptr<Timeline> compileTiming(const Song& song) {
   return result;
 }
 
-std::unique_ptr<Timeline> compileTimeline(const Song& song, const TargetLookup& target, const ClipLookup& clip) {
+std::unique_ptr<Timeline> compileTimeline(const Song& song, const TargetLookup& target, const ClipLookup& clip,
+                                          const std::vector<FrozenTrack>& frozen) {
   auto result = compileTiming(song);
   auto& t = *result;
   const int global = t.count();
@@ -262,6 +267,22 @@ std::unique_ptr<Timeline> compileTimeline(const Song& song, const TargetLookup& 
       }
     return out;
   };
+  // A frozen track's notes and clips are in its recording, which plays from the first row to the last.
+  std::vector<bool> still(kMaxTracks);
+  for (const auto& f : frozen) {
+    auto sample = clip ? clip(f.file) : nullptr;
+    if (!sample) continue;
+    Clip whole;
+    whole.file = f.file;
+    whole.track = f.track;
+    whole.length = global;
+    whole.fadeIn = whole.fadeOut = 0;
+    auto region = clipRegion(t, -1, whole, std::move(sample), &t.clockRegions);
+    if (!region) continue;
+    t.regions.push_back(std::move(*region));
+    t.frozen.push_back(f.track);
+    still[static_cast<std::size_t>(f.track)] = true;
+  }
   t.lanes = lanes(song.lanes);
   for (const auto& p : song.patterns) t.local.push_back(lanes(p.lanes));
   for (int first = 0; first < global; first = t.rows[first].end) {
@@ -270,7 +291,7 @@ std::unique_ptr<Timeline> compileTimeline(const Song& song, const TargetLookup& 
     const auto& p = song.patterns[row.pattern];
     for (std::size_t index = 0; index < p.notes.size(); ++index) {
       const auto& n = p.notes[index];
-      if (!passesChance(song.seed, first, n)) continue;
+      if (still[static_cast<std::size_t>(n.track)] || !passesChance(song.seed, first, n)) continue;
       const int pitch = n.note < 0 ? -1 : n.note + entry.transpose;
       if (n.note >= 0 && (pitch < 0 || pitch > 127)) {
         warn("Skipped out-of-range transposition in " + p.id);
@@ -279,6 +300,7 @@ std::unique_ptr<Timeline> compileTimeline(const Song& song, const TargetLookup& 
       emitNote(t, n, first, pitch, static_cast<int>(index));
     }
     for (std::size_t index = 0; index < p.clips.size(); ++index) {
+      if (still[static_cast<std::size_t>(p.clips[index].track)]) continue;
       auto [c, sample] = audible(p.clips[index], row.bpm);
       if (!sample) {
         warn("Unavailable clip: " + c.file);
@@ -292,6 +314,7 @@ std::unique_ptr<Timeline> compileTimeline(const Song& song, const TargetLookup& 
     }
   }
   for (std::size_t i = 0; i < song.clips.size(); ++i) {
+    if (still[static_cast<std::size_t>(song.clips[i].track)]) continue;
     auto [c, sample] = audible(song.clips[i], t.rows[std::clamp(static_cast<int>(song.clips[i].row), 0, global - 1)].bpm);
     if (!sample) {
       warn("Unavailable clip: " + c.file);

@@ -839,6 +839,16 @@ void editSchema(json& defs) {
   trackEdit["dependencies"]["kit"] = {
       {"properties", {{"engine", constant("drum")}}},
       {"not", {{"anyOf", {{{"required", {"sound"}}}, {{"required", {"fm_patch"}}}}}}}};
+  // As in "inserts", where the track is the scope and slots count up from 1.
+  trackEdit["properties"]["params"] = {{"type", "object"}, {"additionalProperties", number}};
+  trackEdit["properties"]["inserts"] = array(object({{"slot", integer(1, kInsertSlots)},
+                                                     {"type", choices(effects())},
+                                                     {"on", flag},
+                                                     {"preset", string(64, 1)},
+                                                     {"params", {{"type", "object"}, {"additionalProperties", number}}},
+                                                     {"amount", unit}},
+                                                    {"type"}),
+                                             kInsertSlots);
   trackEdit["dependencies"]["kit_mode"] = json::array({"kit"});
   trackEdit["dependencies"]["reset_keys"] = json::array({"kit"});
   trackEdit["if"] = {{"required", {"reset_keys"}}, {"properties", {{"reset_keys", {{"const", true}}}}}};
@@ -848,6 +858,7 @@ void editSchema(json& defs) {
                         {"type", choices(effects())},
                         {"on", flag},
                         {"preset", string(64, 1)},
+                        {"params", {{"type", "object"}, {"additionalProperties", number}}},
                         {"amount", unit}},
                        {"scope", "slot", "type"});
   const auto ids = effectPresetIds();
