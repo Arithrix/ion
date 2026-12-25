@@ -1,0 +1,22 @@
+ ion S A C U D B E T I O M F R L ↶ ↷            ●  no audio
+ MIDI OUT   ■ 001.01.00  120 bpm             01 › 01 000/64
+ e Open d Ports  Disabled for this run
+ o Routes  c Clock Run  a Hear on                  [ 0 ms ]
+╭ Controls  ·  T4  →  Ch 14 ───────────────────────────────╮
+│ Slot     CC     Value  Level            Input            │
+│ Out 1    74     89     ━━━━━━━━━━━····· CC 34            │
+│ Out 2    88     0      ················ l Learn          │
+│ Out 3    off    0      ················ l Learn          │
+│ Out 4    off    0      ················ l Learn          │
+│ Out 5    off    0      ················ l Learn          │
+│ Out 6    off    0      ················ l Learn          │
+│ Out 7    off    0      ················ l Learn          │
+│ Out 8    off    0      ················ l Learn          │
+│                                                          │
+│                                                          │
+│                                                          │
+│                                                          │
+╰──────────────────────────────────────────────────────────╯
+ track4.midi.out1 → CC 74   ·  Enter CC 2–63 or 65–119
+ midi MIDI off · nothing yet
+ ↑↓  Row   Tab  Field   ←→  Change   ⏎  Set   u  Lane

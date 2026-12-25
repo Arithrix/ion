@@ -1,0 +1,22 @@
+ ion S A C U D B E T I O M F R L ↶ ↷               no audio
+ CHORD SHEET   ■ 001.01.00  120 bpm          01 › 01 000/64
+ Tab Review   m Append  t 3  4r                     F6 Hear
+╭ Type names or 1–7 · Enter adds a bar ────────────────────╮
+│   Type a symbol or degree, or Ctrl+R to read the draft   │
+╰──────────────────────────────────────────────────────────╯
+╭ Write a chord sheet ─────────────────────────────────────╮
+│ 1 … 7            Scale degrees in C major                │
+│ 1.9              Degree 1 with a ninth                   │
+│ D♭maj9(♯11)/A♭   Named chord with slash bass             │
+│ | 1.9 |          One project bar · share it with spaces  │
+│ :2b  :8          Two beats or eight rows                 │
+│ *2   -           Repeat or extend the last slot          │
+│ :v90 :i1 :o-1    Velocity, inversion, octave             │
+│ @0               Keep the first slot exactly             │
+│ Ctrl+R           Read all saved slots as text            │
+│ Tab   t          Review and extend plain degrees         │
+│                                                          │
+╰──────────────────────────────────────────────────────────╯
+ Tab reviews · Enter adds | · F6 loops · Esc cancels
+ midi MIDI off · nothing yet
+ ?  Help   Tab  Review   F6  Hear   ⏎  Bar

@@ -1,0 +1,22 @@
+ ion S A C U D B E T I O M F R L ↶ ↷               no audio
+ STUDIO SETUPS   ■ 001.01.00  120 bpm        01 › 01 000/64
+ b Balance   x Skip                                ⏎ Load 8
+ Tape · Reedy keys, finger bass and dark cymbals
+╭ ← Setup → ─╮╭ Instruments · 8 selected ──────────────────╮
+│01  Loft    ││ ● 1 Keys       Reed Room           16 v    │
+│02  Tape    ││ ● 2 Bass       Knuckle             1 v     │
+│03  Prism   ││ ● 3 Drums    ◆ Glass kit           16 pads │
+│04  Pulse   ││ ● 4 Pad        Soft Reed           8 v     │
+│05  Pixel   ││ ● 5 Lead       Vowel               2 v     │
+│06  Organ   ││ ● 6 Pluck      Cedar               8 v     │
+│            ││ ● 7 Bells      Dark Gong           8 v     │
+│            ││ ● 8 Texture    Rain                4 v     │
+│            ││                                            │
+│            ││                                            │
+│ s Only     ││                                            │
+╰────────────╯╰────────────────────────────────────────────╯
+ Track 3 only  S Sampler  D Drum Sampler  e All
+ Glass kit · prism · MIDI 3 · Kick
+ , . Swap & pin   [ ] Pads   l MIDI   b Mix   Esc Cancel
+ midi MIDI off · nothing yet
+ ?  Help   Spc  Hear   c  Chord   ↑ ↓  Track   ← →  Setup

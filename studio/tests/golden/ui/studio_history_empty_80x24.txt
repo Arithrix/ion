@@ -1,0 +1,24 @@
+ ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷              no audio
+ VERSIONS   Tab  All 0                                    n  Name working copy
+╭ History ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                           Keep a version you like                            │
+│                                                                              │
+│                             n  Name working copy                             │
+│                                                                              │
+│                    Studio keeps up to 20 previous saves.                     │
+│                Checkpoints stay until you remove their files.                │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+ midi MIDI off  ·  last: nothing yet
+ n  Checkpoint   Tab  Filter   ^T  Refresh   Esc  Close

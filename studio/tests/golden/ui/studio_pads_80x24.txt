@@ -1,0 +1,24 @@
+ ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ CHORD PADS   ■ 001.01.00  120 bpm 4/4  4 r/b                    01 › 01 000/64
+ F9 MIDI  ch 7  My pads  Pads only                                 Solo T7 PLTS
+ ▏ 01 1      C1 36  ▏ 02 2      C#1 37  ▏ 03 3      D1 38  ▏ 04 4      D#1 39
+   C                  D♭maj9♯11/A♭        ·                  ·
+   clear              glassy
+
+ ▏ 05 5      E1 40  ▏ 06 6       F1 41  ▏ 07 7     F#1 42  ▏ 08 8       G1 43
+   ·                  ·                   ·                  ·
+
+
+ ▏ 09 !     G#1 44  ▏ 10 @       A1 45  ▏ 11 #     A#1 46  ▏ 12 $       B1 47
+   ·                  ·                   ·                  ·
+
+
+ ▏ 13 %      C2 48  ▏ 14 ^      C#2 49  ▏ 15 &      D2 50  ▏ 16 *      D#2 51
+   ·                  ·                   ·                  ·
+
+
+
+ 02 C#1  D♭maj9♯11/A♭   G#2  C#3  F3  G#3  C4  D#4  G4                  Draft 0
+ 7 tones / 6 voices · F4 fits voices
+ Set chord symbol · Ctrl+Z undoes
+ ?  Help   Tab  Source   r  Assign   i  Fill scale   F9  Live   l  Learn

@@ -1,0 +1,35 @@
+ ion Seq Arrange Chords Auto Audio Bus Export Tracks Instr Mod Mixer Fx Rec Library ↶ undo ↷ redo       cpu 0% no audio
+ STUDIO SETUPS   ■ 001.01.00  120 bpm 4/4  4 r/b  swing 0%                                    01 › 01 Pattern 01 000/64
+ b Balance   x Skip                                                                           C Load + Chords  ⏎ Load 8
+ Prism · Glass keys, low slide and bright percussion
+╭ ← Setup → ─────────╮╭ Instruments · 8 selected ──────────────────────────────────────────────────────────────────────╮
+│01  Loft            ││ ● 1 Keys       Night Glass                       ch 1   Plaits        8 v     -6 dB   Prism    │
+│                    ││                                                                                                │
+│02  Tape            ││ ● 2 Bass       Sub Slide                         ch 2   Acid          1 v     -5 dB   Prism    │
+│                    ││                                                                                                │
+│03  Prism           ││ ● 3 Drums      Glass kit                         ch 3   Drum Sampler  16 pads -6 dB   Prism    │
+│                    ││                                                                                                │
+│04  Pulse           ││ ● 4 Pad        Drift Ice                         ch 4   Plaits        8 v     -10 dB  Prism    │
+│                    ││                                                                                                │
+│05  Pixel           ││                                                                                                │
+│                    ││ ● 5 Lead     ◆ Vowel                             ch 5   Plaits        2 v     -8 dB   Tape     │
+│06  Organ           ││                                                                                                │
+│                    ││                                                                                                │
+│                    ││ ● 6 Pluck      Crystal Pick                      ch 6   FM            16 v    -8 dB   Prism    │
+│                    ││                                                                                                │
+│                    ││                                                                                                │
+│                    ││ ● 7 Bells      Prism                             ch 7   Chip          8 v     -9 dB   Prism    │
+│                    ││                                                                                                │
+│                    ││                                                                                                │
+│ s Only             ││ ● 8 Texture    Mouth                             ch 8   Plaits        8 v     -12 dB  Prism    │
+│ a All free         ││                                                                                                │
+│ 0 Unpin            ││                                                                                                │
+╰────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────────╯
+ Track 5 only  S Sampler  D Drum Sampler  e All instruments
+ Vowel · tape · MIDI 5 · Test Cmaj9 · vowel
+ Vocal lead with a rounded formant
+ Fader -8 dB   Pan 0   Delay -19 dB   Reverb -20 dB
+ ,  . Swap  l Controller  o Original  [  ] Chord
+ , . Swap & pin   c Chord   l MIDI   b Mix   Esc Cancel
+ midi MIDI off  ·  last: nothing yet
+ ?  Help   Spc  Hear   c  Chord   ↑ ↓  Track   ← →  Setup   x  Include   ⏎  Load   Esc  Cancel

@@ -1,0 +1,24 @@
+ ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷              no audio
+ CHORD SHEET   ■ 001.01.00  120 bpm 4/4  4 r/b                   01 › 01 000/64
+ Tab Review   m Append  t 3  16r/bar                           b Alone  F6 Hear
+╭ Type names or 1–7 · Enter adds a bar ────────────────────────────────────────╮
+│ |7.1                                                                         │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭ Check input ─────────────────────────────────────────────────────────────────╮
+│ At byte 2 · Degree extension needs 3..13                                     │
+│ 1 … 7                   Scale degrees in C major                             │
+│ 1.9                     Degree 1 with a ninth                                │
+│ D♭maj9(♯11)/A♭          Named chord with slash bass                          │
+│ | 1.9 |                 One project bar · share it with spaces               │
+│ :2b  :8                 Two beats or eight rows                              │
+│ *2   -                  Repeat or extend the last slot                       │
+│ :v90 :i1 :o-1           Velocity, inversion, octave                          │
+│ @0                      Keep the first slot exactly                          │
+│ Ctrl+R                  Read all saved slots as text                         │
+│ Tab   t                 Review and extend plain degrees                      │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+ C major · T1 Empty
+ Tab reviews · Enter adds | · F6 loops · Esc cancels
+ midi MIDI off  ·  last: nothing yet
+ ?  Help   Tab  Review   F6  Hear   ⏎  Bar   ^R  Read draft   ^U  Clear

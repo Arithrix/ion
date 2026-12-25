@@ -1,0 +1,30 @@
+ ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷                         ● cpu 0% no audio
+ BUS   ■ 001.01.00  120 bpm 4/4  4 r/b  swing 0%                          01 › 01 Pattern 01 000/64
+╭ Master · 1/21 ─────────────────────────────────╮╭ Master · since reset ──────────────────────────╮
+│Input trim        ████████░░░░░░░░ 0.0 dB       ││ OUTPUT  /  dBFS                                │
+│Width             ████████░░░░░░░░ 100%         ││ L   ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░      −∞ │
+│Mono bass         ░░░░░░░░░░░░░░░░ off          ││ R   ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░      −∞ │
+│Bass split        ███████▉░░░░░░░░ 120 Hz       ││ Peak −∞                              ~ −∞ dBTP │
+│Invert polarity   ░░░░░░░░░░░░░░░░ off          │├────────────────────────────────────────────────┤
+│Sidechain         ░░░░░░░░░░░░░░░░ off          ││ LOUDNESS  /  LUFS                              │
+│Duck Threshold    █████████▋░░░░░░ -24.0 dB     ││  M  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░       — │
+│Duck amount       ██▋░░░░░░░░░░░░░ +6.0 dB      ││  S  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░       — │
+│Duck Attack       ███████▏░░░░░░░░ 3.0 ms       ││  I  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░       — │
+│Duck Release      █████████░░░░░░░ 180 ms       ││ LRA — LU   PLR — dB                            │
+│Fader             ███████████▍░░░░ 0.0 dB       │├────────────────────────────────────────────────┤
+│Limit Ceiling     ████████████████ -0.3 dB      ││ REDUCTION  /  dB                               │
+│Limit Recovery    ████████░░░░░░░░ 100 ms       ││ Duck░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░       0 │
+│Glue On           ████████████████ on           ││ Glue░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░       0 │
+│Glue Threshold    ████████████▊░░░ -12.0 dB     ││ Lim ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░       0 │
+│Glue Ratio        ███▊░░░░░░░░░░░░ 2.0:1        │├────────────────────────────────────────────────┤
+│Glue Attack       ██████████▋░░░░░ 10.0 ms      ││ Corr█████████████████░░░░░░░░░░░░░░░░░       0 │
+│Glue Release      █████████░░░░░░░ 200 ms       ││                                                │
+│Glue Knee         ████░░░░░░░░░░░░ +6.0 dB      ││                                                │
+│Glue Makeup       ░░░░░░░░░░░░░░░░ 0.0 dB       ││                                                │
+│Glue Mix          ████████████████ 100%         ││                                                │
+│                                                ││                                                │
+│                                                ││ Max M —   S — LUFS                             │
+╰────────────────────────────────────────────────╯╰────────────────────────────────────────────────╯
+ master.trim                                          h History   a Monitor  Stereo  i Dim  x Reset
+ midi MIDI off  ·  last: nothing yet
+ ?  Help   V  Mixes   z  Spectrum   j  Reference   1–8  Track   0  Master   Tab  Scope

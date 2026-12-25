@@ -1,0 +1,34 @@
+ ion Seq Arrange Chords Auto Audio Bus Export Tracks Instr Mod Mixer Fx Rec Library ↶ undo ↷ redo    Dynamics ● cpu 0% no audio
+╭ Signal chain ─────────────────────────────────────╮╭ 3-BAND · Track 2 slot 1 ────────────────────────────────────────────────╮
+│track 2 · — empty —                                ││  On                                   on                                │
+│   EQ          flat                              ● ││  Low split   ███████████▍░░░░░░░░░░░░ 160 Hz                            │
+│ 1 3-BAND      160 Hz / 3.20 kHz                 ● ││  High split  ██████████▋░░░░░░░░░░░░░ 3.20 kHz                          │
+│ 2 —           empty                               ││  Low thr     ██████████████████░░░░░░ -18.0 dB                          │
+│ 3 —           empty                               ││  Low ratio   █████▌░░░░░░░░░░░░░░░░░░ 2.0:1                             │
+│ A → delay     −∞ dB                               ││  Low gain    ██████████████▍░░░░░░░░░ 0.0 dB                            │
+│ B → reverb    −∞ dB                               ││▸ Mid thr     ██████████████████░░░░░░ -18.0 dB                          │
+│   sends       post-fader                          ││  Mid ratio   █████▌░░░░░░░░░░░░░░░░░░ 2.0:1                             │
+│                                                   ││  Mid gain    ██████████████▍░░░░░░░░░ 0.0 dB                            │
+│send buses                                         ││  High thr    ██████████████████░░░░░░ -18.0 dB                          │
+│ A DELAY       1/8D · fb 40% · 0 dB              ● ││  High ratio  █████▌░░░░░░░░░░░░░░░░░░ 2.0:1                             │
+│ B REVERB      hall · 2.4 s · 0 dB               ● ││  High gain   ██████████████▍░░░░░░░░░ 0.0 dB                            │
+│                                                   ││  Max cut     ██████░░░░░░░░░░░░░░░░░░ +6.0 dB                           │
+│master                                             ││  Attack      ███████████████▉░░░░░░░░ 15.0 ms                           │
+│   EQ          flat                              ● ││  Release     █████████████▏░░░░░░░░░░ 180 ms                            │
+│ 1 COMP        thr −12 · 2.0:1                   ○ ││  Knee        ██████░░░░░░░░░░░░░░░░░░ +6.0 dB                           │
+│ 2 —           empty                               ││  Detector                             Peak                              │
+│ 3 —           empty                               ││  Sidechain                            Self                              │
+│   LIMIT       ceiling −0.3 dB                   ● ││  Mix         ████████████████████████ 100%                              │
+│                                                   ││  Output      ██████████████▍░░░░░░░░░ 0.0 dB                            │
+│                                                   │├─────────────────────────────────────────────────────────────────────────┤
+│                                                   ││Low  —    ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  0 dB                           │
+│                                                   ││Mid  —    ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  0 dB                           │
+│                                                   ││High —    ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  0 dB                           │
+│                                                   ││ t  Listen · bands or difference                                         │
+│                                                   ││                                                                         │
+│                                                   ││                                                                         │
+│                                                   ││                                                                         │
+│                                                   ││                                                                         │
+╰───────────────────────────────────────────────────╯╰─────────────────────────────────────────────────────────────────────────╯
+ midi MIDI off  ·  last: nothing yet
+ ↑↓  Param   ←→  Adjust   /  Type   t  Listen   h  Presets   b  Bypass   Tab  Chain   n  Store   g G  Change rack   l  Learn

@@ -1,0 +1,24 @@
+ ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ SONG VIEW   ■ 001.03.00  120 bpm 4/4  4 r/b         01 › 01 ^N Listen … 008/64
+   Order        ▏1 Pattern 01
+   Row · cues   ◆   !   ▼   ┊   16  ┊   ┊   ┊  32  ┊   ┊   ┊   48  ┊   ┊   ┊
+   T1 FM        │   ·   ·   ·   │   ·   ·   ·  │   ·   ·   ·   │   ·   ·   ·
+   ░░░░░░░░░░░  │   ·   ·   ·   │   ·   ·   ·  │   ·   ·   ·   │   ·   ·   ·
+   T2 CHIP      │   ·   ·   ·   │   ·   ·   ·  │   ·   ·   ·   │   ·   ·   ·
+   ░░░░░░░░░░░  │   ·   ·   ·   │   ·   ·   ·  │   ·   ·   ·   │   ·   ·   ·
+   M3 FM        │   ·   ·   ·   │   ·   ·   ·  │   ·   ·   ·   │   ·   ·   ·
+   ░░░░░░░░░░░  │   ·   ·   ·   │   ·   ·   ·  │   ·   ·   ·   │   ·   ·   ·
+   T4 DRUM      │   ·   ·   ·   │   ·   ·   ·  │   ·   ·   ·   │   ·   ·   ·
+   ░░░░░░░░░░░  │   ·   ·   ·   │   ·   ·   ·  │   ·   ·   ·   │   ·   ·   ·
+   T5 ACID      │   ·   ·   ·   │   ·   ·   ·  │   ·   ·   ·   │   ·   ·   ·
+   ░░░░░░░░░░░  │   ·   ·   ·   │   ·   ·   ·  │   ·   ·   ·   │   ·   ·   ·
+   T6 SMPL      │   ·   ·   ·   │   ·   ·   ·  │   ·   ·   ·   │   ·   ·   ·
+   ░░░░░░░░░░░  │   ·   ·   ·   │   ·   ·   ·  │   ·   ·   ·   │   ·   ·   ·
+   T7 PLTS      ◇   ·   ·   ·   │   ·   ·   ·  │   ·   ·   ·   │   ·   ·   ·
+   ░░░░░░░░░░░  │   ·   ·   ·   │   ·   ·   ·  │   ·   ·   ·   │   ·   ·   ·
+   T8 Empty     │   ·   ·   ·   │   ·   ·   ·  │   ·   ·   ·   │   ·   ·   ·
+   ░░░░░░░░░░░  │   ·   ·   ·   │   ·   ·   ·  │   ·   ·   ·   │   ·   ·   ·
+ T3  Row 8 0:01.00  MARK 4…8 · 5 rows                                  beat  ×1
+ ▅ Notes  ▃ Audio  ◆ Automation  │ Occurrence  ·  +/- zoom  0 fit
+ midi MIDI off  ·  last: nothing yet
+ ?  Help   H  Order   z  Range   + −  Zoom   G  Loop   P  Punch   D  Clip

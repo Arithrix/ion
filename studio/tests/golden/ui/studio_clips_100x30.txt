@@ -1,0 +1,30 @@
+ ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷                         ● cpu 0% no audio
+ AUDIO CLIPS   ■ 001.01.00  120 bpm 4/4  4 r/b  swing 0%                01 › 01 ^N Reference 000/64
+╭ Samples ───────────────────────────────────────╮╭ Clips · 0   01 ────────────────────────────────╮
+│sample roots                                    ││                                                │
+│/ filter                                        ││                                                │
+│/tmp/ion-ui-snapshot/samples/                   ││                                                │
+│drum kits                                       ││                                                │
+│~/ (home)                                       ││                                                │
+│                                                ││                                                │
+│                                                ││                                                │
+│                                                ││                                                │
+│                                                ││                                                │
+│                                                ││                                                │
+│                                                ││  Add a recording or sample                     │
+│                                                ││  Enter places the selected file                │
+│                                                ││  n types a path · Tab completes it             │
+│                                                ││                                                │
+│                                                ││                                                │
+│                                                ││                                                │
+│                                                ││                                                │
+│                                                ││                                                │
+│                                                ││                                                │
+├────────────────────────────────────────────────┤│                                                │
+│sample roots: Settings (,)                      ││                                                │
+│preview on move ● on                            ││                                                │
+│⏎ opens · ← goes up                             ││                                                │
+╰────────────────────────────────────────────────╯╰────────────────────────────────────────────────╯
+ Place on strip 1 · row 000  /  S moves the tracker cursor
+ midi MIDI off  ·  last: nothing yet
+ ?  Help   G  Song clips   Tab  Edit clip   n  File   ⏎  Place   /  Filter browser   V  Paste

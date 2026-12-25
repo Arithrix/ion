@@ -1,0 +1,40 @@
+{
+  "setup": "loft",
+  "ops": [
+    {
+      "op": "chart",
+      "line": "| Dbmaj9(#11)/Ab |"
+    },
+    {
+      "op": "parts",
+      "start": true,
+      "parts": [
+        {
+          "track": 1,
+          "pick": "inner"
+        },
+        {
+          "track": 2,
+          "pick": "low"
+        },
+        {
+          "track": 4,
+          "pick": "high"
+        }
+      ]
+    },
+    {
+      "op": "curve",
+      "action": "draw",
+      "target": "track1.pan",
+      "pattern": "01",
+      "from": 0,
+      "through": 16,
+      "wave": "swell",
+      "a": -0.45,
+      "b": 0.35,
+      "cycles": 2,
+      "split": 0.4
+    }
+  ]
+}

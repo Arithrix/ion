@@ -1,0 +1,24 @@
+ ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ SAMPLES   ■ 001.01.00  120 bpm 4/4  4 r/b                       01 › 01 000/64
+ / Find  words  #tag  len:..2                                     ☆ all  o name
+╭ Files 5/7 ───────────────────────────────────╮╭ Preview ─────────────────────╮
+│      File                             Length ││ kick_tight_02.wav            │
+│      kick_deep_01.wav                 0.61 s ││ Mono · 44.1k · 0.29 s        │
+│      kick_garage_01.wav               0.37 s ││ █▇▇▇▆▆▆▅▅▅▄▄▄▄▃▃▃▂▂▂▁▁▁▁▁▁▁▁ │
+│      kick_sub_01.wav                  0.88 s │├──────────────────────────────┤
+│      kick_tight_01.wav                0.31 s ││ Type   kick                  │
+│›★    kick_tight_02.wav                0.29 s ││ Hint   —   —                 │
+│      kick_tight_03.wav                0.42 s ││ Tags   punchy tight          │
+│      kick_tight_10.wav                0.33 s ││                              │
+│                                              ││                              │
+│                                              ││                              │
+│                                              ││                              │
+│                                              ││                              │
+│                                              ││ a  Auto preview · on         │
+╰──────────────────────────────────────────────╯╰──────────────────────────────╯
+ /tmp/ion-ui-snapshot/samples/garage/kicks/kick_tight_02.wav
+ Tab kick  v Ready                      * Star t Tags r Roots l Relink u Reload
+ 1–8 T4 Pads 12                                  c Clip  C Song  s Samp  d Pads
+ Space Hear   a Auto   F5 Play   F8 Stop    m Mark   M Clear   [ ] First pad
+ midi MIDI off  ·  last: nothing yet
+ /  Find   Spc  Hear   ⏎  Load   i  Scan   l  Relink   J  Reference   m  Mark

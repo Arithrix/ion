@@ -1,0 +1,24 @@
+ ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷              no audio
+ STUDIO SETUPS   ■ 001.01.00  120 bpm 4/4  4 r/b                 01 › 01 000/64
+ b Keep mix   x Include                               C Load + Chords  ⏎ Load 7
+ Organ · Drawbars, acid bass and close hats
+╭ ← Setup → ────╮╭ Instruments · 7 selected ───────────────────────────────────╮
+│01  Loft       ││ ● 1 Keys       Pure Bars              FM            16 v    │
+│02  Tape       ││ ● 2 Bass       Acid Tip               Acid          1 v     │
+│03  Prism      ││ ● 3 Drums      Arc kit                Drum Sampler  16 pads │
+│04  Pulse      ││ ○ 4 Pad        Air Organ              FM            16 v    │
+│05  Pixel      ││ ● 5 Lead       Wire                   Acid          1 v     │
+│06  Organ      ││ ● 6 Pluck      Bridge                 Plaits        8 v     │
+│               ││ ● 7 Bells      Silver                 FM            16 v    │
+│               ││ ● 8 Texture    High Water             Acid          1 v     │
+│               ││                                                             │
+│               ││                                                             │
+│ s Only        ││                                                             │
+│ a All free    ││                                                             │
+╰───────────────╯╰─────────────────────────────────────────────────────────────╯
+ Track 4 only  S Sampler  D Drum Sampler  e All instruments
+ Air Organ · organ · MIDI 4 · Test Cmaj9
+ A light, open upper register for large chords
+ , . Swap & pin   c Chord   l MIDI   b Mix   Esc Cancel
+ midi MIDI off  ·  last: nothing yet
+ ?  Help   Spc  Hear   c  Chord   ↑ ↓  Track   ← →  Setup   x  Include

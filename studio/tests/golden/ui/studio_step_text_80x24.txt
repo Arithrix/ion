@@ -1,0 +1,24 @@
+ ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ STEP TEXT   ■ 001.01.00  120 bpm 4/4  4 r/b                     01 › 01 000/64
+╭ Line · Tab to edit ──────────────────────────────────────────────────────────╮
+│ @0 - .!                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────╯
+ 1 Empty   2 Overlay   3 Replace   4 Hit only              Spc Listen   ⏎ Write
+╭ T1 · FM ───────────────────╮╭ Syntax · 000 → 064 ────────────────────────────╮
+│x Hit key   C3 · 60         ││ One cell per word                              │
+│s Stride    1 row           ││ C3 or 60    + stack                            │
+│r Repeat    1               ││ . rest   - tie   ! cut                         │
+│v Velocity  96              ││ x hit   X accent   *N repeat                   │
+│g Gate      Auto            ││ [Dbmaj9(#11)/Ab]  chord                        │
+│b Chance    100%            ││ @0 first draft chord                           │
+│j Ratchet   1               ││ @0.low  @0.high  @0.2                          │
+│d Delay     0               ││ :v velocity   :g gate                          │
+│                            ││ :d delay  :p chance  :r ratchet                │
+│                            ││                                                │
+│                            ││                                                │
+│ ^R Read strip              ││                                                │
+│ ^L Read key                ││                                                │
+╰────────────────────────────╯╰────────────────────────────────────────────────╯
+ 2 uses                      Row 3 is occupied · choose Overlay, Replace or Hit
+ midi MIDI off  ·  last: nothing yet
+ ?  Help   Spc  Listen   o  Original   Tab  Type   ⏎  Write   Esc  Cancel

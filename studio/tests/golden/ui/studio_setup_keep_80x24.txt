@@ -1,0 +1,24 @@
+ ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ STUDIO SETUPS   ■ 001.01.00  120 bpm 4/4  4 r/b                 01 › 01 000/64
+ b Balance   In use                                   C Load + Chords  ⏎ Load 1
+ Tape · Reedy keys, finger bass and dark cymbals
+╭ ← Setup → ────╮╭ Instruments · 1 selected ───────────────────────────────────╮
+│01  Loft       ││ ─ 1 In use     SNAP TEST              FM            kept    │
+│02  Tape       ││ ─ 2 In use     chip · pulse 25%       Chip          kept    │
+│03  Prism      ││ ─ 3 In use     SYN-BAS 4              FM            kept    │
+│04  Pulse      ││ ─ 4 In use     Garage 02              Drum Sampler  kept    │
+│05  Pixel      ││ ─ 5 In use     303-style bass         Acid          kept    │
+│06  Organ      ││ ─ 6 In use     chords_124bpm_4…       Sampler       kept    │
+│               ││ ─ 7 In use     String machine         Plaits        kept    │
+│               ││ ● 8 Texture    Rain                   Plaits        4 v     │
+│               ││                                                             │
+│               ││                                                             │
+│ s Only        ││                                                             │
+│ a All free    ││                                                             │
+╰───────────────╯╰─────────────────────────────────────────────────────────────╯
+ Track 3 only  S Sampler  D Drum Sampler  e All instruments
+ Keeping track 3 · Instrument
+ Occupied tracks, audio clips and MIDI outputs stay in place
+ Track in use · choose a vacant strip
+ midi MIDI off  ·  last: nothing yet
+ ?  Help   Spc  Hear   c  Chord   ↑ ↓  Track   ← →  Setup   x  Include

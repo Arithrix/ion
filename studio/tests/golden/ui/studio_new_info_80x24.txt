@@ -1,0 +1,24 @@
+ ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷              no audio
+ TRACKER   ■ 001.01.00  120 bpm 4/4  4 r/b                       01 › 01 000/64
+ EDIT  ○ MIDI  J one  Q grid  Y Expr·pat  Follow   Oct 3  Step 1 Single
+╭ Pattern 01 · 64 rows ────────────────────────────╮╭ Start here ──────────────╮
+│ Row   1 Empty    2 Empty    3 Empty    4 Empty   ││ Start a track            │
+│       ░░░░░░░░░  ░░░░░░░░░  ░░░░░░░░░  ░░░░░░░░░ ││ e   Choose instrument    │
+│›000 ┃ ···  ··  │ ···  ··  │ ···  ··  │ ···  ··   ││ i   Studio setups        │
+│ 001 │  ·   ·   │  ·   ·   │  ·   ·   │  ·   ·    ││ C   Try chords           │
+│ 002 │  ·   ·   │  ·   ·   │  ·   ·   │  ·   ·    ││ K   Play a drum kit      │
+│ 003 │  ·   ·   │  ·   ·   │  ·   ·   │  ·   ·    ││ ⏎   Type notes           │
+│ 004 │ ···  ··  │ ···  ··  │ ···  ··  │ ···  ··   ││ G   Open note grid       │
+│ 005 │  ·   ·   │  ·   ·   │  ·   ·   │  ·   ·    ││ Record                   │
+│ 006 │  ·   ·   │  ·   ·   │  ·   ·   │  ·   ·    ││ F9  Arm MIDI             │
+│ 007 │  ·   ·   │  ·   ·   │  ·   ·   │  ·   ·    ││ T   Input channels       │
+│ 008 │ ···  ··  │ ···  ··  │ ···  ··  │ ···  ··   ││ R   Record audio         │
+│ 009 │  ·   ·   │  ·   ·   │  ·   ·   │  ·   ·    ││ With an agent            │
+│ 010 │  ·   ·   │  ·   ·   │  ·   ·   │  ·   ·    ││ ^N  Leave a task         │
+│ 011 │  ·   ·   │  ·   ·   │  ·   ·   │  ·   ·    ││ ^P  Review proposals     │
+│ 012 │ ···  ··  │ ···  ··  │ ···  ··  │ ···  ··   ││ ^K  Find any action      │
+│ 013 │  ·   ·   │  ·   ·   │  ·   ·   │  ·   ·    ││ F4  Hide this panel      │
+╰──────────────────────────────────────────────────╯╰──────────────────────────╯
+ Note C-3  Vel 96  Gate 0.9  Delay 0  Chance 100  Roll 1
+ Inspector · { } move to events · F3 plays the row
+ ?  Help   Spc  Play   ⏎  Write   G  Grid   F4  Info   F3  Row   k  Groove

@@ -1,0 +1,24 @@
+ ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ EXPORT   ■ 001.01.00  120 bpm 4/4  4 r/b                        01 › 01 000/64
+ /tmp/ion-ui-snapshot/exports/snapshot.wav
+╭ Mixdown ─────────────────────────────╮╭ Report ──────────────────────────────╮
+│Destination   /tmp/ion-ui-snapshot/e… ││ Check loudness and headroom          │
+│Range         Full song               ││ with a before export.                │
+│Depth         24 PCM + TPDF           ││ h   Master level history             │
+│Tail          2 s                     ││ z   Frequency balance                │
+│Float files   off                     ││ i   Notes + expression               │
+│Normalize     off                     ││ Y   Include mapped CCs               │
+│Target LUFS   -14                     ││                                      │
+│Peak cap      -1 dBTP                 ││ Exports save the project first.      │
+│Spectrum      Master                  ││                                      │
+│                                      ││                                      │
+│                                      ││                                      │
+│                                      ││                                      │
+│                                      ││                                      │
+│                                      ││                                      │
+│                                      ││                                      │
+│                                      ││                                      │
+│ 48 kHz · stereo · no overwrite       ││                                      │
+╰──────────────────────────────────────╯╰──────────────────────────────────────╯
+ midi MIDI off  ·  last: nothing yet
+ ?  Help   a  Save & analyze   b  Save & render   Tab  Levels / peaks

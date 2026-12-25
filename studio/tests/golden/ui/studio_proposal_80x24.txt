@@ -1,0 +1,24 @@
+ ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷              no audio
+ PROPOSALS   Inbox 1   Archive                                           Review
+╭ Review ──────────────────────────────────────────────────────────────────────╮
+│ ‹  1/1  ›  Take levels                                                       │
+│ 2000-01-01T00:00:00Z   ·   base bbbbbbbb                                     │
+│ Ready to apply                                                               │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ 5 changes                                                         d  Details │
+│ Try lower input levels before recording.                                     │
+│ Tempo  120 → 108                                                             │
+│ Track names  edited                                                          │
+│ Song automation  0 → 1                                                       │
+│ Pattern 01  notes  0 → 1                                                     │
+│ Track 1  mixer  changed                                                      │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ Spc Hear  a Current  b Proposal  m Match            t Song  f r0  − 4 bars + │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ Enter  Apply   x  Archive                                         Esc  Close │
+╰──────────────────────────────────────────────────────────────────────────────╯
+ midi MIDI off  ·  last: nothing yet
+ Esc  Close   Tab  Archive   ^P  Refresh   ←→  Choose   ↑↓  Scroll

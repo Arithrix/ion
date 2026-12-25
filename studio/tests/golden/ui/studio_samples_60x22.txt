@@ -1,0 +1,22 @@
+ ion S A C U D B E T I O M F R L ↶ ↷            ●  no audio
+ SAMPLES   ■ 001.01.00  120 bpm              01 › 01 000/64
+ / Find  rim                                  ☆ all  o name
+╭ Files 1/2 ────────────────────╮╭ Preview ────────────────╮
+│      File              Length ││ rim.wav                 │
+│›     rim.wav           0.09 s ││ Mono · 44.1k · 0.09 s   │
+│      snare_rim.wav     0.22 s ││ █▇▇▇▆▆▅▅▅▄▄▄▃▃▂▂▂▁▁▁▁▁▁ │
+│                               │├─────────────────────────┤
+│                               ││ Type   snare            │
+│                               ││ Hint   —   —            │
+│                               ││ t  Add tags             │
+│                               ││                         │
+│                               ││                         │
+│                               ││                         │
+│                               ││ a  Auto preview · on    │
+╰───────────────────────────────╯╰─────────────────────────╯
+ /tmp/ion-ui-snapshot/samples/garage/perc/rim.wav
+ Tab All types  v Ready * Star t Tags r Rootsl Relinku Reloa
+ 1–8 T4 Pads 12              c Clip  C Song  s Samp  d Pads
+ Spc Hear   a Auto    m Mark   M Clear   [ ] First pad
+ midi MIDI off · nothing yet
+ /  Find   Spc  Hear   ⏎  Load   i  Scan   l  Relink

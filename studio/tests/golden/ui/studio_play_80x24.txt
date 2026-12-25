@@ -1,0 +1,24 @@
+ ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ CHORD PLAY   ■ 001.01.00  120 bpm 4/4  4 r/b                    01 › 01 000/64
+ Cmaj11   y Shape  6 rows   − +                                          b Solo
+1 Stack  2 Pulse    3 Up    4 Down  5 Bounce 6 Out-in 7 In-out  8 Bass   9 Edit
+ Custom   [ ] 1 r/step   6 steps                                         o Loop
+╭ Voice × step   a Toggle    k Group    x Rest    t Tie ───────────────────────╮
+│   Step       01        ─02         03         04         05         06       │
+│ 06 F4        ·          ·          ·          ·          ·          ●        │
+│ 05 D4        ·          ·          ·          ·          ●          ·        │
+│ 04 B3        ·          ·          ·          ●          ·          ·        │
+│ 03 G3        ·          ·          ●          ·          ·          ·        │
+│ 02 E3        ·          ·          ·          ·          ·          ·        │
+│ 01 C3        ●          ━━         ·          ·          ·          ·        │
+│ j J  Vel     96         ·          96         96         96         96       │
+│ g G  %       95         ·          95         95         95         95       │
+╰──────────────────────────────────────────────────────────────────────────────╯
+ Step 02  Tie                                                            d Copy
+  ←→ Move   ↑↓ Voice   h All   d Copy   Del Remove   f Fit cycle   0 Reset
+ Hits    ▆     ·     ▆     ▆     ▆     ▆    5 keys
+
+
+ Space Hear   c Before   v Draft                               Enter Keep shape
+ 1–9 styles · a edits voices · o loops · v with the draft
+ ?  Help   1–9  Style   Spc  Hear   o  Loop   c  Before   v  Draft

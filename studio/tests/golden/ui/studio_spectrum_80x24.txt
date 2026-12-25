@@ -1,0 +1,24 @@
+ ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ SPECTRUM   ■ 001.01.00  120 bpm 4/4  4 r/b                      01 › 01 000/64
+ Master   t Output   c Stereo                                   h Peak   f Live
+╭ Spectrum · dBFS    /    EQ · dB ─────────────────────────────────────────────╮
+│  +6 ⠁ ⠁ ⠁ ⠁ ⠁⠁⠁ ⠁ ⠁⠈⠁ ⠁ ⠁ ⠉ ⠁ ⠁ ⠁⠨⠁⠈⠁ ⠁ ⠁ ⠁ ⠁ ⠁ ⠁⠁⠁ ⠁ ⠁ ⠁ ⠁ ⠁ ⠁ ⠉ ⠁ ⠁ ⠁⠈ +18 │
+│     ⠁        ⠁     ⠈      ⠈      ⠨ ⠈      ⠁      ⠁        ⠁     ⠈      ⠈     │
+│     ⠁        ⠁     ⠈      ⠈      ⠨ ⠈      ⠁      ⠁        ⠁     ⠈      ⠈ +12 │
+│ -18 ⠁ ⠁ ⠁ ⠁ ⠁⠁⠁ ⠁ ⠁⠈⠁ ⠁ ⠁ ⠉ ⠁ ⠁ ⠁⠨⠁⠈⠁ ⠁ ⠁ ⠁ ⠁ ⠁ ⠁⠁⠁ ⠁ ⠁ ⠁ ⠁ ⠁ ⠁ ⠉ ⠁ ⠁ ⠁⠈     │
+│     ⠁        ⠁     ⠈      ⠈  ⣀⠤⠒⠉◆⠉⠚⠤⣀    ⠁      ⠁        ⠁     ⠈      ⠈ +6  │
+│     ⠁        ⠁    ⣀⣈⣀⣀⣀⠤⠤⠤⠚⠊⠉    ⠨ ⠈  ⠉⠑⠒⠤⠥⠤⢄⣀⣀⣀⣀⣁⣀⣀⣀⣀⣀   ⠁     ⠈      ⠈     │
+│ -42 ⠁ ⠁ ⠁ ⠁●⠥⠓⠋⠉⠉⠉⠁●⠁ ⠁ ⠁ ⠉ ⠁ ⠁ ⠁⠨⠁⠈⠁ ⠁ ⠁ ⠁ ⠁ ⠁ ⠁⠁⠁●⠁ ⠁⠉⠉⠉⠉⠉⠑⠒●⠤⠭⣀⣁⣀⣁⣀○⣈ 0   │
+│     ⠁   ⣀⠔⠉  ⠁     ⠈      ⠈      ⠨ ⠈      ⠁      ⠁        ⠁     ⠈      ⠈ -6  │
+│ -66 ⡁ ⡠⠊⡀ ⡀ ⡀⠁⡀ ⡀ ⡀⠈⡀ ⡀ ⡀ ⡈ ⡀ ⡀ ⡀⠨⡀⠈⡀ ⡀ ⡀ ⡁ ⡀ ⡀ ⡀⠁⡀ ⡀ ⡀ ⡀ ⡁ ⡀ ⡀ ⡈ ⡀ ⡀ ⡀⠈     │
+│     ⢡⠊       ⠁     ⠈      ⠈      ⠨ ⠈      ⠁      ⠁        ⠁     ⠈      ⠈ -12 │
+│     ⠁        ⠁     ⠈      ⠈      ⠨ ⠈      ⠁      ⠁        ⠁     ⠈      ⠈     │
+│ -90 ⡁ ⡀ ⡀ ⡀ ⡀⠁⡀ ⡀ ⡀⠈⡀ ⡀ ⡀ ⡈ ⡀ ⡀ ⡀⠨⡀⠈⡀ ⡀ ⡀ ⡁ ⡀ ⡀ ⡀⠁⡀ ⡀ ⡀ ⡀ ⡁ ⡀ ⡀ ⡈ ⡀ ⡀ ⡀⠈ -18 │
+│  Hz 20      50    100    200      500    1k     2k       5k    10k   20k  dB │
+╰──────────────────────────────────────────────────────────────────────────────╯
+ Band 400 Hz  — dBFS                                         Waiting for signal
+ HP      Low shelf      Bell 1      Bell 2      High shelf      LP      b EQ on
+ e On   Freq 400 Hz   Gain +6.0 dB   Q 1.00                      . field  ⏎ set
+ n pin reference    Drag a dot to edit EQ                      o tune   z close
+ midi MIDI off  ·  last: nothing yet
+ ?  Help   [ ]  Band   ←→  Frequency   ↑↓  Gain / slope   − +  Q

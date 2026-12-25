@@ -1,0 +1,24 @@
+ ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ CHORD TAKE   ■ 001.01.00  120 bpm 4/4  4 r/b                    01 › 01 000/64
+ ● CAPTURE   CH 7   White key pads    Played timing                        Solo
+ Waiting for MIDI
+╭ Take · 0/128 slots · 0 rows ─────────────────────────────────────────────────╮
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│  Play any white key to add a chord.                                          │
+│  F7 loops the pattern while you play.                                        │
+│  t compares even steps with timing captured during playback.                 │
+│  F3 pauses for review. Space plays the take.                                 │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+ Played timing during transport · even steps when stopped
+ Enter appends to draft    x removes slot    Esc discards take
+ Play on the controller · Tab switches keys and pads · F3 to review
+ ?  Help   F3  Review   Tab  Keys / pads   Spc  Hear   t  Timing   ⏎  Append

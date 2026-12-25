@@ -1,0 +1,24 @@
+ ion S A C U D B E T I O M F R L ↶ ↷            ●  no audio
+ READ CHORDS   ■ 001.01.00  120 bpm          01 › 01 000/64
+ [ 2 Empty ]  │ j From 000  k End 064  0 All        b +Song
+ ◀ Group 1r ▶  │ − Min 2 keys + │ f Fold off │ t Trim end
+╭ Tracker → Chords ────────────────────────────────────────╮
+│                                                          │
+│                                                          │
+│                                                          │
+│                                                          │
+│                                                          │
+│  No matching stacks · try fewer keys or more rows        │
+│                                                          │
+│  [ ]   Change strip       0   Read the whole pattern     │
+│  − +   Minimum keys       ← → Group nearby rows          │
+│  f     Fold wide stacks   Esc Return to Chords           │
+│                                                          │
+│                                                          │
+│                                                          │
+│                                                          │
+│                                                          │
+╰──────────────────────────────────────────────────────────╯
+  Source notes and draft unchanged
+ From cursor · 0 all rows · ← → group rows · Enter keeps
+ ?  Help   Spc  Draft   a  Source   s  Chord   o  Loop

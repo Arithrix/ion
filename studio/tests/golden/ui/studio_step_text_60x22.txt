@@ -1,0 +1,22 @@
+ ion S A C U D B E T I O M F R L ↶ ↷            ●  no audio
+ STEP TEXT   ■ 001.01.00  120 bpm            01 › 01 000/64
+╭ Type steps ──────────────────────────────────────────────╮
+│   Type steps or Ctrl+R to load this strip                │
+╰──────────────────────────────────────────────────────────╯
+ 1 Empty   2 Overlay   3 Replace   4 Hit only
+╭ T1 · FM ─────────────╮╭ Syntax · 000 → 064 ──────────────╮
+│x Hit key   C3 · 60   ││ One cell per word                │
+│s Stride    1 row     ││ C3 or 60    + stack              │
+│r Repeat    1         ││ . rest   - tie   ! cut           │
+│v Velocity  96        ││ x hit   X accent   *N repeat     │
+│g Gate      Auto      ││ [Dbmaj9(#11)/Ab]  chord          │
+│b Chance    100%      ││ @0 first draft chord             │
+│j Ratchet   1         ││ @0.low  @0.high  @0.2            │
+│d Delay     0         ││ :v velocity   :g gate            │
+│                      ││ :d delay  :p chance  :r ratchet  │
+│                      ││                                  │
+│                      ││                                  │
+╰──────────────────────╯╰──────────────────────────────────╯
+ 2 uses                        Only write on an empty range
+ midi MIDI off · nothing yet
+ ?  Help   ⏎  Review   ^R  Read strip   ^L  Read key

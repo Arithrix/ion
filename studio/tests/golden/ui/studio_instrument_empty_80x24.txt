@@ -1,0 +1,24 @@
+ ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+╭ Track 8 · — ─────────────────────────────────────────────────────────────────╮
+│ e  Choose an instrument  ·  Enter opens the list                             │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ e f  FM             6-operator DX7 synth                                     │
+│ e d  Drum Sampler   16 pads for one-shots and kits                           │
+│ e s  Sampler        Play a sample across the keys                            │
+│ e p  Plaits         24 synthesis models                                      │
+│ e a  Acid           303-style bass                                           │
+│ e c  Chip           Lo-fi wave synth                                         │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ h   Sounds and presets                                                       │
+│ K   Drum kits                                                                │
+│ ^B  Browse sample files                                                      │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+ midi MIDI off  ·  last: nothing yet
+ ⏎  Instrument   e  Sampler, Drum Sampler or synth   h  Sounds & samplers

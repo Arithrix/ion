@@ -1,0 +1,24 @@
+ ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+╭ Help · Ctrl+K search ────────────────────────────────────────────────────────╮
+│ Here   Screens   Studio   Input                                       1 / 46 │
+│ / Find by action, screen or key                                              │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ › 1–7            Audition scale degrees                                      │
+│   t              Extend through 7ths, 9ths, 11ths and 13ths                ↵ │
+│   f              Explore chord families                                    ↵ │
+│   w              Find the next chord by ear · append, replace or insert    ↵ │
+│   /              Find chords by notes, sound, bass or top voice            ↵ │
+│   u              Build a chord one tone at a time                          ↵ │
+│   y              16 custom chord pads and MIDI learn                       ↵ │
+│   G              Play styles, arpeggios and custom rhythms                 ↵ │
+│   v              Voice leading · fit and move voices across the draft      ↵ │
+│   F4             Fit available voices to the current chord                 ↵ │
+│   J              Type a chord symbol with optional slash bass              ↵ │
+│   :              Chord sheet · type or paste symbols and in-key degrees    ↵ │
+│   ⏎              Add to working draft                                      ↵ │
+│   Spc            Listen to the draft                                       ↵ │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ ↑↓ Move   Tab Page   Reference                                     Esc Close │
+╰──────────────────────────────────────────────────────────────────────────────╯
+ midi MIDI off  ·  last: nothing yet
+ F8  Stop   PgUp PgDn  Scroll   ^U  Clear search   Esc  Close

@@ -1,0 +1,22 @@
+ ion S A C U D B E T I O M F R L ↶ ↷            ●  no audio
+ FX PRESETS   ■ 001.01.00  120 bpm           01 › 01 000/64
+ ● A CURRENT    ○ B PREVIEW             Track 2  3-BAND · 1
+╭ Presets 2/4 ─────╮╭ Bus balance ─────────────────────────╮
+│   Default        ││ Small corrections with slower RMS r… │
+│›  Bus balance    │├──────────────────────────────────────┤
+│   Tight lows     ││   Control       Current →     Result │
+│   Tame highs     ││   Low split      160 Hz →     128 Hz │
+│                  ││   High split   3.20 kHz →   3.56 kHz │
+│                  ││   Low thr      -18.0 dB →   -24.3 dB │
+│                  ││   Low ratio       2.0:1 →      1.5:1 │
+│                  ││   Mid thr      -18.0 dB →   -22.5 dB │
+│                  ││   Mid ratio       2.0:1 →      1.4:1 │
+│                  ││   High thr     -18.0 dB →   -27.9 dB │
+│                  ││   High ratio      2.0:1 →      1.5:1 │
+├──────────────────┤│                                      │
+│ + Store current  ││ 12 changes                   j k 1–8 │
+╰──────────────────╯╰──────────────────────────────────────╯
+ / Find  Tab ★ Mine            Blend ███████████████▎░  90%
+  F5 Play   F8 Stop   n Store A   * Full blend
+ midi MIDI off · nothing yet
+ ↑↓  Preset   Spc  A/B   ←→  Blend   ⏎  Apply   Esc  Exit

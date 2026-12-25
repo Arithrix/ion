@@ -1,0 +1,36 @@
+ ion Seq Arrange Chords Auto Audio Bus Export Tracks Instr Mod Mixer Fx Rec Library ↶ undo ↷ redo            snapshot ● cpu 0% no audio
+ CHORD PADS   ■ 001.01.00  120 bpm 4/4  4 r/b  swing 0%                                                       01 › 01 Pattern 01 000/64
+ LEARN  ch 7  My pads  Pads only                                                                                           Solo T7 PLTS
+ ▏ 01 1            C1 36  ▏ 02 2           C#1 37  ▏ 03 3            D1 38  ▏ 04 4           D#1 39   ╭ Pad 01 ────────────────────────╮
+   C                        D♭maj9♯11/A♭             ·                        ·                       │ From palette                   │
+   clear                    glassy                                                                    │ C                              │
+                                                                                                      │ r  Assign to pad 01            │
+                                                                                                      ├────────────────────────────────┤
+ ▏ 05 5            E1 40  ▏ 06 6            F1 41  ▏ 07 7           F#1 42  ▏ 08 8            G1 43   │ Draft · 0/128                  │
+   ·                        ·                        ·                        ·                       │ Enter adds a chord             │
+                                                                                                      │ F3 records a take              │
+                                                                                                      │                                │
+                                                                                                      │                                │
+ ▏ 09 !           G#1 44  ▏ 10 @            A1 45  ▏ 11 #           A#1 46  ▏ 12 $            B1 47   │                                │
+   ·                        ·                        ·                        ·                       │                                │
+                                                                                                      │                                │
+                                                                                                      │                                │
+                                                                                                      │                                │
+ ▏ 13 %            C2 48  ▏ 14 ^           C#2 49  ▏ 15 &            D2 50  ▏ 16 *           D#2 51   │                                │
+   ·                        ·                        ·                        ·                       │                                │
+                                                                                                      │                                │
+                                                                                                      │                                │
+                                                                                                      │                                │
+                                                                                                      │ k  Learn key order             │
+                                                                                                      │ t  Allow single notes          │
+                                                                                                      │ e  Edit this chord             │
+                                                                                                      ╰────────────────────────────────╯
+
+
+                                                                      +             +             +
+                     C2                                               C3            E3            G3
+                    C2                             ● Same 0   + Added 3   − Removed 0                             B3
+ 01 C1  Play the trigger for pad 01 on channel 7                                                                                Draft 0
+ Trigger notes swap on collision · Esc cancels
+ Press a controller key on channel 7 · Esc cancels
+ ?  Help   Esc  Cancel learning   ⏎  Keep map

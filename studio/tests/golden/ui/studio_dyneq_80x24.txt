@@ -1,0 +1,24 @@
+ ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+╭ Signal chain ────────────────────╮╭ DYN EQ · Track 1 slot 1 · 7/15 ──────────╮
+│track 1 · — empty —               ││  On                           on         │
+│   EQ       flat                ● ││  Shape                        Bell       │
+│ 1 DYN EQ   Bell · 3.50 kHz …   ● ││  Frequency   ████████████░░░░ 3.50 kHz   │
+│ 2 —        empty                 ││  Q           ██████▎░░░░░░░░░ 1.40       │
+│ 3 —        empty                 ││  Static gain ████████░░░░░░░░ 0.0 dB     │
+│ A → delay  −∞ dB                 ││  Range       ███████▌░░░░░░░░ -4.0 dB    │
+│ B → reverb −∞ dB                 ││▸ Threshold   ██████████▋░░░░░ -24.0 dB   │
+│   sends    post-fader            ││  Ratio       █████▉░░░░░░░░░░ 3.0:1      │
+│                                  ││  Attack      ███████▉░░░░░░░░ 3.0 ms     │
+│send buses                        ││  Release     ████████▎░░░░░░░ 110 ms     │
+│ A DELAY    1/8D · fb 40% · …   ● ││  Knee        ████░░░░░░░░░░░░ +6.0 dB    │
+│ B REVERB   hall · 2.4 s · 0…   ● ││  Process                      Stereo     │
+│                                  ││  Detector                     Peak       │
+│master                            ││↓ Sidechain                    Self       │
+│   EQ       flat                ● │├──────────────────────────────────────────┤
+│ 1 COMP     thr −12 · 2.0:1     ○ ││Key  —    ░░░░░░░░░░░░░░░░░░  0 dB        │
+│ 2 —        empty                 ││ t  Monitor · Detector   Esc mix          │
+│ 3 —        empty                 ││                                          │
+│   LIMIT    ceiling −0.3 dB     ● ││                                          │
+╰──────────────────────────────────╯╰──────────────────────────────────────────╯
+ Monitor only · t next · Esc restores mix
+ ↑↓  Param   ←→  Adjust   /  Type   t  Listen   h  Presets   b  Bypass

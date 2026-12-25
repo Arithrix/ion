@@ -1,0 +1,28 @@
+ ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷                     ● cpu 0% no audio
+ STEP TEXT   ■ 001.01.00  120 bpm 4/4  4 r/b                          01 › 01 Pattern 01 000/64
+╭ Line · Tab to edit ──────────────────────────────────────────────────────────────────────────╮
+│‹ .... | .... | .... | .... | .... | .... | .... | .... | .... | .... | .... | .... | ....    │
+╰──────────────────────────────────────────────────────────────────────────────────────────────╯
+ 1 Empty   2 Overlay   3 Replace   4 Hit only                              Spc Listen   ⏎ Write
+╭ T1 · FM ───────────────────╮╭ Preview · 000 → 064  64 steps ─────────────────────────────────╮
+│x Hit key   C3 · 60         ││ ROW   KEY   VEL  GATE   DELAY   %   RAT                        │
+│s Stride    1 row           ││ 003   C3    100  3      0.354   100 1   ███████████████░░░░    │
+│r Repeat    1               ││                                                                │
+│v Velocity  96              ││                                                                │
+│g Gate      Auto            ││                                                                │
+│b Chance    100%            ││                                                                │
+│j Ratchet   1               ││                                                                │
+│d Delay     0               ││                                                                │
+│                            ││                                                                │
+│                            ││                                                                │
+│                            ││                                                                │
+│                            ││                                                                │
+│                            ││                                                                │
+│                            ││                                                                │
+│                            ││                                                                │
+│ ^R Read strip              ││                                                                │
+│ ^L Read key                ││ 1 / 1   ·   [ ] scroll                                         │
+╰────────────────────────────╯╰────────────────────────────────────────────────────────────────╯
+ 2 uses  +1  −1                                         Replace only x hits at the chosen pitch
+ Read key C3 · single-key replacement
+ ?  Help   Spc  Listen   o  Original   Tab  Type   ⏎  Write   Esc  Cancel

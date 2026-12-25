@@ -1,0 +1,22 @@
+ ion S A C U D B E T I O M F R L ↶ ↷            ●  no audio
+ CHORD PARTS   ■ 001.01.00  120 bpm          01 › 01 000/64
+ 1 One  2 Split  3 Trio  4 Duo  5 Roll  6 Weave  7 Pair
+╭ Slots 1–1 · 16 rows · 8 notes ───────────────────────────╮
+│ Trk  Sound   Voices    Play      Oct   Vel   Rows        │
+│ 1 ● Keys     Inner     Draft     0     0     ·           │
+│ 2 ● Bass     Bass C1   Stack     0     0     ·           │
+│ 3 ○ Drums    Off       ·         ·     ·     ·           │
+│ 4 ○ Pad      Off       ·         ·     ·     ·           │
+│ 5 ● Lead     Highest   Draft     0     0     ·           │
+│ 6 ○ Pluck    Off       ·         ·     ·     ·           │
+│ 7 ○ Bells    Off       ·         ·     ·     ·           │
+│ 8 ○ Texture  Off       ·         ·     ·     ·           │
+│                                                          │
+│                                                          │
+│                                                          │
+╰──────────────────────────────────────────────────────────╯
+ 01/01 D♭maj13♯… G#2  C#3  F3   G#3  C4   D#4  G4   A#4
+ !  N New  i Cursor  X Replace    After 01 · 1 new  ⏎ Write
+ v Voices   [ ] Slot   z Hear slot   b With song   ? Help
+ midi MIDI off · nothing yet
+ ?  Help   Spc  Parts   s  Solo   o  Original   Tab  Field

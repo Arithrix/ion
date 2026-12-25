@@ -1,0 +1,22 @@
+ ion S A C U D B E T I O M F R L ↶ ↷            ●  no audio
+ PRINT   ■ 001.01.00  120 bpm                01 › 01 000/64
+╭ Resample ──────────────────╮╭ Preview ───────────────────╮
+│Source      T1 · FM         ││ T1 · FM                    │
+│Tap         Post fader      ││ Rows 0 → 64   8 s          │
+│Start row   0               ││························    │
+│End excl.   64              ││ 48 kHz · 32f · stereo      │
+│Tail        0 s             │├────────────────────────────┤
+│Preroll     Off             ││ 1 Instrument   2 Dry       │
+├────────────────────────────┤│ 3 Post      4 Master       │
+│Print to    Drum pad        ││ a Song   b Selection       │
+│Track       T8 · Empty      ││ c Clip     s Sampler       │
+│Pad         2               ││ d Drum        f File       │
+│                            ││                            │
+│                            ││                            │
+│                            ││                            │
+│                            ││                            │
+│                            ││ Spc Listen    ⏎ Print      │
+╰────────────────────────────╯╰────────────────────────────╯
+ Load the print on an empty pad
+ midi MIDI off · nothing yet
+ ?  Help   Spc  Listen / stop   ⏎  Print   Esc  Back

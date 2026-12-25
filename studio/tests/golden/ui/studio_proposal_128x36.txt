@@ -1,0 +1,36 @@
+ ion Seq Arrange Chords Auto Audio Bus Export Tracks Instr Mod Mixer Fx Rec Library ↶ undo ↷ redo      Review   cpu 0% no audio
+ PROPOSALS   Inbox 1   Archive                                                                                           Review
+╭ ← →  1/1 ────────────────────╮╭ Review ──────────────────────────────────────────────────────────────────────────────────────╮
+│ › Take levels                ││ ‹  1/1  ›  Take levels                                                                       │
+│   2000-01-01T00:00           ││ 2000-01-01T00:00:00Z   ·   base bbbbbbbb   ·   aaaaaaaaaaaaaaaa                              │
+│                              ││ Ready to apply                                                                               │
+│                              │├──────────────────────────────────────────────────────────────────────────────────────────────┤
+│                              ││ 12 fields / cells                                                                 d  Summary │
+│                              ││ Try lower input levels before recording.                                                     │
+│                              ││ automation[track1.fader].enabled   — → true                                                  │
+│                              ││ automation[track1.fader].points[0.0].curve   — → "linear"                                    │
+│                              ││ automation[track1.fader].points[0.0].row   — → 0                                             │
+│                              ││ automation[track1.fader].points[0.0].value   — → -6                                          │
+│                              ││ automation[track1.fader].points[32.0].curve   — → "linear"                                   │
+│                              ││ automation[track1.fader].points[32.0].row   — → 32                                           │
+│                              ││ automation[track1.fader].points[32.0].value   — → -3                                         │
+│                              ││ automation[track1.fader].target   — → "track1.fader"                                         │
+│                              ││ bpm   120 → 108                                                                              │
+│                              ││ Pattern [01] · T1 r7   — → cut                                                               │
+│                              ││ Track name [1]   "" → "Input"                                                                │
+│                              ││ T[1].mixer.pan   0 → 0.15                                                                    │
+│                              ││                                                                                              │
+│                              ││                                                                                              │
+│                              ││                                                                                              │
+│                              ││                                                                                              │
+│                              ││                                                                                              │
+│                              ││                                                                                              │
+│                              ││                                                                                              │
+│                              ││                                                                                              │
+│                              │├──────────────────────────────────────────────────────────────────────────────────────────────┤
+│                              ││ Spc Hear  a Current  b Proposal  m Match                            t Song  f r0  − 4 bars + │
+│                              │├──────────────────────────────────────────────────────────────────────────────────────────────┤
+│                              ││ Enter  Apply   x  Archive                                                         Esc  Close │
+╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────╯
+ midi MIDI off  ·  last: nothing yet
+ Esc  Close   Tab  Archive   ^P  Refresh   ←→  Choose   ↑↓  Scroll   d  Summary   x  Archive

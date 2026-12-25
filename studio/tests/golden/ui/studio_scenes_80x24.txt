@@ -1,0 +1,24 @@
+ ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ SCENES   ■ 001.01.00  120 bpm 4/4  4 r/b                        01 › 01 000/64
+ From 01  ·  64 rows    →    4 sections    256 rows
+ f Build        b Expand pass 1        j Independent        k Move cues + lanes
+╭ Build sections · 1–8 toggle tracks ──────────────────────────────────────────╮
+│  #  Label           ×     1   2   3   4   5   6   7   8  Start   Rows        │
+├──────────────────────────────────────────────────────────────────────────────┤
+│›01  Open            ×01   ◆   ○   ○   ·   ○   ·   ·   ·  0       64          │
+│ 02  Lift            ×01   ◆   ◆   ◆   ·   ○   ·   ·   ·  64      64          │
+│ 03  Full            ×01   ◆   ◆   ◆   ·   ◆   ·   ·   ·  128     64          │
+│ 04  Close           ×01   ○   ○   ○   ·   ◆   ·   ·   ·  192     64          │
+│                                                                              │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ 1 FM          ━━━━━━━━━━━━━━ ━━━━━━━━━━━━━━ ━━━━━━━━━━━━━━ ··············    │
+│ 2 CHIP        ·············· ━━━━━━━━━━━━━━ ━━━━━━━━━━━━━━ ··············    │
+│ 3 FM          ·············· ━━━━━━━━━━━━━━ ━━━━━━━━━━━━━━ ··············    │
+│ 5 Upper       ·············· ·············· ━━━━━━━━━━━━━━ ━━━━━━━━━━━━━━    │
+│  Layers       ▂▂▂▂▂▂▂▂▂▂▂▂▂▂ ▆▆▆▆▆▆▆▆▆▆▆▆▆▆ ██████████████ ▂▂▂▂▂▂▂▂▂▂▂▂▂▂    │
+╰──────────────────────────────────────────────────────────────────────────────╯
+ Track 1 · FM   1 note   0 clips   0 lanes
+ Pattern layers only · song clips stay at their absolute rows
+ d copy   x remove   a label   + − repeats   Shift ↑ ↓ move   ? more
+ Try 1–8 to change layers · Space loops the row · o hears all
+ ?  Help   1–8  Layers   Spc  Scene   o  Hear all   ⏎  Review   f  Layout

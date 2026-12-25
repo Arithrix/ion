@@ -1,0 +1,24 @@
+ ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ BUS   ■ 001.01.00  120 bpm 4/4  4 r/b                           01 › 01 000/64
+╭ Master · 1/21 ───────────────────────╮╭ Loudness · LUFS ─────────────────────╮
+│Input trim        0.0 dB              ││ M —             S —              I — │
+│Width             100%                ││   0 ⠁⠈ ⠁⠈ ⠁⠈ ⠁⠈ ⠁⠈ ⠁⠈ ⠁⠈ ⠁⠈ ⠁⠈ ⠁⠈ ⠁  │
+│Mono bass         off                 ││            ⠈       ⠁      ⠈       ⠁  │
+│Bass split        120 Hz              ││ -12 ⡀⢀ ⡀⢀ ⡀⢈ ⡀⢀ ⡀⢀ ⡁⢀ ⡀⢀ ⡀⢈ ⡀⢀ ⡀⢀ ⡁  │
+│Invert polarity   off                 ││            ⠈       ⠁      ⠈       ⠁  │
+│Sidechain         off                 ││            ⠈       ⠁      ⠈       ⠁  │
+│Duck Threshold    -24.0 dB            ││ -24 ⠄⠠ ⠄⠠ ⠄⠨ ⠄⠠ ⠄⠠ ⠅⠠ ⠄⠠ ⠄⠨ ⠄⠠ ⠄⠠ ⠅  │
+│Duck amount       +6.0 dB             ││            ⠈       ⠁      ⠈       ⠁  │
+│Duck Attack       3.0 ms              ││            ⠈       ⠁      ⠈       ⠁  │
+│Duck Release      180 ms              ││ -36 ⠁⠈ ⠁⠈ ⠁⠈ ⠁⠈ ⠁⠈ ⠁⠈ ⠁⠈ ⠁⠈ ⠁⠈ ⠁⠈ ⠁  │
+│Fader             0.0 dB              ││            ⠈       ⠁      ⠈       ⠁  │
+│Limit Ceiling     -0.3 dB             ││ -48 ⡀⢀ ⡀⢀ ⡀⢈ ⡀⢀ ⡀⢀ ⡁⢀ ⡀⢀ ⡀⢈ ⡀⢀ ⡀⢀ ⡁  │
+│Limit Recovery    100 ms              ││     −15 s                       now  │
+│Glue On           on                  │├──────────────────────────────────────┤
+│Glue Threshold    -12.0 dB            ││ Max M —   S — LUFS                   │
+│Glue Ratio        2.0:1               ││ LRA — LU   PLR — dB                  │
+│                                      ││ + − zoom   h meters   r reset        │
+╰──────────────────────────────────────╯╰──────────────────────────────────────╯
+ master.trim                  h Meters   a Monitor  Side −18 dB  i Dim  x Reset
+ Monitor dimmed 18 dB · leaving Bus restores level
+ ?  Help   V  Mixes   z  Spectrum   j  Reference   1–8  Track   0  Master

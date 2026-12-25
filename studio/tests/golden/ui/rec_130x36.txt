@@ -1,0 +1,36 @@
+ ion Seq Arrange Chords Auto Audio Bus Export Tracks Instr Mod Mixer Fx Rec Library ↶ undo ↷ redo      snapshot ● cpu 0% no audio
+╭ Setup ───────────────────────────────╮╭ Recording ─────────────────────────────────────────────────────────────────────────────╮
+│source   tracks                       ││READY                                     next bar · F5 starts song · or send MIDI clock│
+│tracks    1  2  3  4  5  6  7  8      ││                                                                                        │
+│tap      post-fx                      ││bar 1                 bar 2                 bar 3                 bar 4                 │
+│length   4 bars                       ││░░░░░░░░░░░░░░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░ │
+│start    next bar                     ││                                                                                        │
+│send to  drum pads                    ││                                                                                        │
+│track    track 4 · Garage 02          ││                                                                                        │
+│pads     from pad 13 (up to 4)        ││                                                                                        │
+│slice    on chord changes             ││▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁│
+│after    mute the source tracks       ││                                                                                        │
+│                                      ││slices land on chord changes · onto pads 13–16 of track 4 in a free choke group · you c…│
+│                                      │├────────────────────────────────────────────────────────────────────────────────────────┤
+│                                      ││recent recordings                                                                       │
+│                                      ││none yet in this project                                                                │
+│                                      ││                                                                                        │
+│                                      ││                                                                                        │
+│                                      ││                                                                                        │
+│                                      ││                                                                                        │
+│                                      ││                                                                                        │
+│                                      ││                                                                                        │
+│                                      ││                                                                                        │
+│                                      ││                                                                                        │
+│                                      ││                                                                                        │
+│                                      ││                                                                                        │
+├──────────────────────────────────────┤│                                                                                        │
+│r records 4 bars of the chosen tracks ││                                                                                        │
+│as you hear them (fader and pan, even ││                                                                                        │
+│if muted), on the next tracker or MIDI││                                                                                        │
+│bar.                                  ││                                                                                        │
+│Then you check the slices and ⏎ puts  ││                                                                                        │
+│them on track 4.                      ││                                                                                        │
+╰──────────────────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────╯
+ midi MIDI off  ·  last: nothing yet
+ r  Record   P  Punch   t  Loop takes   ↑↓  Option   ←→  Change   ⏎  Toggle track   Esc  Back

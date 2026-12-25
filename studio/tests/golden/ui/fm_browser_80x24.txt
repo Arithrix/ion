@@ -1,0 +1,24 @@
+ ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+╭ Library · FM ────────────────────╮╭ Patch ───────────────────────────────────╮
+│/ filter                          ││SYN-BAS 4                             bass│
+│17 of 17                   ◀ all ▶││from cart_17                              │
+│                                  ││tags bass · garage                        │
+│  name       from         alg  pc ││                                          │
+│· INIT VOICE cart_17        1     ││algorithm 5 · three 2-op stacks           │
+│· KOTO       cart_17       19     ││feedback 6 on op 6                        │
+│· RHODES MK1 cart_17       11     ││                                          │
+│· SLAP BASS  cart_17        5     ││macros · over the patch                   │
+│· STRINGS 1  cart_17       13     ││  Bright   ░░░░░░░██░░░░░ +12             │
+│· SUB BASS 2 cart_17        7     ││  Feedback ░░░░░░░░░░░░░░ 0               │
+│★ SYN-BAS 4  cart_17        5  1  ││  Detune   ░░░░░░░░░░░░░░ 0               │
+│· SYN-LEAD 1 cart_17       25     ││  Velocity ░░░░░░░░░░░░░░ 0               │
+│· TAKE OFF   cart_17       31     ││                                          │
+│· TUB BELLS  cart_17       17     ││amp ██████████████████▅▄▃▂▁▁▁             │
+│· VOICE 1    cart_17       23     ││  Attack   0                              │
+│· WARM PAD   cart_17       29     ││  Hold     0                              │
+│                                  ││  Decay    500 ms                         │
+│                                  ││  Sustain  100%                           │
+│                                  ││  Release  800 ms                         │
+╰──────────────────────────────────╯╰──────────────────────────────────────────╯
+ midi MIDI off  ·  last: nothing yet
+ ↑↓  Browse   /  Filter   h  Sounds & samplers   K  Drum kits   ←→  View

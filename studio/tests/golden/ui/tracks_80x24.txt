@@ -1,0 +1,24 @@
+ ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+╭ Tracks ──────────────────────────────────╮╭ Track 1 · FM ────────────────────╮
+│ # ch instrument   sound  level   dB      ││SNAP TEST                         │
+│ 1 01 FM           SNAP T ░░░░░   0.0  ·  ││from unit                         │
+│ 2 02 Chip         chip · ░░░░░   0.0  ·  ││                                  │
+│ 3 03 FM           SYN-BA ░░░░░  -9.0  · M││engine     FM                     │
+│ 4 04 Drum Sampler Garage ░░░░░   0.0  ·  ││patch      ◀ SNAP TEST ▶          │
+│ 5 05 Acid         303-st ░░░░░   0.0  ·  ││bright     0                      │
+│ 6 06 Sampler      chords ░░░░░   0.0  ·  ││feedback   0                      │
+│ 7 07 Plaits       String ░░░░░   0.0  ·  ││detune     0                      │
+│ 8 08 —            — empt ░░░░░        ·  ││velocity   0                      │
+│                                          ││attack     0                      │
+│                                          ││hold       0                      │
+│                                          ││decay      500 ms                 │
+│                                          ││sustain    ██████████ 100%        │
+│                                          ││release    off                    │
+│                                          ││vel→amp    ░░░░░░░░░░ 0%          │
+│                                          ││level      █████▊░░░░ 0.0 dB      │
+│                                          ││                                  │
+├──────────────────────────────────────────┤│mixer                             │
+│ 7 of 8 tracks in use · 0 voices          ││fader      ███████▏░░ 0.0 dB      │
+╰──────────────────────────────────────────╯╰──────────────────────────────────╯
+ midi MIDI off  ·  last: nothing yet
+ 1-8  Track   ↑↓  Move   e  Instrument   ←→  Fader   Tab  Pane   ⏎  Edit

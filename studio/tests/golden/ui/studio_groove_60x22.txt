@@ -1,0 +1,22 @@
+ ion S A C U D B E T I O M F R L ↶ ↷            ●  no audio
+ TIMING & GROOVE  01 · T1 · rows 0–63 ×2 linked  x All keys
+ 1Grid  2Tight  3Swing  4Late  5Push  6Loose  7Learn
+╭ Attacks  < > · 16 groups ──────────╮╭ Learn timing ──────╮
+│  T Key   Before   After   Grid     ││ s Swing         0% │
+│ 1 C3        5.2    5.06 ·  ·●━○  · ││ m Move          0% │
+│ 1 C3       6.08    6.12 ·  ·┊●·  · ││ j Jitter        0% │
+│ 1 C3       7.22    7.18 ·  ·┊●○  · ││ v Vel ±          0 │
+│ 1 C3        8.1    8.24 ·  ·┊○●  · ││ n Seed           1 │
+│ 1 C3       9.24    9.03 ·  ·●━○  · ││ g Chord reach  15% │
+│ 1 C3      10.12   10.09 ·  ·┊●·  · ││ t From track     2 │
+│ 1 C3         11   11.15 ·  ·○●·  · ││ c Cycle         16 │
+│ 1 C3      12.14   12.21 ·  ·┊○●  · ││ a Accent       70% │
+│ 1 C3      13.02      13 ·  ·● ·  · ││ l Length        0% │
+│ 1 C3      14.16   14.06 ·  ·●○·  · ││ f First row      0 │
+│›1 C3      15.04   15.12 ·  ·○●·  · ││ e End row       64 │
+│ 16/16  +10 ms  v 90→86  g 1→1      ││ [ 01 Pattern 01  ] │
+╰────────────────────────────────────╯╰────────────────────╯
+ Stop learning before this row in the source pattern
+ Space Hear  o Original            16 notes change  ↵ Apply
+ midi MIDI off · nothing yet
+ ?  Help   1–7  Preset   ↑↓  Field   ←→  Adjust   /  Type

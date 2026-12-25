@@ -1,0 +1,35 @@
+ ion Seq Arrange Chords Auto Audio Bus Export Tracks Instr Mod Mixer Fx Rec Library ↶ undo ↷ redo     ● cpu 0% no audio
+ DRUM KITS   ■ 001.01.00  120 bpm 4/4  4 r/b  swing 0%                                        01 › 01 Pattern 01 000/64
+ m Full kit   b Original                                                                                − 102 +  ⏎ Load
+╭ ← Kits → ──────────╮╭ T1 · Glass · 16 pads ──────────────────────────────────────────────────────────────────────────╮
+│01  Arc             ││ 1  Bell                 2  Crash                3  Shaker                4  Ride               │
+│                    ││ 13              48 C2   14             49 C#2   15              50 D2    16             51 D#2 │
+│02  Sub             ││ 0.79s                   3.38s                   0.3s                     2.48s                 │
+│                    ││                                                                                                │
+│03  Dust            ││                                                                                                │
+│                    ││                                                                                                │
+│04  Wire            ││                                                                                                │
+│                    ││ q  Pedal hat            w  High tom             e  Open hat              r  Block              │
+│05  Room            ││ 09             44 G#1   10              45 A1   11             46 A#1    12              47 B1 │
+│                    ││ 0.31s                   0.82s                   1.2s                     0.47s                 │
+│06  Glass           ││                                                                                                │
+│                    ││                                                                                                │
+│                    ││                                                                                                │
+│                    ││                                                                                                │
+│                    ││ a  Snap                 s  Low tom              d  Closed hat            f  Mid tom            │
+│                    ││ 05              40 E1   06              41 F1   07             42 F#1    08              43 G1 │
+│                    ││ 0.37s                   1.19s                   0.19s                    1.02s                 │
+│                    ││                                                                                                │
+│                    ││                                                                                                │
+│                    ││                                                                                                │
+│                    ││                                                                                                │
+│                    ││ z  Kick                 x  Rim                  c  Snare                 v  Clap               │
+│ F6 Loop            ││ 01              36 C1   02             37 C#1   03              38 D1    04             39 D#1 │
+│ o Original         ││ 0.65s                   0.31s                   0.73s                    0.68s                 │
+╰────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────────╯
+ Glass Snare   ·   D1 / 38   ·   glass.snare
+ Tight bass, pitched percussion and airy high end
+ t Keep your trigger notes
+ Reset pad settings · keep the strip mix · Keep keys
+ midi MIDI off  ·  last: nothing yet
+ Spc  Hit   ← →  Kit   b  Listen   o  Original   m  Mode   ⏎  Load   Esc  Back   z…v a…f q…r 1…4  Play 16 pieces

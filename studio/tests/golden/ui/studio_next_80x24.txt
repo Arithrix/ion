@@ -1,0 +1,24 @@
+ ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ NEXT CHORD   C Major                             k In key  t Any size  F9 MIDI
+ ←    Mix    Settle    Bright     Dark     Float     Tension     Surprise     →
+╭ 1–7 · hear a change ───────────────────────────────╮╭ Draft · slot 1 ────────╮
+│ 1  C               Root of the key                 ││› TRY C              4r │
+│ 2  Fmaj9           Major color                     ││                        │
+│ 3  Dm9             Minor color                     ││                        │
+│ 4  Gsus2/4         Leaves the third open           ││                        │
+│ 5  G7              Points toward resolution        ││                        │
+│ 6  Cmaj7           Returns to the key              ││                        │
+│ 7  E7sus4♭9        Open harmony                    ││                        │
+│                                                    ││                        │
+│                                                    ││                        │
+│                                                    ││                        │
+│ [ Back                1 / 10                ] More ││                        │
+│ C   clear                                          ││ 0 kept                 │
+│ C3  E3  G3                                         ││ Tab Append        <  > │
+│ Starts here · 3 voices                             ││ u Top  d Bass   l Loop │
+│ z Alone  e Edit shape  n One note                  ││ a Add at end           │
+╰────────────────────────────────────────────────────╯╰────────────────────────╯
+ Enter keeps one chord and offers the next · Esc returns with kept chords
+ Space Hear  o With choice  O Kept only                          b Solo  ↵ Keep
+ midi MIDI off  ·  last: nothing yet
+ ?  Help   1–7  Hear   ⏎  Keep   ←→  Feel   t  Color   F9  MIDI   Esc  Done

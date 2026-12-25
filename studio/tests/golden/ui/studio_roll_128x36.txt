@@ -1,0 +1,36 @@
+ ion Seq Arrange Chords Auto Audio Bus Export Tracks Instr Mod Mixer Fx Rec Library ↶ undo ↷ redo    snapshot ● cpu 0% no audio
+ PIANO ROLL   ■ 001.01.03  120 bpm 4/4  4 r/b  swing 0%                                               01 › 01 Pattern 01 003/64
+ G ← 1 Keys  h Used  d Draw  t Bars  [ 16r ]  i Off  f Free  k C4                                                        ○ MIDI
+ Row 000        00     01     02     03     04     05     06     07     08     09     10     11     12     13     14     15
+   A#4  082    │┊      ·      ·      ●━━━━━━━━━━━━━━━━━━━━━━━━━━ ·      ∙      ·      ·      ·      ∙      ·      ·      ·
+ · G4  079     │┊      ·      ·      ▸━━━━━━━━━━━━━━━━━━━━━━━━━━ ·      ∙      ·      ·      ·      ∙      ·      ·      ·
+   D#4  075    │┊      ·      ·      ▸━━━━━━━━━━━━━━━━━━━━━━━━━━ ·      ∙      ·      ·      ·      ∙      ·      ·      ·
+›◆ C4  072     │┊      ·      ·       ▸━━━━━━━━━━━━━━━━━━━━━━━━━ ·      ∙      ·      ·      ·      ∙      ·      ·      ·
+   G#3  068    │┊      ·      ·       ▸━━━━━━━━━━━━━━━━━━━━━━━━━ ·      ∙      ·      ·      ·      ∙      ·      ·      ·
+ · F3  065     │┊      ·      ·        ▸━━━━━━━━━━━━━━━━━━━━━━━━ ·      ∙      ·      ·      ·      ∙      ·      ·      ·
+   C#3  061    │┊      ·      ·        ▸━━━━━━━━━━━━━━━━━━━━━━━━ ·      ∙      ·      ·      ·      ∙      ·      ·      ·
+   G#2  056    │┊      ·      ·         ▸━━━━━━━━━━━━━━━━━━━━━━━ ·      ∙      ·      ·      ·      ∙      ·      ·      ·
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ Gate · C4   4 selected · Shift+arrows move─────────────────────────────────────────────────────────── Drag to edit · Tab field
+ 4                                   ▃▃▃▃▃▃
+                                     ██████
+                                     ██████
+                                     ██████
+                                     ██████
+ 0.001                               ██████
+ C4 Hit    Vel 96  Gate 3.613  Delay 0.197  Chance 100  Roll 1                                        / Enter value  + − Adjust
+ Arrows move · Enter toggles a hit · d mouse tool · G tracker
+ ?  Help   G  Tracker   ⏎  Hit   d  Tool   h  Lanes   t  Bars   Tab  Field   z  Hear   Spc  Play   b  Box   g  Loop   F9  MIDI

@@ -1,0 +1,24 @@
+ ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ PIANO ROLL   ■ 001.01.03  120 bpm 4/4  4 r/b                    01 › 01 003/64
+ G ← 1 Keys  h Piano  d Draw  t Bars  [ 16r ]  i Off                     ○ MIDI
+ Row 000        00  01  02  03  04  05  06  07  08  09  10  11  12  13  14  15
+   D#5  087    │┊   ·   ·   ·   ∙   ·   ·   ·   ∙   ·   ·   ·   ∙   ·   ·   ·
+ · D5  086     │┊   ·   ·   ·   ∙   ·   ·   ·   ∙   ·   ·   ·   ∙   ·   ·   ·
+   C#5  085    │┊   ·   ·   ·   ∙   ·   ·   ·   ∙   ·   ·   ·   ∙   ·   ·   ·
+ ◆ C5  084     │┊   ·   ·   ·   ∙   ·   ·   ·   ∙   ·   ·   ·   ∙   ·   ·   ·
+ · B4  083     │┊   ·   ·   ·   ∙   ·   ·   ·   ∙   ·   ·   ·   ∙   ·   ·   ·
+›  A#4  082    │┊   ·   ·   ●━━━━━━━━━━━━━━ ·   ∙   ·   ·   ·   ∙   ·   ·   ·
+ · A4  081     │┊   ·   ·   ·   ∙   ·   ·   ·   ∙   ·   ·   ·   ∙   ·   ·   ·
+   G#4  080    │┊   ·   ·   ·   ∙   ·   ·   ·   ∙   ·   ·   ·   ∙   ·   ·   ·
+ · G4  079     │┊   ·   ·   ▸━━━━━━━━━━━━━━ ·   ∙   ·   ·   ·   ∙   ·   ·   ·
+   F#4  078    │┊   ·   ·   ·   ∙   ·   ·   ·   ∙   ·   ·   ·   ∙   ·   ·   ·
+ · F4  077     │┊   ·   ·   ·   ∙   ·   ·   ·   ∙   ·   ·   ·   ∙   ·   ·   ·
+ · E4  076     │┊   ·   ·   ·   ∙   ·   ·   ·   ∙   ·   ·   ·   ∙   ·   ·   ·
+   D#4  075    │┊   ·   ·   ▸━━━━━━━━━━━━━━ ·   ∙   ·   ·   ·   ∙   ·   ·   ·
+ Vel · A#4   D♭maj13♯11/A♭   ───────────────────────── Drag to edit · Tab field
+ 127                        ▃▃▃
+                            ███
+ 1                          ███
+ A#4 Hit    Vel 96  Gate 3.8  Delay 0  Chance 100  Roll 1
+ Arrows move · Enter toggles a hit · d mouse tool · G tracker
+ ?  Help   G  Tracker   ⏎  Hit   d  Tool   h  Lanes   t  Bars   Tab  Field

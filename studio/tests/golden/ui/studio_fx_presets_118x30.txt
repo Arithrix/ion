@@ -1,0 +1,30 @@
+ ion Seq Arrange Chords Auto Audio Bus Export Tracks Instr Mod Mixer Fx Rec Library ↶ undo ↷ redo   ● cpu 0% no audio
+ FX PRESETS   ■ 001.01.00  120 bpm 4/4  4 r/b  swing 0%                                     01 › 01 Pattern 01 000/64
+ ○ A CURRENT    ● B PREVIEW                                                                       Track 3  SHAPER · 1
+╭ Presets 5/5 ─────────────────────╮╭ Reduce room ───────────────────────────────────────────────────────────────────╮
+│   Default                        ││ Shorten sustain without losing the hit                                         │
+│   More punch                     │├────────────────────────────────────────────────────────────────────────────────┤
+│   Round attacks                  ││   Control                                              Current →        Result │
+│   Bring up tails                 ││   Attack                                               +3.0 dB →       +0.6 dB │
+│›  Reduce room                    ││   Sustain                                               0.0 dB →       -6.7 dB │
+│                                  ││   Focus                                                20.0 ms →       23.8 ms │
+│                                  ││   Recovery                                              130 ms →        163 ms │
+│                                  ││   Floor                                               -52.0 dB →      -59.6 dB │
+│                                  ││   Key low                                                30 Hz →         90 Hz │
+│                                  ││                                                                                │
+│                                  ││                                                                                │
+│                                  ││                                                                                │
+│                                  ││                                                                                │
+│                                  ││                                                                                │
+│                                  ││                                                                                │
+│                                  ││                                                                                │
+│                                  ││                                                                                │
+│                                  ││                                                                                │
+│                                  ││                                                                                │
+├──────────────────────────────────┤│                                                                                │
+│ + Store current                  ││ 6 changes                                                                      │
+╰──────────────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────╯
+ / Find  Tab ★ Mine                                               Blend ██████████████████████████████████████░░  95%
+  F5 Play   F7 Loop   F8 Stop      n Store A   * Full blend   x Clear filter
+ midi MIDI off  ·  last: nothing yet
+ ↑↓  Preset   Spc  A/B   ←→  Blend   ⏎  Apply   Esc  Exit   n  Store A   /  Find   Tab  Mine   j k  Scroll

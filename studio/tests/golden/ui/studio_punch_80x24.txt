@@ -1,0 +1,24 @@
+ ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ PUNCH IN   ■ 001.03.00  120 bpm 4/4  4 r/b                      01 › 01 008/64
+╭ Punch range ─────────────────────╮╭ Song timing ─────────────────────────────╮
+│Destination   T3 · FM             ││ 0:00.63   ·   5 rows                     │
+│Start row     4                   ││ Section 01 → 01   ·   0 overlap          │
+│End row       9 excl.             ││ Play from 0   ·   0:00.50 lead           │
+│Lead-in       1 bar               ││                                          │
+│Placement     Layer               ││                                          │
+│                                  ││                                          │
+│                                  ││                                          │
+│                                  ││                                          │
+│                                  ││                                          │
+│                                  ││ Keep existing audio and add a layer      │
+│                                  ││ Pattern clips and notes stay intact      │
+│ From Master                      ││ Esc to change the recording source       │
+╰──────────────────────────────────╯╰──────────────────────────────────────────╯
+╭ Arrangement ─────────────────────────────────────────────────────────────────╮
+│0                              Lead   Record                                64│
+│━╷━━━╞━━━━╡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━    │
+│Drag the ruler for a range · [ ] recalls a cue                                │
+╰──────────────────────────────────────────────────────────────────────────────╯
+ Range from arrangement
+ midi MIDI off  ·  last: nothing yet
+ r  Record   Spc  Rehearse   [ ]  Cue range   ⏎  Set   Esc  Back

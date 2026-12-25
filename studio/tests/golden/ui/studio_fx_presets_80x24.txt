@@ -1,0 +1,24 @@
+ ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ FX PRESETS   ■ 001.01.00  120 bpm 4/4  4 r/b                    01 › 01 000/64
+ ○ A CURRENT    ● B PREVIEW                                 Track 1  DYN EQ · 1
+╭ Presets 2/8 ───────────╮╭ De-ess ────────────────────────────────────────────╮
+│   Default              ││ Tame sharp highs only when they jump out           │
+│›  De-ess               │├────────────────────────────────────────────────────┤
+│   Ease harshness       ││   Control                  Current →        Result │
+│   Low bloom            ││   Shape                       Bell →      Hi shelf │
+│   Bass space           ││   Frequency               3.50 kHz →      6.20 kHz │
+│   Side glare           ││   Q                           1.40 →          0.71 │
+│   Lift presence        ││   Range                    -4.0 dB →       -6.0 dB │
+│   Wide key             ││   Threshold               -24.0 dB →      -30.0 dB │
+│                        ││   Ratio                      3.0:1 →         4.0:1 │
+│                        ││   Attack                    3.0 ms →        0.5 ms │
+│                        ││   Release                   110 ms →       75.0 ms │
+│                        ││   Knee                     +6.0 dB →       +4.0 dB │
+│                        ││                                                    │
+├────────────────────────┤│                                                    │
+│ + Store current        ││ 9 changes                                          │
+╰────────────────────────╯╰────────────────────────────────────────────────────╯
+ / Find  Tab ★ Mine            Blend █████████████████████████████████████ 100%
+  F5 Play   F7 Loop   F8 Stop      n Store A   * Full blend   x Clear filter
+ midi MIDI off  ·  last: nothing yet
+ ↑↓  Preset   Spc  A/B   ←→  Blend   ⏎  Apply   Esc  Exit   n  Store A

@@ -1,0 +1,24 @@
+ ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ SOUNDS   Track 1 FM                                 Original  l Live  a Follow
+ / Search                                      Tab All  ↔ Any  v 7+  f ★  0 All
+╭ 2 / 27 of 50 ────────────────────╮╭ Instrument ──────────────────────────────╮
+│  Felt Tines            FM   16 v ││ Reed Room                         ☆ Star │
+│  Reed Room             FM   16 v ││ reed_room                                │
+│  Pure Bars             FM   16 v ││ FM · Reed Room · Keys                    │
+│  Night Glass           PLTS 8 v  ││Hollow electric keys with a short bark    │
+│  Saw Felt              PLTS 8 v  ││ ⢀⠾⠒⠢⠤⠤⠤⠤⢄⣀⣀⣀⣀⡀  ⡅             ⡅          │
+│  Paper Pulse           CHIP 8 v  ││⡠⡊⡨⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡈⡉⡉⡏⡉⡉⡉⡉⡉⡉⡉⡉⡉⡉⡉⡉⡉⡏⡒⡒⡢⡤⡤⣀⣀   │
+│  Quiet Choir           FM   16 v ││ A 2.0 ms   D 850 ms    S 48%    R 205 ms │
+│  Air Organ             FM   16 v ││                                          │
+│  Amber Halo            PLTS 8 v  ││                                          │
+│  Drift Ice             PLTS 8 v  ││                                          │
+│  Cloud Fold            PLTS 8 v  ││                                          │
+│  Soft Reed             PLTS 8 v  ││                                          │
+│  Cedar                 PLTS 8 v  ││                                          │
+│  Bridge                PLTS 8 v  ││                                          │
+│                                  ││ c D♭maj9♯11/A♭             7 / 16 voices │
+│                                  ││ z C3  y Vel 86                  0 active │
+╰──────────────────────────────────╯╰──────────────────────────────────────────╯
+ Space tries a sound · l listens to MIDI · s saves the current instrument
+ midi MIDI off  ·  last: nothing yet
+ ↑↓  Sound   Spc  Hear   l  Live keys   o  Original   ⏎  Load   Esc  Close

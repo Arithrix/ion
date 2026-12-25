@@ -1,0 +1,24 @@
+ ion S A C U D B E T I O M F R L ↶ ↷            ●  no audio
+ PATTERN POOL   Tab  Unused                    To 01.1  #01
+  /  Search                            k  Ripple   o  Loop
+╭ Patterns  1/1 ───╮╭ #Alt  Alternate ─────────────────────╮
+│   Alt Altern…  – ││ 12 rows  ·  9 n  1 c  1 a            │
+│                  ││ Outside the arrangement              │
+│                  ││  1  ┊·····█··················      8 │
+│                  ││  2  ┊···············╳········      1 │
+│                  ││  3  ┊························      0 │
+│                  ││  4  ┊························      0 │
+│                  ││  5  ┊···━━━━━━━━━━━━━━━━━····      1 │
+│                  ││  6  ┊························      0 │
+│                  ││  7  ┊························      0 │
+│                  ││  8  ┊························      0 │
+│                  ││                                      │
+│                  ││                                      │
+│                  ││                                      │
+│                  ││ T 1,5               0  All   f  Fit  │
+╰──────────────────╯╰──────────────────────────────────────╯
+ Fit scales events to 16 rows on a new pattern.
+  Space  Source   c  Current   b  Proposed
+  Unmarked tracks stay in place                 r  Combine
+ midi MIDI off · nothing yet
+ Spc  Hear   b  Proposed   c  Current   r  Combine

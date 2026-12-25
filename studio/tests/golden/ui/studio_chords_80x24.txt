@@ -1,0 +1,24 @@
+ ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
+ CHORDS   ■ 001.01.00  120 bpm 4/4  4 r/b                        01 › 01 000/64
+   1  I      2  ii      3  iii     4  IV       5  V      6  vi     7  vii°
+    C          Dm         Em         F          G          Am        Bdim
+ C   clear  C3  E3  G3
+╭ Shape · ↑↓  ←→ ───────────╮╭ Draft · 0 slots · 0 rows ───────────────────────╮
+│Key         C              ││  1–7   Hear a chord                             │
+│Scale       Major          ││  /     Find by sound or notes                   │
+│Quality     triad          ││  w     Suggest the next chord                   │
+│Inversion   root           ││  :     Type a chord sheet                       │
+│Spacing     close          ││  y     Map controller pads                      │
+│Bass        auto           ││  t     Try richer versions                      │
+│Register    3              ││  u     Build a chord by ear                     │
+│Length      4 rows         ││  G     Play styles and rhythm                   │
+│Velocity    96             ││  Enter Keep it in this draft                    │
+│Gate        95%            ││  Space Hear the whole draft                     │
+│Strum       0%             ││  J     Type a chord symbol                      │
+│Smooth      off            ││  F3    Record a chord take                      │
+│Shift root  0              ││  Z     Read from the tracker                    │
+│Octave      0              ││  g     Recognize a MIDI chord                   │
+╰───────────────────────────╯╰─────────────────────────────────────────────────╯
+ C Major   1 FM  F9 MIDI   g Listen              b Solo  V Drafts 0  › 01 · 000
+ midi MIDI off  ·  last: nothing yet
+ ?  Help   1–7  Hear   ⏎  Add   w  Next   t  Extend   /  Find   f  Explore

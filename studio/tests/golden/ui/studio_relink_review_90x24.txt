@@ -1,0 +1,24 @@
+ ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷                     ●  no audio
+ RELINK   ■ 001.01.00  120 bpm 4/4  4 r/b                       01 › 01 Pattern 01 000/64
+ Review this replacement before applying
+╭ Review  1 / 1 ─────────────────────────────────────────────────────────────────────────╮
+│ 1  ·  1 use                                                                            │
+│  − moved/garage/kicks/kick_tight_02.wav                                                │
+│  + /tmp/ion-ui-snapshot/samples/garage/kicks/kick_tight_02.wav                         │
+│                                                                                        │
+│                                                                                        │
+│                                                                                        │
+│                                                                                        │
+│                                                                                        │
+│                                                                                        │
+│                                                                                        │
+│                                                                                        │
+│                                                                                        │
+│                                                                                        │
+│                                                                                        │
+│                                                                                        │
+╰────────────────────────────────────────────────────────────────────────────────────────╯
+ Same names can contain different audio · Space to listen
+ Enter applies one undoable edit · Ctrl+S saves later
+ midi MIDI off  ·  last: nothing yet
+ ⏎  Apply all   ↑↓  Review   Spc  Hear   x  Remove   Esc  Back

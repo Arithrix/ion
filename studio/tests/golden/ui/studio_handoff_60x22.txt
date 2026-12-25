@@ -1,0 +1,22 @@
+ ion S A C U D B E T I O M F R L ↶ ↷               no audio
+ AGENT HANDOFF   ■ 001.01.00  120 bpm        01 › 01 000/64
+╭ Wide  Spaces · ↑↓ 1 / 17 ────────────────────────────────╮
+│ Row 0 · 01 · Section 1 · Pass 1 of 1                     │
+│                                                          │
+│ Ask your agent                                           │
+│ Open Ion Studio project "Wide  Spaces", row 0.           │
+│ Read the brief, check your changes and send a proposal   │
+│ for me to review.                                        │
+│                                                          │
+│ From the Ion repository                                  │
+│ ./studio/run song --compact brief \                      │
+│ 'Wide  Spaces' \                                         │
+│ --at 0                                                   │
+│                                                          │
+│ With a connected agent                                   │
+│ ion_brief {"project":"Wide  Spaces","at":0}              │
+│                                                          │
+╰──────────────────────────────────────────────────────────╯
+ Ctrl+S saves these edits for the agent              B Back
+ midi MIDI off · nothing yet
+ ^S  Save project   ↑↓  Scroll   Esc  Back
