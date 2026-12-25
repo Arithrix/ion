@@ -33,7 +33,10 @@ class Crew {
   int helpers() const noexcept { return static_cast<int>(threads_.size()); }
   // One less than the sensible number of threads on this computer, at most 3:
   // past that, waiting for each other costs more than it saves.
-  static int suggested();
+  static int suggested(int most = 3);
+  // Whether every helper runs with real-time priority (Linux). One that doesn't
+  // could be kept from its share by any other program, and the sound with it.
+  bool realtime() const;
 
   // ---- audio thread ----
   void wake() noexcept;
@@ -57,6 +60,8 @@ class Crew {
   void help() noexcept;
 
   std::vector<pthread_t> threads_;
+  std::vector<int> ids_;  // their kernel numbers
+  std::atomic<int> place_{0}, arrived_{0};
   std::atomic<bool> awake_{false}, quit_{false};
   std::atomic<uint32_t> shift_{0};  // bumped to wake the helpers
   // The job under way: its number and the next piece to take.

@@ -6,6 +6,7 @@
 
 struct pw_thread_loop;
 struct pw_stream;
+struct spa_thread_utils;
 
 namespace ion {
 
@@ -18,6 +19,7 @@ class PipeWireOutput {
  public:
   struct Options {
     uint32_t latencyFrames = 128;  // requested quantum at 48 kHz
+    int threads = 0;               // processors that may share the work; 0 decides by itself
   };
 
   PipeWireOutput(Module& module, Options options);
@@ -39,6 +41,8 @@ class PipeWireOutput {
   // Callbacks where the graph skipped ahead of us (an xrun, as seen from our side).
   uint32_t dropouts() const { return dropouts_.load(std::memory_order_relaxed); }
   // Whether PipeWire's audio thread is running with real-time priority.
+  // Processors rendering the tracks when there's much to do.
+  int threads() const { return threads_; }
   bool realtime() const { return realtime_.load(std::memory_order_relaxed); }
   uint32_t requestedFrames() const { return options_.latencyFrames; }
 
@@ -47,9 +51,11 @@ class PipeWireOutput {
   static void onStateChanged(void* self, int oldState, int state, const char* error);
 
  private:
+  void startHelpers(spa_thread_utils* priorities);
 
   Module& module_;
   Options options_;
+  int threads_ = 1;
   pw_thread_loop* loop_ = nullptr;
   pw_stream* stream_ = nullptr;
   pw_stream* input_ = nullptr;

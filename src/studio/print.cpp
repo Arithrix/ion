@@ -204,6 +204,7 @@ ReferenceAudio makePrint(Module& module, Session& session, const PrintSource& so
     ~Reset() { module.offlineInput(nullptr); }
   } reset{module};
   if (input) module.offlineInput(&dry);
+  Module::Offline processors(module);
   std::array<float, 2 * kBlockSize> audio{}, stem{};
   ProgrammeMeter meter;
   out.stereo.reserve(static_cast<size_t>(plan.frames) * 2);

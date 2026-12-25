@@ -207,7 +207,7 @@ void Module::process(float* out, std::size_t frames, int64_t cycleNs) noexcept {
     blockPos_ += n;
     done += n;
   }
-  crew_.rest();
+  if (share_ != Share::Always) crew_.rest();
   monitor_.apply(out, frames);
   outFrame_ += static_cast<int64_t>(frames);
 

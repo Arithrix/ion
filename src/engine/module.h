@@ -215,6 +215,27 @@ class Module {
   enum class Share : uint8_t { Auto, Always, Never };
   Crew& crew() { return crew_; }
   void share(Share how) { share_ = how; }
+  // Renders faster than real time with every spare processor while it lives.
+  class Offline {
+   public:
+    explicit Offline(Module& module) : module_(module) {
+      if (module.crew_.helpers()) return;
+      module.share_ = Share::Always;
+      module.crew_.start(Crew::suggested(7));
+      started_ = true;
+    }
+    ~Offline() {
+      if (!started_) return;
+      module_.crew_.stop();
+      module_.share_ = Share::Auto;
+    }
+    Offline(const Offline&) = delete;
+    Offline& operator=(const Offline&) = delete;
+
+   private:
+    Module& module_;
+    bool started_ = false;
+  };
 
   // ---- producers ----
   uint32_t primeInput(uint32_t quantum) noexcept { return input_.prime(quantum); }

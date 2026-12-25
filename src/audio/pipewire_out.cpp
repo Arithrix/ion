@@ -7,6 +7,7 @@
 #include <thread>
 
 #include <pipewire/pipewire.h>
+#include <spa/support/thread.h>
 #include <spa/param/audio/format-utils.h>
 
 #include "engine/engine.h"
@@ -54,9 +55,7 @@ void PipeWireOutput::onProcess(void* self) {
   auto* out = static_cast<PipeWireOutput*>(self);
 
   if (!out->checkedRealtime_) {
-    int policy = 0;
-    sched_param param{};
-    pthread_getschedparam(pthread_self(), &policy, &param);
+    const int policy = sched_getscheduler(0) & ~SCHED_RESET_ON_FORK;
     out->realtime_.store(policy == SCHED_FIFO || policy == SCHED_RR, std::memory_order_relaxed);
     out->checkedRealtime_ = true;
   }
@@ -90,6 +89,24 @@ void PipeWireOutput::onProcess(void* self) {
   d.chunk->stride = static_cast<int32_t>(kStride);
   d.chunk->size = frames * kStride;
   pw_stream_queue_buffer(out->stream_, b);
+}
+
+// Helpers share the tracks when there are many. They get the audio thread's
+// priority from PipeWire; without it they'd only make the sound wait.
+// No audio runs yet: the loop starts after this.
+void PipeWireOutput::startHelpers(spa_thread_utils* priorities) {
+  auto& crew = module_.crew();
+  const int helpers = options_.threads ? options_.threads - 1 : Crew::suggested();
+  if (!priorities || helpers < 1) return;
+  crew.start(helpers, [&](pthread_t& thread, void* (*run)(void*), void* arg) {
+    spa_thread* made = spa_thread_utils_create(priorities, nullptr, run, arg);
+    if (!made) return false;
+    thread = reinterpret_cast<pthread_t>(made);
+    spa_thread_utils_acquire_rt(priorities, made, -1);
+    return true;
+  });
+  if (!crew.realtime()) crew.stop();
+  threads_ = 1 + crew.helpers();
 }
 
 bool PipeWireOutput::start(std::string& error) {
@@ -130,11 +147,15 @@ bool PipeWireOutput::start(std::string& error) {
       static_cast<pw_stream_flags>(PW_STREAM_FLAG_AUTOCONNECT | PW_STREAM_FLAG_MAP_BUFFERS |
                                    PW_STREAM_FLAG_RT_PROCESS),
       params, 1);
+  pw_core* core = rc < 0 ? nullptr : pw_stream_get_core(stream_);
+  pw_context* context = core ? pw_core_get_context(core) : nullptr;
+  auto* priorities = context ? static_cast<spa_thread_utils*>(pw_context_get_object(context, SPA_TYPE_INTERFACE_ThreadUtils)) : nullptr;
   pw_thread_loop_unlock(loop_);
   if (rc < 0) {
     error = "could not connect the PipeWire stream";
     return false;
   }
+  startHelpers(priorities);
 
   if (pw_thread_loop_start(loop_) < 0) {
     error = "could not start the PipeWire thread";
@@ -236,6 +257,7 @@ void PipeWireOutput::stopInput() {
 void PipeWireOutput::stop() {
   stopInput();
   if (loop_) pw_thread_loop_stop(loop_);
+  module_.crew().stop();
   if (stream_) {
     pw_stream_destroy(stream_);
     stream_ = nullptr;

@@ -12,6 +12,7 @@ namespace ion {
 struct Config {
   // [audio]
   unsigned latencyFrames = 128;
+  int audioThreads = 0;  // processors that render tracks; 0 decides by itself
   BeatOptions guide;
   std::string clickFile;
   // [midi]
@@ -20,6 +21,7 @@ struct Config {
   MidiTiming timing = MidiTiming::Tight;
   // [keyboard] — computer keyboard as piano (HANDOFF §8)
   int gateMs = 300;
+  bool letterNotes = true;  // letters play notes where there is something to play (Alt+letter is the shortcut)
   std::string lowerRow = "zsxdcvgbhnjm,l.;/";  // C … E, base octave
   std::string upperRow = "q2w3er5t6y7ui9o0p";  // C … E, one octave up
   // [fm]

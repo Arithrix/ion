@@ -325,7 +325,7 @@ int main(int argc, char** argv) {
     std::fprintf(stderr,"ion: %s\n",error.c_str());
     return 1;
   }
-  ion::PipeWireOutput audio(*module, {config.latencyFrames});
+  ion::PipeWireOutput audio(*module, {config.latencyFrames, config.audioThreads});
   const bool audioOk = !args.silent && audio.start(error);
   if (!audioOk && !args.silent) {
     audio.stop();  // Never allow two consumers of the command queue.

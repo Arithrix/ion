@@ -56,6 +56,7 @@ BounceResult bounce(Module& module, Session& session, const BounceOptions& optio
   const int end = options.end ? options.end : t->count();
   check(options.from >= 0 && end > options.from && end <= t->count(), "invalid render row range");
   BounceResult result;
+  Module::Offline processors(module);
   result.warnings = t->warnings;
   for (int tr = 0; tr < session.trackCount(); ++tr)
     for (int pad = 0; pad < DrumEngine::kPads; ++pad)

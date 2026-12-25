@@ -1,5 +1,8 @@
 #include "engine/crew.h"
 
+#include <sched.h>
+#include <unistd.h>
+
 #include <algorithm>
 #include <thread>
 
@@ -16,19 +19,29 @@ void breathe() noexcept {
 }
 }  // namespace
 
-int Crew::suggested() {
+int Crew::suggested(int most) {
   const int cores = static_cast<int>(std::thread::hardware_concurrency());
-  return std::clamp(cores / 2 - 1, 0, 3);
+  return std::clamp(cores / 2 - 1, 0, most);
 }
 
 void Crew::start(int helpers, const Spawn& spawn) {
   stop();
   quit_ = false;
+  arrived_ = place_ = 0;
+  ids_.assign(static_cast<std::size_t>(helpers), 0);
   for (int i = 0; i < helpers; ++i) {
     pthread_t thread;
     if (spawn ? !spawn(thread, main, this) : pthread_create(&thread, nullptr, main, this) != 0) break;
     threads_.push_back(thread);
   }
+}
+
+bool Crew::realtime() const {
+  while (arrived_.load(std::memory_order_acquire) < helpers()) usleep(100);
+  return std::all_of(ids_.begin(), ids_.begin() + helpers(), [](int id) {
+    const int policy = sched_getscheduler(id) & ~SCHED_RESET_ON_FORK;
+    return policy == SCHED_FIFO || policy == SCHED_RR;
+  });
 }
 
 void Crew::stop() {
@@ -85,6 +98,9 @@ void* Crew::main(void* self) {
 
 void Crew::help() noexcept {
   disableDenormals();
+  pthread_setname_np(pthread_self(), "ion-tracks");
+  ids_[static_cast<std::size_t>(place_.fetch_add(1))] = gettid();
+  arrived_.fetch_add(1, std::memory_order_release);
   auto shift = shift_.load(std::memory_order_acquire);
   while (!quit_.load(std::memory_order_acquire)) {
     if (!awake_.load(std::memory_order_acquire)) {
