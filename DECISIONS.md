@@ -104,7 +104,7 @@ No "write" key: `w` is "save project" everywhere (D-06). Audio buffer changes ap
 ### D-24 · decided · Piano repeat window 75 ms
 X repeats at 20 Hz after 500 ms. Events for the same key within 75 ms are repeats, which still lets fast deliberate taps through. The first repeat at ~500 ms looks exactly like a second tap to a terminal, so holding a key retriggers once. That's accepted under D-05.
 
-### D-25 · decided · The demo project is built at release time from ROM1A
+### D-25 · superseded by D-76 · The demo project is built at release time from ROM1A
 Yamaha's factory voices stay out of the repo. `make-demo` builds "demo vX.Y.Z" from `~/ion/downloads/dx7/x/sysex/rom1a.syx`, installs it as a normal project, and copies it into the release folder.
 
 ### D-26 · decided · Voice stealing and global CC defaults
@@ -447,6 +447,53 @@ Measured first, changed second, measured again; anything that didn't help or cha
 - **History rewritten once, before going public (Michael's choice, 2026-11-12):** every commit and tag had Michael's personal email, so all branches and tags were rewritten to his GitHub noreply address (`16479827+Arithrix@users.noreply.github.com`) and force-pushed. The file contents are identical (same trees) but every commit ID changed. A bundle of the old history is at `~/projects/ion-before-email-rewrite-2026-11-12.bundle`. The repo-local git email is now the noreply address. This is the only exception to never rewriting main.
 - **The GitHub Release's tarball** (`ion-1.0.0-linux-x86_64.tar.gz`) is built from the tag, without `demo/` (it holds Yamaha's ROM1A patches), the debug file or the test tools. `release.sh`'s local tarball still has them and stays local.
 
+## Decided for 2.0 (Michael, 2026-12-25: "Studio is Ion 2.0", apply edits right away, merge panels as needed, computer keys as a piano, do all of it)
+
+### D-65 · decided with Michael · Studio becomes ion 2.0
+- Another AI (Astra 6.3) extended ion in `studio/` for 15 hours: tracker, chords, arrangement, audio clips, mastering, an agent command line and MCP server. After an audit, that became the program at the repo root. 1.0 stays at tag `v1.0.0`. The non-goal "no sequencer" (HANDOFF §1) is Michael's to drop, and he did. ion still works as a sound module.
+- Same folders as 1.0 (`~/ion`, `~/.config/ion`, `~/.local/share/ion`). `ION_HOME` puts everything under one root.
+- The audit's bugs are fixed in the phase's first commits: data loss on odd file names and closed terminals, automation landing after its row's notes, clicks sent as keystrokes, chords lost in a batch.
+
+### D-66 · decided · Any number of tracks, up to 256
+- `kMaxTracks` is 256; a song says how many it has. Scopes are 0–255 tracks, 256 master, 257 delay, 258 reverb, 259–262 groups. Project format 12.
+- Tracks render on several processors: a `Crew` of up to five helpers, started through PipeWire's thread utils at real-time priority and dropped if they can't have it. The audio thread takes jobs too, so a missing helper costs time, never sound. More helpers than five didn't help on the i7-1270P (two fast cores, eight slow ones).
+- Plaits' random source is per instance now; it was a global.
+
+### D-67 · decided · Live editing over a local socket
+`ion-song` asks the open program first. Edits arrive as one undo step without stopping playback; saving stays with the player. If it isn't open, the file is edited under the same revision check. The socket is in the user's runtime folder and only that user can use it.
+
+### D-68 · decided with Michael · Letters play notes on the tracker and instrument pages
+- Supersedes D-05's gate-only mode and D-04's "backup for messing about". Renoise's layout. Alt+letter, or `` ` `` then the letter, is the shortcut; `` ` `` twice (or Settings) turns letters back into shortcuts.
+- Key releases: X11's key state is read when a display is there (xfce4-terminal has no release events). Elsewhere notes have a set length.
+- Shortcuts keep their letters and work the same on every page (D-06's rule), so nothing was renamed to make room.
+
+### D-69 · decided · Five workspaces, one table of pages
+Song, Edit, Sound, Mix, Browse. One table (`pages()` in app.cpp) makes the header, Ctrl+K and the help. Panels that fill the window are pages. Merged: the chord tools share one row, the instrument picker and sound library are one list, proposals only show a tab while some wait.
+
+### D-70 · decided · The sample library is listened to once
+- `samples.db` holds what ion measures in each file (loudness, brightness, punch, decay, noise, pitch, hits, energy bands). Splice's `.index.csv` and file names give key, tempo, genre and words. Hard links are listed once.
+- Search words: `is:`, `fits:`, `key:`, `note:`, `bpm:`, `len:`, `genre:`. `is:` compares a file with the others of its type in the library: a dark kick is dark for a kick.
+- DX7 voices are rendered once at C3 and described the same way (`patches`).
+
+### D-71 · decided · Loops stretch by copies made ahead
+A stretch clip plays a copy made by Rubber Band at the section's tempo, in the background; until it's ready it follows by speed. The audio thread never stretches. Rubber Band is loaded at run time if it's there.
+
+### D-72 · decided · Multisamples: 16 zones on the sampler's 16 pads
+Zones come from note names in file names. Packs disagree on which C is C3, so the files' measured pitch decides the octave. No velocity layers yet.
+
+### D-73 · decided · An agent listens by measuring
+`listen` reports sections, roles, masking per band, balance beside typical records and a picture; `balance` sets faders by role (levels relative to a kick's loud moments), levels pads in kits of your own samples, and `--loud` sets the master trim for a loudness. Figures for "records" are typical long-term spectra, only used to notice something 7 dB off. The guide (docs/SONGS.md) tells the agent to say it measured rather than heard.
+
+### D-74 · decided · Freezing records instruments, not channels
+- A frozen track plays 48 kHz float recordings of its instrument and clips. EQ, inserts, fader, sends and modulation of those stay live. A key over everything that shapes the sound (notes, patch, tempo map, swing, automation of the instrument) decides if the recording still holds; if not, the track plays live again by itself.
+- Exports, prints and `listen` always play instruments live: a frozen track cuts the ring-out after the last row, and with free-running effects two renders are never the same bits anyway. Null test on an 8-track song: identical but for one 2.3 ms difference at −38 dB and that ring-out.
+
+### D-75 · decided · Short answers and forgiving words for agents
+Every list has a one-line-per-item form (`--short`, `--lines`), replies say what changed rather than repeat the project, all mistakes in an edit are named at once with what would fit, and pads, choices and switches can be given by name. Reading the whole edit schema costs 20 KB instead of 86.
+
+### D-76 · decided · A release's demo is the guide's song
+`release.sh` builds "demo vX.Y.Z" from `examples/song.json` with the release's own `ion-song`. That replaces make-demo and Yamaha's patches (D-25), so the local tarball has nothing that can't be shared. Releases install `ion`, `ion-song` and `ion-mcp`, with the docs and examples.
+
 ## Proposed (waiting for Michael)
 
 ### D-01 · implemented in Phase 0 · Direct ALSA sequencer instead of RtMidi
@@ -465,14 +512,14 @@ Michael wants PipeWire, with no trouble with Bluetooth headphones or alongside o
 ### D-03 · superseded by D-02
 (This was about reaching PipeWire through its JACK shim.)
 
-### D-04 · decided 2026-11-06 · Use FTXUI as-is; no kitty keyboard protocol
+### D-04 · superseded in part by D-68 · Use FTXUI as-is; no kitty keyboard protocol
 Michael: the computer keyboard is a backup for messing about with sounds and for troubleshooting, so "let's not make a big deal about it". So there's no custom input layer: FTXUI's `ScreenInteractive` handles input and rendering normally, and nothing needs a particular terminal.
 If key releases are ever wanted, the kitty-protocol work can be added later, under FTXUI.
 
-### D-05 · decided 2026-11-06 · Piano mode is gate-only
+### D-05 · superseded by D-68 · Piano mode is gate-only
 Each note plays for a set length (default 300 ms, adjustable in Settings), and auto-repeat is ignored. It works in any terminal, including xfce4-terminal. The status line shows `♪ PIANO · oct 3 · vel 100 · gate 300 ms`. The layout, `[ ]` octave and `\` velocity are as in the handoff. Esc leaves piano mode, then use `1`–`8` to change track.
 
-### D-06 · decided 2026-11-06 · Keymap rules (approved as proposed)
+### D-06 · extended by D-68, D-69 · Keymap rules (approved as proposed)
 Global keys are never rebound by a screen. Screens are **uppercase** (`T I M F R L`), because lowercase `t m l r f` are already actions. Conflicts in the mockups, with the fixes I propose:
 - `p` panic vs `p` Preset (FX, Plaits) → presets use `o` open / `w` write, matching Library's `w` save and Sampler's `o` open.
 - `l` learn vs `l` Length (Resample) → length is an option row changed with ←→.

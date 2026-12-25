@@ -5,6 +5,51 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: HAND
 
 ## [Unreleased]
 
+### ion 2.0: from a sound module to a place to make songs
+1.0 made the sounds for your OXI. 2.0 still does, and now writes, arranges and mixes too, on any number of tracks, with Claude if you like. It opens your 1.0 projects (and saves them in a new format 1.0 can't read, so copy one first if you want to go back).
+
+### Making a song with Claude
+- **Describe a song in chat and get a project back.** Claude finds sounds and samples, writes the parts, arranges, balances the mix and measures the result, then tells you the name to open. Everything in it is ordinary notes, clips and settings for you to change.
+- **It works on the song you have open.** Its edits appear while the song plays, each as one undo step. It can also show you a place in the song or loop it for you.
+- **It knows your samples.** ion listens to each file in your sample folders once. After that you (and Claude) can search by sound: `kick is:dark is:short`, `vocal fits:Am bpm:120-130`, or "more like this one" (`y`). Key and tempo come from the file names and your Splice list.
+- **It can hear what it made, by measuring it:** how loud and bright every section is, what covers what, and what stands out from most records. It can't judge taste. That's you.
+
+### Any number of tracks
+- **Add tracks as you need them, up to 256** (`a` on Tracks), copy one with everything on it, move them, remove them. The work is spread over the processor's cores: a test song with 96 busy tracks took 48–78% of the time this laptop has for audio, and about 36% with them frozen.
+- **Freeze** a heavy track (`f` on Tracks): ion plays a recording of its instrument until you change something about it. Effects, fader and sends stay live.
+
+### Playing and writing
+- **Your computer's keys play notes, like in Renoise.** On the tracker and the instrument page, `z s x d c…` is one octave and `q 2 w 3 e…` the next. With Edit on, they also write: at the cursor, or where the song is while it plays. On X11 a note lasts as long as you hold the key. Shortcuts on those letters take Alt there, or `` ` `` first.
+- **A tracker** with chords, delays, chance, ratchets and note lengths, a piano roll and drum grid, groove, and drums shown by name (kick, snar, hat).
+- **Chords:** scales and voicings, a chord sheet you type, suggestions for the next chord by ear, and ways to spread a progression over several tracks.
+- **Song view** (`A`, then `H`): the whole song at once with its section names and what every track plays. Mark, cut, copy, loop and jump from there.
+- **Loops follow the song's tempo** without changing pitch, and can be shifted into its key.
+- **Automation** for any setting, punch-in recording, takes you can pick from line by line, MIDI files in and out, and notes, CCs and clock to your hardware.
+
+### Sounds
+- **72 sounds and six drum kits come with ion**, so an empty project isn't silent.
+- **Instruments recorded note by note**: point the Sampler at a folder with a file per note and it spreads up to 16 over the keys.
+- **All your DX7 voices, searchable by how they sound** (soft, bright, sustained…) instead of by name only.
+- **One list** (`e` on a track) for everything a track can play.
+
+### Mixing
+- **Groups, ducking, stereo width, mono bass** on every track, plus dynamic EQ, a three-band compressor and a transient shaper with presets.
+- **A mastering page** with loudness, spectrum, a limiter and a comparison with a record of yours. Export stems.
+
+### Finding your way
+- **Five workspaces** across the top: Song, Edit, Sound, Mix, Browse, each with its pages. The same key does the same thing everywhere.
+- **Ctrl+K finds everything:** pages, tracks and commands, by typing a word of it.
+- **Setups** (`i`): a full set of instruments on the free tracks to start from.
+- Tracks show their names and which are audio.
+
+### Safer
+- Closing the terminal keeps unsaved work. Saves are complete or don't happen, a damaged file never replaces the open project, and earlier versions are kept (Ctrl+T).
+
+### Changed from 1.0
+- **Ctrl+S saves everywhere.** `w` still does where letters are shortcuts.
+- Letters play notes on two pages. Settings turns that off if you'd rather have 1.0's shortcuts there.
+- Projects are format 12.
+
 ## [1.0.0] - 2026-11-12
 
 ### ion 1.0: the first public release
