@@ -4,6 +4,7 @@
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <ftxui/screen/string.hpp>
 
 namespace ion::ui {
 
@@ -186,14 +187,45 @@ Element paramRow(const std::string& label, const std::string& value, bool focuse
   return focused ? e | bgcolor(palette::raised) : e;
 }
 
-std::string fit(const std::string& s, int width) {
-  // Count UTF-8 code points (each ion string is single-width per code point).
-  std::vector<std::size_t> starts;
-  for (std::size_t i = 0; i < s.size(); ++i)
-    if ((static_cast<unsigned char>(s[i]) & 0xC0) != 0x80) starts.push_back(i);
-  if (static_cast<int>(starts.size()) <= width) return s;
+namespace {
+std::string trimCells(const std::string& s, int width, bool tail) {
   if (width <= 0) return {};
-  return s.substr(0, starts[static_cast<std::size_t>(width - 1)]) + "…";
+  if (string_width(s) <= width) return s;
+  const auto glyphs = Utf8ToGlyphs(s);
+  // FTXUI reserves a second, empty cell after a wide character. Include
+  // both cells together when cutting either end of a path or label.
+  int room = width - 1;
+  auto first = glyphs.begin(), end = glyphs.end();
+  if (tail) {
+    first = end;
+    while (first != glyphs.begin()) {
+      auto prev = first - 1;
+      while (prev != glyphs.begin() && !string_width(*prev)) --prev;
+      if ((room -= string_width(*prev)) < 0) break;
+      first = prev;
+    }
+  } else {
+    end = first;
+    while (end != glyphs.end() && (room -= string_width(*end)) >= 0) ++end;
+  }
+  std::string result = tail ? "…" : "";
+  for (; first != end; ++first) result += *first;
+  if (!tail) result += "…";
+  return result;
+}
+}  // namespace
+std::string fit(const std::string& s, int width) { return trimCells(s,width,false); }
+std::string fitTail(const std::string& s, int width) { return trimCells(s,width,true); }
+
+void eraseGlyph(std::string& s) {
+  std::size_t end = s.size();
+  while (end > 0) {
+    const auto before = end;
+    --end;
+    while (end && (static_cast<unsigned char>(s[end]) & 0xc0) == 0x80) --end;
+    if (string_width(std::string_view(s).substr(end, before-end)) > 0) break;
+  }
+  s.resize(end);
 }
 
 }  // namespace ion::ui

@@ -18,6 +18,7 @@ class Session;
 class Module;
 class PipeWireOutput;
 class AlsaSeqInput;
+struct Finding;
 }  // namespace ion
 
 namespace ion::ui {
@@ -47,12 +48,30 @@ struct Hit {
   std::function<void(Context&)> pane;
   // Dragging with the button held presses → ← once per cell sideways, or ↑ ↓ once per row.
   enum class Drag : uint8_t { None, Horizontal, Vertical } drag = Drag::None;
+  // A 2-D surface can track a full gesture in the original local coordinates.
+  // The press uses at(), subsequent cells use stroke(). A release ends the drag.
+  std::function<void(Context&, int x, int y)> stroke;
+};
+
+struct StudioCursor {
+  uint64_t generation = 0;
+  int order = 0, repeat = 0, row = 0;
+  bool follow = true;
+  bool songClips = false;
+  bool moveAutomation = true;
+  std::string automationKey;
+  void sync(const Session& s);
+  int patternIndex(const Session& s) const;
+  int global(const Session& s) const;
+  void seek(const Session& s, int absolute);
+  void moveOrder(const Session& s, int delta);
 };
 
 // What every screen can see and do.
 struct Context {
   Context(Session& s, Module& m, PipeWireOutput* a, AlsaSeqInput* mi) : session(s), module(m), audio(a), midi(mi) {}
   Session& session;
+  StudioCursor cursor;
   Module& module;
   PipeWireOutput* audio = nullptr;  // null in tests and offline
   AlsaSeqInput* midi = nullptr;
@@ -68,8 +87,19 @@ struct Context {
   bool narrow() const { return width < 80; }
 
   // Requests from screens to the app.
-  enum class Request { None, ChooseEngine, ShowMixer, ShowInstrument, ShowFx, Prompt, Audition, Import };
+  enum class Request { None, ChooseEngine, ShowTracker, ShowArrange, ShowClips, ShowPunch, ShowChords, ShowAutomation, ShowMixer, ShowInstrument, ShowFx, Prompt, Audition, Import };
   Request request = Request::None;
+  // Setups can highlight a different strip. Keep the actual track selection
+  // untouched while the player looks through the instrument list.
+  int engineTrack = -1;
+  EngineType engineChoice = EngineType::None;
+  void chooseEngine(int destination, EngineType highlight = EngineType::None) {
+    request = Request::ChooseEngine;
+    engineTrack = destination;
+    engineChoice = highlight;
+  }
+  std::optional<std::pair<int,int>> punchRows;
+  int clipIndex = -1;  // ShowClips, select an existing clip when set
   std::string flash;  // a one-line message for the status line
 
   // For Request::Import: a folder or file to add to the FM library, on a worker thread.
@@ -147,11 +177,28 @@ class Screen {
   virtual ftxui::Element render(Context& ctx) = 0;
   // Screen-local keys. Global keys never reach here (DECISIONS D-06).
   virtual bool onEvent(Context& ctx, const ftxui::Event& e) = 0;
+  virtual bool beforeGlobal(Context&, const ftxui::Event&) { return false; }
+  virtual void tick(Context&) {}
+  virtual void leave(Context&) {}
+  virtual void loadReference(Context&, const std::string&) {}
+  virtual void stopAudition(Context&) {}
+  virtual bool active() const { return false; }
+  // A temporary performance awaiting review handles shortcuts before they
+  // could replace the song, switch screens or invalidate its undo context.
+  virtual bool reviewing() const { return false; }
   virtual Hints hints(Context& ctx) = 0;
+  virtual Hints guide(Context& ctx) { return hints(ctx); }
   // The parameter `l` would learn a CC for.
   virtual std::optional<ParamRef> focusedParam(Context&) { return std::nullopt; }
   // The strip `m` and `s` act on, when it isn't the selected track (the Mixer's returns).
   virtual std::optional<int> focusedScope(Context&) { return std::nullopt; }
+  virtual void focusChannel(Context&, int) {}
+  // A report can send the user to a specific insert on the focused strip.
+  virtual std::optional<int> focusedInsert(Context&) { return std::nullopt; }
+  virtual void focusInsert(Context&, int, int) {}
+  // Open the source item identified by the project check, after the shared
+  // cursor has moved to the relevant arrangement occurrence.
+  virtual void locate(Context&, const Finding&) {}
   // True while the screen is taking typed text (a filter): letters, digits and
   // Backspace then go to onEvent instead of being shortcuts.
   virtual bool capturesText(Context&) { return false; }
@@ -170,6 +217,13 @@ std::string insertSummary(const Session& s, int scope, int slot);
 // Asks for a folder and starts an FM library import (Instrument and Library screens).
 void requestImport(Context& ctx);
 
+std::unique_ptr<Screen> makeTrackerScreen();
+std::unique_ptr<Screen> makeArrangeScreen();
+std::unique_ptr<Screen> makeChordsScreen();
+std::unique_ptr<Screen> makeAutomationScreen();
+std::unique_ptr<Screen> makeClipsScreen();
+std::unique_ptr<Screen> makeMasterScreen();
+std::unique_ptr<Screen> makeExportScreen();
 std::unique_ptr<Screen> makeTracksScreen();
 std::unique_ptr<Screen> makeMixerScreen();
 std::unique_ptr<Screen> makeFxScreen();

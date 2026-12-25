@@ -20,6 +20,8 @@
 #include "engine/chip/chip_engine.h"
 #include "engine/fx/effects.h"
 #include "engine/module.h"
+#include "studio/sounds.h"
+#include "studio/kits.h"
 #include "engine/plaits/plaits_engine.h"
 #include "project/config.h"
 #include "project/session.h"
@@ -114,6 +116,7 @@ TEST_CASE("real time: the audio thread never allocates or frees, with everything
     for (int t = 0; t < kTrackCount; ++t) {
       s.setEngine(t, engines[t]);
       s.setChannel(t, t);
+      s.setParam({static_cast<uint8_t>(t), kOutput}, static_cast<float>(1 + t % kGroupCount));
       s.setInsert(t, 0, static_cast<EffectType>(1 + t % (kEffectTypes - 1)));
       s.setParam({static_cast<uint8_t>(t), static_cast<uint16_t>(kSendA)}, -10);
       s.setParam({static_cast<uint8_t>(t), static_cast<uint16_t>(kSendB)}, -10);
@@ -130,6 +133,7 @@ TEST_CASE("real time: the audio thread never allocates or frees, with everything
     s.setPadSample(2, 0, (root / "tone.wav").string());
     s.setPlaitsPatches(3, {syx::initVoice()});
     s.setInsert(kMasterScope, 1, EffectType::Drive);
+    s.setInsert(kFirstGroup, 0, EffectType::Drive);
     s.addMapping(0, 74, engineParamRef(4, AcidEngine::kCutoff));
     s.addMapping(0, 71, engineParamRef(5, ChipEngine::kWarp));  // rebuilds CHIP's table on the audio thread
     s.toggleProgram(syx::initVoice(), "rt");
@@ -146,6 +150,37 @@ TEST_CASE("real time: the audio thread never allocates or frees, with everything
       s.tick();  // the control thread's side: hand-backs, notifications
     };
     process(8);  // engines handed over, defaults applied
+    for (const auto& sound : factorySounds()) {
+      s.auditionSound(prepareSound(sound, 2, std::array{60}));
+      process(2);
+    }
+    s.auditionSound(nullptr);
+    process(4);
+    for (int k = 0; k < static_cast<int>(kDrumKits.size()); ++k) {
+      auto kit = planKit(s, 2, {k});
+      for (int i = 0; i < DrumEngine::kPads; ++i) {
+        s.auditionSound(previewKit(kit, i));
+        process(2);
+      }
+    }
+    s.auditionSound(nullptr);
+    process(4);
+    auto pair = std::make_shared<Comparison>();
+    pair->side[0].stereo.resize(1024);
+    pair->side[1].stereo.resize(1024);
+    auto& compare = module->monitor().comparison();
+    compare.play(pair, false, false);
+    process(3);
+    compare.select(true);
+    compare.match(true);
+    process(1);
+    compare.play(std::move(pair), true, true);
+    process(1);
+    compare.stop();
+    process(2);
+    s.storeMix(captureMix(s, "Live"));
+    s.setParam({0,kFader}, -11);
+    s.setParam({1,kB1Freq}, 1300);
 
     // A take of the master running through it all.
     s.recSetup().source = RecSource::Master;
@@ -155,6 +190,10 @@ TEST_CASE("real time: the audio thread never allocates or frees, with everything
 
     std::mt19937 rng(61);
     for (int round = 0; round < 400; ++round) {
+      if (round % 5 == 0)
+        module->spectrum().listen((round / 5) % kScopeCount, static_cast<SpectrumPoint>((round / 5) % 3));
+      if (round % 7 == 1) s.previewMix("Live", {-1, MixPart::All, static_cast<float>(round % 11) * .1f});
+      if (round % 7 == 4) s.stopMixPreview();
       for (int k = 0; k < 6; ++k) {
         const auto ch = static_cast<uint8_t>(rng() % 8);
         const auto note = static_cast<uint8_t>(30 + rng() % 60);
@@ -177,10 +216,116 @@ TEST_CASE("real time: the audio thread never allocates or frees, with everything
       process(2);
     }
     process(40);
-    CHECK(g_audioAllocs.load() == 0);
-    CHECK(g_audioFrees.load() == 0);
+    // Live chord pad assignment, sustain and release while rendering.
+    auto map = makeChordPads(Harmony{}, Chord{});
+    auto token = s.captureInput(true, s.track(0).channel);
+    s.setChordPads(token, 0, map);
+    const uint8_t channel = static_cast<uint8_t>(s.track(0).channel);
+    s.sendMidi({static_cast<uint8_t>(0x90 | channel), 60, 56});
+    s.sendMidi({static_cast<uint8_t>(0xb0 | channel), 64, 127});
+    s.sendMidi({static_cast<uint8_t>(0x80 | channel), 60, 0});
+    process(1);
+    s.sendMidi({static_cast<uint8_t>(0xb0 | channel), 64, 0});
+    Harmony harmony;
+    harmony.padThru=true;
+    auto page=padPage(harmony);
+    page[15].chord=Chord{};
+    assignTrigger(page,16,61);
+    s.setChordPads(token,0,mappedPads(harmony,page));
+    s.sendMidi({static_cast<uint8_t>(0x90 | channel),61,100});
+    s.sendMidi({static_cast<uint8_t>(0x90 | channel),103,100});
+    process(1);
+    assignTrigger(page,16,58);
+    s.setChordPads(token,0,mappedPads(harmony,page));
+    s.sendMidi({static_cast<uint8_t>(0x80 | channel),61,0});
+    s.sendMidi({static_cast<uint8_t>(0x80 | channel),103,0});
+    process(1);
+    s.captureInput(false);
+    process(1);
+    const ParamRef control{0,kPan};
+    s.addMapping(0, 73, control);
+    s.captureInput(true, -1, {control, -1, s.paramInfo(control)});
+    s.play();
+    process(1);
+    s.sendMidi({0xb0,73,119});
+    process(4);
+    s.captureInput(false);
+    s.stop();
+    process(1);
+    // Range starts and loop boundaries must find notes that were already
+    // held at that row without allocating temporary event lists.
+    const auto beforeSeek = s.song();
+    auto seek = beforeSeek;
+    seek.chase = ChaseMode::All;
+    module->midiOutput().arm();
+    seek.midiOut.clock=ClockSend::Transport;
+    seek.midiOut.audition=true;
+    for (int i=0;i<kTrackCount;i++) {
+      auto& dest=seek.midiOut.tracks[i];
+      dest.channel=static_cast<uint8_t>(i+1);
+      dest.thru=true;
+      dest.cc[0]=74;
+    }
+    seek.lanes = {{"track1.midi.wheel", {{1, 0}, {2, 127}}},
+                  {"track3.midi.pressure", {{1, 127}, {2, 0}}},
+                  {"track4.midi.bend", {{1, -8192}, {2, 8191}}}};
+    for (int i = 0; i < kTrackCount; ++i)
+      seek.patterns.front().notes.push_back({0, i, 60, 40, 1.5});
+    REQUIRE(s.setSong(seek, "Seek", error));
+    s.play({1, LoopMode::Range, 1, 2});
+    const auto bend = expressionRef(3, kMidiBend);
+    s.captureInput(true, -1, {bend, -1, s.paramInfo(bend)});
+    s.sendMidi({0xe3, 120, 69});
+    s.sendMidi({0xb0, 1, 96});
+    s.sendMidi({0xd2, 57, 0});
+    process(50);
+    s.captureInput(false);
+    CHECK(module->transport().loops.load() >= 2);
+    REQUIRE(module->midiOutput().pop().has_value());
+    CHECK(module->midiOutput().overflows()==0);
+    module->midiOutput().disarm();
+    s.stop();
+    REQUIRE(s.setSong(beforeSeek, "Restore", error));
+    process(1);
+    // Switch from internal playback to a clocked Fit clip, vary its
+    // speed, and publish a new plan mid-way through. The controller must
+    // never cause kernel preparation or release sample ownership here.
+    auto clips = s.song();
+    clips.patterns.front().rows = 4;
+    auto& items = clips.patterns.front().clips;
+    items.push_back({(root / "tone.wav").string(), 7, 0, 1});
+    items.back().mode = ClipMode::Fit;
+    items.push_back({(root / "tone.wav").string(), 5, 0, 4});
+    items.back().mode = ClipMode::Loop;
+    items.back().pitch = 6.f;
+    REQUIRE(s.setSong(clips, "Clock clips", error));
+    REQUIRE(s.waitForSamples());
+    s.play();
+    process(8);
+    s.followClock(true);
+    s.sendMidi({0xFA, 0, 0});
+    for (int tick = 0; tick < 50; ++tick) {
+      if (tick == 4) {
+        clips.patterns.front().clips[0].reverse = true;
+        REQUIRE(s.setSong(clips, "Reverse", error));
+      }
+      s.sendMidi({0xF8, 0, 0});
+      process(2 + tick % 3);
+    }
+    REQUIRE(module->transport().external.load());
+    CHECK(module->transport().loops.load() >= 2);
+    s.sendMidi({0xFC, 0, 0});
+    process(1);
+    s.followClock(false);
     s.cancelTake();
     process(4);
+    REQUIRE(s.armPasses(0, 1, 3, 2, 1, error));
+    s.setParam({5, kOutput}, 4);
+    process(160);
+    REQUIRE(s.lastPasses());
+    CHECK(s.lastPasses()->count == 2);
+    CHECK(g_audioAllocs.load() == 0);
+    CHECK(g_audioFrees.load() == 0);
   }
   fs::remove_all(root);
 }

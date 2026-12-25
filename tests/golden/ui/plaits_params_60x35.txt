@@ -1,4 +1,4 @@
- ion Trk Ins Mod Mix Fx Rec Lib ↶ ↷             0% no audio
+ ion S A C U D B E T I O M F R L ↶ ↷            ●  no audio
 ╭ Track 7 · PLTS · String machine ─────────────────────────╮
 │  Harmonics  █████▊░░░░░░░░░ m7        chord              │
 │▸ Timbre     ██████████┃░░░░ 68%       chorus · filter    │
@@ -18,7 +18,7 @@
 │  Glide       off              Env→timbre  ░░░░░░ 0%      │
 │  Bend range  2                Env→morph   ░░░░░░ 0%      │
 │  Out ↔ aux   30%                                         │
-│                                                          │
+│  Level       0.0 dB                                      │
 │                                                          │
 │                                                          │
 │                                                          │
@@ -32,4 +32,4 @@
 │each voice is one Plaits engine · 0 sounding              │
 ╰──────────────────────────────────────────────────────────╯
  midi MIDI off · nothing yet
- ↑↓  Param   ←→  Change   l  Learn   Tab  Models
+ ↑↓  Param   ←→  Change   h  Sounds & samplers

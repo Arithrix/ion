@@ -72,6 +72,12 @@ int main(int argc, char** argv) {
   }
 
   const double seconds = midi.lengthSeconds + tail;
+  // The compatibility renderer holds an interleaved float RIFF in memory.
+  // Studio's bounce command streams larger projects directly to RF64.
+  if (!(tail >= 0 && seconds > 0 && seconds < (4294967295.0 - 44) / (8.0 * ion::kSampleRate))) {
+    std::fputs("ion-render: invalid duration or too long for a float WAV. Use ion-song render for long projects.\n",stderr);
+    return 1;
+  }
   const ion::wav::Audio audio = ion::renderOffline(*module, session, midi.events, seconds);
   if (!ion::wav::write(outPath, audio, error)) {
     std::fprintf(stderr, "ion-render: %s\n", error.c_str());

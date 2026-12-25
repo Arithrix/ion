@@ -17,6 +17,7 @@
 #include "library/fm_library.h"
 #include "project/session.h"
 #include "ui/fm_browse.h"
+#include "ui/instruments.h"
 #include "ui/screens.h"
 
 namespace ion::ui {
@@ -35,9 +36,14 @@ class TracksScreen final : public Screen {
     // ---- track list ----
     Elements rows;
     const bool listFocused = pane_ == 0;
-    const int meterWidth = ctx.narrow() ? 6 : 10;
-    rows.push_back(hbox({text(" #  ch  engine  "), text("sound") | flex,
-                         text(ctx.narrow() ? "level  " : "level       dB    "), text("    ")}) |
+    const int detailWidth = ctx.narrow() ? 0 : std::max(36, ctx.width * 38 / 100);
+    const int listWidth = ctx.width - detailWidth - 2;
+    const bool compact = listWidth < 54;
+    const int meterWidth = compact ? 5 : (ctx.narrow() ? 6 : 10);
+    const int instrumentWidth = compact ? 13 : 15;
+    rows.push_back(hbox({text(compact ? " # ch " : " #  ch  "), text("instrument") | size(WIDTH, EQUAL, instrumentWidth),
+                         text("sound") | flex, text(" "), text("level") | size(WIDTH, EQUAL, meterWidth),
+                         text(ctx.narrow() ? "" : "   dB  "), text("    ")}) |
                    color(palette::dim));
     int used = 0;
     for (int t = 0; t < kTrackCount; ++t) {
@@ -60,9 +66,9 @@ class TracksScreen final : public Screen {
           std::max(m.rmsLeft.load(std::memory_order_relaxed), m.rmsRight.load(std::memory_order_relaxed)),
           std::max(m.peakLeft.load(std::memory_order_relaxed), m.peakRight.load(std::memory_order_relaxed)));
       char head[16];
-      std::snprintf(head, sizeof head, " %d  ", t + 1);
+      std::snprintf(head, sizeof head, compact ? " %d " : " %d  ", t + 1);
       char ch[16];
-      std::snprintf(ch, sizeof ch, "%02d  ", tr.channel + 1);
+      std::snprintf(ch, sizeof ch, compact ? "%02d " : "%02d  ", tr.channel + 1);
       const float fader = s.param({static_cast<uint8_t>(t), kFader});
       std::string ms;
       if (s.param({static_cast<uint8_t>(t), kSolo}) >= 0.5f) ms = "S";
@@ -74,7 +80,7 @@ class TracksScreen final : public Screen {
       Elements cells = {
           text(head) | bold | color(fg),
           text(ch) | color(dimFg),
-          text(fit(engineLabel(tr.engine), 6)) | size(WIDTH, EQUAL, 8) | bold |
+          text(empty ? "—" : instrumentOption(tr.engine).name) | size(WIDTH, EQUAL, instrumentWidth) | bold |
               color(inverse ? palette::bg : engineColor(tr.engine)),
           text(trackSoundName(s, t)) | color(fg) | flex,
           text(" "),
@@ -105,7 +111,7 @@ class TracksScreen final : public Screen {
     Element list = pane("Tracks", vbox(rows), listBorder);
 
     if (ctx.narrow()) return pane_ == 0 ? list | flex : detail(ctx) | flex;
-    return hbox({list | flex, detail(ctx) | size(WIDTH, EQUAL, std::max(36, ctx.width * 38 / 100))});
+    return hbox({list | flex, detail(ctx) | size(WIDTH, EQUAL, detailWidth)});
   }
 
   bool onEvent(Context& ctx, const Event& e) override {
@@ -160,11 +166,18 @@ class TracksScreen final : public Screen {
 
   Hints hints(Context& ctx) override {
     if (pane_ == 1)
-      return {{"↑↓", "Row"}, {"←→", "Change"}, {"Tab", "List"}, {"⏎", "Open"}, {"Spc", "Audition"},
+      return {{"↑↓", "Row"}, {"←→", "Change"}, {"e", "Instrument"}, {"Tab", "List"}, {"⏎", "Open"}, {"Spc", "Audition"},
               {"l", "Learn"}, {"?", "Help"}, {"q", "Quit"}};
     const bool empty = ctx.session.track(ctx.track).engine == EngineType::None;
-    return {{"1-8", "Track"}, {"↑↓", "Move"}, {"←→", "Fader"}, {"Tab", "Pane"}, {"⏎", empty ? "Engine" : "Edit"},
+    return {{"1-8", "Track"}, {"↑↓", "Move"}, {"e", "Instrument"}, {"←→", "Fader"}, {"Tab", "Pane"}, {"⏎", empty ? "Choose" : "Edit"},
             {"m", "Mute"},    {"s", "Solo"},  {"Spc", "Audition"}, {"?", "Help"}, {"q", "Quit"}};
+  }
+
+  Hints guide(Context& ctx) override {
+    auto items = hints(ctx);
+    for (auto& hint : items)
+      if (hint.key == "e") hint.label = "Choose an instrument · Sampler, Drum Sampler or synth";
+    return items;
   }
 
   std::optional<ParamRef> focusedParam(Context& ctx) override {
@@ -268,7 +281,7 @@ class TracksScreen final : public Screen {
       for (const PadState& p : tr.pads) n += !p.sample.empty();
       out.push_back(text(std::to_string(n) + " of 16 pads loaded" + (tr.kit.empty() ? " · k on I saves the kit" : "")) | color(palette::dim));
     } else if (tr.engine == EngineType::None) {
-      out.push_back(text("⏎ on the track list chooses an engine") | color(palette::dim));
+      out.push_back(text("e to choose an instrument") | color(palette::dim));
     }
     out.push_back(text(""));
 
@@ -278,7 +291,7 @@ class TracksScreen final : public Screen {
       std::string value;
       Element bar = nullptr;
       switch (r.kind) {
-        case Row::Engine: value = tr.engine == EngineType::None ? "empty" : engineLabel(tr.engine); break;
+        case Row::Engine: value = instrumentOption(tr.engine).name; break;
         case Row::Patch: {
           const FmLibrary* lib = s.library();
           if (tr.engine == EngineType::Sampler) {
@@ -334,7 +347,7 @@ class TracksScreen final : public Screen {
     out.push_back(text(foot) | color(palette::dim));
 
     std::string title = "Track " + std::to_string(t + 1);
-    if (tr.engine != EngineType::None) title += std::string(" · ") + engineLabel(tr.engine);
+    if (tr.engine != EngineType::None) title += std::string(" · ") + instrumentOption(tr.engine).name;
     const Color border = ctx.piano ? palette::value : (focused ? palette::accent : palette::border);
     return pane(title, vbox(out), border);
   }

@@ -92,6 +92,7 @@ TEST_CASE("app: save as, then load it back from the Library screen") {
   CHECK(s.name() == "mine");
   CHECK(s.track(2).engine == EngineType::Acid);
   CHECK(s.track(5).engine == EngineType::None);
+  CHECK(s.hasRecovery("other"));
 }
 
 TEST_CASE("app: m and s on Tracks mute and solo the selected track, and undo") {

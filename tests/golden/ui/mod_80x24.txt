@@ -1,4 +1,4 @@
- ion  Tracks Instr Mod Mixer Fx Rec Library  ↶ ↷   no clock   cpu 0%   no audio
+ ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
 ╭ Track 7 · routes · Tab ⇄ ────────────────────────────────────────────────────╮
 │ #  source        target                                 depth   now          │
 │ 1  LFO 1       → PLTS Timbre                            +30%    ████████▍░░░ │

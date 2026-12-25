@@ -1,5 +1,5 @@
- ion Trk Ins Mod Mix Fx Rec Lib ↶ ↷             0% no audio
-╭ Track 6 · chords_124bpm_4bar · /tmp/ion-ui-snapshot/r… ──╮
+ ion S A C U D B E T I O M F R L ↶ ↷            ●  no audio
+╭ Sampler · Track 6 · chords_124bpm_4bar ──────────────────╮
 │1  ·  · ·  2   · ·  · 3   ·  · ·  4   · ·  ·              │
 │▅▅▄▄▄▃▃▂▂▁▁   ▅▅▅▄▄▃▃▃▂▁▁    ▅▅▄▄▄▃▃▂▂▁▁   ▅▅▅▄▄▃▃▃▂▁▁    │
 │████████████▇▇████████████▇▇▇████████████▇▇████████████▇▇▇│
@@ -32,4 +32,4 @@
 │                                                          │
 ╰──────────────────────────────────────────────────────────╯
  midi MIDI off · nothing yet
- Tab  Section   ↑↓  Param   ←→  Adjust   l  Learn
+ Tab  Section   ↑↓  Param   h  Sounds & samplers

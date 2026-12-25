@@ -10,6 +10,7 @@
 #include <string>
 #include <vector>
 
+#include "core/natural.h"
 #include "library/sample_loader.h"
 
 namespace ion {
@@ -66,6 +67,6 @@ class SampleBrowse {
 };
 
 // "kick 2" before "kick 10", case ignored.
-bool naturalLess(const std::string& a, const std::string& b);
+using ion::naturalLess;
 
 }  // namespace ion::ui

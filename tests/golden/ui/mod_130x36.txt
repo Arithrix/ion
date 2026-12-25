@@ -1,4 +1,4 @@
- ion  Tracks Instr Mod Mixer Fx Rec Library  ↶ undo ↷ redo                                snapshot ● no clock   cpu 0%   no audio
+ ion Seq Arrange Chords Auto Audio Bus Export Tracks Instr Mod Mixer Fx Rec Library ↶ undo ↷ redo      snapshot ● cpu 0% no audio
 ╭ Track 7 · modulators ──────────────────────────────────────╮╭ Track 7 · routes ────────────────────────────────────────────────╮
 │LFO 1 ▅▇█▇▅▄▂▁▂▄ ░░░░░░       LFO 2 ▆▇█▇▆▃▂▁▂▃ ░░░░░░       ││ #  source        target                       depth   now        │
 │  Shape     triangle            Shape     sine              ││ 1  LFO 1       → PLTS Timbre                  +30%    ██████▉░░░ │

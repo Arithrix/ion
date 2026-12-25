@@ -111,12 +111,21 @@ class LibraryScreen final : public Screen {
     if (e == Event::Return && !projects_.empty()) act = Action::Load;
     if (e == Event::Character('n')) act = Action::New;
     if (act == Action::None) return false;
-    // With unsaved changes, the same key twice confirms discarding them.
+    if (s.take() || s.review()) {
+      ctx.flash = "Finish your take in R before changing projects";
+      return true;
+    }
+    // Confirm leaving, then preserve any edits in the previous project.
     if (s.dirty() && pending_ != act) {
       pending_ = act;
       return true;
     }
     pending_ = Action::None;
+    std::string notice;
+    if (!s.autosaveIfNeeded(&notice)) {
+      ctx.flash = "Still here · autosave failed · " + notice;
+      return true;
+    }
     if (act == Action::New) {
       s.newProject(s.freshName());
       ctx.flash = "new project: " + s.name();
@@ -132,7 +141,7 @@ class LibraryScreen final : public Screen {
   }
 
   Hints hints(Context&) override {
-    if (pane_ == 0) return {{"↑↓", "Section"}, {"⏎", "Open"}, {"Tab", "Pane"}, {"i", "Import FM"}, {"Esc", "Back"}};
+    if (pane_ == 0) return {{"↑↓", "Section"}, {"⏎", "Open"}, {"b","Samples"}, {"Tab", "Pane"}, {"i", "Import FM"}, {"Esc", "Back"}};
     if (section_ == kFm) return {{"↑↓", "Move"}, {"⏎", "Browse"}, {"Tab", "Pane"}, {"i", "Import"}, {"Esc", "Back"}};
     if (section_ == kKits) return {{"↑↓", "Move"}, {"⏎", "Load onto track"}, {"Tab", "Pane"}, {"Esc", "Back"}};
     return {{"↑↓", "Move"}, {"⏎", "Load"}, {"n", "New"}, {"w", "Save"}, {"W", "Save as"}, {"i", "Import FM"}, {"Esc", "Back"}};
@@ -313,7 +322,7 @@ class LibraryScreen final : public Screen {
         const std::string& smp = kit.samples[static_cast<std::size_t>(p)];
         std::error_code ec;
         const bool missing = !smp.empty() && !std::filesystem::exists(expandHome(smp), ec);
-        char num[8];
+        char num[16];
         std::snprintf(num, sizeof num, " %2d  ", p + 1);
         info.push_back(hbox({text(num) | color(palette::dim),
                              text(smp.empty() ? "—" : std::filesystem::path(smp).stem().string() + (missing ? "  missing" : "")) |
@@ -345,7 +354,7 @@ class LibraryScreen final : public Screen {
     info.push_back(paragraph("⏎ loads it · n starts a new one · w saves · W saves under a new name") | color(palette::dim));
     if (pending_ != Action::None)
       info.push_back(paragraph(std::string("unsaved changes: ") + (pending_ == Action::New ? "n" : "⏎") +
-                               " again to discard them, Esc to cancel") |
+                               " again to autosave and switch, Esc to cancel") |
                      color(palette::record));
     return pane("Project", vbox(info), false);
   }

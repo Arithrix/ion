@@ -1,4 +1,4 @@
- ion  Tracks Instr Mod Mixer Fx Rec Library  ↶ ↷   no clock   cpu 0%   no audio
+ ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
 ╭ Track 2 · CHIP · lo-fi wave synth ───────────────────────────────────────────╮
 │  Warp       ███████▊░░░ 40%             Bits       ████▊░░░░░░ 4             │
 │                                                                              │
@@ -21,4 +21,4 @@
 │l learns a CC · v modulates a value (an envelope on tune makes a pitch swee…  │
 ╰──────────────────────────────────────────────────────────────────────────────╯
  midi MIDI off  ·  last: nothing yet
- ↑↓  Setting   ←→  Change   l  Learn   v  Modulate   ⏎  Play   Esc  Back
+ ↑↓  Setting   ←→  Change   h  Sounds & samplers   K  Drum kits   l  Learn

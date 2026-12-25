@@ -1,12 +1,21 @@
 #include "project/session.h"
+#include "library/drum_sounds.h"
+#include "project/document.h"
+#include "project/changes.h"
+#include "project/guard.h"
+#include "project/proposal.h"
 
 #include <algorithm>
+#include <fcntl.h>
+#include <sys/file.h>
+#include <unistd.h>
 #include <cmath>
 #include <cstdio>
 #include <ctime>
 #include <fstream>
 #include <iterator>
 #include <map>
+#include <limits>
 #include <sstream>
 #include <thread>
 #include <utility>
@@ -61,7 +70,9 @@ bool fromHex(const std::string& s, uint8_t* out, std::size_t n) {
 std::string nowIso() {
   const std::time_t t = std::time(nullptr);
   char buf[32];
-  std::strftime(buf, sizeof buf, "%Y-%m-%dT%H:%M:%S", std::localtime(&t));
+  std::tm local{};
+  localtime_r(&t, &local);
+  std::strftime(buf, sizeof buf, "%Y-%m-%dT%H:%M:%S", &local);
   return buf;
 }
 
@@ -87,6 +98,8 @@ ParamRef engineRef(int track, int index) {
 //   8 → 9: ACID tracks and Drive inserts. Nothing to convert; the bump stops
 //          0.8 from opening a file it would load with those tracks and slots empty.
 //   9 → 10: CHIP tracks; nothing to convert (the same reason as 9).
+//   10 → 11: Studio. The song, group strips, mix versions and additional
+//             strip controls load with neutral defaults for earlier files.
 // A drum pad's settings from before the uniform envelope (0.3, 0.4), in place.
 // `prefix` is "padN." in a project, "" in a kit.
 void upgradePadParams(json& params, const std::string& prefix) {
@@ -111,6 +124,10 @@ void upgradePadParams(json& params, const std::string& prefix) {
 bool migrate(json& j, std::string& error) {
   if (!j.contains("format") || !j["format"].is_number_integer()) {
     error = "not an ion project (no \"format\")";
+    return false;
+  }
+  if (j["format"].get<double>() < 1 || j["format"].get<double>() > std::numeric_limits<int>::max()) {
+    error = "invalid project format number";
     return false;
   }
   const int format = j["format"].get<int>();
@@ -168,10 +185,7 @@ Session::Session(Module& module, Paths paths, Config& config)
 }
 
 Session::~Session() {
-  // Retired engines still waiting in the queue are freed by the Module. A
-  // take still in flight may yet be written by the audio thread: it leaks
-  // rather than being freed under it.
-  (void)take_.release();
+  if (take_) module_.keepTake(std::move(take_));
 }
 
 void Session::defaultValues() {
@@ -194,7 +208,20 @@ void Session::defaultValues() {
 
 // ---- effects ---------------------------------------------------------------------------
 
-bool Session::insertFixed(int scope, int slot) const { return scope >= kDelayScope && slot == 0; }
+namespace {
+// Numeric indices are private to each engine and effect. When a device is
+// replaced the new index may exist but control something unrelated.
+void detachControls(Session& s, int scope, int slot = -1) {
+  auto matches = [=](ParamRef ref) {
+    return ref.scope == scope && (slot < 0 ? ref.isEngine() : ref.isInsert() && ref.slot() == slot);
+  };
+  if (s.learning() && matches(*s.learning())) s.cancelLearn();
+  for (const auto& entry : s.ccMappings())
+    if (matches(entry.mapping.target)) s.removeMapping(entry.slot);
+}
+}  // namespace
+
+bool Session::insertFixed(int scope, int slot) const { return isReturn(scope) && slot == 0; }
 
 EffectType Session::insert(int scope, int slot) const {
   if (scope < 0 || scope >= kScopeCount || slot < 0 || slot >= kInsertSlots) return EffectType::None;
@@ -203,7 +230,19 @@ EffectType Session::insert(int scope, int slot) const {
 
 void Session::setInsert(int scope, int slot, EffectType type) {
   if (scope < 0 || scope >= kScopeCount || slot < 0 || slot >= kInsertSlots || insertFixed(scope, slot)) return;
+  const auto was = insert(scope, slot);
+  if (was != type && was != EffectType::None)
+    bypassDeviceAutomation(scopeKey(scope) + ".fx" + std::to_string(slot + 1) + ".");
+  installInsert(scope, slot, type);
+}
+
+// A move or document restore already carries the matching target keys.
+void Session::installInsert(int scope, int slot, EffectType type) {
+  timelineDirty_ = true;
+  if (scope < 0 || scope >= kScopeCount || slot < 0 || slot >= kInsertSlots || insertFixed(scope, slot)) return;
+  stopMixPreview();
   editLabel(scopeLabel(scope) + " · insert " + std::to_string(slot + 1) + ": " + (type == EffectType::None ? "empty" : effectLabel(type)));
+  if (insert(scope, slot) != type) detachControls(*this, scope, slot);
   if (scope < kTrackCount) dropModTargets(scope, false, slot);
   inserts_[static_cast<std::size_t>(scope)][static_cast<std::size_t>(slot)] = type;
   Command c;
@@ -223,6 +262,9 @@ void Session::setInsert(int scope, int slot, EffectType type) {
 }
 
 void Session::moveInsert(int scope, int slot, int delta) {
+  if (scope < 0 || scope >= kScopeCount || slot < 0 || slot >= kInsertSlots || !delta ||
+      delta <= -kInsertSlots || delta >= kInsertSlots)
+    return;
   const int to = slot + delta;
   if (to < 0 || to >= kInsertSlots || insertFixed(scope, slot) || insertFixed(scope, to)) return;
   auto settings = [&](int sl) {
@@ -234,7 +276,7 @@ void Session::moveInsert(int scope, int slot, int delta) {
   editLabel(scopeLabel(scope) + " · move insert " + std::to_string(slot + 1) + " → " + std::to_string(to + 1));
   const auto va = settings(slot), vb = settings(to);
   auto place = [&](int sl, EffectType type, const std::array<float, kInsertStride>& v) {
-    setInsert(scope, sl, type);
+    installInsert(scope, sl, type);
     if (type == EffectType::None) return;
     for (int i = 0; i < kInsertStride; ++i) {
       const ParamRef ref{static_cast<uint8_t>(scope), static_cast<uint16_t>(kInsertBase + sl * kInsertStride + i)};
@@ -244,6 +286,11 @@ void Session::moveInsert(int scope, int slot, int delta) {
   // Routes onto either slot follow their effect.
   std::array<int16_t, kModRoutes> targets{};
   if (scope < kTrackCount) targets = tracks_[static_cast<std::size_t>(scope)].modTargets;
+  const auto mappings = cc_;
+  auto moving = [=](ParamRef ref) {
+    return ref.scope == scope && ref.isInsert() && (ref.slot() == slot || ref.slot() == to);
+  };
+  if (learning_ && moving(*learning_)) cancelLearn();
   place(to, a, va);
   place(slot, b, vb);
   if (scope < kTrackCount)
@@ -256,14 +303,56 @@ void Session::moveInsert(int scope, int slot, int delta) {
       tracks_[static_cast<std::size_t>(scope)].modTargets[static_cast<std::size_t>(r)] = now;
       sendModTarget(scope, r);
     }
+
+  for (int i = 0; i < kMaxCcMappings; ++i) {
+    auto entry = mappings[static_cast<std::size_t>(i)];
+    if (!entry.used || !moving(entry.target)) continue;
+    const int dest = entry.target.slot() == slot ? to : slot;
+    entry.target.index = static_cast<uint16_t>(insertOnRef(scope, dest).index + entry.target.slotIndex());
+    cc_[static_cast<std::size_t>(i)] = entry;
+    Command c;
+    c.type = Command::Type::SetCcMapping;
+    c.slot = i;
+    c.mapping = entry;
+    send(c);
+  }
+
+  // Rename both prefixes in one pass so even disabled lanes, shared keys
+  // such as 'on', and pattern overrides keep addressing the same device.
+  const auto prefix = scopeKey(scope) + ".fx";
+  const auto first = prefix + std::to_string(slot + 1) + ".";
+  const auto second = prefix + std::to_string(to + 1) + ".";
+  std::shared_ptr<Song> changed;
+  auto retarget = [&](const std::vector<Lane>& lanes, int pattern) {
+    for (std::size_t i = 0; i < lanes.size(); ++i) {
+      const auto& key = lanes[i].target;
+      if (!key.starts_with(first) && !key.starts_with(second)) continue;
+      if (!changed) changed = std::make_shared<Song>(*song_);
+      auto& dest = pattern < 0 ? changed->lanes : changed->patterns[static_cast<std::size_t>(pattern)].lanes;
+      dest[i].target = (key.starts_with(first) ? second : first) + key.substr(first.size());
+    }
+  };
+  retarget(song_->lanes, -1);
+  for (std::size_t i = 0; i < song_->patterns.size(); ++i)
+    retarget(song_->patterns[i].lanes, static_cast<int>(i));
+  if (changed) song_ = std::move(changed);
+  swapMixInserts(scope, slot, to);
 }
 
 void Session::send(const Command& c) {
   // The audio thread drains the queue every 1.3 ms; wait briefly rather than drop.
   for (int attempt = 0; attempt < 200; ++attempt) {
     if (module_.pushCommand(c)) return;
+    if (background_) {
+      module_.drainCommands();  // ion-song has no audio worker
+      continue;
+    }
     std::this_thread::sleep_for(std::chrono::milliseconds(1));
   }
+  if (c.type == Command::Type::SetTimeline) delete c.timeline;
+  if (c.type == Command::Type::MixPreview) delete c.mix;
+  if (c.type == Command::Type::SoundPreview) delete c.sound;
+  if (c.type == Command::Type::SetInsert) delete c.effect;
   if (c.type == Command::Type::SetEngine) delete c.engine;
   if (c.type == Command::Type::SetPrograms) delete c.programs;
   if (c.type == Command::Type::SetPlaitsBank) delete c.plaitsBank;
@@ -274,6 +363,7 @@ void Session::send(const Command& c) {
 void Session::setValue(ParamRef ref, float value) {
   const auto i = static_cast<std::size_t>(ParamStore::index(ref));
   values_[i] = value;
+  lastStore_[i] = std::numeric_limits<float>::quiet_NaN();
   Command c;
   c.type = Command::Type::SetParam;
   c.param = ref;
@@ -283,7 +373,23 @@ void Session::setValue(ParamRef ref, float value) {
 
 // ---- tracks -------------------------------------------------------------------
 
+void Session::auditionSound(std::unique_ptr<SoundPreview> sound) {
+  Command c;
+  c.type = Command::Type::SoundPreview;
+  c.sound = sound.release();
+  send(c);
+}
+
 void Session::setEngine(int t, EngineType type) {
+  if (t < 0 || t >= kTrackCount) return;
+  const auto was = track(t).engine;
+  if (was != type && was != EngineType::None)
+    bypassDeviceAutomation(scopeKey(t) + "." + engineKey(was) + ".");
+  installEngine(t, type);
+}
+
+void Session::installEngine(int t, EngineType type) {
+  timelineDirty_ = true;
   TrackState& tr = tracks_[static_cast<std::size_t>(t)];
   editLabel("Track " + std::to_string(t + 1) + " · " + (type == EngineType::None ? std::string("cleared") : std::string("engine ") + engineLabel(type)));
   Command c;
@@ -291,6 +397,7 @@ void Session::setEngine(int t, EngineType type) {
   c.track = static_cast<uint8_t>(t);
   c.engine = createEngine(type).release();
   if (!c.engine) type = EngineType::None;
+  if (tr.engine != type) detachControls(*this, t);
   send(c);
   tr.engine = type;
   // A new engine starts at its defaults (the Module resets them on hand-over).
@@ -376,6 +483,8 @@ const ParamInfo* Session::paramInfo(ParamRef ref) const {
     const std::size_t i = ref.index - kModBase;
     return ref.scope < kTrackCount && i < static_cast<std::size_t>(kModParamCount) ? &modParams()[i] : nullptr;
   }
+  if (ref.index == kOutput && ref.scope >= kTrackCount) return nullptr;
+  if (ref.index >= kLimitCeiling && ref.index < kMixerParamCount && ref.scope != kMasterScope) return nullptr;
   if (!ref.isEngine()) return ref.index < kMixerParamCount ? &mixerParams()[ref.index] : nullptr;
   if (ref.scope >= kTrackCount) return nullptr;
   const auto table = engineParams(tracks_[ref.scope].engine);
@@ -406,6 +515,7 @@ std::string Session::paramLabel(ParamRef ref) const {
     s += engineLabel(tracks_[ref.scope].engine);
     s += ' ';
   }
+  if ((ref.isExpression() || ref.isMidiOutput()) && pi) return s + "MIDI " + pi->label;
   if (ref.isMod()) {
     // "LFO 1 rate", "Env 2 decay", "Mod 3 depth"
     const int i = ref.index - kModBase;
@@ -433,7 +543,7 @@ std::string Session::paramKey(ParamRef ref) const {
 std::optional<ParamRef> Session::parseParamKey(const std::string& key) const {
   int scope = -1;
   std::string rest;
-  for (int named : {static_cast<int>(kMasterScope), static_cast<int>(kDelayScope), static_cast<int>(kReverbScope)}) {
+  for (int named = kMasterScope; named < kScopeCount; ++named) {
     const std::string prefix = scopeKey(named) + ".";
     if (key.rfind(prefix, 0) == 0) {
       scope = named;
@@ -444,7 +554,8 @@ std::optional<ParamRef> Session::parseParamKey(const std::string& key) const {
   } else if (key.rfind("track", 0) == 0) {
     const auto dot = key.find('.');
     if (dot == std::string::npos) return std::nullopt;
-    scope = std::atoi(key.substr(5, dot - 5).c_str()) - 1;
+    if (dot != 6 || key[5] < '1' || key[5] > '8') return std::nullopt;
+    scope = key[5] - '1';
     if (scope < 0 || scope >= kTrackCount) return std::nullopt;
     rest = key.substr(dot + 1);
   } else {
@@ -724,6 +835,9 @@ void Session::setPadSample(int t, int pad, const std::string& path) {
   if (tr.engine != EngineType::Drum && !(tr.engine == EngineType::Sampler && pad == 0)) return;
   editLabel("Track " + std::to_string(t + 1) + (tr.engine == EngineType::Sampler ? std::string(" · sample") : " · pad " + std::to_string(pad + 1)) +
             (path.empty() ? std::string(" cleared") : ": " + fs::path(path).stem().string()));
+  if (!tr.kit.empty() && tr.pads[static_cast<std::size_t>(pad)].sample != path)
+    for (const auto& kit : kDrumKits)
+      if (tr.kit == kit.name) tr.kit.clear();
   tr.pads[static_cast<std::size_t>(pad)].sample = path;
   requestPad(t, pad);
   markDirty();
@@ -742,7 +856,7 @@ void Session::requestPad(int t, int pad) {
     return;
   }
   pl.loading = true;
-  loader_->request(resolveSample(stored), pl.tag);
+  loader_->request(builtinDrum(stored) ? fs::path(stored) : resolveSample(stored), pl.tag);
 }
 
 void Session::sendSample(int t, int pad, const SampleLoader::Ptr& sample) {
@@ -769,6 +883,12 @@ void Session::unpin(const Sample* sample) {
 
 void Session::handleLoads() {
   for (SampleLoader::Result& r : loader_->poll()) {
+    auto clip = std::find_if(clips_.begin(), clips_.end(), [&](const auto& it) { return it.second.tag == r.tag; });
+    if (clip != clips_.end()) {
+      clip->second = {r.tag, false, r.sample, r.error};
+      timelineDirty_ = true;
+      continue;
+    }
     if (r.preview) {
       if (r.tag != previewTag_) continue;  // the cursor has moved on
       if (!r.sample) {
@@ -818,11 +938,13 @@ SampleLoader::Ptr Session::padSample(int t, int pad) const {
 
 std::string Session::padName(int t, int pad) const {
   const std::string& stored = tracks_[static_cast<std::size_t>(t)].pads[static_cast<std::size_t>(pad)].sample;
+  if (const auto piece = builtinDrum(stored)) return drumName(*piece);
   return stored.empty() ? std::string() : fs::path(stored).stem().string();
 }
 
 int Session::samplesLoading() const {
   int n = 0;
+  for (const auto& [file, c] : clips_) n += c.loading;
   for (const auto& track : padLoads_)
     for (const PadLoad& pl : track) n += pl.loading;
   return n;
@@ -869,52 +991,74 @@ bool sameContent(const fs::path& a, const fs::path& b) {
   std::error_code ec;
   if (fs::file_size(a, ec) != fs::file_size(b, ec) || ec) return false;
   std::ifstream fa(a, std::ios::binary), fb(b, std::ios::binary);
-  return std::equal(std::istreambuf_iterator<char>(fa), std::istreambuf_iterator<char>(), std::istreambuf_iterator<char>(fb));
+  return fa && fb && std::equal(std::istreambuf_iterator<char>(fa), std::istreambuf_iterator<char>(),
+                                std::istreambuf_iterator<char>(fb), std::istreambuf_iterator<char>());
 }
 
 }  // namespace
 
 int Session::collectSamples(std::string& error) {
+  error.clear();
   if (name_.empty()) {
     error = "the project has no name";
     return -1;
   }
-  editLabel("collect samples");
+  ProjectGuard guard(paths_.projectDir(name_));
+  if (guard.fd < 0) { error = "project folder busy or unavailable"; return -1; }
   const fs::path dir = paths_.projectDir(name_) / "samples";
-  std::map<fs::path, std::string> copied;  // source → new stored path
+  std::map<fs::path, std::string> copied;
   int count = 0, missing = 0;
   std::error_code ec;
-  for (TrackState& tr : tracks_) {
-    if (tr.engine != EngineType::Drum && tr.engine != EngineType::Sampler) continue;
-    for (PadState& pad : tr.pads) {
-      if (pad.sample.empty() || !expandHome(pad.sample).is_absolute()) continue;  // empty, or already in the project
-      const fs::path src = resolveSample(pad.sample);
-      if (auto it = copied.find(src); it != copied.end()) {
-        pad.sample = it->second;
-        continue;
-      }
-      if (!fs::is_regular_file(src, ec)) {
-        ++missing;
-        continue;
-      }
-      fs::create_directories(dir, ec);
-      // Same name, different file: "kick 2.wav". Same file already there: reuse it.
-      fs::path dest = dir / src.filename();
-      for (int n = 2; fs::exists(dest, ec) && !sameContent(src, dest); ++n)
-        dest = dir / (src.stem().string() + " " + std::to_string(n) + src.extension().string());
-      if (!fs::exists(dest, ec)) {
-        if (!fs::copy_file(src, dest, ec)) {
-          error = "can't copy " + src.string() + ": " + ec.message();
-          return -1;
-        }
-        ++count;
-      }
-      const std::string stored = (fs::path("samples") / dest.filename()).string();
-      copied[src] = stored;
-      pad.sample = stored;
+  auto collect = [&](std::string& path) {
+    if (path.empty()) return true;
+    const auto stored = expandHome(path).lexically_normal();
+    if (!stored.is_absolute() && (*stored.begin() == "samples" || *stored.begin() == "recordings")) return true;
+    const fs::path src = resolveSample(path).lexically_normal();
+    if (auto it = copied.find(src); it != copied.end()) {
+      path = it->second;
+      return true;
     }
+    if (!fs::is_regular_file(src, ec)) {
+      ++missing;
+      return true;
+    }
+    fs::create_directories(dir, ec);
+    if (ec) {
+      error = "can't prepare " + dir.string() + ": " + ec.message();
+      return false;
+    }
+    // Different files can have the same basename. Reuse an existing copy
+    // only after comparing bytes. Never replace an existing recording.
+    fs::path dest = dir / src.filename();
+    for (int n = 2; fs::exists(dest, ec) && !sameContent(src, dest); ++n)
+      dest = dir / (src.stem().string() + " " + std::to_string(n) + src.extension().string());
+    if (!fs::exists(dest, ec)) {
+      if (!fs::copy_file(src, dest, ec)) {
+        error = "can't copy " + src.string() + ": " + ec.message();
+        return false;
+      }
+      ++count;
+    }
+    path = (fs::path("samples") / dest.filename()).string();
+    copied[src] = path;
+    return true;
+  };
+  // Stage all path changes together. A failed copy must leave the live
+  // project and its undo history intact.
+  auto tracks = tracks_;
+  Song next = song();
+  for (TrackState& tr : tracks)
+    if (tr.engine == EngineType::Drum || tr.engine == EngineType::Sampler)
+      for (PadState& pad : tr.pads) if (!builtinDrum(pad.sample) && !collect(pad.sample)) return -1;
+  for (auto& pattern : next.patterns)
+    for (auto& clip : pattern.clips) if (!collect(clip.file)) return -1;
+  for (auto& clip : next.clips) if (!collect(clip.file)) return -1;
+  if (!copied.empty()) {
+    editLabel("collect samples");
+    if (!setSong(std::move(next), "collect samples", error)) return -1;
+    tracks_ = std::move(tracks);
+    markDirty();
   }
-  if (!copied.empty()) markDirty();
   if (missing) error = std::to_string(missing) + " sample" + (missing == 1 ? " is" : "s are") + " missing and stayed as they were";
   return count;
 }
@@ -936,7 +1080,7 @@ bool Session::saveKit(int t, const std::string& name, std::string& error) {
     jp["pad"] = pad + 1;
     const std::string& stored = tr.pads[static_cast<std::size_t>(pad)].sample;
     // Absolute, so the kit works from any project; "~/" keeps it working under another user name.
-    jp["sample"] = stored.empty() ? std::string() : abbreviateHome(resolveSample(stored).string());
+    jp["sample"] = stored.empty() || builtinDrum(stored) ? stored : abbreviateHome(resolveSample(stored).string());
     json params;
     for (int p = 0; p < DrumEngine::kPadParamCount; ++p)
       params[table[static_cast<std::size_t>(p)].key] = param(engineRef(t, DrumEngine::param(pad, p)));
@@ -1185,6 +1329,8 @@ Session::KitSummary Session::kitSummary(const std::string& name) const {
 // ---- tick ----------------------------------------------------------------------------
 
 void Session::tick() {
+  module_.reclaimTimelines();
+  module_.monitor().comparison().reclaim();
   commitEdit();  // edits made without the UI (headless, tests) are steps too
   while (auto n = module_.popNotification()) {
     switch (n->type) {
@@ -1227,6 +1373,7 @@ void Session::tick() {
         }
         break;
       case Notification::Type::CcLearned: {
+        if (learning_ != n->param || !paramInfo(n->param)) break;  // cancelled before the reply arrived
         editLabel("learn cc " + std::to_string(n->cc) + " → " + paramLabel(n->param));
         if (addMapping(n->channel, n->cc, n->param) >= 0)
           message_ = "learned: cc " + std::to_string(n->cc) + " ch " + std::to_string(n->channel + 1) + " → " +
@@ -1240,15 +1387,20 @@ void Session::tick() {
   }
 
   handleLoads();
+  refreshTimeline();
 
   // Pull in values the audio thread changed on its own (CC moves).
-  const ParamStore& store = module_.params();
-  for (std::size_t i = 0; i < values_.size(); ++i) {
-    const float s = store.get({static_cast<uint8_t>(i / ParamStore::kPerScope), static_cast<uint16_t>(i % ParamStore::kPerScope)});
-    if (s != lastStore_[i]) {
-      lastStore_[i] = s;
-      values_[i] = s;
-      undoValues_[i] = s;  // a CC move is playing, not an edit
+  if (module_.caughtUp()) {
+    const ParamStore& store = module_.params();
+    for (std::size_t i = 0; i < values_.size(); ++i) {
+      const ParamRef ref{static_cast<uint8_t>(i / ParamStore::kPerScope),
+                         static_cast<uint16_t>(i % ParamStore::kPerScope)};
+      const float value = store.get(ref);
+      if (value == lastStore_[i]) continue;
+      lastStore_[i] = value;
+      if (!paramInfo(ref)) continue;
+      values_[i] = value;
+      undoValues_[i] = value;  // a CC move is playing, not an edit
     }
   }
   commitEdit();  // what a take or a learned CC changed
@@ -1265,12 +1417,13 @@ void Session::tick() {
     }
   }
 
-  if (config_.autosaveMinutes > 0 && !name_.empty() &&
+  if (!background_ && config_.autosaveMinutes > 0 && !name_.empty() &&
       std::chrono::steady_clock::now() - lastAutosave_ >= std::chrono::minutes(config_.autosaveMinutes)) {
     lastAutosave_ = std::chrono::steady_clock::now();
     if (autosavedDirty_ || values_ != autosaved_) {
       std::string error;
       if (!writeAutosave(error)) message_ = "autosave failed: " + error;
+      else if (!error.empty()) message_ = error;
     }
   }
 }
@@ -1279,10 +1432,20 @@ std::string Session::takeMessage() { return std::exchange(message_, {}); }
 
 bool Session::dirty() const { return dirty_ || values_ != saved_; }
 
-void Session::autosaveIfNeeded() {
-  if (name_.empty() || !dirty() || (!autosavedDirty_ && values_ == autosaved_)) return;
+bool Session::autosaveIfNeeded(std::string* notice) {
+  if (notice) notice->clear();
+  if (name_.empty() || !dirty()) return true;
+  if (!autosavedDirty_ && values_ == autosaved_) {
+    // A collaborator could have replaced or removed the last recovery
+    // file while the player continued listening without making edits.
+    std::string bytes;
+    if (!recoveryText_.empty() && readFile(paths_.autosaveFile(name_), bytes) && bytes == recoveryText_ &&
+        hasRecovery(name_) && !changedOnDisk()) return true;
+  }
   std::string error;
-  writeAutosave(error);
+  const auto ok = writeAutosave(error);
+  if (notice) *notice = std::move(error);
+  return ok;
 }
 
 // ---- files ----------------------------------------------------------------------------
@@ -1292,16 +1455,17 @@ json Session::recJson() const {
   json tracks = json::array();
   for (int t = 0; t < kTrackCount; ++t)
     if (r.tracks >> t & 1) tracks.push_back(t + 1);
-  const char* dest = r.dest == RecSetup::Dest::Sampler ? "sampler" : r.dest == RecSetup::Dest::Drum ? "drum" : "library";
+  const char* dest = r.dest == RecSetup::Dest::Sampler ? "sampler" : r.dest == RecSetup::Dest::Drum ? "drum" : r.dest == RecSetup::Dest::Clip ? "clip" : r.dest == RecSetup::Dest::SongClip ? "song clip" : "library";
   const char* slice = r.slice == SliceMode::Equal ? "equal" : r.slice == SliceMode::Transients ? "transients" : "chords";
-  return {{"source", r.source == RecSource::Master ? "master" : "tracks"}, {"tracks", tracks}, {"tap", r.tap == RecTap::Pre ? "pre" : "post"},
+  return {{"source", r.source == RecSource::Master ? "master" : r.source == RecSource::Input ? "input" : "tracks"}, {"tracks", tracks}, {"tap", r.tap == RecTap::Pre ? "pre" : "post"},
           {"bars", r.bars}, {"start", r.synced ? "next bar" : "now"}, {"send_to", dest}, {"track", r.destTrack + 1},
           {"first_pad", r.firstPad + 1}, {"slice", slice}, {"slices", r.sliceCount}, {"mute_sources", r.muteSources}};
 }
 
 void Session::recFromJson(const json& j) {
   RecSetup r;
-  r.source = j.value("source", std::string()) == "tracks" ? RecSource::Tracks : RecSource::Master;
+  const auto source=j.value("source", std::string());
+  r.source = source == "tracks" ? RecSource::Tracks : source == "input" ? RecSource::Input : RecSource::Master;
   if (j.contains("tracks") && j["tracks"].is_array())
     for (const json& t : j["tracks"])
       if (t.is_number_integer() && t.get<int>() >= 1 && t.get<int>() <= kTrackCount) r.tracks |= static_cast<uint8_t>(1 << (t.get<int>() - 1));
@@ -1310,7 +1474,7 @@ void Session::recFromJson(const json& j) {
   r.bars = bars == 0 || bars == 1 || bars == 2 || bars == 4 || bars == 8 || bars == 16 ? bars : 4;
   r.synced = j.value("start", std::string("next bar")) != "now";
   const std::string dest = j.value("send_to", std::string());
-  r.dest = dest == "sampler" ? RecSetup::Dest::Sampler : dest == "drum" ? RecSetup::Dest::Drum : RecSetup::Dest::Library;
+  r.dest = dest == "sampler" ? RecSetup::Dest::Sampler : dest == "drum" ? RecSetup::Dest::Drum : dest == "clip" ? RecSetup::Dest::Clip : dest == "song clip" ? RecSetup::Dest::SongClip : RecSetup::Dest::Library;
   r.destTrack = std::clamp(j.value("track", 1) - 1, 0, kTrackCount - 1);
   r.firstPad = std::clamp(j.value("first_pad", 1) - 1, 0, DrumEngine::kPads - 1);
   const std::string slice = j.value("slice", std::string());
@@ -1322,11 +1486,26 @@ void Session::recFromJson(const json& j) {
 }
 
 void Session::reset() {
+  module_.monitor().comparison().stop();
+  conflictFile_.clear();
+  conflictRevision_.clear();
+  historyWarning_.clear();
+  ++projectGeneration_;
+  stopMixPreview();
+  mixes_ = std::make_shared<MixBank>();
+  followClock(false);
+  stop();
+  captureInput(false);
+  song_ = std::make_shared<Song>();
+  syncMidiOutput();
+  clips_.clear();
+  timelineDirty_ = true;
   cancelLearn();
   rec_ = {};
   // Recordings belong to the project being left: one still running is dropped.
   cancelTake();
   takeAbandoned_ = take_ != nullptr;
+  lastPasses_.reset();
   review_.reset();
   for (int t = 0; t < kTrackCount; ++t) {
     if (tracks_[static_cast<std::size_t>(t)].engine != EngineType::None) {
@@ -1348,7 +1527,7 @@ void Session::reset() {
   padLoads_ = {};
   for (int scope = 0; scope < kScopeCount; ++scope)
     for (int slot = 0; slot < kInsertSlots; ++slot)
-      if (!insertFixed(scope, slot) && insert(scope, slot) != EffectType::None) setInsert(scope, slot, EffectType::None);
+      if (!insertFixed(scope, slot) && insert(scope, slot) != EffectType::None) installInsert(scope, slot, EffectType::None);
   const Values before = values_;
   defaultValues();
   for (std::size_t i = 0; i < values_.size(); ++i) {
@@ -1358,7 +1537,7 @@ void Session::reset() {
   }
   // Every project has a glue compressor on the master (HANDOFF §7.4), set up
   // gently and switched out, so a project sounds the same until it's turned on.
-  setInsert(kMasterScope, 0, EffectType::Compressor);
+  installInsert(kMasterScope, 0, EffectType::Compressor);
   setParam(insertParamRef(kMasterScope, 0, Compressor::kThreshold), -12);
   setParam(insertParamRef(kMasterScope, 0, Compressor::kRatio), 2);
   setParam(insertParamRef(kMasterScope, 0, Compressor::kAttack), 10);
@@ -1369,6 +1548,8 @@ void Session::reset() {
 void Session::newProject(const std::string& name) {
   reset();
   name_ = name;
+  diskText_.clear();
+  recoveryText_.clear();
   saved_ = autosaved_ = values_;
   dirty_ = autosavedDirty_ = false;
   clearHistory();
@@ -1380,7 +1561,7 @@ namespace {
 json mixerJson(const Session& s, int scope) {
   json mixer;
   for (int i = 0; i < kMixerParamCount; ++i)
-    mixer[mixerParams()[static_cast<std::size_t>(i)].key] = s.param(mixerRef(scope, i));
+    if (s.paramInfo(mixerRef(scope, i))) mixer[mixerParams()[static_cast<std::size_t>(i)].key] = s.param(mixerRef(scope, i));
   return mixer;
 }
 
@@ -1411,12 +1592,12 @@ void Session::insertsFromJson(int scope, const json& arr) {
   }
   for (int slot = 0; slot < kInsertSlots; ++slot)
     if (!listed[static_cast<std::size_t>(slot)] && !insertFixed(scope, slot) && insert(scope, slot) != EffectType::None)
-      setInsert(scope, slot, EffectType::None);
+      installInsert(scope, slot, EffectType::None);
   for (const json& ji : arr) {
     const int slot = ji.value("slot", 0) - 1;
     if (slot < 0 || slot >= kInsertSlots) continue;
     const EffectType type = effectFromKey(ji.value("type", std::string("none")).c_str());
-    if (!insertFixed(scope, slot)) setInsert(scope, slot, type);
+    if (!insertFixed(scope, slot)) installInsert(scope, slot, type);
     if (insert(scope, slot) != type || type == EffectType::None) continue;
     setIfDifferent(insertOnRef(scope, slot), ji.value("on", true) ? 1.0f : 0.0f);
     if (!ji.contains("params") || !ji["params"].is_object()) continue;
@@ -1480,7 +1661,7 @@ json Session::trackJson(int t) const {
     }
     if (tr.engine == EngineType::Sampler) {
       je["sample"] = tr.pads[0].sample;
-      je["name"] = tr.pads[0].sample.empty() ? std::string() : fs::path(tr.pads[0].sample).stem().string();
+      je["name"] = padName(t, 0);
     }
     jt[engineKey(tr.engine)] = je;
   }
@@ -1504,11 +1685,15 @@ json Session::trackJson(int t) const {
 std::string Session::toJson() const {
   json j;
   j["format"] = kProjectFormat;
+  j["song"] = writeSong(*song_);
+  if (!mixes_->empty()) j["mixes"] = writeMixes(*mixes_);
   j["saved_by"] = versionLine();
   j["saved_at"] = nowIso();
   json tracks = json::array();
   for (int t = 0; t < kTrackCount; ++t) tracks.push_back(trackJson(t));
   j["tracks"] = tracks;
+  for (int group = kFirstGroup; group < kScopeCount; ++group)
+    j["groups"][scopeKey(group)] = {{"mixer", mixerJson(*this, group)}, {"inserts", insertsJson(group)}};
   j["master"] = {{"mixer", mixerJson(*this, kMasterScope)}, {"inserts", insertsJson(kMasterScope)}};
   j["returns"] = {{"delay", {{"mixer", mixerJson(*this, kDelayScope)}, {"inserts", insertsJson(kDelayScope)}}},
                   {"reverb", {{"mixer", mixerJson(*this, kReverbScope)}, {"inserts", insertsJson(kReverbScope)}}}};
@@ -1552,7 +1737,7 @@ void Session::trackFromJson(int t, const json& jt) {
   if (jt.contains("inserts")) insertsFromJson(t, jt["inserts"]);
   const EngineType type = engineFromKey(jt.value("engine", std::string("none")).c_str());
   if (type == EngineType::None) {
-    if (tr.engine != EngineType::None) setEngine(t, EngineType::None);
+    if (tr.engine != EngineType::None) installEngine(t, EngineType::None);
     modFromJson(t, jt);
     return;
   }
@@ -1581,10 +1766,10 @@ void Session::trackFromJson(int t, const json& jt) {
       if (static_cast<int>(tr.plaitsPatches.size()) < kMaxPlaitsPatches && fromHex(jp.value("voice", std::string()), v.data(), v.size()))
         tr.plaitsPatches.push_back(syx::normalize(v));
     }
-  setEngine(t, type);
+  installEngine(t, type);
   if (je.contains("params") && je["params"].is_object()) {
     // The new engine is already at its defaults: send only what differs
-    // (a kit has 272 parameters, and the command queue holds 2048).
+    // (a kit has 272 parameters, and the command queue holds 8191).
     const auto table = engineParams(type);
     for (std::size_t i = 0; i < table.size(); ++i)
       if (je["params"].contains(table[i].key) && je["params"][table[i].key].is_number()) {
@@ -1615,15 +1800,28 @@ void Session::modFromJson(int t, const json& jt) {
 }
 
 bool Session::fromJson(const std::string& text, std::string& error) {
-  json j = json::parse(text, nullptr, false);
-  if (j.is_discarded() || !j.is_object()) {
-    error = "not valid JSON";
+  json j;
+  std::shared_ptr<const Song> loadedSong;
+  std::shared_ptr<const MixBank> loadedMixes;
+  try {
+    j = parseDocument(text);
+    if (!j.is_object()) throw std::invalid_argument("project must be an object");
+    if (!migrate(j, error)) return false;
+    validateProjectFields(j);
+    if (j.contains("mixes")) loadedMixes = std::make_shared<MixBank>(readMixes(j.at("mixes")));
+    if (j.contains("song")) loadedSong = std::make_shared<Song>(readSong(j["song"]));
+  } catch (const std::exception& e) {
+    error = std::string("bad project file: ") + e.what();
     return false;
   }
-  if (!migrate(j, error)) return false;
-
   try {
     reset();
+    if (loadedMixes) mixes_ = std::move(loadedMixes);
+    if (loadedSong) {
+      song_ = std::move(loadedSong);
+      syncMidiOutput();
+      syncClips();
+    }
     if (j.contains("tracks") && j["tracks"].is_array()) {
       for (const json& jt : j["tracks"]) {
         const int t = jt.value("track", 0) - 1;
@@ -1636,6 +1834,14 @@ bool Session::fromJson(const std::string& text, std::string& error) {
       else if (m.contains("fader") && m["fader"].is_number()) setParam(mixerRef(kMasterScope, kFader), m["fader"].get<float>());  // format ≤ 3
       if (m.contains("inserts")) insertsFromJson(kMasterScope, m["inserts"]);
     }
+    if (j.contains("groups") && j["groups"].is_object())
+      for (int scope = kFirstGroup; scope < kScopeCount; ++scope) {
+        const auto key = scopeKey(scope);
+        if (!j["groups"].contains(key)) continue;
+        const auto& group = j["groups"][key];
+        if (group.contains("mixer")) mixerFromJson(scope, group["mixer"]);
+        if (group.contains("inserts")) insertsFromJson(scope, group["inserts"]);
+      }
     if (j.contains("returns") && j["returns"].is_object())
       for (int scope : {kDelayScope, kReverbScope}) {
         const std::string key = scopeKey(scope);
@@ -1696,14 +1902,231 @@ bool Session::load(const std::string& name, std::string& error) {
     return false;
   }
   // The name first: pad samples collected into the project resolve against its folder.
-  const std::string old = std::exchange(name_, name);
+  const std::string old = name_;
+  name_ = name;  // name may be a reference to name_ on reload or recovery.
   if (!fromJson(text, error)) {
     name_ = old;
     return false;
   }
+  diskText_ = std::move(text);
+  recoveryText_.clear();
   saved_ = autosaved_ = values_;
   dirty_ = autosavedDirty_ = false;
   rememberLastProject();
+  return true;
+}
+
+std::string Session::revision() const {
+  // A short change token for agent requests. Save also compares the entire file.
+  return revisionOf(diskText_);
+}
+bool Session::changedOnDisk() const {
+  std::string text;
+  std::error_code ec;
+  const auto file = paths_.projectFile(name_);
+  if (!fs::exists(file, ec)) return ec || !diskText_.empty();
+  return diskText_.empty() || !readFile(file,text) || diskText_ != text;
+}
+
+namespace {
+json reviewDocument(std::string_view bytes) {
+  auto data = parseDocument(bytes);
+  if (!data.is_object() || data.value("format", 0) != kProjectFormat || !data.contains("song"))
+    throw std::invalid_argument("Review requires a saved Studio project in the current format");
+  validateProjectFields(data);
+  data["song"] = writeSong(readSong(data.at("song")));
+  if (data.contains("mixes")) data["mixes"] = writeMixes(readMixes(data.at("mixes")));
+  data.erase("saved_at");
+  data.erase("saved_by");
+  return data;
+}
+}  // namespace
+
+Session::ExternalReview Session::reviewExternal() const {
+  ExternalReview review;
+  review.merging = dirty();
+  review.generation = projectGeneration_;
+  review.revision = revision();
+  try {
+    if (take_ || review_) throw std::invalid_argument("Finish the current recording first");
+    if (diskText_.empty()) throw std::invalid_argument("No saved version for comparison");
+    if (!readFile(paths_.projectFile(name_), review.disk))
+      throw std::invalid_argument("Cannot read the saved project");
+    if (review.disk == diskText_) throw std::invalid_argument("No external changes");
+    const auto incoming = reviewDocument(review.disk);
+    const auto base = reviewDocument(diskText_);
+    review.changes = summarizeProject(base, incoming);
+    const auto local = reviewDocument(toJson());
+    review.local = local.dump();
+    if (review.merging) {
+      auto merged = mergeProjects(base,local,incoming,review.conflicts);
+      if (review.conflicts.empty()) {
+        validateProjectFields(merged);
+        (void)readSong(merged.at("song"));
+        review.candidate = merged.dump();
+      }
+    } else {
+      review.candidate = review.disk;
+    }
+  } catch (const std::exception& e) {
+    review.error = e.what();
+  }
+  return review;
+}
+
+Session::ExternalReview Session::reviewProposal(const std::string& id) const {
+  ExternalReview review;
+  review.merging = true;
+  review.generation = projectGeneration_;
+  review.revision = revision();
+  try {
+    if (take_ || review_) throw std::invalid_argument("Finish the current recording first");
+    if (diskText_.empty()) throw std::invalid_argument("Save this project before reviewing proposals");
+    review.packet = std::make_shared<const Proposal>(readProposal(*this, id));
+    const auto base = reviewDocument(review.packet->base());
+    const auto incoming = reviewDocument(review.packet->proposed());
+    review.changes = summarizeProject(base, incoming);
+    if (changedOnDisk()) throw std::invalid_argument("Saved project changed. Ctrl+G reviews it first");
+    review.disk = diskText_;
+    const auto local = reviewDocument(toJson());
+    review.local = local.dump();
+    auto merged = mergeProjects(base, local, incoming, review.conflicts);
+    if (review.conflicts.empty()) {
+      validateProjectFields(merged);
+      merged["song"] = writeSong(readSong(merged.at("song")));
+      if (merged.contains("mixes")) merged["mixes"] = writeMixes(readMixes(merged.at("mixes")));
+      if (merged == local) throw std::invalid_argument("These changes are already present");
+      review.changes = summarizeProject(local, merged);
+      review.candidate = merged.dump();
+    }
+  } catch (const std::exception& e) {
+    review.error = e.what();
+  }
+  return review;
+}
+
+Session::ExternalReview Session::reviewVersion(const std::string& id, Recall selection, bool includeConflicts) const {
+  ExternalReview review;
+  review.merging = true;
+  review.generation = projectGeneration_;
+  review.revision = revision();
+  try {
+    if (take_ || review_) throw std::invalid_argument("Finish the current recording first");
+    review.snapshot = std::make_shared<const ProjectVersion>(readVersion(*this, id, includeConflicts));
+    if (changedOnDisk()) throw std::invalid_argument("Saved project changed. Ctrl+G reviews it first");
+    review.disk = diskText_;
+    const auto local = reviewDocument(toJson());
+    review.local = local.dump();
+    const auto& source = review.snapshot->document;
+    json incoming;
+    try {
+      incoming = reviewDocument(source);
+    } catch (const std::invalid_argument&) {
+      // Automatic history can include a pre-Studio document from the
+      // first save after upgrading. Expand it in an isolated session.
+      auto module = std::make_unique<Module>();
+      Session old(*module, paths_, config_);
+      old.setBackground(true);
+      old.newProject(name_);
+      std::string error;
+      if (!old.fromJson(source, error)) throw std::invalid_argument(error);
+      incoming = reviewDocument(old.toJson());
+    }
+    std::vector<std::string> notices;
+    auto candidate = recallProject(local, incoming, selection, notices);
+    validateProjectFields(candidate);
+    review.changes = summarizeProject(local, candidate);
+    review.changes.insert(review.changes.begin(), notices.begin(), notices.end());
+    review.candidate = candidate.dump();
+  } catch (const std::exception& e) {
+    review.error = e.what();
+  }
+  return review;
+}
+
+bool Session::acceptExternal(const ExternalReview& review, std::string& error) {
+  if (!review.ready()) {
+    error = review.error.empty() ? "Overlapping edits cannot be merged" : review.error;
+    return false;
+  }
+  if (take_ || review_) { error = "Finish the current recording first"; return false; }
+  if (review.generation != projectGeneration_ || review.revision != revision() ||
+      review.local != reviewDocument(toJson()).dump()) {
+    error = review.snapshot ? "Local edits changed. Review again with Ctrl+T"
+                            : review.packet ? "Local edits changed. Review again with Ctrl+P"
+                                            : "Local edits changed. Review again with Ctrl+G";
+    return false;
+  }
+  ProjectGuard guard(paths_.projectDir(name_));
+  if (guard.fd < 0) { error = "Project folder busy or unavailable"; return false; }
+  std::string incoming;
+  if (review.disk.empty() ? changedOnDisk() : (!readFile(paths_.projectFile(name_), incoming) || incoming != review.disk)) {
+    error = "The saved version changed. Review again with Ctrl+G";
+    return false;
+  }
+  std::string recovery;
+  if (hasRecovery(name_) && (!readFile(paths_.autosaveFile(name_), recovery) || recovery != recoveryText_)) {
+    error = "New autosave found. Save your edits under a new name";
+    return false;
+  }
+  if (review.packet) {
+    try {
+      detail::checkProposalLocked(*this, *review.packet);
+    } catch (const std::exception& e) {
+      error = e.what();
+      return false;
+    }
+  }
+
+  if (review.snapshot) {
+    if (review.local == review.candidate) {
+      error = "These settings are already present";
+      return false;
+    }
+    try {
+      const auto& saved = *review.snapshot;
+      const auto current = readVersion(*this, saved.info.id, saved.info.kind == VersionKind::Conflict);
+      if (current.document != saved.document) throw std::invalid_argument("Version changed. Refresh before restoring");
+    } catch (const std::exception& e) {
+      error = e.what();
+      return false;
+    }
+  }
+
+  // Loading rebuilds the entire audio graph. Retain the current document and
+  // history so accepting a revision is reversible as one user action.
+  commitEdit();
+  auto history = std::move(undo_);
+  const Doc before = doc();
+  const Values previous = values_;
+  const bool clock = followsClock();
+  if (!fromJson(review.candidate, error)) {
+    undo_ = std::move(history);
+    return false;
+  }
+  undo_ = std::move(history);
+  if (clock) followClock(true);
+  undoDoc_ = before;
+  undoValues_ = previous;
+  editLabel(review.snapshot ? "restore version" : review.packet ? "apply proposal" :
+            review.merging ? "merge external changes" : "reload external changes");
+  commitEdit();
+  diskText_ = std::move(incoming);
+  if (review.packet && !review.packet->info.archived) {
+    // Archiving is just inbox housekeeping. If it fails, keep the proposal
+    // visible and the accepted local edit intact.
+    try {
+      detail::moveProposalLocked(*this, review.packet->info.id, true);
+    } catch (const std::exception&) {
+      message_ = "Proposal applied. Could not archive it";
+    }
+  }
+  if (review.merging) markDirty();
+  else {
+    recoveryText_.clear();
+    saved_ = autosaved_ = values_;
+    dirty_ = autosavedDirty_ = false;
+  }
   return true;
 }
 
@@ -1712,7 +2135,64 @@ bool Session::save(std::string& error) {
     error = "the project has no name";
     return false;
   }
-  if (!writeFileAtomic(paths_.projectFile(name_), toJson(), error)) return false;
+  ProjectGuard guard(paths_.projectDir(name_));
+  if (guard.fd < 0) { error = "project folder busy or unavailable"; return false; }
+  return saveLocked(error);
+}
+
+// The UI, exporter and agent all save through this path. On a canonical
+// document only the wall-clock stamp can differ after an untouched save.
+// Compare the byte ranges around that one field. This avoids parsing a large
+// arrangement again and keeps the full byte comparison for concurrency.
+bool sameProjectContent(std::string_view stored, std::string_view next) {
+  if (stored == next) return true;
+  constexpr std::string_view marker = "\n  \"saved_at\": \"";
+  constexpr std::size_t stampSize = sizeof("YYYY-MM-DDTHH:MM:SS") - 1;
+  if (stored.size() != next.size()) return false;
+  const auto key = next.find(marker);
+  if (key == std::string_view::npos) return false;
+  const auto first = key + marker.size();
+  const auto last = first + stampSize;
+  if (last >= next.size() || next[last] != '"' || next.substr(0, first) != stored.substr(0, first) ||
+      next.substr(last) != stored.substr(last)) return false;
+  for (auto i = first; i < last; ++i)
+    if (stored[i] != next[i] && !(stored[i] >= '0' && stored[i] <= '9' && next[i] >= '0' && next[i] <= '9'))
+      return false;
+  return true;
+}
+
+bool Session::saveLocked(std::string& error) {
+  historyWarning_.clear();
+  if (changedOnDisk()) { error = "Project changed on disk. Ctrl+G reviews edits, W saves a copy."; return false; }
+  std::string recovery;
+  if (hasRecovery(name_) && (!readFile(paths_.autosaveFile(name_), recovery) || recovery != recoveryText_)) {
+    error = "Newer autosave found. Recover it or save under a new name.";
+    return false;
+  }
+  auto text = toJson();
+  if (!sameProjectContent(diskText_, text)) {
+    const bool history = !diskText_.empty() && config_.previousSaves > 0;
+    if (history) {
+      try {
+        detail::savePriorVersion(*this);
+      } catch (const std::exception& e) {
+        historyWarning_ = std::string("Could not archive previous save · ") + e.what();
+      }
+    }
+    const auto write = diskText_.empty() ? writeNewFileAtomic : writeFileAtomic;
+    if (!write(paths_.projectFile(name_), text, error)) return false;
+    diskText_ = std::move(text);
+    if (history && historyWarning_.empty()) {
+      try {
+        detail::trimVersions(*this);
+      } catch (const std::exception& e) {
+        historyWarning_ = std::string("Could not trim save history · ") + e.what();
+      }
+    }
+  }
+  conflictFile_.clear();
+  conflictRevision_.clear();
+  recoveryText_.clear();
   std::error_code ec;
   fs::remove(paths_.autosaveFile(name_), ec);
   saved_ = autosaved_ = values_;
@@ -1726,26 +2206,69 @@ bool Session::saveAs(const std::string& name, std::string& error) {
     error = "names can use letters, digits, spaces, - _ and .";
     return false;
   }
-  if (name != name_ && fs::exists(paths_.projectFile(name))) {
+  if (name == name_) return save(error);
+  if (take_ || review_) {
+    error = "finish the current take before saving a copy";
+    return false;
+  }
+  const auto dest = paths_.projectDir(name);
+  ProjectGuard guard(dest);
+  if (guard.fd < 0) { error = "project folder busy or unavailable"; return false; }
+  std::error_code ec;
+  if (fs::exists(paths_.projectFile(name), ec) || fs::exists(paths_.autosaveFile(name), ec)) {
     error = "\"" + name + "\" already exists";
     return false;
   }
   const std::string old = name_;
-  // Collected samples live in the project folder: they go with it.
-  std::error_code ec;
-  // …and so do its recordings (pads and samplers point into both).
-  for (const char* folder : {"samples", "recordings"}) {
-    const fs::path from = paths_.projectDir(old) / folder;
-    if (old.empty() || name == old || !fs::is_directory(from, ec)) continue;
-    fs::create_directories(paths_.projectDir(name), ec);
-    fs::copy(from, paths_.projectDir(name) / folder, fs::copy_options::recursive | fs::copy_options::skip_existing, ec);
-    if (ec) {
-      error = std::string("can't copy the project's ") + folder + ": " + ec.message();
+  const auto source = paths_.projectDir(old);
+  auto copy = [&](const fs::path& relative) {
+    const auto from = source / relative;
+    const auto to = dest / relative;
+    if (fs::exists(to, ec)) {
+      if (sameContent(from, to)) return true;
+      error = "a different file already exists at " + to.string();
       return false;
     }
+    fs::create_directories(to.parent_path(), ec);
+    if (ec || !fs::copy_file(from, to, ec)) {
+      error = "can't copy " + from.string() + ": " + ec.message();
+      return false;
+    }
+    return true;
+  };
+  if (!old.empty()) {
+    // Keep unreferenced takes, their sidecars and any collected samples too.
+    for (const char* folder : {"samples", "recordings"}) {
+      const auto from = source / folder;
+      if (!fs::is_directory(from, ec)) continue;
+      for (fs::recursive_directory_iterator it(from, ec), end; !ec && it != end; it.increment(ec)) {
+        if (it->is_regular_file(ec) && !copy(it->path().lexically_relative(source))) return false;
+      }
+      if (ec) {
+        error = "can't read " + from.string() + ": " + ec.message();
+        return false;
+      }
+    }
+    // An agent may keep relative media elsewhere in the project folder.
+    auto media = [&](const std::string& path) {
+      if (path.empty()) return true;
+      const auto relative = expandHome(path).lexically_normal();
+      if (relative.is_absolute() || *relative.begin() == ".." || *relative.begin() == "samples" ||
+          *relative.begin() == "recordings" || !fs::is_regular_file(source / relative, ec)) return true;
+      return copy(relative);
+    };
+    for (const auto& track : tracks_)
+      for (const auto& pad : track.pads) if (!builtinDrum(pad.sample) && !media(pad.sample)) return false;
+    for (const auto& pattern : song().patterns)
+      for (const auto& clip : pattern.clips) if (!media(clip.file)) return false;
+    for (const auto& clip : song().clips) if (!media(clip.file)) return false;
   }
   name_ = name;
-  if (!save(error)) {
+  auto original = std::exchange(diskText_, {});
+  auto recovery = std::exchange(recoveryText_, {});
+  if (!saveLocked(error)) {
+    diskText_ = std::move(original);
+    recoveryText_ = std::move(recovery);
     name_ = old;
     return false;
   }
@@ -1753,7 +2276,37 @@ bool Session::saveAs(const std::string& name, std::string& error) {
 }
 
 bool Session::writeAutosave(std::string& error) {
-  if (!writeFileAtomic(paths_.autosaveFile(name_), toJson(), error)) return false;
+  ProjectGuard guard(paths_.projectDir(name_));
+  if (guard.fd < 0) { error = "project folder busy or unavailable"; return false; }
+  auto text = toJson();
+  std::string recovery;
+  if (changedOnDisk() || (hasRecovery(name_) && (!readFile(paths_.autosaveFile(name_), recovery) || recovery != recoveryText_))) {
+    // Never reuse a previous session's recovery file, even after PID reuse.
+    std::string existing;
+    std::error_code ec;
+    if (!conflictFile_.empty() &&
+        (!fs::is_regular_file(fs::symlink_status(conflictFile_, ec)) || !readFile(conflictFile_, existing) ||
+         revisionOf(existing) != conflictRevision_)) conflictFile_.clear();
+    if (conflictFile_.empty()) {
+      const auto base = "project.conflict-" + std::to_string(getpid());
+      for (int i = 0; i < 10000; ++i) {
+        const auto path = paths_.projectDir(name_) / (base + (i ? "-" + std::to_string(i) : "") + ".json");
+        if (fs::exists(fs::symlink_status(path, ec))) continue;
+        if (!writeNewFileAtomic(path, text, error)) return false;
+        conflictFile_ = path;
+        break;
+      }
+      if (conflictFile_.empty()) {
+        error = "Too many recovery files in the project folder";
+        return false;
+      }
+    } else if (!writeFileAtomic(conflictFile_, text, error)) return false;
+    conflictRevision_ = revisionOf(text);
+    error = "external edit, preserved your work in " + conflictFile_.string() + " · Ctrl+T reviews versions";
+    return true;
+  }
+  if (!writeFileAtomic(paths_.autosaveFile(name_), text, error)) return false;
+  recoveryText_ = std::move(text);
   autosaved_ = values_;
   autosavedDirty_ = false;
   // So the next start comes back here and offers the recovery, even for a
@@ -1768,20 +2321,36 @@ bool Session::hasRecovery(const std::string& name) const {
   if (!fs::exists(autosave, ec)) return false;
   const fs::path project = paths_.projectFile(name);
   if (!fs::exists(project, ec)) return true;
-  return fs::last_write_time(autosave, ec) > fs::last_write_time(project, ec);
+  const auto recoveryTime = fs::last_write_time(autosave, ec);
+  if (ec) return true;
+  const auto savedTime = fs::last_write_time(project, ec);
+  // Some removable drives round both updates to the same second. If
+  // Studio completed a save it would have removed this recovery file.
+  return ec || recoveryTime >= savedTime;
 }
 
-bool Session::recover(const std::string& name, std::string& error) {
+bool Session::recover(const std::string& name, std::string& error, const std::string* offered) {
+  if (!validProjectName(name)) { error = "Invalid project name"; return false; }
+  ProjectGuard guard(paths_.projectDir(name));
+  if (guard.fd < 0) { error = "Project folder busy or unavailable"; return false; }
   std::string text;
   if (!readFile(paths_.autosaveFile(name), text)) {
     error = "no autosave for \"" + name + "\"";
     return false;
   }
-  const std::string old = std::exchange(name_, name);
+  if (offered && (text != *offered || !hasRecovery(name) || changedOnDisk())) {
+    error = "Project or autosave changed while the prompt was open";
+    return false;
+  }
+  const std::string old = name_;
+  name_ = name;  // name may be a reference to name_ on reload or recovery.
   if (!fromJson(text, error)) {
     name_ = old;
     return false;
   }
+  diskText_.clear();
+  readFile(paths_.projectFile(name), diskText_);
+  recoveryText_ = std::move(text);
   // Recovered changes are unsaved: keep the project marked dirty.
   saved_ = Values{};
   autosaved_ = values_;
@@ -1791,9 +2360,24 @@ bool Session::recover(const std::string& name, std::string& error) {
   return true;
 }
 
-void Session::discardRecovery() {
+bool Session::discardRecovery(const std::string& offered, std::string& error) {
+  if (name_.empty()) { error = "Choose a project first"; return false; }
+  ProjectGuard guard(paths_.projectDir(name_));
+  if (guard.fd < 0) { error = "Project folder busy or unavailable"; return false; }
+  std::string current;
+  const auto path = paths_.autosaveFile(name_);
   std::error_code ec;
-  fs::remove(paths_.autosaveFile(name_), ec);
+  if (offered.empty() || changedOnDisk() || !hasRecovery(name_) || !fs::is_regular_file(fs::symlink_status(path, ec)) ||
+      !readFile(path,current) || current != offered) {
+    error = "Project or autosave changed · recovery file kept";
+    return false;
+  }
+  if (!fs::remove(path, ec)) {
+    error = "Could not remove recovery file · " + ec.message();
+    return false;
+  }
+  recoveryText_.clear();
+  return true;
 }
 
 std::vector<std::string> Session::listProjects() const {
@@ -1838,6 +2422,7 @@ Session::ProjectSummary Session::projectSummary(const std::string& name) const {
 }
 
 void Session::rememberLastProject() const {
+  if (background_) return;
   toml::table t{{"last_project", name_}};
   std::ostringstream out;
   out << "# ion state; safe to delete.\n" << t << "\n";
@@ -1854,7 +2439,9 @@ std::string Session::lastProject() const {
 std::string Session::freshName() const {
   const std::time_t t = std::time(nullptr);
   char date[16];
-  std::strftime(date, sizeof date, "%Y-%m-%d", std::localtime(&t));
+  std::tm local{};
+  localtime_r(&t, &local);
+  std::strftime(date, sizeof date, "%Y-%m-%d", &local);
   std::string base = std::string("sketch ") + date;
   std::string name = base;
   std::error_code ec;

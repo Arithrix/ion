@@ -1,4 +1,4 @@
- ion Trk Ins Mod Mix Fx Rec Lib ↶ ↷             0% no audio
+ ion S A C U D B E T I O M F R L ↶ ↷            ●  no audio
 ╭ Chain · Tab ⇄ ───────────────────────────────────────────╮
 │track 3 · SYN-BAS 4                                       │
 │   EQ          flat                                     ● │
@@ -32,4 +32,4 @@
 │                                                          │
 ╰──────────────────────────────────────────────────────────╯
  midi MIDI off · nothing yet
- ↑↓  Slot   ⏎  Edit   a  Add   x  Remove   b  Bypass
+ ↑↓  Slot   ⏎  Edit   a  Add   h  Presets   g G  Racks

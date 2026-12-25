@@ -14,6 +14,7 @@ namespace ion::ui {
 
 // What ⏎ on a file (or a kit) does, and what the pane says about it.
 struct BrowserTarget {
+  std::string title = "Samples";
   std::string loadHint = "⏎ loads it";  // "⏎ onto pad 1"
   std::string kitHint = "kits are for drum tracks";
   std::function<void(Context&, const SampleBrowse::Entry&)> load;

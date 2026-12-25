@@ -1,4 +1,4 @@
- ion Trk Ins Mod Mix Fx Rec Lib ↶ ↷             0% no audio
+ ion S A C U D B E T I O M F R L ↶ ↷            ●  no audio
 ╭ Audio · 1/6 ─────────────────────────────────────────────╮
 │backend        PipeWire (native)                          │
 │device         default output · follows the system        │

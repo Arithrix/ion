@@ -64,6 +64,42 @@ TEST_CASE("undo: a fresh project has nothing to undo") {
   CHECK(r.session.redo().empty());
 }
 
+TEST_CASE("undo: a multi-axis EQ drag stays one step without absorbing later adjustments") {
+  Rig r;
+  Session& s = r.session;
+  const ParamRef freq{kMasterScope, kB1Freq}, gain{kMasterScope, kB1Gain};
+  const auto initial = s.param(freq);
+  const auto drag = s.newEditGroup();
+  for (int i = 1; i <= 20; ++i) {
+    s.setParam(freq, initial + static_cast<float>(i));
+    if (i > 5) s.setParam(gain, .5f * static_cast<float>(i));
+    s.commitEdit(drag);
+    s.commitEdit();
+  }
+  REQUIRE(s.undoSteps() == 1);
+  s.setParam(gain, 11);
+  s.commitEdit();
+  REQUIRE(s.undoSteps() == 2);
+  s.undo();
+  CHECK(s.param(gain) == 10);
+  s.undo();
+  CHECK(s.param(freq) == initial);
+  CHECK(s.param(gain) == 0);
+  s.redo();
+  r.run();
+  CHECK(r.live(freq) == initial + 20);
+  CHECK(r.live(gain) == 10);
+  const auto reverse = s.newEditGroup();
+  s.setParam(gain, 12);
+  s.setParam(freq, initial + 80);
+  s.commitEdit(reverse);
+  s.setParam(freq, initial + 20);
+  s.commitEdit(reverse);
+  s.setParam(gain, 10);
+  s.commitEdit(reverse);
+  CHECK(s.undoSteps() == 1);
+}
+
 TEST_CASE("undo: holding a value's key is one step; undo and redo reach the audio") {
   Rig r;
   Session& s = r.session;

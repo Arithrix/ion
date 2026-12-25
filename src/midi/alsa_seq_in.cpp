@@ -9,6 +9,7 @@
 #include <chrono>
 
 #include "engine/module.h"
+#include "midi/alsa_seq_out.h"
 
 namespace ion {
 namespace {
@@ -94,7 +95,7 @@ void AlsaSeqInput::stop() {
 
 // Caller holds mutex_.
 bool AlsaSeqInput::matches(const std::string& client, const std::string& port) const {
-  if (client == "ion" || client == "Midi Through") return false;
+  if (client == "ion" || client == kOutputClientName || client == "Midi Through") return false;
   if (options_.match.empty()) return true;
   const std::string m = lower(options_.match);
   return lower(client).find(m) != std::string::npos || lower(port).find(m) != std::string::npos;

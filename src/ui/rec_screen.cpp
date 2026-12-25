@@ -12,7 +12,10 @@
 #include "project/paths.h"
 #include "project/session.h"
 #include "ui/sample_view.h"
-#include "ui/screens.h"
+#include "ui/pass_panel.h"
+#include "ui/punch_panel.h"
+#include "ui/studio.h"
+#include "audio/pipewire_out.h"
 
 namespace ion::ui {
 namespace {
@@ -48,8 +51,19 @@ std::string padsText(int first, int n) {
 }
 
 class RecScreen final : public Screen {
+  PassPanel passes_;
+  PunchPanel punch_;
  public:
+  void leave(Context& c) override { passes_.leave(c); punch_.leave(c); }
+  void tick(Context& c) override { passes_.tick(c); punch_.tick(c); }
+  bool reviewing() const override { return punch_.visible(); }
+  bool beforeGlobal(Context& c, const Event& e) override {
+    if (!passes_.visible() && punch_.handle(c,e)) return true;
+    return !punch_.visible() && passes_.handle(c,e);
+  }
   Element render(Context& ctx) override {
+    if (punch_.visible()) return punch_.render(ctx);
+    if (passes_.visible()) return passes_.render(ctx);
     const int body = ctx.height - 3;
     const Session::RecState st = ctx.session.recState();
     if (st != lastState_) {
@@ -66,6 +80,7 @@ class RecScreen final : public Screen {
   }
 
   bool onEvent(Context& ctx, const Event& e) override {
+    if (passes_.visible()) return false;
     Session& s = ctx.session;
     const Session::RecState st = s.recState();
     std::string error;
@@ -78,7 +93,18 @@ class RecScreen final : public Screen {
 
     if (e == Event::Character('r')) {
       if (st == Session::RecState::Idle) {
-        if (!s.arm(error)) ctx.flash = "not recording: " + error;
+        auto& setup=s.recSetup();
+        if (setup.source==RecSource::Input && (!ctx.audio || !ctx.audio->startInput(error))) {
+          ctx.flash=ctx.audio ? error : "Input needs an active PipeWire connection";
+          return true;
+        }
+        setup.clipPattern=pattern(ctx).id;
+        setup.clipRow=ctx.cursor.row;
+        setup.clipAbsolute=ctx.cursor.global(ctx.session);
+        if (!s.arm(error)) {
+          if (ctx.audio) ctx.audio->stopInput();
+          ctx.flash = "not recording: " + error;
+        }
       } else {
         s.stopTake();
         if (st == Session::RecState::Recording && s.take() && s.take()->synced) ctx.flash = "stopping on the next downbeat";
@@ -118,12 +144,15 @@ class RecScreen final : public Screen {
   }
 
   bool audition(Context& ctx) override {
+    if (passes_.visible()) return passes_.audition(ctx);
     if (ctx.session.recState() != Session::RecState::Review) return false;
     ctx.session.playSlice(slice_);
     return true;
   }
 
   Hints hints(Context& ctx) override {
+    if (punch_.visible()) return punch_.hints(ctx);
+    if (passes_.visible()) return passes_.hints(ctx);
     const Session& s = ctx.session;
     Hints h;
     switch (s.recState()) {
@@ -136,7 +165,7 @@ class RecScreen final : public Screen {
         h = {{"r", s.take() && s.take()->synced ? "Stop on downbeat" : "Stop"}, {"Esc", "Cancel"}, {"↑↓", "Option"}, {"←→", "Change"}};
         break;
       case Session::RecState::Idle:
-        h = {{"r", "Record"}, {"↑↓", "Option"}, {"←→", "Change"}};
+        h = {{"r", "Record"}, {"P", "Punch"}, {"t", "Loop takes"}, {"↑↓", "Option"}, {"←→", "Change"}};
         if (s.recSetup().source == RecSource::Tracks) h.push_back({"⏎", "Toggle track"});
         h.push_back({"Esc", "Back"});
         break;
@@ -171,7 +200,7 @@ class RecScreen final : public Screen {
     RecSetup& r = s.recSetup();
     auto cycle = [&](int v, int n) { return ((v + dir) % n + n) % n; };
     switch (row) {
-      case Row::Source: r.source = r.source == RecSource::Master ? RecSource::Tracks : RecSource::Master; break;
+      case Row::Source: r.source = static_cast<RecSource>(cycle(static_cast<int>(r.source),3)); break;
       case Row::Tracks: break;
       case Row::Tap: r.tap = r.tap == RecTap::Post ? RecTap::Pre : RecTap::Post; break;
       case Row::Length: {
@@ -181,7 +210,7 @@ class RecScreen final : public Screen {
         break;
       }
       case Row::Start: r.synced = !r.synced; break;
-      case Row::Dest: r.dest = static_cast<Dst>(cycle(static_cast<int>(r.dest), 3)); break;
+      case Row::Dest: r.dest = static_cast<Dst>(cycle(static_cast<int>(r.dest), 5)); break;
       case Row::DestTrack: r.destTrack = cycle(r.destTrack, kTrackCount); break;
       case Row::FirstPad: r.firstPad = std::clamp(r.firstPad + dir, 0, DrumEngine::kPads - 1); break;
       case Row::Slice: {
@@ -203,20 +232,23 @@ class RecScreen final : public Screen {
   std::string valueText(const Session& s, Row row) const {
     const RecSetup& r = s.recSetup();
     switch (row) {
-      case Row::Source: return r.source == RecSource::Master ? "master mix" : "tracks";
+      case Row::Source: return r.source == RecSource::Master ? "master mix" : r.source == RecSource::Input ? "PipeWire input" : "tracks";
       case Row::Tracks: return "";
       case Row::Tap: return r.tap == RecTap::Post ? "post-fx" : "pre-fx (dry)";
       case Row::Length: return barsText(r.bars);
-      case Row::Start: return r.synced ? "next bar (clock)" : "now";
+      case Row::Start: return r.synced ? "next bar" : "now";
       case Row::Dest:
         switch (r.dest) {
           case Dst::Library: return "library only";
           case Dst::Sampler: return "sampler";
           case Dst::Drum: return "drum pads";
+          case Dst::Clip: return "tracker clip";
+          case Dst::SongClip: return "song clip";
         }
         return "";
       case Row::DestTrack: {
         const int t = r.destTrack;
+        if (r.dest==Dst::Clip || r.dest==Dst::SongClip) return "track "+std::to_string(t+1);
         const EngineType want = r.dest == Dst::Sampler ? EngineType::Sampler : EngineType::Drum;
         const EngineType has = s.track(t).engine;
         std::string v = "track " + std::to_string(t + 1);
@@ -300,14 +332,16 @@ class RecScreen final : public Screen {
 
   std::vector<std::string> summary(Context& ctx) const {
     const RecSetup& r = ctx.session.recSetup();
-    const ModuleStatus& ms = ctx.module.status();
     std::vector<std::string> out;
-    std::string what = r.source == RecSource::Master ? "the master mix" : "the chosen tracks";
+    std::string what = r.source == RecSource::Master ? "the master mix" : r.source==RecSource::Input ? "the default PipeWire input" : "the chosen tracks";
     if (r.source == RecSource::Tracks)
       what += r.tap == RecTap::Post ? " as you hear them (fader and pan, even if muted)" : ", straight from their engines";
-    const std::string when = r.synced ? (ms.clockPresent.load() ? "from the next bar" : "from the next bar once the OXI's clock runs") : "at once";
+    const std::string when = r.synced ? "on the next tracker or MIDI bar" : "at once";
     if (r.bars > 0) out.push_back("r records " + barsText(r.bars) + " of " + what + ", " + when + ".");
     else out.push_back("r records " + what + " " + when + ", until r again" + (r.synced ? " (it stops on a downbeat)." : "."));
+    if (r.source == RecSource::Input) out.push_back("Input opens on arm. Monitoring is off.");
+    if (r.dest == Dst::SongClip) out.push_back("Place once on track "+std::to_string(r.destTrack+1)+" at song row "+std::to_string(ctx.cursor.global(ctx.session))+". Plays across repeats and sections.");
+    if (r.dest == Dst::Clip) out.push_back("Place on track "+std::to_string(r.destTrack+1)+" in "+pattern(ctx).id+" at row "+std::to_string(ctx.cursor.row)+". Playback ends at the pattern boundary.");
     if (r.dest == Dst::Sampler) out.push_back("Then track " + std::to_string(r.destTrack + 1) + " plays it looped from C3.");
     if (r.dest == Dst::Drum) out.push_back("Then you check the slices and ⏎ puts them on track " + std::to_string(r.destTrack + 1) + ".");
     return out;
@@ -332,14 +366,15 @@ class RecScreen final : public Screen {
       case Session::RecState::Idle:
         big = "READY";
         bigColor = palette::dim;
-        side = r.synced ? (ms.clockPresent.load() ? "starts on the next downbeat" : "no clock yet: waits for the OXI, or set start to now")
+        side = r.synced ? "next bar · F5 starts song · or send MIDI clock"
                         : "starts when you press r";
         break;
       case Session::RecState::Armed:
         big = "◌ ARMED";
         bigColor = palette::record;
-        if (ms.running.load()) big += " · starts on bar " + std::to_string(ms.bar.load() + 2);
-        else side = ms.clockPresent.load() ? "waiting for the OXI to start" : "waiting for the OXI's clock";
+        if (ctx.module.transport().playing.load()) side = "waiting for the next tracker bar";
+        else if (ms.running.load() && ms.clockPresent.load()) side = "waiting for the next MIDI bar";
+        else side = "F5 starts song · or send MIDI Start + clock";
         break;
       case Session::RecState::Recording: {
         bigColor = palette::record;
@@ -347,7 +382,7 @@ class RecScreen final : public Screen {
         const int target = take->targetBars.load();
         if (take->synced) {
           const int ticks = take->tickCount.load(std::memory_order_acquire);
-          const int bar = std::min(target, std::max(0, ticks - 1) / 96 + 1);
+          const int bar = std::min(target, std::max(0, ticks - 1) / take->ticksPerBar() + 1);
           big = "● RECORDING · bar " + std::to_string(bar) + (take->bars > 0 || target < 16 ? " of " + std::to_string(target) : "");
           side = "started on bar " + std::to_string(take->startBar + 1) + " · stops on the downbeat";
         } else {
@@ -377,8 +412,8 @@ class RecScreen final : public Screen {
       const int cellW = std::max(4, (inner - (perRow - 1)) / perRow);
       double done = 0;  // bars recorded, fractional
       if (st == Session::RecState::Recording) {
-        if (take->synced) done = (take->tickCount.load() - 1) / 96.0;
-        else done = static_cast<double>(take->frames.load()) / (bars * 4 * 60.0 / take->bpm * kSampleRate) * bars;
+        if (take->synced) done = static_cast<double>(take->tickCount.load() - 1) / take->ticksPerBar();
+        else done = static_cast<double>(take->frames.load()) / (bars * take->beatsPerBar * 60.0 / take->bpm * kSampleRate) * bars;
       }
       const int target = take ? take->targetBars.load() : bars;
       for (int first = 0; first < bars; first += perRow) {
@@ -445,6 +480,12 @@ class RecScreen final : public Screen {
              " in a free choke group · you check them first";
     } else if (r.dest == Dst::Sampler) {
       what = "goes to the sampler on track " + std::to_string(r.destTrack + 1) + " · looped · root C3";
+    } else if (r.dest == Dst::SongClip || r.dest == Dst::Clip) {
+      const bool whole = r.dest == Dst::SongClip;
+      const auto row = st == Session::RecState::Idle ? (whole ? ctx.cursor.global(s) : ctx.cursor.row)
+                                                    : (whole ? r.clipAbsolute : r.clipRow);
+      what = std::string(whole ? "song clip · once across sections" : "tracker clip · repeats with pattern") +
+             " · track " + std::to_string(r.destTrack+1) + " row " + std::to_string(row);
     } else {
       what = "goes to the project's recordings (the sample browser lists them)";
     }
@@ -500,11 +541,11 @@ class RecScreen final : public Screen {
       for (int64_t f : rv.slices) markers.push_back(static_cast<int>(f * width / frames));
       selFrom = markers[static_cast<std::size_t>(slice_)];
       selTo = slice_ + 1 < static_cast<int>(markers.size()) ? markers[static_cast<std::size_t>(slice_ + 1)] : width;
-    } else if (const Take* take = s.take(); take && st == Session::RecState::Recording) {
+    } else if (const Take* take = s.take(); take && !take->stream && st == Session::RecState::Recording) {
       // Scaled to the length it's heading for, so it fills left to right.
       const int64_t frames = take->frames.load(std::memory_order_acquire);
       int64_t total = frames;
-      if (take->bars > 0) total = static_cast<int64_t>(take->targetBars.load() * 4 * 60.0 / take->bpm * kSampleRate);
+      if (take->bars > 0) total = static_cast<int64_t>(take->targetBars.load() * take->beatsPerBar * 60.0 / take->bpm * kSampleRate);
       total = std::max<int64_t>({total, frames, 1});
       if (cachedTake_ != take || cachedWidth_ != width || cachedTotal_ != total) {
         cachedTake_ = take;

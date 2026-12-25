@@ -98,13 +98,12 @@ Element sampleBrowserPane(Context& ctx, int width, int height, bool focused, con
   const int inner = width - 4;
   Elements rows;
   // The end of the path matters most: "…/garage/kicks/".
-  std::string where = b.location();
-  if (static_cast<int>(where.size()) > inner) where = "…" + where.substr(where.size() - static_cast<std::size_t>(inner - 1));
+  std::string where = fitTail(b.location(),inner);
   rows.push_back(text(where) | color(palette::dim));
   if (b.typing)
-    rows.push_back(hbox({text("/ ") | color(palette::accent), text(b.filter), text(" ") | bgcolor(palette::accent)}));
+    rows.push_back(hbox({text("/ ") | color(palette::accent), text(fitTail(b.filter,inner-3)), text(" ") | bgcolor(palette::accent)}));
   else if (!b.filter.empty())
-    rows.push_back(hbox({text("/ ") | color(palette::accent), text(b.filter), text("  Esc clears") | color(palette::faint)}));
+    rows.push_back(hbox({text("/ ") | color(palette::accent), text(fit(b.filter,inner-14)), text("  Esc clears") | color(palette::faint)}));
   else
     rows.push_back(text("/ filter") | color(palette::faint));
 
@@ -175,7 +174,7 @@ Element sampleBrowserPane(Context& ctx, int width, int height, bool focused, con
     rows.push_back(text(s.config().samplePreview ? "preview on move ● on" : "preview on move ○ off") | color(palette::faint));
     rows.push_back(text("⏎ opens · ← goes up") | color(palette::faint));
   }
-  std::string title = "Samples";
+  std::string title = target.title;
   if (ctx.narrow()) title += " · Tab ⇄";
   const int loading = s.samplesLoading();
   if (loading > 0) title += " · loading " + std::to_string(loading);

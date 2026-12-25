@@ -86,5 +86,7 @@ ftxui::Element paramRow(const std::string& label, const std::string& value, bool
 float toDb(float linear);
 std::string dbText(float linear);   // "−8.2" / "−∞"
 std::string fit(const std::string& s, int width);  // truncate with … (UTF-8 aware)
+std::string fitTail(const std::string& s, int width);  // keep the cursor or filename visible
+void eraseGlyph(std::string& s);  // remove a trailing character with its combining marks
 
 }  // namespace ion::ui

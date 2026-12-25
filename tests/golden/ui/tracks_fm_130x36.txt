@@ -1,20 +1,21 @@
- ion  Tracks Instr Mod Mixer Fx Rec Library  ↶ undo ↷ redo                                snapshot ● no clock   cpu 0%   no audio
+ ion Seq Arrange Chords Auto Audio Bus Export Tracks Instr Mod Mixer Fx Rec Library ↶ undo ↷ redo      snapshot ● cpu 0% no audio
 ╭ Tracks ───────────────────────────────────────────────────────────────────────╮╭ Track 3 · FM ─────────────────────────────────╮
-│ #  ch  engine  sound                                    level       dB        ││SYN-BAS 4                                      │
-│ 1  01  FM      SNAP TEST                                 ░░░░░░░░░░   0.0  ·  ││from cart_17 · ● edited                        │
-│ 2  02  CHIP    chip · pulse 25%                          ░░░░░░░░░░   0.0  ·  ││                                               │
-│ 3  03  FM      SYN-BAS 4                                 ░░░░░░░░░░  -9.0  · M││engine     FM                                  │
-│ 4  04  DRUM    Garage 02                                 ░░░░░░░░░░   0.0  ·  ││patch      ◀ SYN-BAS 4 ▶                       │
-│ 5  05  ACID    303-style bass                            ░░░░░░░░░░   0.0  ·  ││bright     +12                                 │
-│ 6  06  SMPL    chords_124bpm_4bar                        ░░░░░░░░░░   0.0  ·  ││feedback   0                                   │
-│ 7  07  PLTS    String machine                            ░░░░░░░░░░   0.0  ·  ││detune     0                                   │
-│ 8  08  —       — empty —                                 ░░░░░░░░░░        ·  ││velocity   0                                   │
+│ #  ch  instrument     sound                              level        dB      ││SYN-BAS 4                                      │
+│ 1  01  FM             SNAP TEST                          ░░░░░░░░░░   0.0  ·  ││from cart_17 · ● edited                        │
+│ 2  02  Chip           chip · pulse 25%                   ░░░░░░░░░░   0.0  ·  ││                                               │
+│ 3  03  FM             SYN-BAS 4                          ░░░░░░░░░░  -9.0  · M││engine     FM                                  │
+│ 4  04  Drum Sampler   Garage 02                          ░░░░░░░░░░   0.0  ·  ││patch      ◀ SYN-BAS 4 ▶                       │
+│ 5  05  Acid           303-style bass                     ░░░░░░░░░░   0.0  ·  ││bright     +12                                 │
+│ 6  06  Sampler        chords_124bpm_4bar                 ░░░░░░░░░░   0.0  ·  ││feedback   0                                   │
+│ 7  07  Plaits         String machine                     ░░░░░░░░░░   0.0  ·  ││detune     0                                   │
+│ 8  08  —              — empty —                          ░░░░░░░░░░        ·  ││velocity   0                                   │
 │                                                                               ││attack     0                                   │
 │                                                                               ││hold       0                                   │
 │                                                                               ││decay      500 ms                              │
 │                                                                               ││sustain    ██████████ 100%                     │
 │                                                                               ││release    800 ms                              │
 │                                                                               ││vel→amp    ░░░░░░░░░░ 0%                       │
+│                                                                               ││level      █████▊░░░░ 0.0 dB                   │
 │                                                                               ││                                               │
 │                                                                               ││mixer                                          │
 │                                                                               ││fader      ████▎░░░░░ -9.0 dB                  │
@@ -28,9 +29,8 @@
 │                                                                               ││voice                                          │
 │                                                                               ││polyphony  8                                   │
 │                                                                               ││bend range 2                                   │
-│                                                                               ││mono       off                                 │
-├───────────────────────────────────────────────────────────────────────────────┤├───────────────────────────────────────────────┤
-│ 7 of 8 tracks in use · 0 voices                                               ││midi ch 03 · 0 voices                          │
+├───────────────────────────────────────────────────────────────────────────────┤│mono       off                                 │
+│ 7 of 8 tracks in use · 0 voices                                               │├───────────────────────────────────────────────┤
 ╰───────────────────────────────────────────────────────────────────────────────╯╰───────────────────────────────────────────────╯
  midi MIDI off  ·  last: nothing yet
- 1-8  Track   ↑↓  Move   ←→  Fader   Tab  Pane   ⏎  Edit   m  Mute   s  Solo   Spc  Audition   ?  Help   q  Quit
+ 1-8  Track   ↑↓  Move   e  Instrument   ←→  Fader   Tab  Pane   ⏎  Edit   m  Mute   s  Solo   Spc  Audition   ?  Help   q  Quit

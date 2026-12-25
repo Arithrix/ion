@@ -250,12 +250,14 @@ TEST_CASE("config: round-trip and bad values") {
   c.midiInput = "OXI One";
   c.timing = MidiTiming::Immediate;
   c.gateMs = 450;
+  c.previousSaves = 13;
   std::string error;
   REQUIRE(c.save(file, error));
   std::vector<std::string> warnings;
   const Config back = Config::load(file, warnings);
   CHECK(warnings.empty());
   CHECK(back.latencyFrames == 256);
+  CHECK(back.previousSaves == 13);
   CHECK(back.midiInput == "OXI One");
   CHECK(back.timing == MidiTiming::Immediate);
   CHECK(back.gateMs == 450);
@@ -433,4 +435,44 @@ TEST_CASE("session: a format 1 project (v0.1.0) still opens") {
   std::string text;
   REQUIRE(readFile(Paths::under(r.root.path).projectFile("old"), text));
   CHECK(text.find("\"format\": " + std::to_string(kProjectFormat)) != std::string::npos);
+}
+
+TEST_CASE("studio session: unchanged saves preserve a revision across timestamps and still reject external edits") {
+  Rig r;
+  auto& s = r.session;
+  s.newProject("Steady");
+  std::string error;
+  auto state = s.song();
+  state.names[0] = "Strip A";
+  REQUIRE(s.setSong(state, "Name strip", error));
+  REQUIRE(s.save(error));
+  const auto path = s.paths().projectFile(s.name());
+  std::string previous;
+  REQUIRE(readFile(path, previous));
+  const std::string marker = "\"saved_at\": \"";
+  auto at = previous.find(marker);
+  REQUIRE(at != std::string::npos);
+  previous.replace(at + marker.size(), 19, "2001-01-01T12:00:01");
+  REQUIRE(writeFileAtomic(path, previous, error));
+  REQUIRE(s.load("Steady", error));
+  const auto rev = s.revision();
+  const auto modified = fs::last_write_time(path);
+  REQUIRE(s.save(error));
+  CHECK(s.revision() == rev);
+  CHECK(fs::last_write_time(path) == modified);
+  std::string now;
+  REQUIRE(readFile(path, now));
+  CHECK(now == previous);
+
+  state.names[0] = "Strip B";
+  REQUIRE(s.setSong(state, "Rename strip", error));
+  REQUIRE(s.save(error));
+  CHECK(s.revision() != rev);
+  REQUIRE(readFile(path, now));
+  CHECK(now.find("Strip B") != std::string::npos);
+  REQUIRE(writeFileAtomic(path, previous, error));
+  CHECK_FALSE(s.save(error));
+  CHECK(s.changedOnDisk());
+  REQUIRE(readFile(path, now));
+  CHECK(now == previous);
 }

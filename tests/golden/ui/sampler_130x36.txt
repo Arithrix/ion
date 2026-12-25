@@ -1,5 +1,5 @@
- ion  Tracks Instr Mod Mixer Fx Rec Library  ↶ undo ↷ redo                                snapshot ● no clock   cpu 0%   no audio
-╭ Track 6 · chords_124bpm_4bar · /tmp/ion-ui-snapshot/recordings/chords_124bpm_4bar.wav ─────────────────────────────────────────╮
+ ion Seq Arrange Chords Auto Audio Bus Export Tracks Instr Mod Mixer Fx Rec Library ↶ undo ↷ redo      snapshot ● cpu 0% no audio
+╭ Sampler · Track 6 · chords_124bpm_4bar · /tmp/ion-ui-snapshot/recordings/chords_124bpm_4bar.wav ───────────────────────────────╮
 │1      ·      ·      ·      2       ·      ·      ·      3       ·      ·      ·      4       ·      ·      ·                   │
 │▅▅▅▅▄▄▄▄▄▄▃▃▃▃▃▂▂▂▂▁▁▁▁         ▅▅▅▅▄▄▄▄▄▄▃▃▃▃▃▂▂▂▂▁▁▁▁         ▅▅▅▅▄▄▄▄▄▄▃▃▃▃▃▂▂▂▂▁▁▁▁         ▅▅▅▅▄▄▄▄▄▄▃▃▃▃▃▂▂▂▂▁▁▁▁         │
 │██████████████████████████▇▇▇▇▇▇██████████████████████████▇▇▇▇▇▇██████████████████████████▇▇▇▇▇▇██████████████████████████▇▇▇▇▇▇│
@@ -33,4 +33,4 @@
 │                              ││                              ││                              ││                              │
 ╰──────────────────────────────╯╰──────────────────────────────╯╰──────────────────────────────╯╰──────────────────────────────╯
  midi MIDI off  ·  last: nothing yet
- Tab  Section   ↑↓  Param   ←→  Adjust   l  Learn   z  Zoom   n  Normalize   o  Open file   g  Collect   Spc  Audition
+ Tab  Section   ↑↓  Param   h  Sounds & samplers   K  Drum kits   ←→  Adjust   l  Learn   z  Zoom   n  Normalize   o  Open file

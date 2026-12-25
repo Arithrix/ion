@@ -12,6 +12,8 @@ namespace ion {
 struct Config {
   // [audio]
   unsigned latencyFrames = 128;
+  BeatOptions guide;
+  std::string clickFile;
   // [midi]
   std::string midiInput = "OXI";  // connect inputs whose name contains this
   bool midiAcceptAll = false;     // …or every hardware input
@@ -30,6 +32,7 @@ struct Config {
   int previewLevelDb = -6;     // the preview's level into the master
   // [project]
   int autosaveMinutes = 2;
+  int previousSaves = 20;  // rolling project JSON history, 0 disables it
   bool openLastProject = true;
 
   // Missing file → defaults. Unknown or bad values are reported in `warnings`

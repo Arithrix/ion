@@ -92,7 +92,7 @@ const ParamInfo kParams[PlaitsEngine::kParamCount] = {
     envelopeParam(false, kEnvDecay, kAmpDefaults),
     envelopeParam(false, kEnvSustain, kAmpDefaults),
     envelopeParam(false, kEnvRelease, kAmpDefaults),
-    velAmpParam(0),
+    velAmpParam(0), kSynthLevel,
 };
 
 }  // namespace
@@ -150,6 +150,7 @@ void PlaitsEngine::updateSettings() {
 void PlaitsEngine::setParam(int index, float value) {
   if (index < 0 || index >= kParamCount) return;
   values_[static_cast<std::size_t>(index)] = value;
+  if (index == kLevel) { gain_.set(value); return; }
   if (index == kPoly) {
     // Fewer voices: the ones past the new count stop (quickly, not with a click).
     const int n = std::clamp(static_cast<int>(std::lround(value)), 1, kMaxVoices);
@@ -211,6 +212,7 @@ void PlaitsEngine::noteOn(uint8_t note, uint8_t velocity) {
     noteOff(note);
     return;
   }
+  pedal_.strike(note);
   const int n = std::clamp(static_cast<int>(std::lround(values_[kPoly])), 1, kMaxVoices);
   // The same note again restrikes its voice.
   for (int i = 0; i < n; ++i) {
@@ -225,6 +227,7 @@ void PlaitsEngine::noteOn(uint8_t note, uint8_t velocity) {
 }
 
 void PlaitsEngine::noteOff(uint8_t note) {
+  if (pedal_.defer(note)) return;
   for (Voice& v : voices_)
     if (v.on && v.gate && v.note == note) {
       v.gate = false;
@@ -233,6 +236,7 @@ void PlaitsEngine::noteOff(uint8_t note) {
 }
 
 void PlaitsEngine::allNotesOff() {
+  pedal_.clear();
   for (Voice& v : voices_) {
     v.on = v.gate = false;
     v.amp.reset();
@@ -241,6 +245,14 @@ void PlaitsEngine::allNotesOff() {
 }
 
 void PlaitsEngine::render(float* left, float* right, std::size_t frames) {
+  while (frames > kBlockSize) {
+    render(left, right, kBlockSize);
+    frames -= kBlockSize;
+    left += kBlockSize;
+    right += kBlockSize;
+  }
+  float level[kBlockSize];
+  for (std::size_t i = 0; i < frames; ++i) level[i] = gain_.tick();
   const float aux = values_[kAux];
   const float bendSemis = bend_ * values_[kBendRange];
   const bool lpgOff = settings_.lpg == PlaitsVoice::Lpg::Off;
@@ -271,7 +283,7 @@ void PlaitsEngine::render(float* left, float* right, std::size_t frames) {
           break;
         }
       }
-      s *= env;
+      s *= env * level[i];
       left[i] += s;
       right[i] += s;
       // Free the voice once it has been quiet a while after its key came up.

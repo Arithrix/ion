@@ -21,7 +21,12 @@ inline constexpr int kTrackCount = 8;
 inline constexpr uint8_t kMasterScope = kTrackCount;  // 8
 inline constexpr uint8_t kDelayScope = 9;             // send A's return
 inline constexpr uint8_t kReverbScope = 10;           // send B's return
-inline constexpr int kScopeCount = 11;
+inline constexpr int kFirstGroup = 11;  // preserve track, return and master indices
+inline constexpr int kGroupCount = 4;
+inline constexpr int kScopeCount = kFirstGroup + kGroupCount;
+inline constexpr bool isGroup(int scope) { return scope >= kFirstGroup && scope < kScopeCount; }
+inline constexpr bool isReturn(int scope) { return scope == kDelayScope || scope == kReverbScope; }
+inline constexpr bool canSolo(int scope) { return (scope >= 0 && scope < kTrackCount) || isGroup(scope); }
 
 enum class Curve : uint8_t {
   Linear,  // value = min + n * (max - min)
@@ -67,6 +72,10 @@ enum MixerParam : uint8_t {
   kHsOn, kHsFreq, kHsGain, kHsQ,
   kLpOn, kLpFreq,
   kSendA, kSendB, kSendPre,
+  kTrim, kWidth, kBassMono, kBassHz, kPolarity,
+  kDuckSource, kDuckThreshold, kDuckDepth, kDuckAttack, kDuckRelease,
+  kOutput,  // instrument tracks only. 0 direct, 1..4 stereo groups
+  kLimitCeiling, kLimitRelease,
   kMixerParamCount
 };
 
@@ -88,8 +97,16 @@ inline constexpr int kLfos = 2, kModEnvs = 2, kModRoutes = 8;
 enum LfoParam : uint8_t { kLfoShape, kLfoRate, kLfoSync, kLfoDivision, kLfoRestart, kLfoPhase, kLfoParamCount };
 enum ModEnvParam : uint8_t { kMEnvAttack, kMEnvHold, kMEnvDecay, kMEnvSustain, kMEnvRelease, kMEnvTrigger, kModEnvParamCount };
 enum RouteParam : uint8_t { kRouteSource, kRouteDepth, kRouteParamCount };
-inline constexpr int kModParamCount = kLfos * kLfoParamCount + kModEnvs * kModEnvParamCount + kModRoutes * kRouteParamCount;  // 40
+// Keep the original modulation indices stable. The three channel-wide
+// performance controls follow route 8 and work with any instrument.
+enum ExpressionParam : uint8_t { kMidiBend, kMidiWheel, kMidiPressure, kExpressionCount };
+inline constexpr int kExpressionOffset = kLfos * kLfoParamCount + kModEnvs * kModEnvParamCount + kModRoutes * kRouteParamCount;
+inline constexpr int kMidiOutSlots = 8;
+inline constexpr int kModParamCount = kExpressionOffset + kExpressionCount + kMidiOutSlots;
+inline constexpr int kExpressionBase = kModBase + kExpressionOffset;
+inline constexpr int kMidiOutBase = kExpressionBase + kExpressionCount;
 inline constexpr int kModRange = 64;  // room kept for more
+static_assert(kModParamCount <= kModRange);
 enum LfoShape : uint8_t { kLfoSine, kLfoTriangle, kLfoSawUp, kLfoSawDown, kLfoSquare, kLfoSampleHold, kLfoSmooth, kLfoShapeCount };
 enum LfoRestart : uint8_t { kRestartFree, kRestartNote, kRestartBar };
 // What a route reads. LFOs and the random source are bipolar (−1…1); the rest 0…1.
@@ -104,6 +121,8 @@ struct ParamRef {
   bool operator==(const ParamRef&) const = default;
   bool isEngine() const { return index >= kEngineParamBase && index < kModBase; }
   bool isMod() const { return index >= kModBase && index < kModBase + kModRange; }
+  bool isExpression() const { return index >= kExpressionBase && index < kExpressionBase + kExpressionCount; }
+  bool isMidiOutput() const { return index >= kMidiOutBase && index < kMidiOutBase + kMidiOutSlots; }
   bool isInsert() const { return index >= kInsertBase && index < kInsertBase + kInsertSlots * kInsertStride; }
   int slot() const { return (index - kInsertBase) / kInsertStride; }       // for isInsert()
   int slotIndex() const { return (index - kInsertBase) % kInsertStride; }  // 0 = on, then the effect's
@@ -123,6 +142,12 @@ std::string scopeLabel(int scope);
 std::string scopeKey(int scope);
 
 // Modulation parameters of track t.
+constexpr ParamRef midiOutputRef(int track,int slot) {
+  return {static_cast<uint8_t>(track),static_cast<uint16_t>(kMidiOutBase+slot)};
+}
+constexpr ParamRef expressionRef(int track, int p) {
+  return {static_cast<uint8_t>(track), static_cast<uint16_t>(kExpressionBase + p)};
+}
 constexpr ParamRef lfoRef(int track, int lfo, int p) {
   return {static_cast<uint8_t>(track), static_cast<uint16_t>(kModBase + lfo * kLfoParamCount + p)};
 }

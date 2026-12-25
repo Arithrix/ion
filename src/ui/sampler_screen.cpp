@@ -101,7 +101,7 @@ class SamplerScreen final : public Screen {
         if (e == Event::Escape) { b.typing = false; b.setFilter({}); return true; }
         if (e == Event::Backspace) {
           std::string f = b.filter;
-          if (!f.empty()) f.pop_back();
+          eraseGlyph(f);
           b.setFilter(f);
           return true;
         }
@@ -190,6 +190,7 @@ class SamplerScreen final : public Screen {
   BrowserTarget target(Context& ctx) {
     BrowserTarget bt;
     const int t = ctx.track;
+    bt.title = "Sampler · Track " + std::to_string(t + 1) + " · Samples";
     bt.focus = [](Context&) {};
     bt.loadHint = "⏎ onto track " + std::to_string(t + 1);
     bt.load = [this, t](Context& cx, const SampleBrowse::Entry& e) {
@@ -283,7 +284,7 @@ class SamplerScreen final : public Screen {
     const std::string& stored = s.track(t).pads[0].sample;
     const int inner = ctx.width - 2;
     waveWidth_ = inner;
-    std::string title = "Track " + std::to_string(t + 1) + " · " + s.padName(t, 0);
+    std::string title = "Sampler · Track " + std::to_string(t + 1) + " · " + s.padName(t, 0);
     Elements out;
     const SampleLoader::Ptr smp = s.padSample(t, 0);
     switch (s.padStatus(t, 0)) {
@@ -389,7 +390,9 @@ class SamplerScreen final : public Screen {
     if (rec.ok && !rec.sources.empty()) info += " · resampled from " + rec.sources;
     if (zoom_ > 0) info += " · zoom ×" + std::to_string(1 << (2 * zoom_));
     out.push_back(text(fit(info, inner)) | color(palette::dim));
-    return pane(fit(title + " · " + abbreviateHome(stored), ctx.width - 6), vbox(out), palette::border);
+    // In a narrow pane the sample name fits, but a clipped path only shows the root.
+    if (!ctx.narrow()) title += " · " + abbreviateHome(stored);
+    return pane(fit(title, ctx.width - 6), vbox(out), palette::border);
   }
 
   std::string valueText(const Session& s, int t, int p) const {

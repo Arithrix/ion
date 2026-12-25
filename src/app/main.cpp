@@ -1,4 +1,4 @@
-// ion — terminal sound module for the OXI One MK2.
+// ion — terminal tracker, recording and live MIDI.
 
 #include <algorithm>
 #include <chrono>
@@ -19,6 +19,7 @@
 #include "library/fm_library.h"
 #include "library/syx.h"
 #include "midi/alsa_seq_in.h"
+#include "midi/alsa_seq_out.h"
 #include "project/config.h"
 #include "project/paths.h"
 #include "project/session.h"
@@ -30,17 +31,26 @@ struct Args {
   bool version = false;
   bool help = false;
   bool headless = false;
+  bool silent = false;
+  bool play = false;
+  bool loop = false;
+  bool sync = false;
   bool listMidi = false;
+  bool listMidiOut = false;
+  bool midiOut = false;
+  bool noMidiIn = false;
+  std::string midiTo;
   std::string project;
   std::string syxPath;
   std::string importPath;
   int voice = 1;          // 1-based
   std::string midiMatch;  // overrides the settings for this run
   bool midiAll = false;
+  bool noMidi = false;
   unsigned latency = 0;   // 0 = from settings
   int snapshotWidth = 0;  // --ui-snapshot WxH (debug)
   int snapshotHeight = 0;
-  std::string snapshotScreen = "tracks";
+  std::string snapshotScreen = "tracker";
   int snapshotTrack = 1;
 };
 
@@ -53,12 +63,21 @@ void printUsage() {
       "  --voice N         with --syx: which voice of the bank goes on track 1 (default 1)\n"
       "  --import PATH     add every .syx/.snd under PATH to the FM library, print a summary, exit\n"
       "  --midi NAME       connect MIDI inputs whose name contains NAME (default: from Settings)\n"
+      "  --no-midi         leave ALSA MIDI disconnected\n"
+      "  --no-midi-in      leave input disconnected, allow MIDI output\n"
+      "  --midi-out        open the ALSA source port ion out\n"
+      "  --midi-to C:P     open output and connect to a listed ALSA address\n"
+      "  --list-midi-out   list writable MIDI destinations and exit\n"
       "  --midi-all        connect every hardware MIDI input\n"
       "  --latency FRAMES  requested audio buffer at 48 kHz (default: from Settings)\n"
-      "  --headless        run without the UI; Ctrl+C to stop\n"
+      "  --silent          run the transport with audio devices disconnected\n"
+      "  --play            start song playback immediately (headless exits after the tail)\n"
+      "  --loop            play the whole song on repeat\n"
+      "  --sync            follow MIDI Start, Continue, Stop and clock (loop song)\n"
+      "  --headless        run without the UI, Ctrl+C to stop\n"
       "  --list-midi       list MIDI inputs and exit\n"
       "  --ui-snapshot WxH print one UI frame as text and exit (for bug reports)\n"
-      "  --screen NAME     with --ui-snapshot: tracks, instrument, mod, mixer, fx, rec, library, settings, help, piano\n"
+      "  --screen NAME     start on tracker, arrange, chords, automation, clips, master, export, tracks, instrument, mod, mixer, fx, rec, library or settings\n"
       "  --track N         with --ui-snapshot: the selected track, 1-8 (default 1)\n"
       "  --version         print the version and exit");
 }
@@ -76,7 +95,21 @@ bool parseArgs(int argc, char** argv, Args& a) {
     if (arg == "--version") a.version = true;
     else if (arg == "--help" || arg == "-h") a.help = true;
     else if (arg == "--headless") a.headless = true;
+    else if (arg == "--silent") a.silent = true;
+    else if (arg == "--play") a.play = true;
+    else if (arg == "--sync") a.sync = true;
+    else if (arg == "--loop") a.play = a.loop = true;
     else if (arg == "--list-midi") a.listMidi = true;
+    else if (arg == "--list-midi-out") a.listMidiOut = true;
+    else if (arg == "--no-midi-in") a.noMidiIn = true;
+    else if (arg == "--midi-out") a.midiOut = true;
+    else if (arg == "--midi-to") {
+      const char* valueText=value("--midi-to");
+      if (!valueText || !*valueText || !a.midiTo.empty())return false;
+      a.midiOut=true;
+      a.midiTo=valueText;
+    }
+    else if (arg == "--no-midi") a.noMidi = true;
     else if (arg == "--midi-all") a.midiAll = true;
     else if (arg == "--project") { const char* v = value("--project"); if (!v) return false; a.project = v; }
     else if (arg == "--syx") { const char* v = value("--syx"); if (!v) return false; a.syxPath = v; }
@@ -128,6 +161,13 @@ std::string baseName(const std::string& path) {
 }
 
 ion::ui::ScreenId screenFromName(const std::string& n) {
+  if (n == "tracker") return ion::ui::ScreenId::Tracker;
+  if (n == "arrange") return ion::ui::ScreenId::Arrange;
+  if (n == "automation") return ion::ui::ScreenId::Automation;
+  if (n == "chords") return ion::ui::ScreenId::Chords;
+  if (n == "clips") return ion::ui::ScreenId::Clips;
+  if (n == "master") return ion::ui::ScreenId::Master;
+  if (n == "export") return ion::ui::ScreenId::Export;
   if (n == "mixer") return ion::ui::ScreenId::Mixer;
   if (n == "instrument") return ion::ui::ScreenId::Instrument;
   if (n == "library") return ion::ui::ScreenId::Library;
@@ -154,12 +194,30 @@ int main(int argc, char** argv) {
 #endif
   Args args;
   if (!parseArgs(argc, argv, args)) return 2;
+  if (args.noMidi && args.midiOut) {
+    std::fprintf(stderr, "ion: use --no-midi-in to disable input while using MIDI output\n");
+    return 2;
+  }
+  if (args.sync && (args.play || args.noMidi || args.noMidiIn)) {
+    std::fprintf(stderr, "ion: --sync needs MIDI and cannot be combined with --play or --loop\n");
+    return 2;
+  }
   if (args.help) {
     printUsage();
     return 0;
   }
   if (args.version) {
     std::puts(ion::versionLine().c_str());
+    return 0;
+  }
+  if(args.listMidiOut){
+    std::string error;
+    const auto ports=ion::AlsaSeqOutput::listOutputs(error);
+    if(!error.empty()){
+      std::fprintf(stderr,"ion: %s\n",error.c_str());
+      return 1;
+    }
+    for (const auto& p : ports) std::printf("%3d:%-2d  %s\n", p.client, p.port, p.name.c_str());
     return 0;
   }
   if (args.listMidi) {
@@ -217,6 +275,7 @@ int main(int argc, char** argv) {
   if (!name.empty() && std::filesystem::exists(paths.projectFile(name))) {
     if (!session.load(name, error)) {
       std::fprintf(stderr, "ion: can't open project \"%s\": %s\n", name.c_str(), error.c_str());
+      std::fprintf(stderr, "To check earlier saves, use ion-song history \"%s\"\n", name.c_str());
       return 1;
     }
     notice = "opened " + name;
@@ -257,48 +316,101 @@ int main(int argc, char** argv) {
   }
 
   // ---- audio + MIDI ----
+  if ((args.play || args.sync) && !session.waitForSamples(60000)) {
+    std::fprintf(stderr, "ion: timed out waiting for project media\n");
+    return 1;
+  }
+  ion::AlsaSeqOutput midiOut(module->midiOutput());
+  if (args.midiOut && !midiOut.start(args.midiTo,error)){
+    std::fprintf(stderr,"ion: %s\n",error.c_str());
+    return 1;
+  }
   ion::PipeWireOutput audio(*module, {config.latencyFrames});
-  const bool audioOk = audio.start(error);
-  if (!audioOk) {
+  const bool audioOk = !args.silent && audio.start(error);
+  if (!audioOk && !args.silent) {
+    audio.stop();  // Never allow two consumers of the command queue.
     std::fprintf(stderr, "ion: audio: %s\n", error.c_str());
     if (args.headless) return 1;
     notice = "no audio: " + error;
   }
+  // Keep playback, MIDI capture, controls and the meters running when editing
+  // away from the studio. Ignore long OS suspends rather than racing to catch up.
+  std::jthread silentDriver;
+  if (!audioOk) {
+    silentDriver = std::jthread([&module](std::stop_token stop) {
+      using Clock = std::chrono::steady_clock;
+      float discard[2 * 240];
+      auto next = Clock::now();
+      while (!stop.stop_requested()) {
+        const auto now = Clock::now();
+        if (now - next > std::chrono::milliseconds(100)) next = now;
+        const auto ns = std::chrono::duration_cast<std::chrono::nanoseconds>(next.time_since_epoch()).count();
+        module->process(discard, 240, ns);
+        next += std::chrono::milliseconds(5);
+        std::this_thread::sleep_until(next);
+      }
+    });
+  }
   std::string match = args.midiMatch.empty() ? config.midiInput : args.midiMatch;
   if (args.midiAll || (args.midiMatch.empty() && config.midiAcceptAll)) match.clear();
   ion::AlsaSeqInput midi(*module, {match});
-  const bool midiOk = midi.start(error);
-  if (!midiOk) std::fprintf(stderr, "ion: midi: %s (continuing without MIDI)\n", error.c_str());
+  const bool inputRequested = !args.noMidi && !args.noMidiIn;
+  const bool midiOk = inputRequested && midi.start(error);
+  if (!midiOk && inputRequested) std::fprintf(stderr, "ion: midi: %s (continuing without MIDI input)\n", error.c_str());
+
+  if (args.sync && !offerRecovery) session.followClock(true);
+  if (args.play && !offerRecovery) session.play({0, args.loop ? ion::LoopMode::Song : ion::LoopMode::Once});
 
   if (args.headless) {
+    if(midiOut.open())std::printf("MIDI out %s  %s\n",midiOut.address().c_str(),midiOut.destination().c_str());
     std::signal(SIGINT, [](int) { g_stop = 1; });
     std::signal(SIGTERM, [](int) { g_stop = 1; });
     std::printf("%s · headless · project \"%s\" · Ctrl+C to stop\n", ion::versionLine().c_str(), session.name().c_str());
     const auto& st = module->status();
-    int ticks = 0;
+    int ticks = 0, tail = 0;
+    bool started = false;
     while (!g_stop) {
       std::this_thread::sleep_for(std::chrono::milliseconds(100));
       session.tick();
+      if (args.play && !args.loop) {
+        started |= module->caughtUp();
+        if (started && !module->transport().playing.load() && ++tail >= 20) break;
+      }
       if (std::string m = session.takeMessage(); !m.empty()) std::printf("\n%s\n", m.c_str());
       if (++ticks % 10) continue;
       const auto names = midiOk ? midi.connected() : std::vector<std::string>{};
-      char clock[32] = "no clock";
-      if (st.clockPresent.load())
+      char clock[64] = "no clock";
+      if (module->transport().playing.load()) {
+        const auto& play = module->transport();
+        std::snprintf(clock, sizeof clock, "row %d · %.2f BPM ▶", play.global.load(), play.bpm.load());
+      } else if (st.clockPresent.load())
         std::snprintf(clock, sizeof clock, "%.1f BPM%s", static_cast<double>(st.bpm.load()), st.running.load() ? " ▶" : "");
       std::printf("\rcpu %4.1f%% (peak %4.1f%%) · %u frames · %u dropouts · %s · %s · midi %u · %s      ",
                   static_cast<double>(st.dspLoad.load() * 100), static_cast<double>(st.dspLoadPeak.load() * 100),
-                  st.callbackFrames.load(), audio.dropouts(), audio.realtime() ? "RT" : "no RT", clock,
+                  st.callbackFrames.load(), audio.dropouts(), !audioOk ? "silent" : audio.realtime() ? "RT" : "no RT", clock,
                   st.midiReceived.load(), names.empty() ? "no OXI" : names.front().c_str());
       std::fflush(stdout);
     }
     std::puts("");
   } else {
-    ion::ui::run(session, *module, {audioOk ? &audio : nullptr, midiOk ? &midi : nullptr, offerRecovery, notice});
+    ion::ui::run(session, *module, {audioOk ? &audio : nullptr, midiOk ? &midi : nullptr, offerRecovery, screenFromName(args.snapshotScreen), notice, args.noMidi?nullptr:&midiOut});
   }
 
   // A clean exit keeps unsaved work as an autosave; the next start offers it back.
-  session.autosaveIfNeeded();
   midi.stop();
+  midiOut.stop();
+  if(args.headless && args.midiOut)
+    std::printf("MIDI packets %llu · device errors %llu · queue overflows %u · out of range %u\n",
+      static_cast<unsigned long long>(midiOut.sent()),static_cast<unsigned long long>(midiOut.errors()),
+      module->midiOutput().overflows(),module->midiOutput().clipped());
   audio.stop();
-  return 0;
+  if (silentDriver.joinable()) {
+    silentDriver.request_stop();
+    silentDriver.join();
+  }
+  session.tick();
+  std::string result;
+  const bool saved = session.autosaveIfNeeded(&result);
+  if (!result.empty()) std::fprintf(stderr, "ion: %s%s\n", saved ? "" : "could not autosave: ", result.c_str());
+  return saved ? 0 : 1;
 }

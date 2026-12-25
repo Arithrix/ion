@@ -1,4 +1,4 @@
- ion Trk Ins Mod Mix Fx Rec Lib ↶ ↷             0% no audio
+ ion S A C U D B E T I O M F R L ↶ ↷            ●  no audio
 ╭ Track 5 · ACID · 303-style bass ─────────────────────────╮
 │  Waveform   ░░░░░░░░░░░░░░░░ saw      saw ↔ square       │
 │▸ Cutoff     █████▋░░░░░░░░░░ 620 Hz   where the filte…   │
@@ -32,4 +32,4 @@
 │from the OXI: cc 74 → cutoff                              │
 ╰──────────────────────────────────────────────────────────╯
  midi MIDI off · nothing yet
- ↑↓  Knob   ←→  Turn   l  Learn   v  Modulate   ⏎  Play
+ ↑↓  Knob   ←→  Turn   h  Sounds & samplers   K  Drum kits

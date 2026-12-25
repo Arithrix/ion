@@ -45,6 +45,69 @@ std::size_t onset(const std::vector<float>& x, float threshold = 1e-4f) {
 
 }  // namespace
 
+TEST_CASE("studio spectrum: exactly one selected block at each point, before the monitor") {
+  auto m = makeModule();
+  std::array<float, 2 * kBlockSize> data{}, stem{};
+  m->process(data.data(), kBlockSize);
+  CHECK_FALSE(m->spectrum().pop());
+  for (int scope = 0; scope < kScopeCount; ++scope) {
+    for (auto point : {SpectrumPoint::BeforeEq, SpectrumPoint::AfterEq, SpectrumPoint::Output}) {
+      auto id = m->spectrum().listen(scope, point);
+      m->process(data.data(), kBlockSize);
+      auto block = m->spectrum().pop();
+      REQUIRE(block.has_value());
+      CHECK(block->id == id);
+      CHECK_FALSE(m->spectrum().pop());
+    }
+  }
+  setParam(*m, {0, kB1Freq}, 1250);
+  setParam(*m, {0, kMute}, 1);
+  m->pushMidi({{0x90, 60, 100}});
+  auto read = [&](int scope, SpectrumPoint point) {
+    m->spectrum().listen(scope, point);
+    double input = 0;
+    for (int b = 0; b < 16; ++b) {
+      m->process(data.data(), kBlockSize);
+      auto block = m->spectrum().pop();
+      REQUIRE(block.has_value());
+      if (scope == 0) CHECK(block->params[kB1Freq] == 1250);
+      if (b == 0) continue;
+      if (point == SpectrumPoint::Output && scope != kMasterScope) m->copyStem(scope, stem.data());
+      for (std::size_t i = 0; i < kBlockSize; ++i) {
+        input += std::abs(block->left[i]);
+        if (point == SpectrumPoint::Output) {
+          const auto& reference = scope == kMasterScope ? data : stem;
+          CHECK(block->left[i] == reference[2 * i]);
+          CHECK(block->right[i] == reference[2 * i + 1]);
+        }
+      }
+    }
+    return input;
+  };
+  CHECK(read(0, SpectrumPoint::BeforeEq) > 0);
+  CHECK(read(0, SpectrumPoint::AfterEq) > 0);
+  CHECK(read(0, SpectrumPoint::Output) == 0);
+  setParam(*m, {0, kMute}, 0);
+  CHECK(read(0, SpectrumPoint::Output) > 0);
+  CHECK(read(kMasterScope, SpectrumPoint::Output) > 0);
+  m->monitor().dim(true);
+  for (int b = 0; b < 25; ++b) {
+    m->process(data.data(), kBlockSize);
+    auto block = m->spectrum().pop();
+    REQUIRE(block.has_value());
+    if (b == 24) {
+      double before = 0, after = 0;
+      for (std::size_t i = 0; i < kBlockSize; ++i) {
+        before += std::abs(block->left[i]);
+        after += std::abs(data[2 * i]);
+      }
+      CHECK(before > 0);
+      CHECK(after < .14 * before);
+    }
+  }
+  m->spectrum().stop();
+}
+
 TEST_CASE("module: MIDI on channel 1 plays track 1; other channels don't") {
   auto m = makeModule();
   std::vector<float> out(2 * 4096);

@@ -1,4 +1,4 @@
- ion Trk Ins Mod Mix Fx Rec Lib ↶ ↷             0% no audio
+ ion S A C U D B E T I O M F R L ↶ ↷            ●  no audio
 ╭ Browse · Tab ⇄ ──────────────────────────────────────────╮
 │/ filter                                                  │
 │17 / 17                                            ◀ all ▶│
@@ -32,4 +32,4 @@
 │brt +12  fb 0  det 0  vel 0                               │
 ╰──────────────────────────────────────────────────────────╯
  midi MIDI off · nothing yet
- ↑↓  Browse   /  Filter   ←→  View   *  Fav   t  Tag
+ ↑↓  Browse   /  Filter   h  Sounds & samplers

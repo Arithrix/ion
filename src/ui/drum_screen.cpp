@@ -84,7 +84,7 @@ class DrumScreen final : public Screen {
       if (e == Event::Escape) { b.typing = false; b.setFilter({}); return true; }
       if (e == Event::Backspace) {
         std::string f = b.filter;
-        if (!f.empty()) f.pop_back();
+        eraseGlyph(f);
         b.setFilter(f);
         return true;
       }
@@ -166,6 +166,7 @@ class DrumScreen final : public Screen {
   BrowserTarget target(Context& ctx) {
     const int t = ctx.track, pad = ctx.pad[static_cast<std::size_t>(t)];
     BrowserTarget bt;
+    if (ctx.narrow()) bt.title = "Drum Sampler · Track " + std::to_string(t + 1) + " · Samples";
     bt.focus = [this](Context&) { pane_ = 0; };
     bt.loadHint = "⏎ onto pad " + std::to_string(pad + 1);
     bt.kitHint = "⏎ loads all 16 pads onto track " + std::to_string(t + 1);
@@ -266,8 +267,10 @@ class DrumScreen final : public Screen {
       grid.push_back(hbox(cells));
     }
     grid.push_back(filler());
-    std::string title = "Track " + std::to_string(ctx.track + 1) + " · " + (tr.kit.empty() ? std::string("kit not saved") : tr.kit);
-    if (ctx.narrow()) title = (tr.kit.empty() ? std::string("Pads") : tr.kit) + " · Tab ⇄";
+    std::string title = "Drum Sampler · Track " + std::to_string(ctx.track + 1);
+    if (!tr.kit.empty()) title += " · " + tr.kit;
+    if (ctx.narrow()) title += " · Tab ⇄";
+    title = fit(title, width - 4);
     return pane(title, vbox(grid), ctx.piano ? palette::value : (pane_ == 1 ? palette::accent : palette::border));
   }
 

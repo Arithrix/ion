@@ -1,4 +1,4 @@
- ion  Tracks Instr Mod Mixer Fx Rec Library  ↶ ↷   no clock   cpu 0%   no audio
+ ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
 ╭ Library · FM ────────────────────╮╭ Patch ───────────────────────────────────╮
 │/ filter                          ││SYN-BAS 4                             bass│
 │17 of 17                   ◀ all ▶││from cart_17                              │
@@ -21,4 +21,4 @@
 │                                  ││  Release  800 ms                         │
 ╰──────────────────────────────────╯╰──────────────────────────────────────────╯
  midi MIDI off  ·  last: nothing yet
- ↑↓  Browse   /  Filter   ←→  View   *  Fav   t  Tag   ⏎  Audition
+ ↑↓  Browse   /  Filter   h  Sounds & samplers   K  Drum kits   ←→  View

@@ -1,4 +1,4 @@
- ion  Tracks Instr Mod Mixer Fx Rec Library  ↶ undo ↷ redo                                snapshot ● no clock   cpu 0%   no audio
+ ion Seq Arrange Chords Auto Audio Bus Export Tracks Instr Mod Mixer Fx Rec Library ↶ undo ↷ redo      snapshot ● cpu 0% no audio
 ╭ Models ─────────────────────────────────────────────────╮╭ Track 7 · PLTS · 6-op FM a ─────────────────────────────────────────╮
 │● green            ● red              ● orange           ││  Harmonics  ██████▏░░░░░░░░░ CROMA 2   patch                        │
 │1 Virtual analog   1 Swarm            1 VA + filter      ││  Timbre     ██████████┃░░░░░ 68%       modulator level              │
@@ -18,7 +18,7 @@
 │harmonics  patch                                         ││  Glide       off                   Env→timbre  ░░░░░░░░░░░ 0%       │
 │timbre     modulator level                               ││  Bend range  2                     Env→morph   ░░░░░░░░░░░ 0%       │
 │morph      envelope stretch                              ││  Out ↔ aux   30%                                                    │
-│                                                         ││                                                                     │
+│                                                         ││  Level       0.0 dB                                                 │
 │plays Plaits' own bank: f fills it from your FM          ││                                                                     │
 │favourites (up to 32)                                    ││                                                                     │
 │harmonics → CROMA 2                                      ││                                                                     │
@@ -33,4 +33,4 @@
 │                                                         ││each voice is one Plaits engine · 0 sounding                         │
 ╰─────────────────────────────────────────────────────────╯╰─────────────────────────────────────────────────────────────────────╯
  midi MIDI off  ·  last: nothing yet
- ↑↓←→  Model   ⏎  Play   Tab  Params   o  Presets   a  Save preset   f  6-op list   Spc  Audition   Esc  Back
+ ↑↓←→  Model   ⏎  Play   h  Sounds & samplers   K  Drum kits   Tab  Params   o  Presets   a  Save preset   f  6-op list

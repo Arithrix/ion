@@ -4,7 +4,9 @@
 #include <chrono>
 #include <deque>
 #include <memory>
+#include <map>
 #include <optional>
+#include <span>
 #include <string>
 #include <vector>
 
@@ -21,19 +23,30 @@
 #include "library/sample_loader.h"
 #include "library/syx.h"
 #include "project/config.h"
+#include "project/history.h"
 #include "project/paths.h"
+#include "studio/mix.h"
+#include "studio/comp.h"
 
 namespace ion {
+struct Proposal;
+struct EffectPreset;
+struct SynthSound;
+struct KitSelection;
+struct SetupSelection;
+struct MediaLink;
 
 // 1: Phase 1. 2: FM macros, the program list, library ids (v0.2.0). 3: drum kits (v0.3.0).
 // 4: inserts, sends, the returns and the master chain (v0.4.0). 5: sampler tracks (v0.5.0).
 // 6: the Rec screen's setup (v0.6.0). 7: Plaits tracks (v0.7.0). 8: modulation (v0.8.0).
 // 9: ACID tracks and Drive inserts (v0.9.0). 10: CHIP tracks (v0.10.0).
-inline constexpr int kProjectFormat = 10;
+// 11: tracker, arrangement, automation, audio clips and chord draft.
+inline constexpr int kProjectFormat = 11;
 
 struct PadState {
   // As saved: an absolute path, or one relative to the project folder
-  // ("samples/bd.wav", after collect). Empty: no sample.
+  // ("samples/bd.wav", after collect), or a versioned ion:drum reference.
+  // An empty string means no sample.
   std::string sample;
   bool operator==(const PadState&) const = default;
 };
@@ -68,14 +81,22 @@ struct RecSetup {
   uint8_t tracks = 0;      // RecSource::Tracks: bit t = track t
   RecTap tap = RecTap::Post;
   int bars = 4;            // 1, 2, 4, 8 or 16; 0 = until stopped
-  bool synced = true;      // start on the next bar of MIDI clock; else at once
-  enum class Dest : uint8_t { Library, Sampler, Drum };
+  bool synced = true;      // start on the next tracker or MIDI bar, else at once
+  enum class Dest : uint8_t { Library, Sampler, Drum, Clip, SongClip };
+  std::string clipPattern;  // captured at arm time
+  int clipRow=0, clipAbsolute=0;
   Dest dest = Dest::Library;
   int destTrack = 0;
   int firstPad = 0;        // Drum: slices go onto this pad and up
   SliceMode slice = SliceMode::Chords;
   int sliceCount = 8;      // SliceMode::Equal
   bool muteSources = true; // after the take, mute the tracks it recorded
+  bool operator==(const RecSetup& r) const {
+    // The current punch-in positions are never saved.
+    return source == r.source && tracks == r.tracks && tap == r.tap && bars == r.bars &&
+      synced == r.synced && dest == r.dest && destTrack == r.destTrack && firstPad == r.firstPad &&
+      slice == r.slice && sliceCount == r.sliceCount && muteSources == r.muteSources;
+  }
 };
 
 // One entry in the project's program-change list.
@@ -100,15 +121,43 @@ class Session {
   void newProject(const std::string& name);  // empty tracks, defaults
   bool load(const std::string& name, std::string& error);
   bool save(std::string& error);
+  // Single-threaded offline editor. Must never run alongside an audio worker.
+  void setBackground(bool enabled) { background_ = enabled; }
+  std::string revision() const;
+  // Read the exact saved bytes associated with revision(), even when a
+  // collaborator publishes a new version during a paged inspection.
+  const std::string& savedDocument() const { return diskText_; }
+  const std::string& historyWarning() const { return historyWarning_; }
+  bool changedOnDisk() const;
+  struct ExternalReview {
+    std::vector<std::string> changes, conflicts;
+    std::string error;
+    bool merging = false;
+    bool ready() const { return error.empty() && conflicts.empty() && !candidate.empty(); }
+    const Proposal* proposal() const { return packet.get(); }
+    const ProjectVersion* version() const { return snapshot.get(); }
+    // Full documents for a read-only A/B audition on an isolated renderer.
+    const std::string& previewDocument(bool after) const { return after ? candidate : local; }
+   private:
+    friend class Session;
+    std::shared_ptr<const Proposal> packet;
+    std::shared_ptr<const ProjectVersion> snapshot;
+    std::string disk, local, candidate, revision;
+    uint64_t generation = 0;
+  };
+  ExternalReview reviewExternal() const;
+  ExternalReview reviewProposal(const std::string& id) const;
+  ExternalReview reviewVersion(const std::string& id, Recall selection = {}, bool includeConflicts = false) const;
+  bool acceptExternal(const ExternalReview& review, std::string& error);
   bool saveAs(const std::string& name, std::string& error);
   // An autosave newer than the saved project (or with no saved project).
   bool hasRecovery(const std::string& name) const;
-  bool recover(const std::string& name, std::string& error);
-  void discardRecovery();
+  bool recover(const std::string& name, std::string& error, const std::string* offered = nullptr);
+  bool discardRecovery(const std::string& offered, std::string& error);
   const std::string& name() const { return name_; }
   bool dirty() const;
   // Writes the autosave now if anything changed since the last one (clean exit).
-  void autosaveIfNeeded();
+  bool autosaveIfNeeded(std::string* notice = nullptr);
   std::vector<std::string> listProjects() const;
   // What's in a saved project, for the Library screen, without loading it.
   struct ProjectSummary {
@@ -131,6 +180,41 @@ class Session {
   // The last thing worth telling the user ("learned cc 74 …"); cleared on read.
   std::string takeMessage();
 
+  // ---- Studio ----
+  const Song& song() const { return *song_; }
+  std::shared_ptr<const Song> songVersion() const { return song_; }
+  bool setSong(Song next, const std::string& label, std::string& error);
+  bool setCues(std::vector<Cue> cues, const std::string& label, std::string& error);
+  std::unique_ptr<Timeline> timeline(const Song& song) const;
+  void play(PlayRequest request = {});
+  void followClock(bool enable);
+  bool followsClock() const { return followClock_; }
+  void previewSong(const Song& preview, PlayRequest request = {}, int backingStrip = -1);
+  void previewPlan(std::unique_ptr<Timeline> plan, PlayRequest request);
+  void stopSongPreview();
+  void stop();
+  void trackMidi(int t, const MidiMessage& msg);
+  uint32_t captureInput(bool enabled, int consumeChannel = -1, AutomationSink sink = {});
+  void setChordPads(uint32_t token, int track, const ChordPads& pads);
+  SampleLoader::Ptr clipSample(const std::string& path) const;
+  std::string clipError(const std::string& path) const;
+  uint64_t projectGeneration() const { return projectGeneration_; }
+  // Project-local mix versions. Audition affects the audio thread only.
+  const MixBank& mixes() const { return *mixes_; }
+  const SavedMix& savedMix(const std::string& name) const;
+  void storeMix(SavedMix mix, bool replace = false);
+  void renameMix(const std::string& name, const std::string& next);
+  void removeMix(const std::string& name);
+  void recallMix(const std::string& name, MixSelection range = {}, bool allowPartial = false);
+  void previewMix(const std::string& name, MixSelection range = {});
+  void previewEffectPreset(int scope, int slot, const EffectPreset& preset, float amount = 1.f);
+  void recallEffectPreset(int scope, int slot, const EffectPreset& preset, float amount = 1.f);
+  void stopMixPreview();
+  void auditionSound(std::unique_ptr<SoundPreview> sound);
+  void applySound(int track, const SynthSound& sound);
+  void previewSetupBalance(int track, const SetupSelection& selection);
+  int applySetup(const SetupSelection& selection);
+  bool previewingMix() const { return previewMix_; }
   // ---- tracks ----
   const TrackState& track(int t) const { return tracks_[static_cast<std::size_t>(t)]; }
   void setEngine(int t, EngineType type);
@@ -165,6 +249,7 @@ class Session {
   // ---- playing ----
   void sendMidi(const MidiMessage& m);  // dispatched exactly like OXI input
   void panic();
+  void resetMeter();
   void setTiming(MidiTiming timing);    // also stored in the config
 
   // ---- the FM library ----
@@ -211,7 +296,12 @@ class Session {
   // into its samples/ folder and points the pads at the copies, so the
   // project can be moved or backed up whole. Returns the number of files copied.
   int collectSamples(std::string& error);
+  // Rewrite all references to each stored path as one undoable edit.
+  // The expected use counts and all new sources are checked first.
+  void relinkMedia(std::span<const MediaLink> links);
+  int retryUnavailableMedia();
   // Kits: ~/ion/kits/<name>.json, with each pad's sample (absolute path) and settings.
+  void applyKit(int t, const KitSelection& selection);
   bool saveKit(int t, const std::string& name, std::string& error);
   bool loadKit(int t, const std::filesystem::path& file, std::string& error);
   std::vector<std::string> listKits() const;
@@ -276,12 +366,18 @@ class Session {
   const Take* take() const { return take_.get(); }
   // Starts a take with the current setup. False (and why) if it can't.
   bool arm(std::string& error);
+  // Record count identical passes of a pattern-local [first, end) range.
+  // The bounds here are expanded absolute tracker rows.
+  bool armPunch(Punch selection, std::string& error);
+  bool armPasses(int first, int end, int track, int count, int lead, std::string& error);
+  const std::optional<PassSet>& lastPasses() const { return lastPasses_; }
   void stopTake();    // armed: disarm; synced: stop on the next downbeat; else stop now
   void cancelTake();  // throw the take away
 
   // A take for drum pads waits here with its slice points until it's committed.
   struct SliceReview {
     std::filesystem::path file;  // the recording
+    std::string sidecar;         // only update our own unchanged metadata on commit
     SampleLoader::Ptr sample;    // its audio
     std::vector<int64_t> slices; // start frames, ascending, the first 0
     double tempo = 0;
@@ -314,13 +410,16 @@ class Session {
   // Every edit to the project is a step: values, engines, sounds, pads,
   // inserts, the CC map, the program list, what a take changed. CC moves and
   // program changes from the OXI are playing, not editing, and aren't steps.
-  // Rec setup, selection and screens aren't part of it either.
+  // Recording setup is part of the document. Selection, screens and the punch position are transient.
   //
   // commitEdit() turns everything changed since it was last called into one
   // step. The UI calls it after every key or click; tick() calls it too, so
   // headless edits and takes are steps. Repeated presses on one value within
   // a second and a half are one step. Loading or starting a project clears the history.
-  void commitEdit();
+  // A captured performance or a parameter drag can span many UI frames.
+  // Group consecutive song edits or consecutive value moves as one step.
+  uint64_t newEditGroup() { return ++nextGroup_; }
+  void commitEdit(uint64_t group=0);
   bool canUndo() const { return !undo_.empty() || !docUnchanged() || values_ != undoValues_; }
   bool canRedo() const { return !redo_.empty(); }
   std::string undoLabel() const;  // what undo would undo
@@ -344,9 +443,13 @@ class Session {
   void setValue(ParamRef ref, float value);  // values_ + SetParam command
   void defaultValues();
   void reset();
+  void bypassDeviceAutomation(const std::string& prefix);
+  void installInsert(int scope, int slot, EffectType type);
+  void installEngine(int t, EngineType type);
   void markDirty() { dirty_ = autosavedDirty_ = true; }
   void rememberLastProject() const;
   bool writeAutosave(std::string& error);
+  bool saveLocked(std::string& error);
   void sendPrograms();
   void linkLibrary(TrackState& tr);  // finds the track's voice in the library
   void requestPad(int t, int pad);
@@ -362,6 +465,7 @@ class Session {
   void mixerFromJson(int scope, const nlohmann::json& mixer);
   void setIfDifferent(ParamRef ref, float value);
   void finishTake(Take* take);
+  bool canRecord(std::string& error) const;
   nlohmann::json recJson() const;
   void recFromJson(const nlohmann::json& j);
   void sendToSampler(int t, const std::string& stored);
@@ -371,10 +475,29 @@ class Session {
   void dropModTargets(int t, bool engine, int insertSlot);
   std::string soundSlug(int t) const;
 
+  void syncClips();
+  void syncMidiOutput();
+  MidiRouting sentMidiRouting_{};
+  void swapMixInserts(int scope, int a, int b);
+  std::shared_ptr<const MixBank> mixes_ = std::make_shared<MixBank>();
+  bool previewMix_ = false;
+  void startMixPreview(std::unique_ptr<MixPreview> preview);
+  void refreshTimeline();
+  void publishTimeline(std::unique_ptr<Timeline> result);
+  std::shared_ptr<const Song> song_ = std::make_shared<Song>();
+  bool timelineDirty_ = true, previewTimeline_ = false;
+  bool followClock_ = false;
+  uint32_t captureToken_ = 0;
+  uint64_t projectGeneration_ = 0;
   Module& module_;
   Paths paths_;
   Config& config_;
   std::string name_;
+  std::string diskText_, recoveryText_;
+  std::string historyWarning_;
+  std::filesystem::path conflictFile_;
+  std::string conflictRevision_;
+  bool background_ = false;
   std::array<TrackState, kTrackCount> tracks_{};
   std::array<CcMapping, kMaxCcMappings> cc_{};
   std::array<std::array<EffectType, kInsertSlots>, kScopeCount> inserts_{};
@@ -392,6 +515,7 @@ class Session {
     SampleLoader::Ptr sample; // what the pad plays
     std::string error;
   };
+  std::map<std::string, PadLoad> clips_;
   std::array<std::array<PadLoad, DrumEngine::kPads>, kTrackCount> padLoads_{};
   std::vector<SampleLoader::Ptr> pinned_;
   uint64_t nextTag_ = 1;
@@ -418,6 +542,8 @@ class Session {
   // Resampling.
   RecSetup rec_;
   std::unique_ptr<Take> take_;  // in flight: the audio thread may be writing it
+  PassSet armedPasses_;
+  std::optional<PassSet> lastPasses_;
   bool takeAbandoned_ = false;  // …but it belongs to a project that's been closed
   std::optional<SliceReview> review_;
 
@@ -428,6 +554,9 @@ class Session {
     std::array<std::array<EffectType, kInsertSlots>, kScopeCount> inserts{};
     std::array<CcMapping, kMaxCcMappings> cc{};
     std::vector<ProgramEntry> programs;
+    std::shared_ptr<const Song> song;
+    std::shared_ptr<const MixBank> mixes;
+    RecSetup recording;
     bool operator==(const Doc&) const = default;
   };
   struct ValueChange {
@@ -435,6 +564,8 @@ class Session {
     float before, after;
   };
   struct Step {
+    uint64_t group=0;
+    bool mergeable = false;
     std::string label;
     std::optional<Doc> before, after;  // only when more than values changed
     std::vector<ValueChange> values;
@@ -450,6 +581,7 @@ class Session {
   // Names the step being made ("Track 3 · patch BRASS 1"); the first name wins until commitEdit().
   void editLabel(std::string label);
   std::deque<Step> undo_, redo_;
+  uint64_t nextGroup_=0;
   Doc undoDoc_;           // the document as of the last step
   Values undoValues_{};   // …and the values
   std::string editLabel_;

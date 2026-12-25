@@ -1,5 +1,5 @@
- ion Trk Ins Mod Mix Fx Rec Lib ↶ ↷             0% no audio
-╭ Garage 02 · Tab ⇄ ───────────────────────────────────────╮
+ ion S A C U D B E T I O M F R L ↶ ↷            ●  no audio
+╭ Drum Sampler · Track 4 · Garage 02 · Tab ⇄ ──────────────╮
 │01 C1         02 C#1        03 D1         04 D#1          │
 │kick_tight_03 kick_sub_01   clap_room     snare_rim       │
 │▯▯▯▯▯▯▯       ▯▯▯▯▯▯▯       ▯▯▯▯▯▯▯       ▯▯▯▯▯▯▯         │
@@ -32,4 +32,4 @@
 │cc 71 → decay                                             │
 ╰──────────────────────────────────────────────────────────╯
  midi MIDI off · nothing yet
- ↑↓  Param   ←→  Adjust   l  Learn   ⏎  Play   c  Choke
+ ↑↓  Param   ←→  Adjust   h  Sounds & samplers

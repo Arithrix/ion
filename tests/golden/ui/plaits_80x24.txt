@@ -1,4 +1,4 @@
- ion  Tracks Instr Mod Mixer Fx Rec Library  ↶ ↷   no clock   cpu 0%   no audio
+ ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
 ╭ Track 7 · PLTS · String machine ─────────────────────────────────────────────╮
 │  Harmonics  ██████▏░░░░░░░░░ m7        chord                                 │
 │  Timbre     ██████████┃░░░░░ 68%       chorus · filter                       │
@@ -21,4 +21,4 @@
 │from the OXI: cc 20 → harmonics · cc 21 → timbre · cc 22 → morph              │
 ╰──────────────────────────────────────────────────────────────────────────────╯
  midi MIDI off  ·  last: nothing yet
- ↑↓  Param   ←→  Change   l  Learn   Tab  Models   o  Presets   a  Save preset
+ ↑↓  Param   ←→  Change   h  Sounds & samplers   K  Drum kits   l  Learn

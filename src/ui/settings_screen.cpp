@@ -215,6 +215,12 @@ class SettingsScreen final : public Screen {
                             saveConfig(ctx);
                           },
                           nullptr, nullptr});
+      k.fields.push_back({"save history", c.previousSaves ? std::to_string(c.previousSaves) + " versions" : "off",
+                          [&ctx, &c](int d, bool coarse) {
+                            c.previousSaves = std::clamp(c.previousSaves + (coarse ? d * 10 : d), 0, 100);
+                            saveConfig(ctx);
+                          },
+                          nullptr, nullptr});
       k.fields.push_back({"start-up", c.openLastProject ? "open the last project" : "new project", [&ctx, &c](int, bool) {
                             c.openLastProject = !c.openLastProject;
                             saveConfig(ctx);

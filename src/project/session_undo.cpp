@@ -22,10 +22,12 @@ ParamRef refOf(std::size_t i) {
 
 }  // namespace
 
-Session::Doc Session::doc() const { return Doc{tracks_, inserts_, cc_, programs_}; }
+Session::Doc Session::doc() const { return Doc{tracks_, inserts_, cc_, programs_, song_, mixes_, rec_}; }
 
 bool Session::docUnchanged() const {
-  return tracks_ == undoDoc_.tracks && inserts_ == undoDoc_.inserts && cc_ == undoDoc_.cc && programs_ == undoDoc_.programs;
+  return rec_ == undoDoc_.recording && song_ == undoDoc_.song && mixes_ == undoDoc_.mixes &&
+         tracks_ == undoDoc_.tracks && inserts_ == undoDoc_.inserts && cc_ == undoDoc_.cc &&
+         programs_ == undoDoc_.programs;
 }
 
 void Session::editLabel(std::string label) {
@@ -40,7 +42,8 @@ void Session::clearHistory() {
   editLabel_.clear();
 }
 
-void Session::commitEdit() {
+void Session::commitEdit(uint64_t group) {
+  if (rec_ != undoDoc_.recording) markDirty();
   const bool docChanged = !docUnchanged();
   Step step;
   for (std::size_t i = 0; i < values_.size(); ++i)
@@ -75,11 +78,51 @@ void Session::commitEdit() {
     step.after = doc();
   }
 
+  if (group && docChanged && step.values.empty()) {
+    step.group=group;
+    if (!undo_.empty() && undo_.back().group==group && undo_.back().after && redo_.empty()) {
+      Step& last=undo_.back();
+      last.after=std::move(step.after);
+      last.at=step.at;
+      undoDoc_=doc();
+      undoValues_=values_;
+      editLabel_.clear();
+      return;
+    }
+  }
+  // A two-dimensional drag can move frequency and gain together. Preserve
+  // each original value once, including controls first moved mid-gesture.
+  if (group && !docChanged) {
+    step.group = group;
+    if (!undo_.empty() && undo_.back().group == group && !undo_.back().after && redo_.empty()) {
+      auto& last = undo_.back();
+      for (const auto& update : step.values) {
+        auto it = std::find_if(last.values.begin(), last.values.end(),
+                               [&](const ValueChange& v) { return v.index == update.index; });
+        if (it == last.values.end())
+          last.values.push_back(update);
+        else
+          it->after = update.after;
+      }
+      std::erase_if(last.values, [](const ValueChange& v) { return v.before == v.after; });
+      last.at = step.at;
+      if (last.values.empty())
+        undo_.pop_back();
+      else {
+        last.label = paramLabel(refOf(last.values.front().index));
+        if (last.values.size() > 1) last.label += " + " + std::to_string(last.values.size() - 1) + " more";
+      }
+      undoValues_ = values_;
+      editLabel_.clear();
+      return;
+    }
+  }
   // Holding ← → on one value is one step, not forty.
-  if (!docChanged && step.values.size() == 1 && redo_.empty() && !undo_.empty()) {
+  step.mergeable = !group && !docChanged && step.values.size() == 1 && editLabel_.empty();
+  if (step.mergeable && redo_.empty() && !undo_.empty()) {
     Step& last = undo_.back();
     const ParamInfo* pi = paramInfo(refOf(step.values[0].index));
-    if (!last.before && last.values.size() == 1 && last.values[0].index == step.values[0].index && pi &&
+    if (last.mergeable && last.values[0].index == step.values[0].index && pi &&
         pi->curve != Curve::Toggle && step.at - last.at < kMergeWindow) {
       last.values[0].after = step.values[0].after;
       last.at = step.at;
@@ -136,6 +179,7 @@ std::string Session::redo() {
 }
 
 void Session::applyStep(const Step& step, bool forward) {
+  stopMixPreview();
   // What the values should end up as: as they are now, except the ones this
   // step changed. (Restoring the document may reset some, e.g. a new engine
   // starts at its defaults; they're put back below.)
@@ -164,12 +208,20 @@ void Session::syncModTargets(int t, const TrackState& want) {
 }
 
 void Session::restoreDoc(const Doc& d) {
+  mixes_ = d.mixes;
+  if (!take_ && !review_) rec_ = d.recording;
+  if (song_ != d.song) {
+    song_ = d.song;
+    syncMidiOutput();
+    syncClips();
+    timelineDirty_ = true;
+  }
   // Inserts first: changing one lets go of routes onto it, and the tracks
   // below put back the routes the step wants.
   for (int scope = 0; scope < kScopeCount; ++scope)
     for (int slot = 0; slot < kInsertSlots; ++slot)
       if (insert(scope, slot) != d.inserts[static_cast<std::size_t>(scope)][static_cast<std::size_t>(slot)])
-        setInsert(scope, slot, d.inserts[static_cast<std::size_t>(scope)][static_cast<std::size_t>(slot)]);
+        installInsert(scope, slot, d.inserts[static_cast<std::size_t>(scope)][static_cast<std::size_t>(slot)]);
   for (int t = 0; t < kTrackCount; ++t) {
     TrackState& tr = tracks_[static_cast<std::size_t>(t)];
     const TrackState& want = d.tracks[static_cast<std::size_t>(t)];
@@ -179,7 +231,7 @@ void Session::restoreDoc(const Doc& d) {
     // fresh engine, which loads the voice or the pads it's given.
     if (tr.engine != want.engine || (tr.hasVoice && !want.hasVoice)) {
       tr = want;
-      setEngine(t, want.engine);  // lets go of routes onto engine values…
+      installEngine(t, want.engine);  // lets go of routes onto engine values…
       syncModTargets(t, want);    // …which the step may want back
       continue;
     }

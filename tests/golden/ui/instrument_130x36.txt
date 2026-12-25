@@ -1,4 +1,4 @@
- ion  Tracks Instr Mod Mixer Fx Rec Library  ↶ undo ↷ redo                                snapshot ● no clock   cpu 0%   no audio
+ ion Seq Arrange Chords Auto Audio Bus Export Tracks Instr Mod Mixer Fx Rec Library ↶ undo ↷ redo      snapshot ● cpu 0% no audio
 ╭ Library · FM ────────────────────────────────────────────────────────╮╭ Patch ─────────────────────────────────────────────────╮
 │/ filter by name, tag, category or bank                               ││SNAP TEST                                               │
 │17 of 17                                                       ◀ all ▶││from unit · not in the library                          │
@@ -20,7 +20,7 @@
 │· TAKE OFF   cart_17       31                                         ││  Velocity ░░░░░░░░ 0          Sustain  100%            │
 │· TUB BELLS  cart_17       17                                         ││                               Release  off             │
 │· VOICE 1    cart_17       23                                         ││  Polyphony  8                 Vel→amp  0%              │
-│· WARM PAD   cart_17       29                                         ││  Bend range 2                                          │
+│· WARM PAD   cart_17       29                                         ││  Bend range 2                 Level    0.0 dB          │
 │                                                                      ││  Mono       off                                        │
 │                                                                      ││                                                        │
 │                                                                      ││○ as stored · a save as · e export                      │
@@ -33,4 +33,4 @@
 │moving loads the patch · preview on move ○ off (Settings)             ││                                                        │
 ╰──────────────────────────────────────────────────────────────────────╯╰────────────────────────────────────────────────────────╯
  midi MIDI off  ·  last: nothing yet
- ↑↓  Browse   /  Filter   ←→  View   *  Fav   t  Tag   ⏎  Audition   Tab  Macros   +  Program   a  Save as   e  Export
+ ↑↓  Browse   /  Filter   h  Sounds & samplers   K  Drum kits   ←→  View   *  Fav   t  Tag   ⏎  Audition   Tab  Macros

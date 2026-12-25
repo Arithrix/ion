@@ -68,9 +68,12 @@ class FakeDevice {
 
 bool sequencerAvailable() {
   snd_seq_t* s = nullptr;
-  if (snd_seq_open(&s, "default", SND_SEQ_OPEN_INPUT, 0) < 0) return false;
-  snd_seq_close(s);
-  return true;
+  const bool available=snd_seq_open(&s, "default", SND_SEQ_OPEN_INPUT, 0)>=0;
+  if (available) snd_seq_close(s);
+  // This test-registration probe runs even in non-MIDI memory checks.
+  // Release the global ALSA config that the probe created.
+  snd_config_update_free_global();
+  return available;
 }
 
 // Stands in for the audio device: renders 128-frame cycles in step with the

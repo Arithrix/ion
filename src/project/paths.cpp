@@ -5,7 +5,7 @@
 #include <fstream>
 #include <sstream>
 #include <system_error>
-#include <unistd.h>
+#include "core/staged_file.h"
 
 namespace ion {
 namespace fs = std::filesystem;
@@ -20,6 +20,9 @@ fs::path envPath(const char* name, const fs::path& fallback) {
 }  // namespace
 
 Paths Paths::defaults() {
+  // One self-contained folder, for tests and separate workspaces.
+  for (const char* name : {"ION_HOME", "ION_STUDIO_HOME"})
+    if (const char* root = std::getenv(name); root && *root) return under(root);
   const fs::path home = envPath("HOME", "/tmp");
   Paths p;
   p.configFile = envPath("XDG_CONFIG_HOME", home / ".config") / "ion" / "config.toml";
@@ -60,33 +63,32 @@ std::string abbreviateHome(const std::string& p) {
 }
 
 bool writeFileAtomic(const fs::path& path, const std::string& content, std::string& error) {
-  std::error_code ec;
-  fs::create_directories(path.parent_path(), ec);
-  if (ec) {
-    error = "can't create " + path.parent_path().string() + ": " + ec.message();
+  try {
+    StagedFile file(path);
+    file.write(content.data(), content.size());
+    file.replace();
+    return true;
+  } catch (const std::exception& ex) {
+    error = ex.what();
     return false;
   }
-  const fs::path tmp = path.string() + ".tmp-" + std::to_string(getpid());
-  {
-    std::ofstream f(tmp, std::ios::binary | std::ios::trunc);
-    if (!f) {
-      error = "can't write " + tmp.string();
+}
+
+bool writeNewFileAtomic(const fs::path& path, const std::string& content, std::string& error) {
+  try {
+    StagedFile file(path);
+    file.write(content.data(), content.size());
+    file.finish();
+    if (!file.publish(path)) {
+      error = "file exists: " + path.string();
       return false;
     }
-    f << content;
-    f.flush();
-    if (!f) {
-      error = "write failed: " + tmp.string();
-      return false;
-    }
-  }
-  fs::rename(tmp, path, ec);
-  if (ec) {
-    error = "can't replace " + path.string() + ": " + ec.message();
-    fs::remove(tmp, ec);
+    file.commit();
+    return true;
+  } catch (const std::exception& ex) {
+    error = ex.what();
     return false;
   }
-  return true;
 }
 
 bool readFile(const fs::path& path, std::string& content) {

@@ -1,4 +1,4 @@
- ion  Tracks Instr Mod Mixer Fx Rec Library  ↶ undo ↷ redo                                snapshot ● no clock   cpu 0%   no audio
+ ion Seq Arrange Chords Auto Audio Bus Export Tracks Instr Mod Mixer Fx Rec Library ↶ undo ↷ redo      snapshot ● cpu 0% no audio
  /tmp/ion-ui-snapshot/config/config.toml
 ╭ Audio ─────────────────────────────────────────────────────────────────────╮╭ Track ↔ channel ─────────────────────────────────╮
 │backend        PipeWire (native)                                            ││track 1        ch 1   FM                          │
@@ -24,10 +24,10 @@
 │piano rows     zsxdcvgbhnjm,l.;/ / q2w3er5t6y7ui9o0p                        ││cc  21 ch 7 Track 7 · PLT… 0–100%                 │
 │FM preview     off                                                          ││cc  22 ch 7 Track 7 · PLT… 0–100%                 │
 │autosave       off                                                          ││cc  71 ch 4 Track 4 · DRU… 0–100%                 │
-│start-up       open the last project                                        ││cc  71 ch 6 Track 6 · SMP… 0–100%                 │
-│piano rows: edit config.toml for non-US keyboards                           ││cc  74 ch 1 Track 3 · FM … 0–100%                 │
-╰────────────────────────────────────────────────────────────────────────────╯│cc  74 ch 5 Track 5 · ACI… 0–100%                 │
-                                                                              │cc  74 ch 6 Track 6 · SMP… 0–100%                 │
+│save history   20 versions                                                  ││cc  71 ch 6 Track 6 · SMP… 0–100%                 │
+│start-up       open the last project                                        ││cc  74 ch 1 Track 3 · FM … 0–100%                 │
+│piano rows: edit config.toml for non-US keyboards                           ││cc  74 ch 5 Track 5 · ACI… 0–100%                 │
+╰────────────────────────────────────────────────────────────────────────────╯│cc  74 ch 6 Track 6 · SMP… 0–100%                 │
                                                                               │learn: focus any value and press l, then move a   │
                                                                               │control on the OXI                                │
                                                                               │                                                  │

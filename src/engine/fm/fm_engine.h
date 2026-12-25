@@ -5,6 +5,7 @@
 #include <span>
 
 #include "engine/engine.h"
+#include "engine/synth_controls.h"
 #include "engine/fm/dx7_voice.h"
 #include "library/syx.h"
 
@@ -33,7 +34,7 @@ class FmEngine final : public Engine {
     kPoly, kBendRange, kMono,
     kBright, kFeedback, kDetune, kVelocity,  // the macros, in dx7::kMacroNames order
     kAmpAttack, kAmpHold, kAmpDecay, kAmpSustain, kAmpRelease, kVelAmp,  // the uniform amp envelope (D-50)
-    kParamCount
+    kLevel, kParamCount
   };
   static constexpr int kFirstMacro = kBright;
   static constexpr int kFirstAmp = kAmpAttack;
@@ -72,6 +73,7 @@ class FmEngine final : public Engine {
   static void setClock(uint64_t frames);
 
  private:
+  SynthGain gain_;
   struct Slot {
     std::unique_ptr<DexedCore> dexed;
     syx::Voice patch{};    // as loaded, without macros

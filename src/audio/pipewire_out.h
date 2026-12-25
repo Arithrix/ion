@@ -12,7 +12,7 @@ namespace ion {
 class Module;
 
 // Plays the module through PipeWire as an ordinary playback stream (DECISIONS D-02):
-// it follows the default output device, mixes with other apps, opens no input,
+// it follows the default output device, mixes with other apps, opens input only on request,
 // and requests (never forces) a small graph quantum.
 class PipeWireOutput {
  public:
@@ -29,6 +29,12 @@ class PipeWireOutput {
   // and sets `error`.
   bool start(std::string& error);
   void stop();
+  // Open only on an explicit recording request. No monitoring path.
+  bool startInput(std::string& error);
+  void stopInput();
+  bool capturingInput() const { return input_ != nullptr; }
+  static void onInput(void* self);
+  static void onInputState(void* self, int state);
 
   // Callbacks where the graph skipped ahead of us (an xrun, as seen from our side).
   uint32_t dropouts() const { return dropouts_.load(std::memory_order_relaxed); }
@@ -46,6 +52,8 @@ class PipeWireOutput {
   Options options_;
   pw_thread_loop* loop_ = nullptr;
   pw_stream* stream_ = nullptr;
+  pw_stream* input_ = nullptr;
+  std::atomic<int> inputState_{0};
   std::atomic<int> state_{0};
   std::atomic<uint32_t> dropouts_{0};
   std::atomic<bool> realtime_{false};

@@ -1,4 +1,4 @@
- ion  Tracks Instr Mod Mixer Fx Rec Library  ↶ ↷   no clock   cpu 0%   no audio
+ ion Sq Ar Ch Au Aud Bs Ex Trk Ins Mod Mix Fx Rec Lib ↶ ↷           ●  no audio
 ╭ Track 5 · ACID · 303-style bass ─────────────────────────────────────────────╮
 │  Waveform   ░░░░░░░░░░░░░░░░ saw      saw ↔ square                           │
 │  Cutoff     █████▋░░░░░░░░░░ 620 Hz   where the filter sits                  │
@@ -21,4 +21,4 @@
 │from the OXI: cc 74 → cutoff                                                  │
 ╰──────────────────────────────────────────────────────────────────────────────╯
  midi MIDI off  ·  last: nothing yet
- ↑↓  Knob   ←→  Turn   l  Learn   v  Modulate   ⏎  Play   Esc  Back   ?  Help
+ ↑↓  Knob   ←→  Turn   h  Sounds & samplers   K  Drum kits   l  Learn

@@ -323,7 +323,7 @@ class ModScreen final : public Screen {
       return true;
     }
     if (e == Event::Backspace) {
-      if (!filter_.empty()) filter_.pop_back();
+      eraseGlyph(filter_);
       pick_ = 0;
       return true;
     }
@@ -342,7 +342,7 @@ class ModScreen final : public Screen {
     const int n = static_cast<int>(list.size());
     pick_ = std::clamp(pick_, 0, std::max(0, n - 1));
     const int inner = std::max(20, width - 4);
-    Elements rows = {hbox({text("filter ") | color(palette::dim), text(filter_), text(" ") | bgcolor(palette::accent)})};
+    Elements rows = {hbox({text("filter ") | color(palette::dim), text(fitTail(filter_,inner-8)), text(" ") | bgcolor(palette::accent)})};
     const int visible = std::max(3, ctx.height - 3 - 2 - 3);
     const int first = std::clamp(pick_ - visible / 2, 0, std::max(0, n - visible));
     const std::string prefix = scopeLabel(t) + " · ";
