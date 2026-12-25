@@ -17,7 +17,9 @@
       "inherits": "release",
       "displayName": "ion · portable CPU",
       "binaryDir": "${sourceDir}/build-portable",
-      "cacheVariables": { "ION_PORTABLE": "ON" }
+      "cacheVariables": {
+        "ION_PORTABLE": "ON"
+      }
     },
     {
       "name": "sanitize",
@@ -30,23 +32,76 @@
         "CMAKE_C_FLAGS_DEBUG": "-g1 -O1 -fno-omit-frame-pointer -fsanitize=address,undefined",
         "CMAKE_EXE_LINKER_FLAGS_DEBUG": "-fsanitize=address,undefined"
       }
+    },
+    {
+      "name": "thread",
+      "inherits": "portable",
+      "displayName": "ion · ThreadSanitizer",
+      "binaryDir": "${sourceDir}/build-thread",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_CXX_FLAGS_DEBUG": "-g1 -O1 -fsanitize=thread",
+        "CMAKE_C_FLAGS_DEBUG": "-g1 -O1 -fsanitize=thread",
+        "CMAKE_EXE_LINKER_FLAGS_DEBUG": "-fsanitize=thread"
+      }
     }
   ],
   "buildPresets": [
-    { "name": "release", "configurePreset": "release", "jobs": 12 },
-    { "name": "portable", "configurePreset": "portable", "jobs": 12 },
-    { "name": "sanitize", "configurePreset": "sanitize", "jobs": 12 }
-  ],
-  "testPresets": [
-    { "name": "release", "configurePreset": "release", "output": { "outputOnFailure": true } },
-    { "name": "portable", "configurePreset": "portable", "output": { "outputOnFailure": true } },
+    {
+      "name": "release",
+      "configurePreset": "release",
+      "jobs": 12
+    },
+    {
+      "name": "portable",
+      "configurePreset": "portable",
+      "jobs": 12
+    },
     {
       "name": "sanitize",
       "configurePreset": "sanitize",
-      "output": { "outputOnFailure": true },
+      "jobs": 12
+    },
+    {
+      "name": "thread",
+      "configurePreset": "thread",
+      "jobs": 12
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "release",
+      "configurePreset": "release",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "portable",
+      "configurePreset": "portable",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "sanitize",
+      "configurePreset": "sanitize",
+      "output": {
+        "outputOnFailure": true
+      },
       "environment": {
         "UBSAN_OPTIONS": "print_stacktrace=1:halt_on_error=1",
         "ASAN_OPTIONS": "detect_leaks=1:halt_on_error=1"
+      }
+    },
+    {
+      "name": "thread",
+      "configurePreset": "thread",
+      "output": {
+        "outputOnFailure": true
+      },
+      "environment": {
+        "TSAN_OPTIONS": "halt_on_error=1"
       }
     }
   ]

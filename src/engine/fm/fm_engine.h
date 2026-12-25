@@ -100,6 +100,7 @@ class FmEngine final : public Engine {
   uint8_t modWheel_ = 0, breath_ = 0, foot_ = 0;
   bool sustain_ = false;
   bool mono_ = false;
+  int poly_ = -1;  // as last set
 
   // Synth_Dexed renders 64 frames at a time; render() hands them out in the
   // sizes the module asks for, so note-ons land on Dexed's 64-frame grid.

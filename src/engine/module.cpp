@@ -419,8 +419,24 @@ void Module::copyMixStem(int scope, float* interleaved) const noexcept {
   if (scope >= 0 && scope < kTrackCount) routing_.directOnly(scope, interleaved);
 }
 
+// One bad sample must not stay in a filter, delay or reverb and silence it for
+// good: drop the block and start the scope's processing afresh.
+void Module::heal(int scope, float* l, float* r) noexcept {
+  float sum = 0;
+  for (std::size_t i = 0; i < kBlockSize; ++i) sum += (l[i] + r[i]) * 0.f;
+  if (sum == 0.f) return;
+  std::memset(l, 0, kBlockSize * sizeof(float));
+  std::memset(r, 0, kBlockSize * sizeof(float));
+  eq_[scope].reset(EqSettings::fromParams(values_[scope].data()));
+  stereo_[scope] = {};
+  for (Effect* e : fx_[scope])
+    if (e) e->reset();
+  status_.healed.fetch_add(1, std::memory_order_relaxed);
+}
+
 void Module::mix() noexcept {
   insertMonitor_.begin();
+  for (int t = 0; t < kTrackCount; ++t) heal(t, trackLeft_[t], trackRight_[t]);
   const auto source = spectrum_.request();
   auto inspect = [&](int scope, SpectrumPoint point, const float* l, const float* r) {
     if (source.matches(scope, point)) spectrum_.capture(source, l, r, values_[scope].data());
@@ -524,6 +540,7 @@ void Module::mix() noexcept {
     inspect(t, SpectrumPoint::AfterEq, l, r);
     if (awake) {
       runInserts(t, l, r);
+      heal(t, l, r);
       settle(t, l, r);
     }
 
@@ -572,6 +589,7 @@ void Module::mix() noexcept {
     inspect(scope, SpectrumPoint::AfterEq, l, r);
     if (active) {
       runInserts(scope, l, r);
+      heal(scope, l, r);
       settle(scope, l, r);
     }
     const bool audible = routing_.audible(g);
@@ -598,7 +616,10 @@ void Module::mix() noexcept {
     inspect(scope, SpectrumPoint::BeforeEq, l, r);
     if (awake) eq_[si].process(l, r, kBlockSize, EqSettings::fromParams(values_[si].data()));
     inspect(scope, SpectrumPoint::AfterEq, l, r);
-    if (awake) settle(scope, l, r);
+    if (awake) {
+      heal(scope, l, r);
+      settle(scope, l, r);
+    }
     studio(scope, l, r);
     StripState& s = strips_[si];
     strip(scope, l, r, values_[si][kMute] >= 0.5f ? 0.0f : 1.0f, left_, right_);
@@ -625,6 +646,7 @@ void Module::mix() noexcept {
   inspect(kMasterScope, SpectrumPoint::AfterEq, left_, right_);
   if (awake) {
     runInserts(kMasterScope, left_, right_);
+    heal(kMasterScope, left_, right_);
     settle(kMasterScope, left_, right_);
   }
   // The browser's preview isn't part of a recording of the master: it waits.
@@ -720,7 +742,7 @@ void Module::startTake(Take* t) noexcept {
 
 void Module::downbeat(int bar) noexcept {
   for (int t = 0; t < kTrackCount; ++t)
-    mod_[static_cast<std::size_t>(t)].downbeat(&values_[static_cast<std::size_t>(t)][kModBase], bar);
+    mod_[static_cast<std::size_t>(t)].downbeat(&values_[static_cast<std::size_t>(t)][kModBase], bar, seq_.beatsPerBar());
 }
 
 void Module::takeTick(int64_t frame, int64_t tick, bool tracker, double bpm) noexcept {
@@ -852,7 +874,7 @@ void Module::dispatch(const MidiMessage& m, int64_t frame) noexcept {
       if (clock_.tick(frame) && clock_.running()) {
         seq_.clockTick(frame, tick);
         takeTick(frame, tick, false, clock_.bpm());
-        if (tick % 96 == 0 && !seq_.internal()) downbeat(static_cast<int>(tick / 96));
+        if (const int bar = seq_.beatsPerBar() * 24; tick % bar == 0 && !seq_.internal()) downbeat(static_cast<int>(tick / bar));
       }
       return;
     }
@@ -1123,7 +1145,9 @@ void Module::applyEffective(ParamRef ref, float value) noexcept {
     dispatchTrack(ref.scope, expressionMessage(ref.index - kExpressionBase, channels_[ref.scope], next));
     return;
   }
-  values_[ref.scope][ref.index] = value;
+  auto& current = values_[ref.scope][ref.index];
+  if (current == value) return;  // a held lane repeats itself every block
+  current = value;
   if (ref.isEngine()) {
     if (Engine* e = engines_[ref.scope]) e->setParam(ref.index - kEngineParamBase, value);
   } else if (ref.isInsert() && ref.slotIndex() > 0) {
@@ -1200,7 +1224,11 @@ void Module::modulate(int t) noexcept {
 }
 
 void Module::handleCommand(const Command& c) noexcept {
-  const auto track = static_cast<std::size_t>(std::min<int>(c.track, kTrackCount - 1));
+  if (c.track >= kTrackCount) {  // nothing a well-behaved caller sends; give back what it carries
+    if (c.type == Command::Type::SetEngine && c.engine) notify({Notification::Type::EngineRetired, c.engine, 0, 0, {}});
+    return;
+  }
+  const auto track = static_cast<std::size_t>(c.track);
   switch (c.type) {
     case Command::Type::MidiRouting: midiOut_.configure(c.midiRouting); break;
     case Command::Type::Midi:
@@ -1263,6 +1291,7 @@ void Module::handleCommand(const Command& c) noexcept {
       if (pads_.track==static_cast<int>(track)) releasePads();
       Engine* old = engines_[track];
       engines_[track] = c.engine;
+      if (c.engine) c.engine->seed(static_cast<uint32_t>(track));
       gateSources_[track].fill(0);
       gateVelocity_[track].fill(0);
       sustained_[track]=false;

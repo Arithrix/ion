@@ -110,7 +110,7 @@ void TrackModulation::noteOff(uint8_t note) noexcept {
     for (dsp::Ahdsr& e : env_) e.release();
 }
 
-void TrackModulation::downbeat(const float* mod, int64_t bar) noexcept {
+void TrackModulation::downbeat(const float* mod, int64_t bar, int beatsPerBar) noexcept {
   for (int i = 0; i < kLfos; ++i) {
     Lfo& l = lfo_[static_cast<std::size_t>(i)];
     const int restart = static_cast<int>(std::lround(lfoParam(mod, i, kLfoRestart)));
@@ -121,7 +121,7 @@ void TrackModulation::downbeat(const float* mod, int64_t bar) noexcept {
       // Synced and free-running: line the phase up with the bar, so it stays
       // locked to the OXI however long it runs (a tiny correction each bar).
       const double beats = lfoDivisionBeats(static_cast<int>(std::lround(lfoParam(mod, i, kLfoDivision))));
-      l.phase = frac(static_cast<double>(bar) * 4.0 / beats);
+      l.phase = frac(static_cast<double>(bar) * beatsPerBar / beats);
     }
   }
 }

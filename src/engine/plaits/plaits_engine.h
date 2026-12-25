@@ -76,6 +76,8 @@ class PlaitsEngine final : public Engine {
 
  private:
   SynthGain gain_;
+  void seed(uint32_t s) override { noise_ = 0x21 + s * 2654435761u; }
+  uint32_t noise_ = 0x21;
   struct Voice {
     std::unique_ptr<plaits_port::PlaitsVoice> plaits;
     dsp::Ahdsr amp;

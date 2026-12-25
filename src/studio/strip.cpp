@@ -30,7 +30,7 @@ void StudioStrip::process(const float* p,float* l,float* r,const float peaks[kTr
     l[i]=(mid+side)*gain;
     r[i]=(mid-side)*gain;
   }
-  if(key<0) duck_=1;
+  if(key<0 && duck_>.9999f) duck_=1;  // switched off: let it release first
   trim_=trim; width_=width; mono_=mono;
 }
 }  // namespace ion

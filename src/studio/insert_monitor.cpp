@@ -38,8 +38,9 @@ InsertFeed InsertMonitor::selected(int scope, int slot, EffectType type) const n
 }
 void InsertMonitor::begin() noexcept {
   const auto req = request_.load(std::memory_order_relaxed);
-  if (active_ != req && req) blend_ = 0;
-  active_ = req;
+  // Fade the old feed out before listening to another, or to none.
+  leaving_ = active_ != req && blend_ > 0;
+  if (!leaving_) active_ = req;
   if (!active_) return;
   l_.fill(0);
   r_.fill(0);
@@ -74,14 +75,9 @@ void InsertMonitor::listen(float* l, float* r) noexcept {
   constexpr float step = 1.f / static_cast<float>(kBlockSize);
   auto limit = [](float v) { return std::isfinite(v) ? std::clamp(v * .5f, -.95f, .95f) : 0.f; };
   for (std::size_t i = 0; i < kBlockSize; ++i) {
-    if (active_) {
-      blend_ = std::min(1.f, blend_ + step);
-      lastL_ = limit(l_[i]);
-      lastR_ = limit(r_[i]);
-    } else
-      blend_ = std::max(0.f, blend_ - step);
-    l[i] = std::lerp(l[i], lastL_, blend_);
-    r[i] = std::lerp(r[i], lastR_, blend_);
+    blend_ = leaving_ ? std::max(0.f, blend_ - step) : std::min(1.f, blend_ + step);
+    l[i] = std::lerp(l[i], limit(l_[i]), blend_);
+    r[i] = std::lerp(r[i], limit(r_[i]), blend_);
   }
 }
 }  // namespace ion

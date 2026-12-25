@@ -32,6 +32,7 @@ void Sequencer::reclaim() noexcept {
 void Sequencer::publish(Timeline* t) noexcept {
   Timeline* old = timeline_;
   if ((playing_ && !t) || finished_) stop();
+  if (playing_) cutClips(m_.frames_);
   const double row = playing_ ? old->rowAt(position_) : 0;
   restore();
   timeline_ = t;
@@ -42,14 +43,17 @@ void Sequencer::publish(Timeline* t) noexcept {
       for (int note = 0; note < 128; ++note) {
         auto& on = held_[tr][note];
         if (on < 0) continue;
+        // A delayed or swung attack rounds to a neighbouring frame at another tempo.
         const auto mapped = t->frameAt(old->rowAt(on));
-        bool found = false;
-        for (auto i = t->eventIndex(mapped); i < t->events.size() && t->events[i].frame == mapped; ++i) {
-          auto& event = t->events[i];
-          if (event.velocity && event.track == tr && event.note == note && event.until > t->frameAt(row)) found = true;
+        int64_t found = -1;
+        for (auto i = t->eventIndex(mapped - 2); i < t->events.size() && t->events[i].frame <= mapped + 2; ++i) {
+          const auto& event = t->events[i];
+          if (event.velocity && event.track == tr && event.note == note && event.until > t->frameAt(row) &&
+              (found < 0 || std::abs(event.frame - mapped) < std::abs(found - mapped)))
+            found = event.frame;
         }
-        if (found)
-          on = mapped;
+        if (found >= 0)
+          on = found;
         else {
           m_.dispatchTrack(tr, {0x80, static_cast<uint8_t>(note), 0});
           on = -1;
@@ -106,6 +110,9 @@ void Sequencer::boundaries() noexcept {
 }
 void Sequencer::seek(int64_t frame) noexcept {
   position_ = frame;
+  entering_ = exactPreview() ? kDeclick : 0;
+  entered_ = frame;
+  enteredTick_ = timeline_->tickAt(frame) - .01;
   nextPulse_ = static_cast<int64_t>(std::ceil(timeline_->tickAt(frame) - 1e-8));
   nextPulseFrame_ = timeline_->frameAtTick(static_cast<double>(nextPulse_));
   event_ = timeline_->eventIndex(position_);
@@ -136,6 +143,7 @@ void Sequencer::start(PlayRequest request, bool recording) noexcept {
   request_.row = std::clamp(request.row, 0, timeline_->count() - 1);
   boundaries();
   auto pos = timeline_->rows[request_.row].frame;
+  if (request_.preroll > 0) pos = std::max(first_, pos - request_.preroll);
   seek(pos < first_ || pos >= end_ ? first_ : pos);
   pendingChase_ = true;
   playing_ = true;
@@ -175,7 +183,65 @@ void Sequencer::stop() noexcept {
   if (finished_) restore();
   finished_ = false;
 }
+// Keep what the open clips would have played next, faded to nothing. Called
+// before the position, the clock or the timeline moves away from them.
+void Sequencer::cutClips(int64_t at) noexcept {
+  if (leading_ || exactPreview()) return;
+  for (auto& t : cutLeft_) t.fill(0);
+  for (auto& t : cutRight_) t.fill(0);
+  if (clocked_)
+    clockRegions_.each(timeline_->clockRegions, [&](const ClockRegion& c) {
+      const auto n = std::min<int64_t>(kDeclick, dueFrame(c.crop) - at);
+      if (n > 0)
+        c.add(cutLeft_[c.source.track].data(), cutRight_[c.source.track].data(), *clipClock_, pulse_, at,
+              static_cast<int>(n));
+    });
+  else
+    regions_.each(timeline_->regions, [&](const AudioRegion& c) {
+      if (c.end > position_) c.add(cutLeft_[c.track].data(), cutRight_[c.track].data(), position_, kDeclick);
+    });
+  const float level = static_cast<float>(entering_) / kDeclick;
+  for (int t = 0; t < kTrackCount; ++t)
+    for (int i = 0; i < kDeclick; ++i) {
+      const float fade = level * (1.f - static_cast<float>(i + 1) / kDeclick);
+      const bool more = tail_ + i < kDeclick;
+      const float l = more ? tailLeft_[t][tail_ + i] : 0, r = more ? tailRight_[t][tail_ + i] : 0;
+      tailLeft_[t][i] = l + cutLeft_[t][i] * fade;
+      tailRight_[t][i] = r + cutRight_[t][i] * fade;
+    }
+  tail_ = 0;
+}
+
+// Instruments, then the fading remains of clips that were cut off.
+void Sequencer::engines(std::size_t from, std::size_t to) noexcept {
+  m_.renderEngines(from, to);
+  if (tail_ == kDeclick) return;
+  const int n = std::min(kDeclick - tail_, static_cast<int>(to - from));
+  for (int t = 0; t < kTrackCount; ++t)
+    for (int i = 0; i < n; ++i) {
+      m_.trackLeft_[t][from + i] += tailLeft_[t][tail_ + i];
+      m_.trackRight_[t][from + i] += tailRight_[t][tail_ + i];
+    }
+  tail_ += n;
+}
+
+Sequencer::ClipOut Sequencer::beginClip(int track, std::size_t at, bool midway) noexcept {
+  if (!midway || entering_ == kDeclick) return {m_.trackLeft_[track] + at, m_.trackRight_[track] + at};
+  enterLeft_.fill(0);
+  enterRight_.fill(0);
+  return {enterLeft_.data(), enterRight_.data()};
+}
+void Sequencer::endClip(int track, std::size_t at, int count, bool midway) noexcept {
+  if (!midway || entering_ == kDeclick) return;
+  for (int i = 0; i < count; ++i) {
+    const float fade = std::min(1.f, static_cast<float>(entering_ + i + 1) / kDeclick);
+    m_.trackLeft_[track][at + i] += enterLeft_[i] * fade;
+    m_.trackRight_[track][at + i] += enterRight_[i] * fade;
+  }
+}
+
 void Sequencer::finish(int64_t at) noexcept {
+  cutClips(at);
   m_.midiOut_.at(std::max(at, m_.midiOut_.at_));
   capture({}, at, true);
   writeUntil_ = 0;
@@ -242,8 +308,9 @@ void Sequencer::restore() noexcept {
   }
   activeCount_ = 0;
 }
-void Sequencer::automate() noexcept {
+void Sequencer::automate(bool midBlock) noexcept {
   const auto& t = *timeline_;
+  automatedAt_ = position_;
   const auto& r = t.rows[t.rowIndex(position_)];
   const bool writing = writeUntil_ > m_.frames_ && sink_.info && m_.info(sink_.target) == sink_.info &&
                        (sink_.pattern < 0 || sink_.pattern == r.pattern);
@@ -274,10 +341,25 @@ void Sequencer::automate() noexcept {
     const auto ref = old[i];
     if (!std::isfinite(automated_[ParamStore::index(ref)]) && m_.info(ref)) m_.applyEffective(ref, m_.liveValue(ref));
   }
+  uint64_t modulated = 0;
   for (int i = 0; i < activeCount_; ++i) {
     auto ref = active_[i];
     m_.applyEffective(ref, base(ref));
+    if (midBlock && ref.scope < kTrackCount)
+      for (int16_t target : m_.modApplied_[ref.scope])
+        if (target == ref.index) modulated |= uint64_t{1} << ref.scope;
   }
+  for (int track = 0; modulated; ++track, modulated >>= 1)
+    if (modulated & 1) m_.modulate(track);
+}
+// A value written on a row belongs to the notes on that row, so bring the
+// lanes to the exact frame of a row or note instead of the next audio block.
+void Sequencer::reachRow() noexcept {
+  const auto& t = *timeline_;
+  if (automatedAt_ == position_) return;
+  const auto& row = t.rows[t.rowIndex(position_)];
+  if (t.lanes.empty() && t.local[row.pattern].empty()) return;
+  if (row.frame == position_ || (event_ < t.events.size() && t.events[event_].frame <= position_)) automate(true);
 }
 void Sequencer::prepareOutput() noexcept {
   if (!m_.midiOut_.active()) return;
@@ -324,7 +406,7 @@ std::size_t Sequencer::countIn(std::size_t from, std::size_t to) noexcept {
     m_.beatGuide_.pulse(countNext_, countTick_, timeline_->beatsPerBar, true, true);
     countNext_ = countEnd_ + std::llround((static_cast<double>(++countTick_) - countAnchor_) * countPeriod_);
   }
-  if (end > from) m_.renderEngines(from, end);
+  if (end > from) engines(from, end);
   if (stop == countEnd_) {
     leading_ = false;
     status_.countLeft.store(0);
@@ -353,21 +435,29 @@ void Sequencer::render(std::size_t from, std::size_t to) noexcept {
   }
   while (playing_ && from < to) {
     const auto& t = *timeline_;
+    reachRow();
     if (pendingChase_) chaseNotes();
     while (event_ < t.events.size() && t.events[event_].frame <= position_) trigger(t.events[event_++]);
     auto next = end_;
     if (event_ < t.events.size()) next = std::min(next, t.events[event_].frame);
+    const int row = t.rowIndex(position_);
+    if (!t.lanes.empty() || !t.local[t.rows[row].pattern].empty()) next = std::min(next, t.rows[row + 1].frame);
     const auto n = std::min(to - from, static_cast<std::size_t>(next - position_));
     pulses(from, n);
-    m_.renderEngines(from, from + n);
+    engines(from, from + n);
     const auto edge = position_ + static_cast<int64_t>(n);
     regions_.render(
         t.regions, [edge](const AudioRegion& c) { return c.start < edge; },
         [&](const AudioRegion& c) {
-          if (c.end > position_)
-            c.add(m_.trackLeft_[c.track] + from, m_.trackRight_[c.track] + from, position_, static_cast<int>(n));
+          if (c.end > position_) {
+            const bool midway = c.start < entered_;
+            const auto out = beginClip(c.track, from, midway);
+            c.add(out.left, out.right, position_, static_cast<int>(n));
+            endClip(c.track, from, static_cast<int>(n), midway);
+          }
           return c.end > edge;
         });
+    entering_ = std::min(kDeclick, entering_ + static_cast<int>(n));
     from += n;
     position_ += static_cast<int64_t>(n);
     m_.midiOut_.at(m_.frames_ + static_cast<int64_t>(from));
@@ -377,6 +467,7 @@ void Sequencer::render(std::size_t from, std::size_t to) noexcept {
         finish(m_.frames_ + static_cast<int64_t>(from));
       else {
         for (int tr = 0; tr < kTrackCount; ++tr) release(tr);
+        cutClips(m_.frames_ + static_cast<int64_t>(from));
         seek(first_);
         status_.loops.fetch_add(1);
         automate();
@@ -385,7 +476,7 @@ void Sequencer::render(std::size_t from, std::size_t to) noexcept {
       }
     }
   }
-  if (from < to) m_.renderEngines(from, to);
+  if (from < to) engines(from, to);
 }
 void Sequencer::update() noexcept {
   if (!playing_) return;

@@ -80,7 +80,7 @@ Sequence readSequence(std::span<const uint8_t> bytes) {
   const int tracks = static_cast<int>(head.be(2));
   const auto ppq = head.be(2);
   require(format <= 1, "only MIDI file formats 0 and 1 are supported");
-  require(tracks > 0 && tracks <= 1024 && (format || tracks == 1), "invalid MIDI track count");
+  require(tracks > 0 && tracks <= 1024, "invalid MIDI track count");
   require(!(ppq & 0x8000), "SMPTE MIDI division is unsupported");
   require(ppq > 0, "MIDI division must be positive");
   Sequence out;
@@ -90,6 +90,7 @@ Sequence readSequence(std::span<const uint8_t> bytes) {
   std::map<uint64_t, Meter> meter;
   std::size_t count = 0;
   for (int t = 0; t < tracks;) {
+    if (t > 0 && file.empty()) break;  // fewer tracks than the header promised
     const auto id = file.be(4);
     Reader r(file.take(file.be(4)));
     if (id != kTrack) continue;
@@ -106,16 +107,15 @@ Sequence readSequence(std::span<const uint8_t> bytes) {
         auto payload = r.take(r.vlq());
         Reader event(payload);
         if (type == 0x2f) {
-          require(payload.empty(), "malformed MIDI end of track");
           break;
         } else if (type == 0x51) {
-          const auto us = event.be(3);
-          require(us > 0 && event.empty(), "malformed MIDI tempo");
-          tempo[tick] = us;
+          // Many programs write odd tempo or metre events; the notes still count.
+          if (payload.size() < 3) continue;
+          if (const auto us = event.be(3); us > 0) tempo[tick] = us;
         } else if (type == 0x58) {
+          if (payload.size() < 2) continue;
           const int n = event.u8(), d = event.u8();
-          require(n && d <= 15 && payload.size() == 4, "malformed MIDI time signature");
-          meter[tick] = {tick, n, 1 << d};
+          if (n && d <= 15) meter[tick] = {tick, n, 1 << d};
         } else if ((type == 3 || type == 6 || type == 7) && !payload.empty()) {
           const std::string label(reinterpret_cast<const char*>(payload.data()),
                                   std::min<std::size_t>(1024, payload.size()));

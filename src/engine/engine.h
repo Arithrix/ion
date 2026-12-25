@@ -1,5 +1,6 @@
 #pragma once
 
+#include "core/block.h"
 #include <cstddef>
 #include <cstdint>
 #include <span>
@@ -16,7 +17,6 @@ inline constexpr int kSampleRate = 48000;
 // The module renders in blocks of this many frames; MIDI can split a block, so
 // engines get render() calls of 1…kBlockSize frames. 64 is Synth_Dexed's native
 // block (FM note-ons land on its 64-frame grid; other engines are sample-exact).
-inline constexpr std::size_t kBlockSize = 64;
 
 enum class EngineType : uint8_t { None, Fm, Drum, Sampler, Plaits, Acid, Chip };
 
@@ -56,6 +56,8 @@ class Engine {
 
   // Tempo in BPM, every block (for tempo-synced LFOs).
   virtual void setTempo(double) {}
+  // Starting point for its noise, so two tracks differ and a bounce repeats.
+  virtual void seed(uint32_t) {}
 
   // ---- engines that play samples (Drum, Sampler; DECISIONS D-36) ----
   // Puts `s` (may be null) in a slot: a drum pad, or the sampler's one zone.

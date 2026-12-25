@@ -92,6 +92,11 @@ Song fixture(ClipMode mode) {
   c.fadeOut = 31;
   return song;
 }
+// Entering the middle of a clip fades in over 2 ms.
+Audio entered(Audio audio) {
+  for (size_t i = 0; i < 96; ++i) audio[i] *= static_cast<float>(i + 1) / 96;
+  return audio;
+}
 void compare(const Audio& actual, const Audio& expected, float limit = 2e-5f) {
   REQUIRE(actual.size() == expected.size());
   float delta = 0;
@@ -147,7 +152,7 @@ TEST_CASE("studio clock clips: transport locate at a non-native tempo enters a t
   target.bpm = 80;
   auto wanted = internal(target, sample);
   wanted.erase(wanted.begin(), wanted.begin() + 18000);
-  compare(follow(s, sample, std::vector<int>(12, 1500), 2), wanted);
+  compare(follow(s, sample, std::vector<int>(12, 1500), 2), entered(wanted));
 }
 
 TEST_CASE("studio clock clips: cuts and unchanged plan republication preserve phase through jitter and a tempo ramp") {
@@ -245,7 +250,7 @@ TEST_CASE("studio song clips: external clock seeks into a held recording, loops 
     repeat.insert(repeat.end(), expected.begin(), expected.end());
     compare(follow(song, source, std::vector<int>(144, 1000), 0, 48800), repeat);
     auto cut = Audio(expected.begin() + 36000, expected.end());
-    compare(follow(song, source, std::vector<int>(36, 1000), 6), cut);
+    compare(follow(song, source, std::vector<int>(36, 1000), 6), entered(cut));
     splitClip(song, 0, 7.4375);
     compare(follow(song, source, std::vector<int>(72, 1000), 0, 32000), expected);
   }

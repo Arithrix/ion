@@ -65,7 +65,8 @@ def run(build, root):
     assert [x["band"] for x in rest] == [None, "low", "mid", "high", None]
     assert all(x["strongest_at"] is None for x in rest)
     silent = call("analyze", *selection, "--from", "6", "--edit", "-", edit=change)
-    assert all(x["key_peak_dbfs"] is None and not x["active_fraction"] for x in silent["dynamics"])
+    # The section is entered as the song plays it, so the last notes may still be dying away.
+    assert all(x["active_fraction"] < .5 for x in silent["dynamics"]), silent["dynamics"]
     # Check the waveform separately. Track 3 is the only signal heard,
     # so the RMS difference in the centre of the key should be 6 dB.
     def level(name, data):

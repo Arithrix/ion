@@ -37,7 +37,8 @@ class InsertMonitor {
   unsigned active_ = 0;
   std::array<float, kBlockSize> l_{}, r_{};
   EffectTap tap_{0, l_.data(), r_.data()};
-  float blend_ = 0, lastL_ = 0, lastR_ = 0;
+  float blend_ = 0;
+  bool leaving_ = false;
 };
 
 }  // namespace ion

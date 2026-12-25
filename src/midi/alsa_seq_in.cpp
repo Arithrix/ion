@@ -150,6 +150,38 @@ std::vector<std::string> AlsaSeqInput::connected() const {
   return names;
 }
 
+// A keyboard that's unplugged (or quits) can't send its note-offs any more.
+void AlsaSeqInput::releaseHeld(int client, int port) {
+  const int64_t now = std::chrono::duration_cast<std::chrono::nanoseconds>(
+                          std::chrono::steady_clock::now().time_since_epoch())
+                          .count();
+  for (auto it = held_.begin(); it != held_.end();) {
+    if (it->first.first != client || (port >= 0 && it->first.second != port)) {
+      ++it;
+      continue;
+    }
+    for (const auto& [ch, key] : it->second) {
+      const MidiMessage off = key < 128 ? MidiMessage{static_cast<uint8_t>(0x80 | ch), key, 0}
+                                        : MidiMessage{static_cast<uint8_t>(0xB0 | ch), 64, 0};
+      module_.pushMidi({off, MidiEvent::Timing::Monotonic, now});
+    }
+    it = held_.erase(it);
+  }
+}
+
+// Notes and pedals this source holds down (the pedal is stored as key 128).
+void AlsaSeqInput::trackHeld(int client, int port, const MidiMessage& m) {
+  const auto kind = m.status & 0xF0;
+  const bool pedal = kind == 0xB0 && m.data1 == 64;
+  if (kind != 0x80 && kind != 0x90 && !pedal) return;
+  auto& held = held_[{client, port}];
+  const std::pair<uint8_t, uint8_t> key{static_cast<uint8_t>(m.status & 0x0F), pedal ? uint8_t{128} : m.data1};
+  if (pedal ? m.data2 >= 64 : kind == 0x90 && m.data2 > 0)
+    held.insert(key);
+  else
+    held.erase(key);
+}
+
 void AlsaSeqInput::run() {
   const int n = snd_seq_poll_descriptors_count(seq_, POLLIN);
   std::vector<pollfd> fds(static_cast<std::size_t>(n) + 1);
@@ -208,6 +240,7 @@ void AlsaSeqInput::run() {
           std::erase_if(connected_, [&](const Port& p) {
             return p.client == gone && (wholeClient || p.port == port);
           });
+          releaseHeld(gone, wholeClient ? -1 : port);
           continue;
         }
           default:
@@ -216,6 +249,7 @@ void AlsaSeqInput::run() {
       const int64_t now = std::chrono::duration_cast<std::chrono::nanoseconds>(
                               std::chrono::steady_clock::now().time_since_epoch())
                               .count();
+      trackHeld(ev->source.client, ev->source.port, m);
       module_.pushMidi({m, MidiEvent::Timing::Monotonic, now});
       monitor_.push({m, now, ev->source.client});
     }

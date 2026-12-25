@@ -164,6 +164,7 @@ struct ModuleStatus {
   std::atomic<uint32_t> lastMidi{0};  // status | data1 << 8 | data2 << 16 (excluding clock)
   std::atomic<uint32_t> droppedMidi{0};
   std::atomic<uint32_t> clippedBlocks{0};
+  std::atomic<uint32_t> healed{0};  // blocks dropped because a sound or effect produced NaN or infinity
   std::array<MeterStatus, kTrackCount> track{};
   MeterStatus master{};
   MasterReadings programme;
@@ -288,6 +289,7 @@ class Module {
     uint32_t run = 0;
   };
   std::array<std::array<LiveExpression, kExpressionCount>, kTrackCount> expression_{};
+  void heal(int scope, float* left, float* right) noexcept;
   void resetExpression(int track) noexcept;
   struct Pending {
     MidiMessage msg;

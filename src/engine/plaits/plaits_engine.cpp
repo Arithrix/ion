@@ -6,6 +6,7 @@
 #include "engine/envelope_params.h"
 #include "engine/voice_alloc.h"
 #include "plaits/resources.h"
+#include "stmlib/utils/random.h"
 
 namespace ion {
 
@@ -251,6 +252,8 @@ void PlaitsEngine::render(float* left, float* right, std::size_t frames) {
     left += kBlockSize;
     right += kBlockSize;
   }
+  // Its own noise, whatever other tracks play: a bounce repeats exactly.
+  stmlib::Random::Seed(noise_);
   float level[kBlockSize];
   for (std::size_t i = 0; i < frames; ++i) level[i] = gain_.tick();
   const float aux = values_[kAux];
@@ -297,6 +300,7 @@ void PlaitsEngine::render(float* left, float* right, std::size_t frames) {
       }
     }
   }
+  noise_ = stmlib::Random::state();
 }
 
 }  // namespace ion

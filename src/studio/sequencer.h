@@ -5,6 +5,7 @@
 #include <atomic>
 #include <cstdint>
 
+#include "core/block.h"
 #include "core/param_store.h"
 #include "core/spsc_queue.h"
 #include "engine/midi_types.h"
@@ -24,6 +25,7 @@ struct PlayRequest {
   // and overdub retain integral row boundaries.
   double previewFrom = 0, previewEnd = 0;
   int cycles = 0;      // finish after this many full range plays, zero loops indefinitely
+  int preroll = 0;     // frames to play before `row`, for a bounce that starts mid-song
   int countBars = -1;  // negative follows live guide preferences, zero bypasses count-in
 };
 
@@ -101,6 +103,7 @@ class Sequencer {
   bool playing() const { return playing_; }
   bool internal() const { return playing_ && !clocked_ && !request_.preview; }
   double tempo() const;
+  int beatsPerBar() const { return timeline_ ? timeline_->beatsPerBar : 4; }
   float base(ParamRef ref) const;
   void invalidateDevice(int scope, int first, int count) noexcept;
   const PlayStatus& status() const { return status_; }
@@ -119,7 +122,13 @@ class Sequencer {
   void boundaries() noexcept;
   void release(int track) noexcept;
   void trigger(const Trigger& event) noexcept;
-  void automate() noexcept;
+  // `midBlock`: the block's modulation has already been applied to its targets.
+  void automate(bool midBlock = false) noexcept;
+  void reachRow() noexcept;
+  void engines(std::size_t from, std::size_t to) noexcept;
+  void cutClips(int64_t frame) noexcept;
+  // Auditioning a selection of a clip: hear its exact edges.
+  bool exactPreview() const { return request_.preview && request_.previewEnd > request_.previewFrom; }
   void restore() noexcept;
   Module& m_;
   Timeline* timeline_ = nullptr;
@@ -152,6 +161,10 @@ class Sequencer {
         active[count++] = i;
       }
     }
+    template <class Regions, class Fn>
+    void each(const Regions& clips, Fn fn) const noexcept {
+      for (std::size_t i = 0; i < count; ++i) fn(clips[active[i]]);
+    }
     template <class Regions, class Due, class Mix>
     void render(const Regions& clips, Due due, Mix mix) noexcept {
       std::size_t kept = 0;
@@ -169,7 +182,23 @@ class Sequencer {
     }
   };
   ClipCursor regions_, clockRegions_;
+  // Clips cut off by a stop, seek, loop or edit fade out over this many frames
+  // instead of clicking, and one entered in the middle fades in.
+  static constexpr int kDeclick = 96;
+  std::array<std::array<float, kDeclick>, kTrackCount> tailLeft_{}, tailRight_{}, cutLeft_{}, cutRight_{};
+  int tail_ = kDeclick;     // frames of the fade out already played
+  int entering_ = kDeclick; // frames of the fade in already played
+  int64_t entered_ = 0;     // clips that began before here are entered midway
+  double enteredTick_ = 0;
+  struct ClipOut {
+    float *left, *right;
+  };
+  std::array<float, kBlockSize> enterLeft_{}, enterRight_{};
+  // Where to add a clip's next frames, then endClip() with the same arguments.
+  ClipOut beginClip(int track, std::size_t at, bool midway) noexcept;
+  void endClip(int track, std::size_t at, int count, bool midway) noexcept;
   int64_t position_ = 0, first_ = 0, end_ = 0;
+  int64_t automatedAt_ = -1;
   int firstRow_ = 0, endRow_ = 0;
   uint32_t run_ = 0;
   std::size_t event_ = 0;

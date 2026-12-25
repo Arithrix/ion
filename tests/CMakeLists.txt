@@ -73,8 +73,10 @@ add_executable(ion-tests
   test_render.cpp
   test_ui.cpp
   test_version.cpp
+  test_playback_faults.cpp
 )
 target_link_libraries(ion-tests PRIVATE ion_ui ion_engine plaits dr_libs samplerate ion_warnings doctest PkgConfig::ALSA ${CMAKE_DL_LIBS})
+target_include_directories(ion-tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_definitions(ion-tests PRIVATE ION_TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/golden")
 add_test(NAME ion-tests COMMAND ion-tests)
 add_dependencies(ion-tests ion-song)

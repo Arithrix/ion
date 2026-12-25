@@ -55,7 +55,8 @@ class Random {
   }
 
  private:
-  static uint32_t rng_state_;
+  // ion: one generator per thread, so tracks can render side by side.
+  static thread_local uint32_t rng_state_;
 
   DISALLOW_COPY_AND_ASSIGN(Random);
 };

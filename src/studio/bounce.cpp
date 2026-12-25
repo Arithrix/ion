@@ -165,7 +165,17 @@ BounceResult bounce(Module& module, Session& session, const BounceOptions& optio
   // Settle static mute/solo, pan and bypass ramps on silence before frame 0.
   module.process(buf.data(), kBlockSize);
   session.tick();
-  session.play({options.from, LoopMode::Once, 0, end, false, true});
+  // Play into a section from up to four seconds before it, so held notes,
+  // delays and reverb are already there as they are in the song.
+  const auto preroll = static_cast<int>(std::min<int64_t>(4 * kSampleRate, firstFrame) / static_cast<int64_t>(kBlockSize)) *
+                       static_cast<int>(kBlockSize);
+  PlayRequest request{options.from, LoopMode::Once, 0, end, false, true};
+  request.preroll = preroll;
+  session.play(request);
+  for (int f = 0; f < preroll; f += static_cast<int>(kBlockSize)) {
+    module.process(buf.data(), kBlockSize);
+    session.tick();
+  }
   ProgrammeMeter meter;
   constexpr int64_t delay = Limiter::kLookahead;
   for (int64_t f = 0; f < result.frames + delay; f += kBlockSize) {

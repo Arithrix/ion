@@ -217,7 +217,11 @@ void FmEngine::setParam(int index, float value) {
   int* macro = nullptr;
   switch (index) {
     case kLevel: gain_.set(value); return;
-    case kPoly: each([&](DexedCore& d) { d.setMaxNotes(static_cast<uint8_t>(v)); }); return;  // stops held notes
+    case kPoly:  // stops held notes
+      if (poly_ == v) return;
+      poly_ = v;
+      each([&](DexedCore& d) { d.setMaxNotes(static_cast<uint8_t>(v)); });
+      return;
     case kBendRange: each([&](DexedCore& d) { d.setPitchbendRange(static_cast<uint8_t>(v)); }); return;
     case kMono: mono_ = v != 0; each([&](DexedCore& d) { d.setMonoMode(mono_); }); return;
     case kBright: macro = &macros_.bright; break;

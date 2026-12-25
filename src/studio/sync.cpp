@@ -89,11 +89,15 @@ void Sequencer::clockedClips(std::size_t from, std::size_t to) noexcept {
         const auto until = std::min(stop, end);
         if (until > begin) {
           const auto offset = from + static_cast<std::size_t>(begin - first);
-          c.add(m_.trackLeft_[c.source.track] + offset, m_.trackRight_[c.source.track] + offset, *clipClock_, pulse_,
-                begin, static_cast<int>(until - begin));
+          const int count = static_cast<int>(until - begin);
+          const bool midway = c.start < enteredTick_;
+          const auto out = beginClip(c.source.track, offset, midway);
+          c.add(out.left, out.right, *clipClock_, pulse_, begin, count);
+          endClip(c.source.track, offset, count, midway);
         }
         return stop > end;
       });
+  entering_ = std::min(kDeclick, entering_ + static_cast<int>(to - from));
 }
 
 void Sequencer::renderClocked(std::size_t from, std::size_t to) noexcept {
@@ -104,6 +108,7 @@ void Sequencer::renderClocked(std::size_t from, std::size_t to) noexcept {
     const auto boundary = dueFrame(t.ticks());
     if (boundary <= frame) {
       for (int track = 0; track < kTrackCount; ++track) release(track);
+      cutClips(frame);
       pulse_ -= t.ticks();
       seek(0);
       clipClock_->clearPins();
@@ -121,11 +126,12 @@ void Sequencer::renderClocked(std::size_t from, std::size_t to) noexcept {
         next = std::min(next, due);
         break;
       }
+      reachRow();
       trigger(e);
       ++event_;
     }
     const auto end = static_cast<std::size_t>(next - m_.frames_);
-    m_.renderEngines(from, end);
+    engines(from, end);
     clockedClips(from, end);
     from = end;
     position_ = std::min(t.duration() - 1, t.frameAtTick(localTick(next)));
