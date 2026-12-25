@@ -19,11 +19,11 @@ def exercise(build, root):
         assert r.returncode == (2 if fail else 0), r
         return json.loads(r.stderr if fail else r.stdout)
 
-    bank = cli("sounds")
-    assert len(bank["items"]) == bank["total"] == 48
+    bank = cli("sounds", "--limit", "100")
+    assert len(bank["items"]) == bank["total"] == 72
     assert all(not row["user"] for row in bank["items"])
     options = cli("sounds", "--min-voices", "9", "--family", "Pads")
-    assert len(options["items"]) == options["total"] == 2
+    assert len(options["items"]) == options["total"] == 3
     assert all(row["engine"] == "fm" for row in options["items"])
     one = cli("sounds", "--query", "drift ice")["items"]
     assert len(one) == 1 and one[0]["id"] == "drift_ice"
@@ -102,7 +102,7 @@ def exercise(build, root):
     assert loaded["factory_sound"] == "drift_ice" and loaded["channel"] == 6
     assert cli("show", name)["tracks"][0]["mixer"]["pan"] == -.5
     assert cli("sounds", "--id", "user:My Keys")["params"] == source["params"]
-    assert cli("sounds", "--factory")["total"] == 48 and cli("sounds")["total"] == 50
+    assert cli("sounds", "--factory")["total"] == 72 and cli("sounds")["total"] == 74
 
     if sys.version_info >= (3, 9):
         script = Path(__file__).resolve().parents[1] / "agent" / "ion_mcp.py"

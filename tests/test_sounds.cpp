@@ -44,7 +44,7 @@ TEST_CASE("studio sounds: every factory patch produces finite, audible output fr
   std::set<std::string> ids, families;
   std::set<EngineType> engines;
   auto all = factorySounds();
-  REQUIRE(all.size() == 48);
+  REQUIRE(all.size() == 72);
   for (const auto& sound : all) {
     CAPTURE(sound.id);
     CHECK(ids.insert(sound.id).second);

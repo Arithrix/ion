@@ -957,7 +957,7 @@ TEST_CASE("ui snapshots: the instrument list names and opens both sampler editor
   const auto sounds = view(80, 24, 7, {"I", "h", "/", "sampler", "Return"});
   checkSnapshot("studio_sounds_sampler_80x24", sounds);
   CHECK(sounds.find("Drum Sampler") != std::string::npos);
-  CHECK(sounds.find("1 / 2 of 50") != std::string::npos);
+  CHECK(sounds.find("1 / 2 of 74") != std::string::npos);
   CHECK(sounds.find("No matches") == std::string::npos);
   CHECK(s.track(7).engine == EngineType::None);
 

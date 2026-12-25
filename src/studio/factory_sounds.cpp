@@ -211,6 +211,67 @@ std::vector<SynthSound> bank() {
   acid("high_water", "High Water", "Slow attack and a long resonant sweep", .48f, 760, .81f, .67f, 1850, 213,
        {134, 1290, .55f, 440}, {{"level", -5}, {"accent", .5f}});
 
+  // The usual parts of house, techno, drum and bass, disco and hip-hop.
+  family = "Bass";
+  fm("deep_sub", "Deep Sub", "Nearly a sine, with just enough above it for small speakers", {2, 1400, .85f, 90},
+     {1, 96, 1, 46, 40, 60}, {1, 62, 2, 48, 45, 40}, {2, 52, 1, 40, 45, 40}, 0, {{"mono", 1}, {"poly", 1}, {"vel.amp", .2f}});
+  fm("long_eight", "Long Eight", "A long decaying low sine with a knock at the front", {.3f, 1500, 0, 160},
+     {1, 97, 1, 66, 92, 20}, {1, 74, 1, 58, 80, 30}, {1, 56, 6, 74, 96, 0}, 0, {{"mono", 1}, {"poly", 1}, {"vel.amp", .2f}});
+  fm("organ_bass", "Organ Bass", "Hollow and round, the bass of a hundred house records", {.8f, 330, .42f, 70},
+     {1, 95, 1, 66, 66, 50}, {2, 88, 1, 72, 72, 30}, {3, 78, 1, 66, 76, 0}, 2, {{"mono", 1}, {"poly", 1}});
+  plaits("reese", "Reese", "Two saws pulling against each other, for long low notes", 0, .56f, .5f, .97f,
+         {4, 900, .92f, 120}, {{"poly", 1}, {"lpg.mode", 2}, {"glide", 40}, {"vel.amp", .2f}});
+  plaits("low_current", "Low Current", "A filtered saw that opens on every note", 16, .3f, .52f, .6f, {1, 420, .55f, 110},
+         {{"poly", 1}, {"lpg.mode", 2}, {"env.timbre", .3f}, {"glide", 25}});
+  plaits("steel_low", "Steel Low", "Folded and hard, with a bite that follows the velocity", 1, .62f, .7f, .3f,
+         {.5f, 260, .4f, 80}, {{"poly", 1}, {"lpg.mode", 1}, {"lpg.decay", .45f}, {"env.timbre", .35f}});
+
+  family = "Keys";
+  fm("block_piano", "Block Piano", "Bright and short on purpose, for piano house chords", {.4f, 1100, .12f, 190},
+     {1, 93, 1, 90, 50, 66}, {1, 88, 3, 87, 56, 52, 0, 9}, {2, 82, 7, 82, 70, 30, 0, 5}, 5);
+  fm("dusty_tines", "Dusty Tines", "Dark electric piano with a slow beat in it", {4, 1500, .3f, 330},
+     {1, 93, 1, 57, 46, 50, 0, 4}, {1, 84, 1, 52, 48, 50, 0, 11}, {1, 60, 11, 50, 80, 0}, 0, {{"vel.amp", .6f}});
+  fm("nickel_clav", "Nickel Clav", "Thin, quick and nasal, made to be played against the beat", {.2f, 420, .1f, 45},
+     {1, 90, 3, 88, 55, 66}, {3, 82, 4, 82, 60, 50}, {5, 72, 3, 78, 66, 30}, 6);
+  fm("house_organ", "House Organ", "Percussive drawbars, tight enough for off-beats", {.5f, 260, .55f, 60},
+     {1, 92, 1, 62, 60, 60}, {3, 86, 1, 60, 60, 60}, {6, 80, 1, 72, 80, 0}, 2, {{"vel.amp", .2f}});
+
+  family = "Pads";
+  plaits("ensemble", "Ensemble", "String machine, wide and slow to arrive", 22, .35f, .55f, .6f, {240, 1500, .85f, 900},
+         {{"lpg.mode", 2}, {"out.aux", .3f}, {"vel.amp", .3f}});
+  plaits("low_sun", "Low Sun", "Warm filtered saws, closed most of the way", 16, .12f, .46f, .5f, {380, 1800, .8f, 1500},
+         {{"lpg.mode", 2}, {"env.timbre", .12f}, {"vel.amp", .4f}});
+  plaits("undertow", "Undertow", "Dark moving wavetable for long notes", 5, .3f, .2f, .15f, {620, 2200, .85f, 2100},
+         {{"lpg.mode", 2}, {"env.morph", .22f}, {"out.aux", .15f}});
+  fm("glass_choir", "Glass Choir", "High, thin voices with a glint behind them", {420, 1900, .8f, 1700},
+     {2, 86, 2, 68, 34, 75, 0, 4}, {1, 84, 3, 72, 36, 75, 0, 10}, {4, 76, 7, 66, 45, 60, 0, 8}, 2);
+
+  family = "Leads";
+  plaits("wide_saw", "Wide Saw", "Many detuned saws, bright and loud", 8, .1f, .32f, .98f, {4, 700, .85f, 260},
+         {{"lpg.mode", 2}, {"vel.amp", .3f}});
+  plaits("soft_square", "Soft Square", "Round square with a slow slide", 0, .5f, .5f, .5f, {14, 800, .75f, 260},
+         {{"poly", 1}, {"glide", 70}, {"lpg.colour", .1f}, {"lpg.decay", .8f}});
+  plaits("vacuum", "Vacuum", "Restless, reedy and too big for the room", 8, .42f, .62f, .9f, {30, 900, .8f, 340},
+         {{"lpg.mode", 2}, {"glide", 90}, {"poly", 2}, {"env.pitch", .06f}});
+  fm("disco_brass", "Disco Brass", "Tight brass section for stabs and short falls", {22, 380, .7f, 130},
+     {1, 90, 1, 94, 44, 88, 0, 5}, {1, 88, 1, 92, 46, 88, 0, 10}, {2, 82, 1, 84, 50, 80}, 7, {{"vel.amp", .5f}});
+
+  family = "Plucks";
+  plaits("dub_stab", "Dub Stab", "Short dark chord, made for a long delay", 16, .42f, .5f, .5f, {.5f, 170, .04f, 120},
+         {{"lpg.mode", 1}, {"lpg.decay", .4f}, {"env.timbre", .32f}});
+  plaits("saw_pluck", "Saw Pluck", "Bright saws that close as fast as they open", 8, .1f, .4f, .9f, {.5f, 230, .08f, 210},
+         {{"lpg.mode", 1}, {"lpg.decay", .42f}, {"lpg.colour", .8f}});
+  fm("rave_stab", "Rave Stab", "Hard hybrid chord hit with a metal edge", {.3f, 300, .15f, 90}, {1, 91, 1, 92, 50, 72},
+     {2, 84, 3, 86, 55, 60, 0, 10}, {3, 76, 1, 85, 60, 55, 0, 4}, 7);
+  fm("hollow_mallet", "Hollow Mallet", "Woody and quick, between a marimba and a bottle", {.3f, 340, 0, 180},
+     {1, 95, 4, 58, 80, 0}, {4, 66, 1, 40, 70, 0}, {1, 74, 10, 46, 88, 0, 0, 9}, 0);
+
+  family = "Textures";
+  plaits("vinyl_dust", "Vinyl Dust", "Sparse crackle with nothing under it", 10, .95f, .8f, .42f, {20, 2000, .9f, 600},
+         {{"lpg.mode", 2}, {"poly", 1}, {"out.aux", 1}, {"level", -6}});
+  plaits("far_wind", "Far Wind", "Slow filtered air to put behind a breakdown", 9, .45f, .75f, .3f, {1500, 3000, .8f, 2800},
+         {{"lpg.mode", 2}, {"poly", 2}, {"env.timbre", .2f}});
+
   // Patch-level trims in dB. Leave the user's fader, sends and inserts
   // intact. Keep extra headroom for sustained, many-voice patches.
   const std::pair<const char*, float> offsets[]{
@@ -223,7 +284,12 @@ std::vector<SynthSound> bank() {
       {"porcelain", -6},    {"dark_gong", -5},   {"hour", -4},       {"silver", 12},       {"rosewood", 12},
       {"prism", -3},        {"low_drum", 1},     {"punch_drum", -3}, {"dry_snare", 1},     {"short_hat", 3},
       {"loose_hat", 2},     {"sand", 2},         {"rain", 2},        {"mist", -8},         {"terrain", -2},
-      {"mouth", 8},         {"woven_wire", 9},   {"high_water", 14}};
+      {"mouth", 8},         {"woven_wire", 9},   {"high_water", 14},
+      {"deep_sub", 11},     {"long_eight", 10},  {"organ_bass", 12}, {"reese", -1},        {"low_current", 1},
+      {"block_piano", 11},  {"dusty_tines", 12}, {"nickel_clav", 12}, {"house_organ", 11}, {"ensemble", 2},
+      {"low_sun", -3},      {"undertow", -1},    {"glass_choir", 12}, {"wide_saw", -7},    {"soft_square", -3},
+      {"vacuum", -5},       {"disco_brass", 11}, {"dub_stab", 4},    {"saw_pluck", -5},    {"rave_stab", 12},
+      {"hollow_mallet", 12}, {"vinyl_dust", -1},  {"far_wind", -2}};
   for (const auto& [name, offset] : offsets) {
     auto it = std::find_if(list.begin(), list.end(), [&](const auto& row) { return row.id == name; });
     if (it == list.end()) throw std::logic_error("Unknown factory trim");

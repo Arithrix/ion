@@ -59,7 +59,7 @@ Use [**Ctrl+B**](#search-the-sample-library) to scan a folder, hear the files an
 
 ### Find a sound for a chord
 
-From any track, including an empty one, press **I h**. Sounds lists both sampler editors, 48 built-in synth presets and your saved Studio sounds. Pick a row with **↑ ↓**, or scroll and double-click. For synth presets the right side shows the sound ID an agent can use, the engine, the voice count and a sketch of the amp envelope. The sketch compresses long times. FM operator envelopes, the low-pass gate and other parts of the synth can also shape a note.
+From any track, including an empty one, press **I h**. Sounds lists both sampler editors, 72 built-in synth presets and your saved Studio sounds. Pick a row with **↑ ↓**, or scroll and double-click. For synth presets the right side shows the sound ID an agent can use, the engine, the voice count and a sketch of the amp envelope. The sketch compresses long times. FM operator envelopes, the low-pass gate and other parts of the synth can also shape a note.
 
 1. Use **Tab** to browse families, **← →** to filter by engine and **/** for words such as `warm` or `soft keys`. Press **0** to clear filters. **v** only shows sounds that can play the largest stack in the current chord draft. This is conservative when a slot is arpeggiated.
 2. Press **Space** to try the sound. With transport stopped you hear a short local test key. During playback you hear the selected synth in place of the track instrument. **l** listens to the controller without striking a test key. **F5 / F6 / F7** try the sound in the song, from the cursor or in a pattern loop.

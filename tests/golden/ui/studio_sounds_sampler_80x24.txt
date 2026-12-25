@@ -1,7 +1,7 @@
  ion Song Edit Sound Mix Browse│ Tracks Instr Mod Fx MIDI ↶ ↷       ●  no audio
  SOUNDS   Track 8 Empty                              Original  l Live  a Follow
  / sampler                                    Tab All  ↔ Any  v Fit  f ★  0 All
-╭ 1 / 2 of 50 ─────────────────────╮╭ Instrument ──────────────────────────────╮
+╭ 1 / 2 of 74 ─────────────────────╮╭ Instrument ──────────────────────────────╮
 │  Sampler                    Keys ││ Sampler                                  │
 │  Drum Sampler            16 pads ││ Play a sample across the keys            │
 │                                  ││                                          │

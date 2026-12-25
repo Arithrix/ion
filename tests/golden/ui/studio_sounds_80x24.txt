@@ -1,7 +1,7 @@
  ion Song Edit Sound Mix Browse│ Tracks Instr Mod Fx MIDI ↶ ↷       ●  no audio
  SOUNDS   Track 1 FM                                 Original  l Live  a Follow
  / Search                                      Tab All  ↔ Any  v 7+  f ★  0 All
-╭ 2 / 27 of 50 ────────────────────╮╭ Instrument ──────────────────────────────╮
+╭ 2 / 41 of 74 ────────────────────╮╭ Instrument ──────────────────────────────╮
 │  Felt Tines            FM   16 v ││ Reed Room                         ☆ Star │
 │  Reed Room             FM   16 v ││ reed_room                                │
 │  Pure Bars             FM   16 v ││ FM · Reed Room · Keys                    │
