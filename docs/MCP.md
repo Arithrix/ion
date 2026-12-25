@@ -51,6 +51,12 @@ Call `ion_kits` with `{}` for built-in drum kits, then `{"id":"sub"}` for pad na
 
 Use `ion_sounds` with `{"min_voices":7,"family":"Keys"}` to find patches for a large chord. Pass an `id` alone for details. Put the returned ID in `tracks[].sound`. The server exposes the factory catalog by default. Add `--sound-library` at startup to let it list and apply the player's personal Studio synth sounds too. It cannot write that library. Project data still contains the actual instrument state of each loaded sound.
 
+## Build a song
+
+Ask for the `songs` guide (`ion://guide/songs`), or read [Build a song with ion](SONGS.md). The same steps with the tools: `ion_schema` with `short`, `ion_sounds` with `short`, `ion_parameters` with `catalog: "effects"`, `ion_samples`, `ion_multisamples` and `ion_patches` to choose; `ion_check` and `ion_new` or `ion_apply` to write; `ion_balance` and `ion_listen` (with `picture`) to hear it; `ion_live` to play or show a passage in the open program. `ion_freeze` lightens heavy tracks and `ion_render` makes files.
+
+`ion_samples` searches the folders set up in ion. Files in them can be used in edits without `--media-root`.
+
 ## Pick up a player's task
 
 Start with `ion_brief` and an exact project name. **Ctrl+N B** shows the call for a selected cue or the current row. For example, use `{"project":"Workshop","cue":"cue-1"}`. Read the [pass and paging rules](AGENTS.md#pick-up-a-passage). Start `edit.ops` with the contents of `target.prepare`. Add only the changed entries from `target.lines`, and any `cue` reply. Send the same base revision and edit to `ion_check` and `ion_propose`. Use `ion_brief` with `proposal` to read the result.
@@ -114,4 +120,4 @@ Use `ion_files` to [inspect audio references](AGENTS.md#find-and-relink-audio-re
 
 The server speaks [newline-delimited JSON-RPC over stdio](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports). It opens no network listener, MIDI connection or audio device. Diagnostic and first-time build messages go to standard error. [Initialization](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle) negotiates 2025-11-25, 2025-06-18, 2025-03-26 or 2024-11-05. [Tool results](https://modelcontextprotocol.io/specification/2025-11-25/server/tools) carry JSON text and, for the two most recent versions, the same structured content. A rejected edit returns `isError` and its reason.
 
-The server also exposes four read-only [guide resources](https://modelcontextprotocol.io/specification/2025-11-25/server/resources) under `ion://guide/` named `agents`, `workflow`, `chords` and `audio`. The server serializes up to 16 outstanding tool calls per connection so dependent saves run in order. Pings and [cancellation](https://modelcontextprotocol.io/specification/2025-11-25/basic/utilities/cancellation) remain available while a tool runs. Each input line is limited to 8 MiB and CLI output to 16 MiB before protocol encoding. Prefer smaller focused pages and edits. The server never accepts a raw shell command or executable from a tool call.
+The server also exposes five read-only [guide resources](https://modelcontextprotocol.io/specification/2025-11-25/server/resources) under `ion://guide/` named `songs`, `agents`, `workflow`, `chords` and `audio`. The server serializes up to 16 outstanding tool calls per connection so dependent saves run in order. Pings and [cancellation](https://modelcontextprotocol.io/specification/2025-11-25/basic/utilities/cancellation) remain available while a tool runs. Each input line is limited to 8 MiB and CLI output to 16 MiB before protocol encoding. Prefer smaller focused pages and edits. The server never accepts a raw shell command or executable from a tool call.

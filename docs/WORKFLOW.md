@@ -2,11 +2,23 @@
 
 ## Find your way around
 
-Start from the repository root with `./run --project Workshop`. To work without a sound service or MIDI device add `--silent --no-midi`. A new project starts with one empty pattern, eight strips and a keyboard cursor. Press **i** for a full [instrument setup](#start-with-a-set-of-instruments), choose a strip and press **e** on the tracker to load an instrument, or press **C** for the [chord workspace](CHORDS.md). To hear a controller on its own select an instrument and matching input channel on **T**.
+Start with `./run --project Workshop` from the repository, or `ion --project Workshop` once installed. To work without a sound service or MIDI device add `--silent --no-midi`. A new project has one empty pattern and eight tracks. Add as many more as you like, up to 256, with **a** on the Tracks page.
 
-Press **?** or **F1** to look up keys. Tab switches between the current screen, screen navigation, shared commands and input reference. **Ctrl+K** searches all pages. Start typing a few words. Arrow keys move through results. Enter or a double-click runs a row marked ↵. Multi-key rows are references. **Ctrl+U** clears the search. Esc closes the guide. Press **F8** at any time to stop transport.
+The top line has five workspaces, **Song**, **Edit**, **Sound**, **Mix** and **Browse**, and the pages of the open one. Click a name, or use its capital letter below. **Ctrl+K** finds any page, track or command: type a few words and press Enter.
 
-The top bar is clickable. Click a value to focus it, use the wheel or a horizontal drag to change it. Mouse actions vary by screen. The small hint buttons along the bottom show the first few keys for the current pane. **^** means Ctrl. In a prompt, **Ctrl+U** clears the field, **Tab** completes file paths, **Enter** accepts and **Esc** cancels.
+**Letters are a piano on the tracker and the instrument page.** The rows of keys play the selected track as two octaves, in the layout trackers use: **z s x d c** from C, **q 2 w 3 e** an octave up. With Edit on (**Enter**) they also write, at the cursor or, while the song plays, where it is. On these two pages:
+
+- A shortcut on a piano letter needs **Alt**: where this guide says **e** opens the instrument list, press **Alt** with it. Or press **`** and then the letter. Capital letters, Ctrl and function keys work as they are.
+- **`` ` `` twice** turns the letters back into shortcuts on that page, and back again. Settings (**,**) has it for good.
+- **[** and **]** change the octave. On the instrument page **\\** changes how hard the keys play.
+- On X11 a note lasts as long as you hold its key. Elsewhere the terminal doesn't say when a key goes up, so notes have a set length, shown at the bottom.
+- Pages that aren't for playing keep their letters as shortcuts.
+
+**1–8** pick a track among the eight around the selected one; arrows go past them. On the tracker and instrument pages 2, 3, 5, 6 and 7 are black keys, so use the arrows there, **Alt** with the number, or click. Long lists scroll.
+
+Press **?** or **F1** to look up keys. Tab switches between the current screen, pages, shared commands and input reference. Rows marked ↵ run from there. Press **F8** at any time to stop.
+
+The top bar is clickable. Click a value to focus it, use the wheel or a horizontal drag to change it. The small hint buttons along the bottom show the keys for the current pane. **^** means Ctrl. In a prompt, **Ctrl+U** clears the field, **Tab** completes file paths, **Enter** accepts and **Esc** cancels.
 
 | Key | Workspace |
 | --- | --- |
@@ -44,7 +56,7 @@ Select a strip on the tracker, leave note entry with **Esc** if necessary and pr
 
 ![Tracker instrument list with the chromatic Sampler highlighted below Drum Sampler](screens/instruments.svg)
 
-Press **T** for the eight tracks. **1–8** or Up and Down selects a strip. **e** opens the instrument list. Enter opens the instrument if one is loaded. **Tab** moves between the list and details. Set the strip's **input channel** to match the controller. You can also layer instruments by using the same input on more than one track. **Ctrl+O** sets up separate MIDI output routing.
+Press **T** for the tracks. Up and Down or **1–8** selects one. **a** adds a track, **d** copies it with everything on it, **Del** removes it, **Shift+↑ ↓** moves it. **f** freezes a heavy track: ion plays a recording of its instrument until you change something about it. **e** opens the instrument list. Enter opens the instrument if one is loaded. **Tab** moves between the list and details. Set the strip's **input channel** to match the controller. You can also layer instruments by using the same input on more than one track. **Ctrl+O** sets up separate MIDI output routing.
 
 ### Open a sampler
 
@@ -249,7 +261,7 @@ The guide uses the destination's tempo and beat position. Starting halfway throu
 
 **Ctrl+O** opens MIDI Out. Studio saves the routing in each song. The live ALSA connection starts closed unless you ask for one on the command line. Use **--silent** to run the sequencer with the audio device disconnected. **--no-midi** disables the input and output devices but still lets you edit their settings.
 
-1. Choose a track with **1–8**. **Enter** in the Out column assigns the track's input channel if available, or the first free output channel. **n** enters an exact channel. Zero disconnects it. Use different output channels on the eight tracks. Leave the local strip empty to drive hardware alone, or keep an internal synth for a layer.
+1. Choose a track with **1–8**. **Enter** in the Out column assigns the track's input channel if available, or the first free output channel. **n** enters an exact channel. Zero disconnects it. Use a different output channel for each track. Leave the local strip empty to drive hardware alone, or keep an internal synth for a layer.
 2. Press **d** to select a writable ALSA port, **r** to rescan and **Enter** to connect. Alternatively press **e** for a virtual source called **ion out** that you can patch to several devices. Check the subscriber count. **e** closes the port and releases notes. If a device disappears, close the output, reconnect and select it again. A virtual port may have zero subscribers.
 3. Use **F5**, **F6** or **F7** for playback. **F8** stops. **p** is panic. Output follows track and group mutes and solos. Enabling a destination mid-note waits for the next attack. Starting inside a held note respects **A j**. Changing pitch or channel releases keys on their previous destination.
 4. Use **Tab** or **Shift+Tab** to move between fields, **← →** to adjust, **n** for a number, **Del** to reset. **Ctrl+S**, **Ctrl+Z** and **Ctrl+Y** save, undo and redo song routing. Device connections stay local to the running application.
@@ -286,7 +298,7 @@ Use an address from your current list in place of `24:0`. ALSA can change addres
 
 Press **F4** to show or hide the inspector on the right. In a new project it shows starting actions. Compact terminals put the most common ones along the top. With material in the project, the inspector shows the selected strip and the voices in the current cell. On pitched strips the chord name is a possible match for those keys after section transpose. A pitch arrow shows how the order changes the stored note.
 
-- At 24 rows or taller, **Pattern activity** maps all eight strips across the selected pass. A taller bar means a stronger attack. **×** is a release and **≈** indicates a clip. Attacks take priority within each column. Click to choose the strip and jump to the first event in that column. A double-click opens the note grid.
+- At 24 rows or taller, **Pattern activity** maps eight strips at a time across the selected pass. A taller bar means a stronger attack. **×** is a release and **≈** indicates a clip. Attacks take priority within each column. Click to choose the strip and jump to the first event in that column. A double-click opens the note grid.
 - Press **{** or **}** to move to the previous or next attack, release or clip start on the active strip, including global audio. Navigation wraps within this pass.
 - **F3** hears the entire mix for the current row once. Mark several rows with **b** and move to the other end to audition a longer range. The track width of the selection affects edits. The preview includes every strip. Clear the block with **b**. **z** plays the selected cell alone. Finish recording, disarm capture and leave external sync before using F3.
 
@@ -519,7 +531,7 @@ Press **F9** again to disarm. Switching screens or choosing a different target a
 
 Open **Ctrl+B** from the workspace or press **L** then **b**. Press **i** to scan a folder or individual file. Tab completes paths and Ctrl+U clears the input. **r** scans the roots under Settings → Samples and the current project's `samples` and `recordings` directories. **R** rereads the selected file's folder. **u** reloads the index after external changes. **X** requests cancellation of a running scan. You can close the browser with Esc while it works.
 
-Scanning is optional. The ordinary folder browsers still work. The index stores paths, file sizes, modification times, channel counts, rates, durations, tags and favorites. It skips hidden entries, symlinks inside a folder and proposal directories. Each scan reuses unchanged headers, tracks disappeared files and keeps tags and favorites for returning files. The SQLite file lives at `samples.db` in Studio's data directory. Removing a file from disk does not alter the audio references in a song.
+Scanning is optional. The ordinary folder browsers still work. The index stores paths, sizes, lengths, tags and favorites, and what ion hears in each file: loudness, brightness, punch, how long it rings, whether it's noisy or tonal, its note, and how busy a loop is. The first scan of some thousands of files takes a minute or two; later ones only read what's new. It skips hidden entries, symlinks inside a folder and proposal directories. Each scan reuses unchanged headers, tracks disappeared files and keeps tags and favorites for returning files. The SQLite file lives at `samples.db` in Studio's data directory. Removing a file from disk does not alter the audio references in a song.
 
 | Keys | Action |
 | --- | --- |
@@ -529,12 +541,14 @@ Scanning is optional. The ordinary folder browsers still work. The index stores 
 | **Space**, **a** | Listen or stop. Toggle automatic preview on movement for this visit. The initial setting and level come from Settings. |
 | **F5**, **F7**, **F8** | Play the song, loop the pattern or stop playback and preview |
 | **\***, **f**, **t** | Toggle a favorite, filter by favorites or edit tags. Use spaces or commas to separate up to 16 tags. |
-| **1–8**, **c** / **C** | Choose the destination track. **c** inserts in the pattern at the cursor and affects every linked use. **C** places a song clip once at this occurrence and can cross section boundaries. |
+| **1–8**, **c** / **C** | Choose the destination track. **c** inserts in the pattern at the cursor and affects every linked use. A loop follows the song's tempo at its own pitch. **C** places a song clip once at this occurrence and can cross section boundaries. |
 | **s**, **d** | Choose Sampler or Drum pads. An empty track can become the requested instrument. An unrelated instrument stays intact. |
 | **m**, **M**, **[ ]** | Mark or unmark files for drum pads, clear all marks or choose the starting pad. The small numbers show the order. Marks survive changes of search. |
 | **Enter** | Place the selection. For occupied pads, review the range and press Enter again to replace. **Ctrl+Z** undoes a whole assignment. |
 
-Search combines all terms. Try `kick mono len:..1 -room`, `#dry ext:flac` or `bpm:95..105 key:Eb`. Length uses seconds. Other filters include `rate:44100`, `cat:hat` and `state:missing`. Tempo and key are **hints** from filenames, for instance `96bpm` and `F#m`. Category comes from the filename or enclosing folder. Set your own with `bpm:120`, `key:Dbm` or `cat:snare` in the tag editor. Star and tag changes are local to the index. They do not edit the audio file or the project.
+Search combines all terms, matching names, folders and tags. **By sound:** `kick is:dark is:short`, `pad is:long -is:noisy`. `is:` takes dark, bright, short, long, punchy, soft, noisy, tonal, sub, busy, sparse, loop and one-shot. `fits:Am` finds what sits in a key, `note:F` a pitch, `genre:house` a pack's genre. **y** lists what sounds most like the selected file.
+
+More: try `kick mono len:..1 -room`, `#dry ext:flac` or `bpm:95..105 key:Eb`. Length uses seconds. Other filters include `rate:44100`, `cat:hat` and `state:missing`. Tempo and key are **hints** from filenames, for instance `96bpm` and `F#m`. Category comes from the filename or enclosing folder. Set your own with `bpm:120`, `key:Dbm` or `cat:snare` in the tag editor. Star and tag changes are local to the index. They do not edit the audio file or the project.
 
 ## Reconnect moved audio
 

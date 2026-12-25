@@ -1,0 +1,72 @@
+{
+  "song": {"bpm": 132, "swing": 0.18},
+  "tracks": [
+    {"track": 1, "name": "Kick", "engine": "drum", "samples": [{"pad": 1, "drum": "dust.kick"}]},
+    {"track": 2, "name": "Drums", "kit": "dust", "params": {"send.b": -24},
+     "inserts": [{"type": "transient", "preset": "punch"}]},
+    {"track": 3, "name": "Bass", "sound": "organ_bass",
+     "params": {"duck.source": 1, "duck.depth": 7, "bass.mono": true},
+     "inserts": [{"type": "drive", "preset": "touch"}]},
+    {"track": 4, "name": "Keys", "sound": "dusty_tines",
+     "params": {"send.b": -14, "eq.hp.on": true, "eq.hp.freq": 160, "eq.lp.on": true},
+     "inserts": [{"type": "chorus", "preset": "soft_width"}]},
+    {"track": 5, "name": "Pad", "sound": "low_sun",
+     "params": {"send.b": -10, "width": 1.6, "eq.hp.on": true, "eq.hp.freq": 200}},
+    {"track": 6, "name": "Lead", "sound": "hollow_mallet",
+     "params": {"send.a": -10, "send.b": -14, "pan": 0.25}},
+    {"track": 7, "name": "Vinyl", "sound": "vinyl_dust"}
+  ],
+  "inserts": [{"scope": "master", "slot": 1, "type": "compressor", "preset": "gentle_glue"}],
+  "ops": [
+    {"op": "pattern", "pattern": "intro", "name": "Intro", "rows": 64},
+    {"op": "steps", "pattern": "intro", "track": 2, "repeat": 2, "lines": {
+      "closed": "..x..xo...x..x.x..xo.x....x.ox.x",
+      "rim":    ".......o.o............o..o......"}},
+    {"op": "steps", "pattern": "intro", "track": 4, "line": "[Am9]:v88 - - . . . [Am9]:v70 . . . [Am9]:v80 - . . . . [Fmaj9]:v88 - - . . . [Fmaj9]:v70 . . . [Fmaj9]:v80 - . . . . [Dm9]:v88 - - . . . [Dm9]:v70 . . . [Dm9]:v80 - . . . . [Em7]:v88 - - . . . [Em7]:v70 . . . [E7#9]:v84 - - - . ."},
+    {"op": "steps", "pattern": "intro", "track": 7, "stride": 16, "line": "C3 - - -"},
+
+    {"op": "pattern", "pattern": "build", "name": "Build", "copy": "intro"},
+    {"op": "steps", "pattern": "build", "track": 1, "repeat": 4, "lines": {"kick": "x..............."}},
+    {"op": "steps", "pattern": "build", "track": 2, "repeat": 4, "lines": {"clap": "............x..."}},
+
+    {"op": "pattern", "pattern": "drop", "name": "Drop", "copy": "intro"},
+    {"op": "erase", "pattern": "drop", "track": 7, "from": 0, "end": 64},
+    {"op": "steps", "pattern": "drop", "track": 1, "repeat": 2, "lines": {"kick": "x.........x.....x.....x...x....."}},
+    {"op": "steps", "pattern": "drop", "track": 2, "repeat": 2, "lines": {
+      "snare": "....x..o.o..x.......x..o....x.o.",
+      "clap":  "............x...............x...",
+      "open":  "......x...........x...........x."}},
+    {"op": "steps", "pattern": "drop", "track": 3, "line": "A0 . . . . . A0 - . . . G0:v80 . . A1 . F0 . . . . . F0 - . . . E0:v80 . . F1 . D1 . . . . . D1 - . . . C1:v80 . . D1 . E0 . . . . . E0 - . . . B0:v80 . G#0 . ."},
+
+    {"op": "pattern", "pattern": "drop_b", "name": "Drop, turn", "copy": "drop"},
+    {"op": "steps", "pattern": "drop_b", "from": 48, "track": 1, "lines": {"kick": "x.........x..x.."}},
+    {"op": "steps", "pattern": "drop_b", "from": 48, "track": 2, "lines": {"snare": "....x..o.o..x.xX"}},
+
+    {"op": "pattern", "pattern": "break", "name": "Break", "rows": 64},
+    {"op": "steps", "pattern": "break", "track": 5, "stride": 8, "line": "[Am9] - [Fmaj9] - [Dm9] - [E7#9] -"},
+    {"op": "steps", "pattern": "break", "track": 6, "velocity": 76, "line": ". . . . E4 . . D4 . . . . C4 . . . . . . . E4 . . G4 . . . . E4 . . . . . . . F4 . . E4 . . . . D4 . . . . . . . B3 . . D4 . . . . E4 . . ."},
+    {"op": "steps", "pattern": "break", "track": 7, "stride": 16, "line": "C3 - - -"},
+
+    {"op": "pattern", "pattern": "break_b", "name": "Break, last bar", "copy": "break"},
+    {"op": "steps", "pattern": "break_b", "from": 48, "track": 2, "lines": {"snare": "o.o.o.o.oooooxxX"}},
+
+    {"op": "pattern", "pattern": "drop2", "name": "Drop 2", "copy": "drop"},
+    {"op": "copy", "pattern": "break", "track": 5, "from": 0, "end": 64, "to_pattern": "drop2", "row": 0},
+    {"op": "copy", "pattern": "break", "track": 6, "from": 0, "end": 64, "to_pattern": "drop2", "row": 0},
+    {"op": "pattern", "pattern": "drop2_b", "name": "Drop 2, turn", "copy": "drop_b"},
+    {"op": "copy", "pattern": "break", "track": 5, "from": 0, "end": 64, "to_pattern": "drop2_b", "row": 0},
+    {"op": "copy", "pattern": "break", "track": 6, "from": 0, "end": 64, "to_pattern": "drop2_b", "row": 0},
+
+    {"op": "pattern", "pattern": "outro", "name": "Outro", "copy": "build"},
+    {"op": "copy", "pattern": "drop", "track": 3, "from": 0, "end": 64, "to_pattern": "outro", "row": 0},
+
+    {"op": "order", "action": "set", "items": [
+      {"pattern": "intro", "label": "Intro", "repeat": 2},
+      {"pattern": "build", "label": "Build", "repeat": 2},
+      {"pattern": "drop", "label": "Drop"}, "drop_b", "drop", "drop_b",
+      {"pattern": "break", "label": "Break", "repeat": 3}, "break_b",
+      {"pattern": "drop2", "label": "Drop 2"}, "drop2_b", "drop2", "drop2_b", "drop", "drop_b",
+      {"pattern": "outro", "label": "Outro", "repeat": 2}]},
+    {"op": "curve", "action": "draw", "target": "track4.eq.lp.freq", "wave": "ease", "from": 0, "through": 256, "a": 1200, "b": 14000}
+  ]
+}

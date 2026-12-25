@@ -9,7 +9,7 @@
 # 3. Builds Release (-O2, debug symbols split into ion.debug, vendored libs static).
 # 4. Runs the tests and ion-bench against the Release build.
 # 5. Tags vX.Y.Z (annotated; message = the CHANGELOG entry).
-# 6. Installs to ~/ion/releases/vX.Y.Z/, points ~/.local/bin/ion at it, keeps old ones.
+# 6. Installs to ~/ion/releases/vX.Y.Z/, points ion, ion-song and ion-mcp in ~/.local/bin at it, keeps old ones.
 # 7. Writes ~/ion/releases/ion-vX.Y.Z-<arch>.tar.gz.
 set -euo pipefail
 
@@ -21,6 +21,14 @@ VERSION="$1"
 CORE="${BASH_REMATCH[1]}"
 PRE="${BASH_REMATCH[2]}"
 TAG="v$VERSION"
+
+# Tests must not see your own projects, settings or library.
+tests() { # build dir
+  local home; home="$(mktemp -d)"
+  env -u XDG_CONFIG_HOME -u XDG_DATA_HOME -u ION_HOME HOME="$home" ctest --test-dir "$1" -j6 --output-on-failure >"$home/log" 2>&1 \
+    || { tail -60 "$home/log" >&2; return 1; }
+  rm -rf "$home"
+}
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
@@ -38,7 +46,7 @@ grep -q "^## \[$VERSION\]\|^## \[Unreleased\]" CHANGELOG.md || die "CHANGELOG.md
 echo "== tests (dev build)"
 cmake -S . -B build -G Ninja >/dev/null
 cmake --build build -j "$JOBS" >/dev/null
-ctest --test-dir build --output-on-failure >/dev/null || die "tests fail on the current tree"
+tests build || die "tests fail on the current tree"
 
 # ---- 2. version bump + changelog date -----------------------------------------
 sed -i -E "s/^project\(ion VERSION [0-9.]+ /project(ion VERSION $CORE /" CMakeLists.txt
@@ -62,7 +70,7 @@ BIN=build-release/ion
 
 # ---- 4. tests + bench against Release ------------------------------------------
 echo "== tests (Release)"
-ctest --test-dir build-release --output-on-failure >/dev/null || die "tests fail in the Release build (the version commit is kept; fix and re-run)"
+tests build-release || die "tests fail in the Release build (the version commit is kept; fix and re-run)"
 echo "== ion-bench"
 BENCH_OUT="$(build-release/ion-bench --seconds 3)"
 echo "$BENCH_OUT"
@@ -79,9 +87,12 @@ echo "== install to $DEST"
 mkdir -p "$DEST"
 objcopy --only-keep-debug "$BIN" "$DEST/ion.debug"
 objcopy --strip-debug --add-gnu-debuglink="$DEST/ion.debug" "$BIN" "$DEST/ion"
-for tool in ion-bench ion-render; do objcopy --strip-debug "build-release/$tool" "$DEST/$tool"; done
-for tool in fake-oxi make-demo; do objcopy --strip-debug "build-release/tests/$tool" "$DEST/$tool"; done
-cp CHANGELOG.md TESTING.md LICENSE README.md "$DEST/"
+for tool in ion-song ion-bench ion-render; do objcopy --strip-debug "build-release/$tool" "$DEST/$tool"; done
+objcopy --strip-debug build-release/tests/fake-oxi "$DEST/fake-oxi"
+cp CHANGELOG.md TESTING.md LICENSE README.md AGENTS.md "$DEST/"
+# What an agent needs: the server, the guides and the examples.
+install -m 755 agent/ion_mcp.py "$DEST/ion-mcp"
+cp -r docs examples "$DEST/"
 # The licenses of the vendored code ion's binaries include (GPL-3.0 and MIT
 # need their notices shipped with the binary; SQLite is public domain).
 for f in third_party/*/LICENSE* third_party/*/COPYING*; do
@@ -90,20 +101,17 @@ for f in third_party/*/LICENSE* third_party/*/COPYING*; do
 done
 echo "$BENCH_OUT" > "$DEST/bench.txt"
 
-# Demo project, built from the DX7 factory bank on this machine (it can't live
-# in the repo). Installed as a normal project so `ion --project "demo vX.Y.Z"` works.
-ROM="$HOME/ion/downloads/dx7/x/sysex/rom1a.syx"
+# The demo: the guide's song, built with this version, as a normal project,
+# so `ion --project "demo vX.Y.Z"` opens it.
 DEMO="demo $TAG"
-if [[ -f "$ROM" ]]; then
-  "$DEST/make-demo" --syx "$ROM" --projects "$HOME/ion/projects" --name "$DEMO"
-  mkdir -p "$DEST/demo"
-  cp -r "$HOME/ion/projects/$DEMO" "$DEST/demo/"
+if "$DEST/ion-song" --compact new "$DEMO" examples/song.json >/dev/null; then
+  "$DEST/ion-song" --compact balance "$DEMO" --loud -14 >/dev/null
 else
-  echo "release: no $ROM, so no demo project this time"
+  echo "release: couldn't make \"$DEMO\" (is there one already?)"
 fi
 
 mkdir -p "$HOME/.local/bin"
-ln -sfn "$DEST/ion" "$HOME/.local/bin/ion"
+for tool in ion ion-song ion-mcp; do ln -sfn "$DEST/$tool" "$HOME/.local/bin/$tool"; done
 
 # ---- 7. tarball ---------------------------------------------------------------------
 TARBALL="$RELEASES/ion-$TAG-$ARCH.tar.gz"

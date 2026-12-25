@@ -88,6 +88,8 @@ def capture(build, output, home):
     subprocess.run([sys.executable, "-B", str(EXAMPLES / "offer_sections.py"), PROJECT, "--propose"],
                    env=dict(env, ION_SONG=str(build / "ion-song")), stdout=subprocess.DEVNULL,
                    check=True, timeout=40)
+    for args in (["new", "After Rain", str(EXAMPLES / "song.json")], ["balance", "After Rain", "--loud", "-14"]):
+        subprocess.run([str(build / "ion-song"), *args], env=env, stdout=subprocess.DEVNULL, check=True, timeout=90)
     output.mkdir(parents=True, exist_ok=True)
 
     def take(key, title, screen, keys=(), rows=ROWS, project=PROJECT):
@@ -112,6 +114,9 @@ def capture(build, output, home):
         finally:
             term.close()
 
+    take("song", "A whole song seen from above: sections, and what every track plays", "arrange", ("H",), 27, "After Rain")
+    take("drop", "The tracker in the drop: drums by name, bass, chords and a lead", "tracker", (">", ">", b"\x1bOS"), 30, "After Rain")
+    take("tracks", "The tracks of a song with their instruments, levels and channel", "tracks", (), 24, "After Rain")
     take("instruments", "Instrument picker with Sampler and Drum Sampler", "tracker", ("e", "s"), 25, "Workshop")
     take("tracker", "Tracker with the selected strip, note stack and pattern activity", "tracker", (b"\x1bOS",), 27)
     take("choices", "Try a chord by ear and inspect its individual notes", "chords", ("w", "t", "t", "t"))

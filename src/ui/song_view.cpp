@@ -566,13 +566,48 @@ Element SongView::header(Context& c) {
   const auto [a, b] = range(c);
   int skipSection = 0, skipRow = 0;
   Line order, ruler;
+  // A labelled entry starts a section that lasts until the next label: show the names, not
+  // every entry's number, when there's any label.
+  struct Section {
+    int first, end;
+    std::string name;
+  };
+  std::vector<Section> sections;
+  int total = 0;
+  for (const auto& entry : s.order) {
+    const int p = s.index(entry.pattern);
+    if (p < 0) continue;
+    if (!entry.label.empty() || sections.empty()) {
+      if (!sections.empty()) sections.back().end = total;
+      sections.push_back({total, 0, entry.label.empty() ? s.patterns[static_cast<std::size_t>(p)].name : entry.label});
+    }
+    total += s.patterns[static_cast<std::size_t>(p)].rows * entry.repeat;
+  }
+  if (!sections.empty()) sections.back().end = total;
+  const bool named = std::any_of(s.order.begin(), s.order.end(), [](const auto& e) { return !e.label.empty(); });
+  const auto sectionAt = [&](int row) {
+    std::size_t i = 0;
+    while (i + 1 < sections.size() && sections[i].end <= row) ++i;
+    return i;
+  };
   for (int x = 0; x < width_; ++x) {
     const auto& bin = map_.columns[column(x)];
     const auto& head = plan_->rows[bin.row];
     const auto& time = bin.sections && head.row > 0 ? plan_->rows[head.end] : head;
     const bool start = x == 0 || column(x - 1) != column(x);
     const auto bg = time.order % 2 == 0 ? palette::raised : palette::borderSubtle;
-    if (x >= skipSection) {
+    if (named) {
+      if (x >= skipSection) {
+        const auto i = sectionAt(x == 0 ? bin.row : bin.end - 1);
+        const auto& section = sections[i];
+        const int w = std::max(1, (section.end >= total ? width_ : std::min(width_, xAt(section.end))) - x);
+        const auto label = fit("▏" + section.name, w);
+        order.add(label + std::string(static_cast<std::size_t>(std::max(0, w - string_width(label))), ' '),
+                  cur >= section.first && cur < section.end ? palette::accent : palette::text,
+                  i % 2 == 0 ? palette::raised : palette::borderSubtle);
+        skipSection = x + w;
+      }
+    } else if (x >= skipSection) {
       if (start && (x == 0 || bin.sections)) {
         const int next = xAt(time.end);
         const int w = std::max(1, next - x);
@@ -622,7 +657,7 @@ Element SongView::header(Context& c) {
   hit.stroke = [this, address](Context& ctx, int x, int) {
     if (shown_) seek(ctx, address(x), !move_);
   };
-  auto labels = vbox({text(" Order") | color(palette::value),
+  auto labels = vbox({text(named ? " Section" : " Order") | color(palette::value),
                       text(labelWidth_ >= 12 ? " Row · cues" : " Row") | color(palette::dim)}) |
                 size(WIDTH, EQUAL, labelWidth_);
   return hbox({text(" "), labels, c.hit(vbox({order.finish(), ruler.finish()}), std::move(hit)), text(" ")});

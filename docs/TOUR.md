@@ -11,12 +11,7 @@ From the top of the Ion repository, run these commands. The first creates a new 
 ./run --project Glass
 ```
 
-If you unpacked the Linux bundle, use these equivalents from its root.
-
-```sh
-./bin/ion-song new Glass source/examples/first-loop.json
-./bin/ion --project Glass
-```
+Letters play notes on the tracker, so shortcuts written here as a small letter need **Alt** (or `` ` `` first) on that page: **Alt+A**, not **a**.
 
 **F7** loops the pattern. **F8** stops. On a 112-column terminal, press **F4** to show the inspector. The first cell has five notes. **a** selects a voice, and **z** plays the stack. Move down to a line under the attack. Press **'** to jump back to the note that owns the gate. Try a change with **+** or **−**, then **Ctrl+Z** to undo it.
 

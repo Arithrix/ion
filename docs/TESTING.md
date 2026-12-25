@@ -1,6 +1,6 @@
 # Build and verification
 
-Run these commands from the **studio** directory. This CMake project uses the sibling `../third_party` directory. Its own sources, generated synth adaptation, settings, binaries and tests live separately from Ion.
+Run these commands from the repository root. Every dependency that isn't part of the system is in `third_party/`.
 
 ## Requirements
 
@@ -14,27 +14,15 @@ cmake --build --preset release
 ctest --preset release
 ```
 
-Substitute `portable` or `sanitize` on all three lines for the corresponding build. Presets use four compile jobs. On a smaller machine append `--parallel 2` to the build line. The sanitizer preset enables AddressSanitizer, UndefinedBehaviorSanitizer and leak detection. Run it in a normal Linux process environment where LeakSanitizer can inspect its own process. Avoid benchmarking under sanitizers or on a busy machine.
+Substitute `portable` or `sanitize` on all three lines for the corresponding build. Presets use twelve compile jobs. On a smaller machine append `--parallel 4` to the build line. The sanitizer preset enables AddressSanitizer, UndefinedBehaviorSanitizer and leak detection. Run it in a normal Linux process environment where LeakSanitizer can inspect its own process. Avoid benchmarking under sanitizers or on a busy machine.
 
 `./run` builds missing binaries, then starts the program. Use `ION_REBUILD=1 ./run` after changing source. `ION_PRESET=portable ./run` uses the portable tree. To install elsewhere use `cmake --install build --prefix "$HOME/.local"`. Installation names the TUI `ion` and the CLI `ion-song`. Exports need both in the same directory. Installed applications can run without the source tree.
 
-## Build a local bundle
+## Regenerate the tour
 
-From `studio/` run `./package` with Python 3, CMake, Ninja and binutils available. It builds the portable CPU preset and places the archive in `build-portable/`. The program uses the host Linux system libraries. It does not bundle PipeWire, ALSA, Rubber Band or a Python interpreter. Packaging selects code, tests, the two project assets, examples, documentation and vendored sources from this tree. Keep personal files outside those source directories.
+To regenerate the [visual tour](TOUR.md) in a separate directory, run `python3 -B tests/capture_ui.py build /tmp/ion-tour`. The script creates a private sample project and a proposal, enters actual keys through a pseudo-terminal and writes truecolor frames as SVG text. The inbox screenshot will contain a new date and IDs.
 
-From an empty directory, extract the archive, change to the resulting `ion` directory and check it there.
-
-```sh
-sha256sum -c --quiet SHA256SUMS
-./bin/ion --version
-./bin/ion-song --compact list
-```
-
-The source tree in `source/` includes the sibling `studio` and `third_party` directories. Use the same presets to rebuild inside `source/studio`. An installed example script finds `ion-song` in the bundle or under the installation prefix. Set `ION_SONG` to override that path.
-
-To regenerate the [visual tour](TOUR.md) in a separate directory, run `python3 -B tests/capture_ui.py build /tmp/ion-tour` from `studio/`. The script creates a private sample project and a proposal, enters actual keys through a pseudo-terminal and writes truecolor frames as SVG text. The inbox screenshot will contain a new date and IDs.
-
-Exercise the complete example with `python3 -B tests/walkthrough_test.py`. Pass the path to an extracted `ion` directory as the optional argument to test the packaged binaries and examples. This uses its own project directory and checks proposal retry, audible comparison through the silent clock, one manual note edit, readback and a ten-second WAV.
+Exercise the complete example with `python3 -B tests/walkthrough_test.py`. This uses its own project directory and checks proposal retry, audible comparison through the silent clock, one manual note edit, readback and a ten-second WAV.
 
 ## What runs in CTest
 
@@ -47,6 +35,11 @@ Exercise the complete example with `python3 -B tests/walkthrough_test.py`. Pass 
 | studio-profile | Independent reconstruction of every stereo slice and peak from raw and normalized float WAV files. Terminal zoom, audition, pinning, mismatched timing, changed mix and row navigation |
 | studio-dynamics | Independent 6 dB gain measurement, a muted external key, range silence, scoped report navigation, temporary detector monitoring and jumping to the affected row |
 | studio-samples | Folder scan from a real terminal, independent CLI lookup, marked pad assignment, guarded replacement, undo, sampler and clip loading, rescan, tag persistence and repair of moved, renamed and duplicate files from Project Doctor |
+| studio-songs | A song made the way the guide does it: short lists and schema, errors with what fits, the whole order at once, kit and fader levels, loudness, sections and the complete example |
+| studio-listen | Section and track measurements, roles, covered parts, the picture and balancing |
+| studio-freeze | Recording tracks, thawing on a change, exports that stay live, clean-up of old files |
+| studio-keyboard | Letters that play and write notes on a real terminal, Alt and leader shortcuts, key releases |
+| studio-live | Edits, playback and views in an open program from another process |
 | studio-groups | Sample-by-sample sum of direct and group files, automation across route changes, source exports and failure recovery |
 | studio-song-clips | Absolute and pattern audio across swing, repeats and a tempo change. Terminal split, byte-identical exports, media repair, collection and stale revisions |
 | studio-next | Compare chord choices by direction, transfer slot operations, test neighbor context and confirm one terminal choice matches the agent result |

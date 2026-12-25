@@ -1,146 +1,111 @@
 # ion
 
-**A keyboard-driven, multitimbral sound module that runs in a Linux terminal.**
+**Make music in a terminal: synths, samples, a tracker and a mixer, on as many tracks as your computer can play.**
 
-ion is an eight-track instrument built for a hardware sequencer. Plug in a USB MIDI sequencer (it was built around the [OXI One MK2](https://oxiinstruments.com/), but any class-compliant MIDI device works), give each track its own MIDI channel, and play. ion has no sequencer of its own: your hardware is the sequencer and ion is the sound.
+ion is a complete program for writing songs on Linux. Play its instruments from a MIDI keyboard, a hardware sequencer or the computer's own keys; write notes in a tracker or a piano roll; drop in loops that follow the tempo; arrange, mix and export. An AI agent such as Claude can work on the same song: describe what you want, let it build a first version, then change anything in it yourself.
 
-```
- ion  Tracks Instr Mod Mixer Fx Rec Library  ↶ ↷                       no clock   cpu 0%   no audio
-╭ Track 3 · CHIP · lo-fi wave synth ───────────────────────────────────────────────────────────────╮
-│██████                                                                                            │
-│██████                                                                                            │
-│██████                                                                                            │
-│██████                                                                                            │
-│wave · 32 steps · 4 bits                                                                          │
-│                                                                                                  │
-│▸ Shape      pulse 25%                             Mirror     ░░░░░░░░░░░░ off                    │
-│  Size       █▍░░░░░░░░░░ 32                       Amp        ░░░░░░░░░░░░ 0.0 dB                 │
-│  Mult       ░░░░░░░░░░░░ 1                        Limit      clip                                │
-│  Warp       ███████▌░░░░ 25%                      Bits       █████▏░░░░░░ 4                      │
-│                                                                                                  │
-│amp ████████████████████████████████▇▃▁▁         filter · rate                                    │
-│  Attack     0                                     Filter     off                                 │
-│  Hold       full                                  Cutoff     ██████████░░ 6.00 kHz               │
-│  Decay      300 ms                                Resonance  ██▍░░░░░░░░░ 20%                    │
-│  Sustain    60%                                   Rate       █████████▋░░ 22.05 kHz              │
-│  Release    40.0 ms                                                                              │
-│  Vel→amp    50%                                                                                  │
-╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
- ↑↓  Setting   ←→  Change   l  Learn   v  Modulate   ⏎  Play   Esc  Back   ?  Help
-```
+![A song in the tracker: drums by name, a bass, chords and a lead](docs/screens/drop.svg)
+
+![The same song from above: its sections and what every track plays](docs/screens/song.svg)
 
 ## What's in it
 
-**Six engines.** Any track can hold any of them.
+**Seven kinds of instrument**, any of them on any track:
 
-| Engine | What it is |
+| Instrument | What it is |
 |---|---|
-| **FM** | 6-operator FM that loads DX7 patches (`.syx` banks), on [Synth_Dexed](https://codeberg.org/dcoredump/Synth_Dexed), with a simplified front panel and an algorithm diagram |
-| **Plaits** | A polyphonic port of the Mutable Instruments Plaits macro-oscillator: all 24 models, presets, and its 6-op models play patches from your FM library |
-| **Drum** | A 16-pad drum sampler with per-pad tuning, envelopes, filters and choke groups |
-| **Sampler** | A keymapped single-sample instrument with loop points, envelope and filter |
-| **ACID** | A 303-style bass on [Open303](https://github.com/RobinSchmidt/Open303). Ties slide and high velocities accent, so it plays well from a step sequencer |
-| **CHIP** | ion's own lo-fi wave synth: a small wavetable you shape while it plays, plus bit depth, sample-rate reduction and NES-style noise |
+| **FM** | Six operators, loads DX7 patches (`.syx`), on [Synth_Dexed](https://codeberg.org/dcoredump/Synth_Dexed), with a simple front panel |
+| **Plaits** | The Mutable Instruments Plaits oscillator, polyphonic: all 24 models |
+| **ACID** | A 303-style bass on [Open303](https://github.com/RobinSchmidt/Open303). Ties slide, high velocities accent |
+| **CHIP** | A lo-fi wave synth: a small wavetable you shape while it plays |
+| **Drum Sampler** | 16 pads with tuning, envelopes, filters and choke groups, and six synthesized kits |
+| **Sampler** | One sample across the keys, or up to 16 recorded note by note, with loop, envelope and filter |
+| **Audio** | Loops and recordings as clips. Loops stretch to the song's tempo and key |
 
-**Around the engines:**
-- **Mixer:** faders, pan, mute/solo and meters, a six-band EQ on every channel, two send buses and a master bus with a glue compressor.
-- **Effects:** compressor, chorus, delay, reverb and Drive (oversampled soft clipping, hard clipping and wavefolding), as inserts or on the sends.
-- **Modulation:** each track has two LFOs (free or tempo-synced) and two envelopes. Velocity, mod wheel, aftertouch, key and random also work as sources. Up to eight routes per track can reach any continuous setting.
-- **Resampling:** record a track or the whole mix, then load the take into the sampler or slice it onto drum pads.
-- **One flat library:** every FM patch, sample, kit and recording in one browsable, searchable list, with favourites and no banks.
-- **Playing it:** MIDI learn on every setting (`l`), MIDI clock and start/stop, and program change. Without a controller you can play from the computer keyboard (`` ` ``).
-- **Working with it:** undo and redo of every edit, mouse support (click, drag, wheel), autosave, and projects saved as readable JSON.
-- **Offline tools:** `ion-render` renders a MIDI file through a project to WAV; `ion-bench` measures what each engine costs.
+- **72 ready sounds and six drum kits**, all made by the synths, so there's something to play from the start.
+- **A tracker** with chords in a cell, delays, chance, ratchets and written note lengths, a piano roll and drum grid, groove, and automation of any control.
+- **Chords:** scales, voicings, a sheet you type (`| Am9 | Fmaj9 |`), suggestions for what comes next, and ways to split a progression over tracks.
+- **Arranging:** patterns, sections, tempo changes, song-length audio, takes and punch-in recording.
+- **Mixing:** EQ, ducking and three effects on every track, groups, delay and reverb, a master with a limiter, loudness and spectrum. Compressor, multiband, dynamic EQ, transient shaper, drive, chorus, delay and reverb.
+- **Your sample library, searchable by sound.** ion listens to every file once. `kick is:dark is:short`, `vocal fits:Am bpm:120-130`, or "more like this one".
+- **Up to 256 tracks**, over several processors. Freeze the heavy ones.
+- **Undo for everything**, autosave, versions you can go back to, projects as readable JSON.
 
-ion is built for real-time use. The audio thread never allocates or locks, and the test suite checks that. A six-voice CHIP track costs about 4 µs per 128-sample buffer on a laptop CPU.
+## Making songs with an AI agent
 
-## Requirements
+Start Claude Code (or any agent that can run commands) in this folder and describe a song:
 
-- **Linux** with **PipeWire** for audio (native, not through JACK or Pulse) and **ALSA** for MIDI. ion is developed on MX Linux (Debian 13).
-- **An x86-64 CPU from 2013 or later** (AVX2/FMA). ion checks at start-up and says so on an older CPU. Build with `-DION_PORTABLE=ON` for any 64-bit x86 CPU.
-- **A terminal** with truecolor and mouse support, at least 80 × 24. 110 columns or more shows more at once.
-- For real-time audio, your user should have real-time priority and memlock limits (usually from membership in the `audio` group).
+> Build me a late-night two-step garage track, warm electric piano, chopped vocal from my samples, about three minutes.
 
-## Building
+It reads [AGENTS.md](AGENTS.md), chooses sounds and samples, writes the parts, balances and measures the mix, and tells you the project's name. Open it with `./run --project "the name"` and change what you like. While it's open, the agent's further edits appear as you listen, and each is one undo.
 
-You need CMake 3.25 or newer, Ninja, a C++20 compiler (developed with GCC 14), pkg-config, and the PipeWire and ALSA development headers. Every other dependency is vendored in `third_party/`.
+For clients that speak MCP, see [Connect an agent](docs/MCP.md). Everything runs on your computer. What your agent reads (song data, file names) goes wherever that agent sends its messages.
 
-On Debian or Ubuntu:
+## Getting it running
 
-```sh
-sudo apt install build-essential cmake ninja-build pkg-config libpipewire-0.3-dev libasound2-dev
-```
+You need Linux with **PipeWire**, a 64-bit x86 CPU from 2013 or later (use the `portable` preset for older ones), and a terminal with truecolor and a mouse, 80 × 24 or larger. 110 columns or more shows more at once. ion is developed on MX Linux (Debian 13).
 
-Then:
+To build it: CMake 3.25+, Ninja, a C++20 compiler (GCC 14), and the PipeWire and ALSA headers. Everything else is in `third_party/`. Python 3 is used by the tests and the MCP server.
 
 ```sh
+sudo apt install build-essential cmake ninja-build pkg-config libpipewire-0.3-dev libasound2-dev python3
+sudo apt install librubberband2          # optional: loops keep their pitch when the tempo changes
+
 git clone https://github.com/Arithrix/ion.git
 cd ion
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build build
-ctest --test-dir build        # optional: over 200 test cases
-./build/ion
+./run                                    # builds it the first time, then starts it
 ```
 
-## Getting started
+For glitch-free audio your user should be allowed real-time priority, usually by being in the `audio` group. Run the tests with `ctest --preset release`.
 
 ```sh
-ion                              # open the last project (or a new one)
-ion --project "my song"          # open or create ~/ion/projects/my song
-ion --syx rom1a.syx              # add a DX7 bank to the library and play it on track 1
-ion --import ~/dx7-banks/        # add every .syx under a folder to the FM library
-ion --list-midi                  # list MIDI inputs
-ion --midi OXI                   # connect inputs whose name contains "OXI"
+./run                                    # the last project
+./run --project "my song"                # open or create one
+./run --syx rom1a.syx                    # add a DX7 bank and play it on track 1
+./run --list-midi                        # MIDI inputs; --midi OXI connects those with OXI in the name
+./run song --help                        # the command line for songs
 ```
 
-ion doesn't ship any patches or samples. Bring your own DX7 banks (many are freely available) and WAV, AIFF or FLAC samples. Set sample folders on the Settings screen (`,`).
+ion comes without samples or DX7 patches. Add your sample folders under Browse → Settings, then scan them under Browse → Samples.
 
-**Keys.** Press `?` on any screen for help. The essentials:
+## Finding your way
 
-| Key | Does |
+The top line has five workspaces, and the pages of the open one:
+
+| | |
 |---|---|
-| `T` `I` `O` `M` `F` `R` `L` | Tracks · Instrument · Modulation · Mixer · FX · Record · Library |
-| `1`–`8` | select a track |
-| arrows | move, and change the value (Shift for coarse steps) |
-| `⏎` / `Esc` | edit or open / back |
-| `Space` | audition the selected track or pad |
-| `l` / `v` | MIDI-learn / modulate the focused value |
-| `` ` `` | play from the computer keyboard |
-| `Ctrl+Z` / `Ctrl+Y` | undo / redo |
-| `w` | save |
-| `p` | panic: all notes off |
-| `q` | quit |
+| **Song** | the order of sections, chords, the pattern pool, cues |
+| **Edit** | the tracker and piano roll, audio clips, automation, recording |
+| **Sound** | tracks, the instrument, modulation, effects, MIDI out |
+| **Mix** | mixer, the master bus, a checker, export |
+| **Browse** | sounds, samples, projects |
 
-**Where things live:**
+- **Ctrl+K** finds any page, track or command. It's the only key you need to remember.
+- **Letters play notes** on the tracker and instrument pages, in the layout trackers use (`z s x d c` … `q 2 w 3 e`). Shortcuts on those letters take **Alt** there.
+- **Space** plays, **F8** stops. **Enter** on the tracker switches writing on and off. **Ctrl+S** saves, **Ctrl+Z** undoes. **?** shows the keys of the page you're on.
+- The mouse works everywhere: click, drag, wheel.
 
 | Path | What |
 |---|---|
-| `~/ion/projects/` | projects (one folder each, JSON plus audio) |
+| `~/ion/projects/` | songs, a folder each |
 | `~/ion/kits/`, `~/ion/presets/`, `~/ion/exports/` | drum kits, presets, rendered audio |
-| `~/.config/ion/config.toml` | settings (also editable on the Settings screen) |
-| `~/.local/share/ion/` | the library index |
+| `~/.config/ion/config.toml` | settings, also on the Settings page |
+| `~/.local/share/ion/` | the library's indexes |
 
-## Project documents
+`ION_HOME` puts all of it under one folder instead.
 
-ion was planned and built in phases. The working documents are in the repository:
+## Documentation
 
-- [`CHANGELOG.md`](CHANGELOG.md): what changed in each version, written for the person playing it.
-- [`DECISIONS.md`](DECISIONS.md): every design decision and the reason for it, including how each vendored library was checked at its source.
-- [`HANDOFF.md`](HANDOFF.md): the original design brief. [`PLAN.md`](PLAN.md) and [`STATUS.md`](STATUS.md): the build plan and where it stands.
-- [`third_party/README.md`](third_party/README.md): vendored code, versions, licenses and every local change.
-- [`mockups/`](mockups/): the screen designs ion was built from.
-
-## Status
-
-1.0 is the first public release. ion is stable and in daily use with an OXI One MK2. Known gaps are listed in [`STATUS.md`](STATUS.md). The main ones are no audio input recording yet, no effect presets, and no sample index in the library (sample browsing reads folders directly).
-
-Planned: support for the [Mecha Comet](https://mecha.so/) handheld (aarch64), time-stretching, multi-sample instruments, and more engines.
+- [A tour with pictures](docs/TOUR.md) · [Editing and transport](docs/WORKFLOW.md) · [Chords](docs/CHORDS.md) · [Mixing and recording](docs/AUDIO.md)
+- For agents: [Build a song](docs/SONGS.md) · [The full editing contract](docs/AGENTS.md) · [MCP](docs/MCP.md)
+- [CHANGELOG](CHANGELOG.md): what changed, for the person playing it. [DECISIONS](DECISIONS.md): what was chosen and why. [STATUS](STATUS.md): where it stands and what's known to be missing.
+- [HANDOFF](HANDOFF.md) and [PLAN](PLAN.md): the design brief and plan of 1.0, which was a sound module for a hardware sequencer. [Building and testing](docs/TESTING.md).
 
 ## License
 
 ion is free software, licensed under the **GNU General Public License v3.0**. See [`LICENSE`](LICENSE).
 
-It includes the work of others, each under its own license. Their license files are kept in `third_party/`:
+It includes the work of others, each under its own license, kept in `third_party/`:
 
 | Project | Used for | License |
 |---|---|---|
@@ -153,4 +118,6 @@ It includes the work of others, each under its own license. Their license files 
 | [SQLite](https://sqlite.org/) | library index | Public domain |
 | [nlohmann/json](https://github.com/nlohmann/json), [toml++](https://github.com/marzer/tomlplusplus), [doctest](https://github.com/doctest/doctest) | projects, settings, tests | MIT |
 
-ion is an independent project. It isn't affiliated with or endorsed by OXI Instruments, Mutable Instruments, Yamaha, Roland or Dirtywave. Product names are used only to describe compatibility and inspiration.
+Rubber Band is loaded if it's installed on your system and isn't included.
+
+ion is an independent project. It isn't affiliated with or endorsed by OXI Instruments, Mutable Instruments, Yamaha, Roland or Anthropic. Product names are used only to describe compatibility and inspiration.

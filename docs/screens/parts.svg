@@ -2,41 +2,25 @@
 <title>Divide the draft between three instruments</title>
 <rect width="1026" height="468" fill="#0f1218"/>
 <g font-family="DejaVu Sans Mono, Liberation Mono, monospace" font-size="15">
-<text x="9" y="23" fill="#f0a04b" font-weight="bold" textLength="54" lengthAdjust="spacingAndGlyphs"> ion S</text>
-<text x="63" y="23" fill="#8b95a7" textLength="18" lengthAdjust="spacingAndGlyphs">eq</text>
-<text x="90" y="23" fill="#f0a04b" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">A</text>
-<text x="99" y="23" fill="#8b95a7" textLength="54" lengthAdjust="spacingAndGlyphs">rrange</text>
-<rect x="162" y="9" width="9" height="18" fill="#f0a04b"/>
-<text x="162" y="23" fill="#0f1218" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">C</text>
-<rect x="171" y="9" width="45" height="18" fill="#f0a04b"/>
-<text x="171" y="23" fill="#0f1218" textLength="45" lengthAdjust="spacingAndGlyphs">hords</text>
-<text x="225" y="23" fill="#8b95a7" textLength="9" lengthAdjust="spacingAndGlyphs">A</text>
-<text x="234" y="23" fill="#f0a04b" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">u</text>
-<text x="243" y="23" fill="#8b95a7" textLength="18" lengthAdjust="spacingAndGlyphs">to</text>
-<text x="270" y="23" fill="#8b95a7" textLength="18" lengthAdjust="spacingAndGlyphs">Au</text>
-<text x="288" y="23" fill="#f0a04b" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">d</text>
-<text x="297" y="23" fill="#8b95a7" textLength="18" lengthAdjust="spacingAndGlyphs">io</text>
-<text x="324" y="23" fill="#f0a04b" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">B</text>
-<text x="333" y="23" fill="#8b95a7" textLength="18" lengthAdjust="spacingAndGlyphs">us</text>
-<text x="360" y="23" fill="#f0a04b" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">E</text>
-<text x="369" y="23" fill="#8b95a7" textLength="45" lengthAdjust="spacingAndGlyphs">xport</text>
-<text x="423" y="23" fill="#f0a04b" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">T</text>
-<text x="432" y="23" fill="#8b95a7" textLength="45" lengthAdjust="spacingAndGlyphs">racks</text>
-<text x="486" y="23" fill="#f0a04b" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">I</text>
-<text x="495" y="23" fill="#8b95a7" textLength="36" lengthAdjust="spacingAndGlyphs">nstr</text>
-<text x="540" y="23" fill="#8b95a7" textLength="9" lengthAdjust="spacingAndGlyphs">M</text>
-<text x="549" y="23" fill="#f0a04b" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">o</text>
-<text x="558" y="23" fill="#8b95a7" textLength="9" lengthAdjust="spacingAndGlyphs">d</text>
-<text x="576" y="23" fill="#f0a04b" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">M</text>
-<text x="585" y="23" fill="#8b95a7" textLength="36" lengthAdjust="spacingAndGlyphs">ixer</text>
-<text x="630" y="23" fill="#f0a04b" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">F</text>
-<text x="639" y="23" fill="#8b95a7" textLength="9" lengthAdjust="spacingAndGlyphs">x</text>
-<text x="657" y="23" fill="#f0a04b" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">R</text>
-<text x="666" y="23" fill="#8b95a7" textLength="18" lengthAdjust="spacingAndGlyphs">ec</text>
-<text x="693" y="23" fill="#f0a04b" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">L</text>
-<text x="702" y="23" fill="#8b95a7" textLength="54" lengthAdjust="spacingAndGlyphs">ibrary</text>
-<text x="765" y="23" fill="#5c6677" textLength="54" lengthAdjust="spacingAndGlyphs">↶ undo</text>
-<text x="828" y="23" fill="#5c6677" textLength="54" lengthAdjust="spacingAndGlyphs">↷ redo</text>
+<text x="9" y="23" fill="#f0a04b" font-weight="bold" textLength="45" lengthAdjust="spacingAndGlyphs"> ion </text>
+<text x="54" y="23" fill="#c3a6ff" font-weight="bold" textLength="54" lengthAdjust="spacingAndGlyphs"> Song </text>
+<text x="108" y="23" fill="#8b95a7" textLength="234" lengthAdjust="spacingAndGlyphs"> Edit  Sound  Mix  Browse </text>
+<text x="342" y="23" fill="#2a3140" textLength="27" lengthAdjust="spacingAndGlyphs"> │ </text>
+<text x="378" y="23" fill="#f0a04b" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">A</text>
+<text x="387" y="23" fill="#d8dee9" textLength="63" lengthAdjust="spacingAndGlyphs">rrange </text>
+<rect x="450" y="9" width="9" height="18" fill="#f0a04b"/>
+<rect x="459" y="9" width="9" height="18" fill="#f0a04b"/>
+<text x="459" y="23" fill="#0f1218" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">C</text>
+<rect x="468" y="9" width="45" height="18" fill="#f0a04b"/>
+<text x="468" y="23" fill="#0f1218" textLength="45" lengthAdjust="spacingAndGlyphs">hords</text>
+<rect x="513" y="9" width="9" height="18" fill="#f0a04b"/>
+<text x="522" y="23" fill="#d8dee9" textLength="81" lengthAdjust="spacingAndGlyphs"> Patterns</text>
+<text x="603" y="23" fill="#f0a04b" textLength="27" lengthAdjust="spacingAndGlyphs"> F2</text>
+<text x="630" y="23" fill="#d8dee9" textLength="54" lengthAdjust="spacingAndGlyphs">  Cues</text>
+<text x="684" y="23" fill="#f0a04b" textLength="27" lengthAdjust="spacingAndGlyphs"> ^N</text>
+<text x="729" y="23" fill="#5c6677" textLength="54" lengthAdjust="spacingAndGlyphs">↶ undo</text>
+<text x="792" y="23" fill="#5c6677" textLength="54" lengthAdjust="spacingAndGlyphs">↷ redo</text>
+<text x="873" y="23" fill="#8b95a7" textLength="54" lengthAdjust="spacingAndGlyphs">cpu 5%</text>
 <text x="927" y="23" fill="#ff7a7a" textLength="90" lengthAdjust="spacingAndGlyphs"> no audio </text>
 <rect x="9" y="27" width="117" height="18" fill="#c3a6ff"/>
 <text x="9" y="41" fill="#0f1218" font-weight="bold" textLength="117" lengthAdjust="spacingAndGlyphs"> CHORD PARTS </text>
@@ -195,29 +179,29 @@
 <text x="936" y="401" fill="#0f1218" font-weight="bold" textLength="81" lengthAdjust="spacingAndGlyphs"> ⏎ Write </text>
 <text x="9" y="419" fill="#f0a04b" textLength="1008" lengthAdjust="spacingAndGlyphs"> v Voices   [ ] Slot   z Hear slot   b With song   ? Help                                                       </text>
 <text x="9" y="437" fill="#f0a04b" textLength="117" lengthAdjust="spacingAndGlyphs"> opened Glass</text>
-<text x="9" y="455" fill="#d8dee9" font-weight="bold" textLength="27" lengthAdjust="spacingAndGlyphs"> ? </text>
-<rect x="36" y="441" width="54" height="18" fill="#6cc5d9"/>
-<text x="36" y="455" fill="#0f1218" textLength="54" lengthAdjust="spacingAndGlyphs"> Help </text>
-<text x="99" y="455" fill="#d8dee9" font-weight="bold" textLength="45" lengthAdjust="spacingAndGlyphs"> Spc </text>
-<rect x="144" y="441" width="63" height="18" fill="#6cc5d9"/>
-<text x="144" y="455" fill="#0f1218" textLength="63" lengthAdjust="spacingAndGlyphs"> Parts </text>
-<text x="216" y="455" fill="#d8dee9" font-weight="bold" textLength="27" lengthAdjust="spacingAndGlyphs"> s </text>
-<rect x="243" y="441" width="54" height="18" fill="#6cc5d9"/>
-<text x="243" y="455" fill="#0f1218" textLength="54" lengthAdjust="spacingAndGlyphs"> Solo </text>
-<text x="306" y="455" fill="#d8dee9" font-weight="bold" textLength="27" lengthAdjust="spacingAndGlyphs"> o </text>
-<rect x="333" y="441" width="90" height="18" fill="#6cc5d9"/>
-<text x="333" y="455" fill="#0f1218" textLength="90" lengthAdjust="spacingAndGlyphs"> Original </text>
-<text x="432" y="455" fill="#d8dee9" font-weight="bold" textLength="45" lengthAdjust="spacingAndGlyphs"> Tab </text>
-<rect x="477" y="441" width="63" height="18" fill="#6cc5d9"/>
-<text x="477" y="455" fill="#0f1218" textLength="63" lengthAdjust="spacingAndGlyphs"> Field </text>
-<text x="549" y="455" fill="#d8dee9" font-weight="bold" textLength="45" lengthAdjust="spacingAndGlyphs"> ← → </text>
-<rect x="594" y="441" width="72" height="18" fill="#6cc5d9"/>
-<text x="594" y="455" fill="#0f1218" textLength="72" lengthAdjust="spacingAndGlyphs"> Adjust </text>
-<text x="675" y="455" fill="#d8dee9" font-weight="bold" textLength="27" lengthAdjust="spacingAndGlyphs"> ⏎ </text>
-<rect x="702" y="441" width="63" height="18" fill="#6cc5d9"/>
-<text x="702" y="455" fill="#0f1218" textLength="63" lengthAdjust="spacingAndGlyphs"> Write </text>
-<text x="774" y="455" fill="#d8dee9" font-weight="bold" textLength="45" lengthAdjust="spacingAndGlyphs"> Esc </text>
-<rect x="819" y="441" width="54" height="18" fill="#6cc5d9"/>
-<text x="819" y="455" fill="#0f1218" textLength="54" lengthAdjust="spacingAndGlyphs"> Back </text>
+<text x="9" y="455" fill="#d8dee9" font-weight="bold" textLength="36" lengthAdjust="spacingAndGlyphs"> ^K </text>
+<rect x="45" y="441" width="54" height="18" fill="#6cc5d9"/>
+<text x="45" y="455" fill="#0f1218" textLength="54" lengthAdjust="spacingAndGlyphs"> Find </text>
+<text x="108" y="455" fill="#d8dee9" font-weight="bold" textLength="45" lengthAdjust="spacingAndGlyphs"> Spc </text>
+<rect x="153" y="441" width="63" height="18" fill="#6cc5d9"/>
+<text x="153" y="455" fill="#0f1218" textLength="63" lengthAdjust="spacingAndGlyphs"> Parts </text>
+<text x="225" y="455" fill="#d8dee9" font-weight="bold" textLength="27" lengthAdjust="spacingAndGlyphs"> s </text>
+<rect x="252" y="441" width="54" height="18" fill="#6cc5d9"/>
+<text x="252" y="455" fill="#0f1218" textLength="54" lengthAdjust="spacingAndGlyphs"> Solo </text>
+<text x="315" y="455" fill="#d8dee9" font-weight="bold" textLength="27" lengthAdjust="spacingAndGlyphs"> o </text>
+<rect x="342" y="441" width="90" height="18" fill="#6cc5d9"/>
+<text x="342" y="455" fill="#0f1218" textLength="90" lengthAdjust="spacingAndGlyphs"> Original </text>
+<text x="441" y="455" fill="#d8dee9" font-weight="bold" textLength="45" lengthAdjust="spacingAndGlyphs"> Tab </text>
+<rect x="486" y="441" width="63" height="18" fill="#6cc5d9"/>
+<text x="486" y="455" fill="#0f1218" textLength="63" lengthAdjust="spacingAndGlyphs"> Field </text>
+<text x="558" y="455" fill="#d8dee9" font-weight="bold" textLength="45" lengthAdjust="spacingAndGlyphs"> ← → </text>
+<rect x="603" y="441" width="72" height="18" fill="#6cc5d9"/>
+<text x="603" y="455" fill="#0f1218" textLength="72" lengthAdjust="spacingAndGlyphs"> Adjust </text>
+<text x="684" y="455" fill="#d8dee9" font-weight="bold" textLength="27" lengthAdjust="spacingAndGlyphs"> ⏎ </text>
+<rect x="711" y="441" width="63" height="18" fill="#6cc5d9"/>
+<text x="711" y="455" fill="#0f1218" textLength="63" lengthAdjust="spacingAndGlyphs"> Write </text>
+<text x="783" y="455" fill="#d8dee9" font-weight="bold" textLength="45" lengthAdjust="spacingAndGlyphs"> Esc </text>
+<rect x="828" y="441" width="54" height="18" fill="#6cc5d9"/>
+<text x="828" y="455" fill="#0f1218" textLength="54" lengthAdjust="spacingAndGlyphs"> Back </text>
 </g>
 </svg>

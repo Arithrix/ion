@@ -486,7 +486,7 @@ class Bridge:
             self.tools.pop("ion_scan_samples")
             self.tools.pop("ion_live")
         self.resources = {}
-        doc_roots = (HERE.parent / "docs", HERE.parent / "share" / "doc" / "ion" / "docs")
+        doc_roots = (HERE / "docs", HERE.parent / "docs", HERE.parent / "share" / "doc" / "ion" / "docs")
         for name in ("SONGS", "AGENTS", "CHORDS", "WORKFLOW", "AUDIO"):
             for root in doc_roots:
                 path = root / f"{name}.md"

@@ -1,8 +1,10 @@
-# Working with a Studio project
+# The full editing contract
+
+Every field, rule and limit of `ion-song`. To make a song, start with [Build a song with ion](SONGS.md). Older passages here call the program Studio, its name while this part was written.
 
 For a direct connection between a local MCP client and Studio, see [Connect an agent](MCP.md). Both interfaces share this edit contract.
 
-Use `./run song` from the Ion repository root. It starts the same executable as `studio/build/ion-song`. Installed builds call it `ion-song`. The examples below use the short installed name. Help is plain text. Command results are JSON on standard output, and fatal errors are JSON on standard error. Add `--compact` **before** the command to omit indentation. Exit 0 means success, 1 means validation warnings and 2 means a failed command.
+Use `./run song` from the Ion repository root. Installed builds call it `ion-song`. The examples below use the short installed name. Help is plain text. Command results are JSON on standard output, and fatal errors are JSON on standard error. Add `--compact` **before** the command to omit indentation. Exit 0 means success, 1 means validation warnings and 2 means a failed command.
 
 ## Keep one project editable by both parties
 
@@ -14,6 +16,28 @@ Use `./run song` from the Ion repository root. It starts the same executable as 
 6. Use `fork NAME COPY` for an independent branch. `collect NAME --revision TOKEN` copies external audio into the project and updates shared references. Use `import NAME /path/to/project.json --collect` to bring in an existing Ion or Studio file. A dry-run import reads the source without copying media or creating a project.
 
 The CLI works without audio or MIDI devices. Background edits leave the interactive app's last-opened project alone. A rejected edit never overwrites the saved project. The UI and CLI both use the original synth, mixer, sequencer and sample loader.
+
+## Tracks, sounds and samples
+
+**Tracks.** A song has as many as you give it, up to 256. Naming a track past the last in `tracks` adds it, and any between. `track_edits` changes whole tracks with everything on them: `{"action":"add","count":2}`, `{"action":"duplicate","track":3}`, `{"action":"move","track":9,"to":2}`, `{"action":"remove","track":5}`. They run before the rest of the edit, whose numbers are the new ones.
+
+An entry in `tracks` can carry its whole channel. `params` are names without the track (`{"fader":-6,"send.b":-14}`) and `inserts` a chain in order (`[{"type":"drive","preset":"touch","params":{"mix":0.4}}]`). A setting is a number, true or false for a switch, or the name of a choice (`"output":"Group 1"`). `catalog mixer --short` lists the channel's.
+
+**Instruments** go in `sound` (`sounds --short`, or `"dx7:4799"` from `patches`), `kit`, `samples` or `multisample`. `multisample` takes a folder, or one file of a set recorded note by note, and spreads up to 16 of them over the keys by the notes in their names.
+
+**Drum pads have names.** Wherever an operation takes a pitch it also takes a pad: its name, its sample's name, a piece (kick, snare, clap, rim, closed, open, perc) or `pad 3`. In `steps`, `lines` writes several at once, one line each. In a line `x` is a hit, `X` an accent at velocity 116 and `o` a ghost note at 56.
+
+**The arrangement** in one operation: `{"op":"order","action":"set","items":[{"pattern":"intro","label":"Intro","repeat":2},"drop","drop_b"]}`. An unnamed empty pattern nothing plays any more is dropped.
+
+**Loops in time.** `{"op":"loop","pattern":"drop","track":5,"file":"…"}` places a file as a loop which follows the song's tempo at its own pitch. Its tempo comes from the file's name or its index entry; give `beats` or `bpm` when it isn't known. `key` shifts it from its own key to the one you give, `pitch` by semitones. `length` in rows defaults to the pattern's. Clips made this way have `mode:"stretch"` and `beats`.
+
+**Finding samples.** `samples --lines` searches the folders set up in ion and returns one line a file: kind, tempo, key, length, loudness, brightness and character. Words match names, folders and tags; `-word` leaves out. `is:` dark, bright, short, long, punchy, soft, noisy, tonal, sub, busy, sparse, loop, one-shot. `fits:Am` for what sits in a key, `key:`, `note:F`, `bpm:118-126`, `len:..2`, `genre:house`. `--like FILE` orders by how alike they sound. If nothing matches, `matches_without` gives how many there would be without each word. Tempo and key come from names; the rest is measured.
+
+**Listening.** `listen NAME [--picture FILE.png] [--from ROW --end ROW] [--edit FILE]` reports each section's loudness, brightness and tracks, what covers what, the balance beside records, and what stands out. `balance NAME [--loud LUFS] [--role 3=pad]` sets the faders by each track's part and levels the pads in kits of your own samples. With `--loud` it also sets the master's trim, and its limiter's ceiling to −1 dB.
+
+**Freezing.** `freeze NAME 3 5` (or `--all`) records those tracks' instruments and clips and plays the recording, for less CPU. Effects, fader and sends stay live. A frozen track whose notes, sound or tempo change plays live again by itself. `unfreeze` undoes it. Files made from the song always play every instrument.
+
+**The open program.** `live NAME` says whether the project is open, and where the player is. `live NAME play --row 256 --end 512 --loop`, `stop`, and `show --row 256 --track 3` act on it. While it's open, `apply` changes what's on screen as one undo step and leaves saving to the player.
 
 ## Pick up a passage
 
@@ -393,7 +417,7 @@ Installing a new processor starts from its defaults. On an existing processor, `
 
 ## Find dynamics problems
 
-Use `catalog dynamic_eq`, `catalog multiband` or `catalog transient` for effect controls. For each of these, `key` selects the detector input, with 0 for self and 1–8 for a raw track. The dynamic EQ and transient shaper use `target` values 0–4 for stereo, mid, side, left or right. The dynamic EQ's `range` is signed. The three-band processor's `range` is a positive reduction limit shared by all three bands. See [dynamics](AUDIO.md#control-dynamics-by-frequency-and-attack).
+Use `catalog dynamic_eq`, `catalog multiband` or `catalog transient` for effect controls. For each of these, `key` selects the detector input, with 0 for self and a track number for that raw track. The dynamic EQ and transient shaper use `target` values 0–4 for stereo, mid, side, left or right. The dynamic EQ's `range` is signed. The three-band processor's `range` is a positive reduction limit shared by all three bands. See [dynamics](AUDIO.md#control-dynamics-by-frequency-and-attack).
 
 Both `analyze` and `render` include a `dynamics` array, with `scope`, `type`, one-based `slot` (null for a strip ducker), `band` (low, mid, high or null), `key_peak_dbfs` when measured, positive maxima `cut_db` and `lift_db`, signed `mean_db`, `active_fraction` for absolute changes of 0.1 dB or more, and `strongest_at` or null. Installed dynamics inserts with no activity remain in the list. These are gain computer readings, before static gain, makeup, wet/dry blend and output normalization. `dynamics_interval_frames` gives the sampling interval, 64 frames. Use `timeline --at` to inspect the reported row or rerun `analyze --edit` to compare a proposed change before saving. Limiter reduction is reported separately.
 
@@ -517,7 +541,7 @@ ion-song steps Workshop --pattern 01 --track 1 --from 0 --end 16
 ion-song steps Workshop --order 0 --track 2 --pitch 36 --midi
 ```
 
-Choose either `--pattern ID` or `--order N`. Local rows are zero-based, end exclusive. Omit `--track` to read all eight. Add `--pitch` with a track to work on just that stored key. `--midi` writes numbers instead of pitch names. Section transpose has not been applied. The command also accepts `--revision TOKEN` and one of `--edit FILE|-`, `--version ID` or `--proposal ID`. It reports the saved revision, use count, meter, range and ready-to-edit `ops`. Pick the operations you intend to change. Their modes explicitly replace the returned range, so keep trailing rests when clearing old notes. Submit `revision` and the selected `ops` together through the usual dry run or proposal flow.
+Choose either `--pattern ID` or `--order N`. Local rows are zero-based, end exclusive. Omit `--track` to read every track. Add `--pitch` with a track to work on just that stored key. `--midi` writes numbers instead of pitch names. Section transpose has not been applied. The command also accepts `--revision TOKEN` and one of `--edit FILE|-`, `--version ID` or `--proposal ID`. It reports the saved revision, use count, meter, range and ready-to-edit `ops`. Pick the operations you intend to change. Their modes explicitly replace the returned range, so keep trailing rests when clearing old notes. Submit `revision` and the selected `ops` together through the usual dry run or proposal flow.
 
 ```json
 {
@@ -969,7 +993,7 @@ ion-song analyze Workshop --tail 2
 ion-song render Workshop mix.wav --bits 24 --tail 3 --stems stems --sources sources
 ```
 
-`--stems DIR` exports additive 32-bit float contributions at the master input. Direct tracks, groups and both returns count each signal once. `--sources OTHER_DIR` exports the eight complete track taps before group processing, matching the track entries in `levels`. The sets can be requested separately. Distinct paths are required. Renders preserve existing files. See [mixdown](AUDIO.md#make-a-mixdown).
+`--stems DIR` exports additive 32-bit float contributions at the master input. Direct tracks, groups and both returns count each signal once. `--sources OTHER_DIR` exports each complete track tap before group processing, matching the track entries in `levels`. The sets can be requested separately. Distinct paths are required. Renders preserve existing files. See [mixdown](AUDIO.md#make-a-mixdown).
 
 Use fresh output names. `--from` is the first absolute row, `--end` is exclusive. Both commands accept `--revision TOKEN`. Both `analyze` and `render` accept `--target` in LUFS and `--peak` in estimated dBTP. Use the same settings and saved revision to preview a mixdown. Target mode applies a constant gain limited by the cap, default −1 dBTP. Supplying only `--peak` attenuates peaks above that cap. With neither flag the signal stays at its original level. Check warnings, the measured input loudness, estimated true peak and applied gain. Empty arrangements are silent. See [Sound and export](AUDIO.md) for signal flow and measurement limitations.
 
@@ -1006,7 +1030,7 @@ ion-song midi-export NewProject parts.mid
 
 `midi-import` normally creates a new project. For an existing project add `--append --revision TOKEN`. New material follows the current arrangement, reusing the untouched default grid on an otherwise empty project. Timing follows the project's existing row resolution when appending. `--grid` accepts 1–24 rows per quarter note. `--rows` limits new patterns to 1–512 rows. Without that option Studio starts with four bars and adjusts block size for long files. Project, pattern and per-cell limits still apply.
 
-The reader accepts SMF formats 0 and 1 with a ticks-per-quarter division. Tempo changes and markers split patterns at the nearest row. The first supported time signature initializes a fresh project. Later meter changes, program changes and per-key polyphonic aftertouch are omitted and reported. Pedal releases extend note lengths. Use `--channel N` for just one of the 16 input channels and `--track N` to choose a strip (1–8) for a single channel. Existing instruments are preserved. Empty destination strips with notes get Plaits unless `--empty` is set. For more than eight channels of notes and expression, split the source or choose a subset.
+The reader accepts SMF formats 0 and 1 with a ticks-per-quarter division. Tempo changes and markers split patterns at the nearest row. The first supported time signature initializes a fresh project. Later meter changes, program changes and per-key polyphonic aftertouch are omitted and reported. Pedal releases extend note lengths. Use `--channel N` for just one of the 16 input channels and `--track N` to choose a track for a single channel. Existing instruments are preserved. Empty destination strips with notes get Plaits unless `--empty` is set. For more than eight channels of notes and expression, split the source or choose a subset.
 
 `midi-export` writes the saved arrangement, with one track per strip plus the clock and marker track. Use a new destination. Options include `--track N`, `--from ROW`, `--end ROW` (exclusive) and `--revision TOKEN`. The range includes attacks starting in those rows plus any earlier keys held at the start under `song.note_chase`. A held pitch ends at its release, cut, retrigger or the range boundary. Muted strips and soloed-out strips are included for editing. Audio clips, synth patch settings and processing are outside the MIDI file.
 

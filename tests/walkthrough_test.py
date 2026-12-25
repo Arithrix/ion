@@ -14,21 +14,18 @@ def walkthrough(root, home):
                LANG="C.UTF-8", TERM="xterm-256color", COLORTERM="truecolor")
     for key in ("ION_SONG", "ION_PRESET", "ION_REBUILD", "NO_COLOR"):
         env.pop(key, None)
-    if (root / "bin/ion").exists():
-        app, cli = ["./bin/ion"], ["./bin/ion-song"]
-        examples = Path("source/studio/examples")
-    else:
-        app, cli = ["./run"], ["./run", "song"]
-        examples = Path("studio/examples")
+    app, cli = ["./run"], ["./run", "song"]
+    examples = Path("examples")
 
     def run(args):
-        data = subprocess.run(args, env=env, capture_output=True, text=True, timeout=60, cwd=root)
+        # Through the files: nothing reads the terminal while a command runs.
+        data = subprocess.run(args, env=dict(env, ION_LIVE="0"), capture_output=True, text=True, timeout=60, cwd=root)
         if data.returncode != 0:
             raise RuntimeError((data.args, data.stderr[:600]))
         return json.loads(data.stdout)
 
     initial = run([*cli, "new", "Glass", str(examples / "first-loop.json")])
-    assert initial["rows"] == 16 and initial["patterns"][0]["notes"] == 7
+    assert initial["rows"] == 16 and run([*cli, "inspect", "Glass"])["patterns"][0]["notes"] == 7
     saved = Path(initial["path"])
     before = saved.read_bytes()
     term = Terminal([str(root / app[0]), "--project", "Glass", "--silent", "--no-midi"], env, 112, 32)
@@ -102,5 +99,5 @@ def walkthrough(root, home):
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory(prefix="studio-tour-") as folder:
-        project = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parents[2]
+        project = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parents[1]
         walkthrough(project, Path(folder))

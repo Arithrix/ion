@@ -99,6 +99,16 @@ def exercise(build, root):
     assert [(s["name"], s["bars"]) for s in report["sections"]] == [("Start", 6), ("End", 2)], report["sections"]
     assert {t["name"]: t["role"] for t in report["tracks"]}["Organ bass"] == "bass"
     assert "--loud" in ion("balance", "Idea", "--loud", "3", fails=True)["error"]
+
+    # The guide's own song.
+    example = Path(__file__).resolve().parents[1] / "examples" / "song.json"
+    made = ion("new", "Example", str(example))
+    assert not made["warnings"] and made["rows"] == 1280 and 135 < made["seconds"] < 150, made
+    assert abs(ion("balance", "Example", "--loud", "-14")["lufs"] + 14) < 1.5
+    report = ion("listen", "Example")
+    loud = {s["name"]: s["lufs"] for s in report["sections"]}
+    assert loud["Intro"] < loud["Build"] < loud["Drop"] and loud["Break"] < loud["Drop 2"] - 4, loud
+    assert not any("silent" in t or "makes no sound" in str(report["notes"]) for t in report["tracks"]), report["notes"]
     print("songs: choices, one edit, errors, order, kit levels, loudness and sections")
 
 

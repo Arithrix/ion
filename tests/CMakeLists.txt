@@ -90,8 +90,6 @@ add_executable(fake-oxi tools/fake_oxi.cpp)
 target_link_libraries(fake-oxi PRIVATE PkgConfig::ALSA)
 
 # Release tool: builds the demo project from a DX7 bank on this machine.
-add_executable(make-demo tools/make_demo.cpp)
-target_link_libraries(make-demo PRIVATE ion_engine)
 
 find_package(Python3 COMPONENTS Interpreter QUIET)
 if(Python3_Interpreter_FOUND)
@@ -100,6 +98,7 @@ if(Python3_Interpreter_FOUND)
   add_test(NAME studio-keyboard COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/keyboard_test.py $<TARGET_FILE_DIR:ion>)
   add_test(NAME studio-listen COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/listen_test.py $<TARGET_FILE_DIR:ion>)
   add_test(NAME studio-songs COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/songs_test.py $<TARGET_FILE_DIR:ion>)
+  add_test(NAME studio-tour COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/walkthrough_test.py)
   add_test(NAME studio-freeze COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/freeze_test.py $<TARGET_FILE_DIR:ion>)
   add_test(NAME studio-profile COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/profile_test.py $<TARGET_FILE_DIR:ion>)
   add_test(NAME studio-mastering COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/mastering_test.py $<TARGET_FILE_DIR:ion>)

@@ -2,41 +2,25 @@
 <title>Measured sample peak and RMS across the mixdown</title>
 <rect width="1026" height="522" fill="#0f1218"/>
 <g font-family="DejaVu Sans Mono, Liberation Mono, monospace" font-size="15">
-<text x="9" y="23" fill="#f0a04b" font-weight="bold" textLength="54" lengthAdjust="spacingAndGlyphs"> ion S</text>
-<text x="63" y="23" fill="#8b95a7" textLength="18" lengthAdjust="spacingAndGlyphs">eq</text>
-<text x="90" y="23" fill="#f0a04b" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">A</text>
-<text x="99" y="23" fill="#8b95a7" textLength="54" lengthAdjust="spacingAndGlyphs">rrange</text>
-<text x="162" y="23" fill="#f0a04b" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">C</text>
-<text x="171" y="23" fill="#8b95a7" textLength="45" lengthAdjust="spacingAndGlyphs">hords</text>
-<text x="225" y="23" fill="#8b95a7" textLength="9" lengthAdjust="spacingAndGlyphs">A</text>
-<text x="234" y="23" fill="#f0a04b" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">u</text>
-<text x="243" y="23" fill="#8b95a7" textLength="18" lengthAdjust="spacingAndGlyphs">to</text>
-<text x="270" y="23" fill="#8b95a7" textLength="18" lengthAdjust="spacingAndGlyphs">Au</text>
-<text x="288" y="23" fill="#f0a04b" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">d</text>
-<text x="297" y="23" fill="#8b95a7" textLength="18" lengthAdjust="spacingAndGlyphs">io</text>
-<text x="324" y="23" fill="#f0a04b" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">B</text>
-<text x="333" y="23" fill="#8b95a7" textLength="18" lengthAdjust="spacingAndGlyphs">us</text>
-<rect x="360" y="9" width="9" height="18" fill="#f0a04b"/>
-<text x="360" y="23" fill="#0f1218" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">E</text>
-<rect x="369" y="9" width="45" height="18" fill="#f0a04b"/>
-<text x="369" y="23" fill="#0f1218" textLength="45" lengthAdjust="spacingAndGlyphs">xport</text>
-<text x="423" y="23" fill="#f0a04b" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">T</text>
-<text x="432" y="23" fill="#8b95a7" textLength="45" lengthAdjust="spacingAndGlyphs">racks</text>
-<text x="486" y="23" fill="#f0a04b" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">I</text>
-<text x="495" y="23" fill="#8b95a7" textLength="36" lengthAdjust="spacingAndGlyphs">nstr</text>
-<text x="540" y="23" fill="#8b95a7" textLength="9" lengthAdjust="spacingAndGlyphs">M</text>
-<text x="549" y="23" fill="#f0a04b" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">o</text>
-<text x="558" y="23" fill="#8b95a7" textLength="9" lengthAdjust="spacingAndGlyphs">d</text>
-<text x="576" y="23" fill="#f0a04b" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">M</text>
-<text x="585" y="23" fill="#8b95a7" textLength="36" lengthAdjust="spacingAndGlyphs">ixer</text>
-<text x="630" y="23" fill="#f0a04b" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">F</text>
-<text x="639" y="23" fill="#8b95a7" textLength="9" lengthAdjust="spacingAndGlyphs">x</text>
-<text x="657" y="23" fill="#f0a04b" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">R</text>
-<text x="666" y="23" fill="#8b95a7" textLength="18" lengthAdjust="spacingAndGlyphs">ec</text>
-<text x="693" y="23" fill="#f0a04b" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">L</text>
-<text x="702" y="23" fill="#8b95a7" textLength="54" lengthAdjust="spacingAndGlyphs">ibrary</text>
-<text x="765" y="23" fill="#5c6677" textLength="54" lengthAdjust="spacingAndGlyphs">↶ undo</text>
-<text x="828" y="23" fill="#5c6677" textLength="54" lengthAdjust="spacingAndGlyphs">↷ redo</text>
+<text x="9" y="23" fill="#f0a04b" font-weight="bold" textLength="45" lengthAdjust="spacingAndGlyphs"> ion </text>
+<text x="54" y="23" fill="#8b95a7" textLength="171" lengthAdjust="spacingAndGlyphs"> Song  Edit  Sound </text>
+<text x="225" y="23" fill="#c3a6ff" font-weight="bold" textLength="45" lengthAdjust="spacingAndGlyphs"> Mix </text>
+<text x="270" y="23" fill="#8b95a7" textLength="72" lengthAdjust="spacingAndGlyphs"> Browse </text>
+<text x="342" y="23" fill="#2a3140" textLength="27" lengthAdjust="spacingAndGlyphs"> │ </text>
+<text x="378" y="23" fill="#f0a04b" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">M</text>
+<text x="387" y="23" fill="#d8dee9" textLength="54" lengthAdjust="spacingAndGlyphs">ixer  </text>
+<text x="441" y="23" fill="#f0a04b" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">B</text>
+<text x="450" y="23" fill="#d8dee9" textLength="81" lengthAdjust="spacingAndGlyphs">us  Check</text>
+<text x="531" y="23" fill="#f0a04b" textLength="27" lengthAdjust="spacingAndGlyphs"> ^D</text>
+<rect x="567" y="9" width="9" height="18" fill="#f0a04b"/>
+<rect x="576" y="9" width="9" height="18" fill="#f0a04b"/>
+<text x="576" y="23" fill="#0f1218" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">E</text>
+<rect x="585" y="9" width="45" height="18" fill="#f0a04b"/>
+<text x="585" y="23" fill="#0f1218" textLength="45" lengthAdjust="spacingAndGlyphs">xport</text>
+<rect x="630" y="9" width="9" height="18" fill="#f0a04b"/>
+<text x="648" y="23" fill="#5c6677" textLength="54" lengthAdjust="spacingAndGlyphs">↶ undo</text>
+<text x="711" y="23" fill="#5c6677" textLength="54" lengthAdjust="spacingAndGlyphs">↷ redo</text>
+<text x="873" y="23" fill="#8b95a7" textLength="54" lengthAdjust="spacingAndGlyphs">cpu 6%</text>
 <text x="927" y="23" fill="#ff7a7a" textLength="90" lengthAdjust="spacingAndGlyphs"> no audio </text>
 <rect x="9" y="27" width="81" height="18" fill="#c3a6ff"/>
 <text x="9" y="41" fill="#0f1218" font-weight="bold" textLength="81" lengthAdjust="spacingAndGlyphs"> PROFILE </text>
@@ -345,29 +329,29 @@
 <text x="9" y="455" fill="#f0a04b" textLength="1008" lengthAdjust="spacingAndGlyphs">╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────╯</text>
 <text x="9" y="473" fill="#8b95a7" textLength="1008" lengthAdjust="spacingAndGlyphs"> g highest   n pin   + − zoom   Space hear live mix   h back                                                    </text>
 <text x="9" y="491" fill="#f0a04b" textLength="162" lengthAdjust="spacingAndGlyphs"> Analysis complete</text>
-<text x="9" y="509" fill="#d8dee9" font-weight="bold" textLength="27" lengthAdjust="spacingAndGlyphs"> ? </text>
-<rect x="36" y="495" width="54" height="18" fill="#6cc5d9"/>
-<text x="36" y="509" fill="#0f1218" textLength="54" lengthAdjust="spacingAndGlyphs"> Help </text>
-<text x="99" y="509" fill="#d8dee9" font-weight="bold" textLength="36" lengthAdjust="spacingAndGlyphs"> ←→ </text>
-<rect x="135" y="495" width="54" height="18" fill="#6cc5d9"/>
-<text x="135" y="509" fill="#0f1218" textLength="54" lengthAdjust="spacingAndGlyphs"> Time </text>
-<text x="198" y="509" fill="#d8dee9" font-weight="bold" textLength="36" lengthAdjust="spacingAndGlyphs"> ↑↓ </text>
-<rect x="234" y="495" width="63" height="18" fill="#6cc5d9"/>
-<text x="234" y="509" fill="#0f1218" textLength="63" lengthAdjust="spacingAndGlyphs"> Meter </text>
-<text x="306" y="509" fill="#d8dee9" font-weight="bold" textLength="45" lengthAdjust="spacingAndGlyphs"> Spc </text>
-<rect x="351" y="495" width="72" height="18" fill="#6cc5d9"/>
-<text x="351" y="509" fill="#0f1218" textLength="72" lengthAdjust="spacingAndGlyphs"> Listen </text>
-<text x="432" y="509" fill="#d8dee9" font-weight="bold" textLength="27" lengthAdjust="spacingAndGlyphs"> ⏎ </text>
-<rect x="459" y="495" width="81" height="18" fill="#6cc5d9"/>
-<text x="459" y="509" fill="#0f1218" textLength="81" lengthAdjust="spacingAndGlyphs"> Tracker </text>
-<text x="549" y="509" fill="#d8dee9" font-weight="bold" textLength="27" lengthAdjust="spacingAndGlyphs"> g </text>
-<rect x="576" y="495" width="81" height="18" fill="#6cc5d9"/>
-<text x="576" y="509" fill="#0f1218" textLength="81" lengthAdjust="spacingAndGlyphs"> Extreme </text>
-<text x="666" y="509" fill="#d8dee9" font-weight="bold" textLength="27" lengthAdjust="spacingAndGlyphs"> n </text>
-<rect x="693" y="495" width="45" height="18" fill="#6cc5d9"/>
-<text x="693" y="509" fill="#0f1218" textLength="45" lengthAdjust="spacingAndGlyphs"> Pin </text>
-<text x="747" y="509" fill="#d8dee9" font-weight="bold" textLength="27" lengthAdjust="spacingAndGlyphs"> G </text>
-<rect x="774" y="495" width="126" height="18" fill="#6cc5d9"/>
-<text x="774" y="509" fill="#0f1218" textLength="126" lengthAdjust="spacingAndGlyphs"> Most changed </text>
+<text x="9" y="509" fill="#d8dee9" font-weight="bold" textLength="36" lengthAdjust="spacingAndGlyphs"> ^K </text>
+<rect x="45" y="495" width="54" height="18" fill="#6cc5d9"/>
+<text x="45" y="509" fill="#0f1218" textLength="54" lengthAdjust="spacingAndGlyphs"> Find </text>
+<text x="108" y="509" fill="#d8dee9" font-weight="bold" textLength="36" lengthAdjust="spacingAndGlyphs"> ←→ </text>
+<rect x="144" y="495" width="54" height="18" fill="#6cc5d9"/>
+<text x="144" y="509" fill="#0f1218" textLength="54" lengthAdjust="spacingAndGlyphs"> Time </text>
+<text x="207" y="509" fill="#d8dee9" font-weight="bold" textLength="36" lengthAdjust="spacingAndGlyphs"> ↑↓ </text>
+<rect x="243" y="495" width="63" height="18" fill="#6cc5d9"/>
+<text x="243" y="509" fill="#0f1218" textLength="63" lengthAdjust="spacingAndGlyphs"> Meter </text>
+<text x="315" y="509" fill="#d8dee9" font-weight="bold" textLength="45" lengthAdjust="spacingAndGlyphs"> Spc </text>
+<rect x="360" y="495" width="72" height="18" fill="#6cc5d9"/>
+<text x="360" y="509" fill="#0f1218" textLength="72" lengthAdjust="spacingAndGlyphs"> Listen </text>
+<text x="441" y="509" fill="#d8dee9" font-weight="bold" textLength="27" lengthAdjust="spacingAndGlyphs"> ⏎ </text>
+<rect x="468" y="495" width="81" height="18" fill="#6cc5d9"/>
+<text x="468" y="509" fill="#0f1218" textLength="81" lengthAdjust="spacingAndGlyphs"> Tracker </text>
+<text x="558" y="509" fill="#d8dee9" font-weight="bold" textLength="27" lengthAdjust="spacingAndGlyphs"> g </text>
+<rect x="585" y="495" width="81" height="18" fill="#6cc5d9"/>
+<text x="585" y="509" fill="#0f1218" textLength="81" lengthAdjust="spacingAndGlyphs"> Extreme </text>
+<text x="675" y="509" fill="#d8dee9" font-weight="bold" textLength="27" lengthAdjust="spacingAndGlyphs"> n </text>
+<rect x="702" y="495" width="45" height="18" fill="#6cc5d9"/>
+<text x="702" y="509" fill="#0f1218" textLength="45" lengthAdjust="spacingAndGlyphs"> Pin </text>
+<text x="756" y="509" fill="#d8dee9" font-weight="bold" textLength="27" lengthAdjust="spacingAndGlyphs"> G </text>
+<rect x="783" y="495" width="126" height="18" fill="#6cc5d9"/>
+<text x="783" y="509" fill="#0f1218" textLength="126" lengthAdjust="spacingAndGlyphs"> Most changed </text>
 </g>
 </svg>
