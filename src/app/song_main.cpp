@@ -444,7 +444,7 @@ json musicReport(Session& s, const std::vector<std::string>& args) {
                 : brief ? briefReport(s, fields)
                 : chart ? chartReport(s.song(), fields)
                 : parts ? partReport(s, fields)
-                : steps ? stepReport(s.song(), fields)
+                : steps ? stepReport(s.song(), fields, [&](int track, int key) { return padKeyName(s, track, key); })
                 : groove ? grooveReport(s.song(), fields) : chordReadReport(s.song(), fields);
   result["revision"] = revision;
   result["preview"] = edit || proposal || version;

@@ -276,7 +276,7 @@ json printEdit(const PrintPlan& p, const PrintSource& source, const PrintTarget&
   if (target.kind == PrintTo::File) return edit;
   check(!file.empty(), "Choose a print file");
   if (target.kind == PrintTo::Clip) {
-    Song temp;
+    auto temp = Song::scratch();
     temp.clips.push_back(clipFor(p, source, target, file));
     auto clips = writeSong(temp).at("clips");
     edit["ops"] = json::array({{{"op", "clips"}, {"scope", "song"}, {"items", std::move(clips)}}});

@@ -107,6 +107,12 @@ struct Song {
   std::vector<Clip> clips{};  // absolute song rows, never repeated by pattern links
 
   int trackCount() const { return static_cast<int>(names.size()); }
+  // An empty song to stage a passage in, with room for any track number.
+  static Song scratch() {
+    Song song;
+    song.names.resize(kMaxTracks);
+    return song;
+  }
   int index(const std::string& id) const;
   int totalRows() const;
   int startRow(int orderIndex, int repeat = 0) const;

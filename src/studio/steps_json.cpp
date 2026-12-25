@@ -1,5 +1,6 @@
 #include "studio/steps_json.h"
 
+#include <set>
 #include <algorithm>
 #include <nlohmann/json.hpp>
 #include <stdexcept>
@@ -46,7 +47,8 @@ StepLine parse(const json& op) {
     expect(op.at("delay").is_number(), "delay must be numeric");
     line.delay = op.at("delay").get<double>();
   }
-  const auto mode = op.value("mode", std::string("empty"));
+  // A line for one key leaves the other keys alone unless told otherwise.
+  const auto mode = op.value("mode", std::string(op.contains("hit") ? "hit" : "empty"));
   if (mode == "overlay")
     line.mode = StepMode::Overlay;
   else if (mode == "replace")
@@ -66,7 +68,7 @@ void editSteps(const json& song, json& pattern, const json& op) {
   const auto line = parse(op);
   // Only material on this track participates in conflict checks. Another
   // operation in the same batch may still be constructing the arrangement.
-  auto temp = writeSong(Song{});
+  auto temp = writeSong(Song::scratch());
   auto& p = temp["patterns"][0];
   p["rows"] = number(pattern, "rows", 1, kMaxRows, 64);
   auto& keep = p["notes"];
@@ -87,7 +89,7 @@ void editSteps(const json& song, json& pattern, const json& op) {
   for (auto& note : after["patterns"][0]["notes"]) notes.push_back(std::move(note));
 }
 
-json stepReport(const Song& s, const json& options) {
+json stepReport(const Song& s, const json& options, const PadNamer& pads) {
   keys(options, {"pattern", "order", "track", "from", "end", "pitch", "midi"});
   expect(options.contains("pattern") != options.contains("order"), "Supply a pattern or order");
   const int order = number(options, "order", 0, static_cast<int>(s.order.size()) - 1);
@@ -108,6 +110,22 @@ json stepReport(const Song& s, const json& options) {
     if (part.pattern == id) uses += part.repeat;
   for (int t = 0; t < s.trackCount(); ++t) {
     if (track > 0 && t != track - 1) continue;
+    if (pads && pitch < 0 && !midi) {
+      std::set<int> used;
+      for (const auto& n : p.notes)
+        if (n.track == t && n.row >= from && n.row < end) used.insert(n.note);
+      json lines = json::object();
+      if (!used.empty() && !used.contains(-1))
+        for (int key : used) {
+          const auto name = pads(t, key);
+          if (name.empty()) break;
+          lines[name] = readSteps(p, t, from, end, s.rowsPerBeat, key, false).text;
+        }
+      if (!lines.empty() && lines.size() == used.size()) {
+        ops.push_back({{"op", "steps"}, {"pattern", id}, {"track", t + 1}, {"from", from}, {"lines", std::move(lines)}, {"mode", "replace"}});
+        continue;
+      }
+    }
     auto line = readSteps(p, t, from, end, s.rowsPerBeat, pitch, midi);
     json op = {{"op", "steps"},
                {"pattern", id},

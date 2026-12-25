@@ -90,7 +90,7 @@ def exercise(build, root):
         send("/", "Search sounds")
         send("sampler")
         send(b"\r", "Drum Sampler")
-        t.expect("1 / 2 of 50")
+        t.expect("1 / 2 of 74")
         send(b"\x1b[B")
         send(b"\r", "Replace instrument")
         send(b"\x1b", "Probe")

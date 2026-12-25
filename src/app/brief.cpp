@@ -8,6 +8,7 @@
 #include <string>
 
 #include "project/session.h"
+#include "studio/agent.h"
 #include "studio/arrange.h"
 #include "studio/chart.h"
 #include "studio/polyphony.h"
@@ -168,7 +169,7 @@ json briefReport(const Session& session, const json& options) {
   // Reduce only the page size. Never truncate a token or split a cell.
   while (true) {
     opts["end"] = loc.local + length;
-    steps = stepReport(song, opts);
+    steps = stepReport(song, opts, [&](int t, int key) { return padKeyName(session, t, key); });
     if (length <= 1 || steps.at("ops").dump().size() <= 8192) break;
     length = (length + 1) / 2;
   }

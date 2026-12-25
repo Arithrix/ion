@@ -69,6 +69,25 @@ def run(build, home):
     assert cli("validate", name="Agent")["valid"]
     print("Compact steps, single-key drum changes, atomic failure and revision-safe round trips passed", flush=True)
 
+    # A whole beat by pad names, on a track past the first eight.
+    beat = {"kick": "x...x...x...x...", "clap": "....x.......x...", "hat": "..x...x...x...x."}
+    cli("new", "-", name="Beat", edit={"tracks": [{"track": 12, "kit": "sub"}, {"track": 11, "sound": "reese"}], "ops": [
+        {"op": "pattern", "pattern": "01", "rows": 16},
+        {"op": "steps", "pattern": "01", "track": 12, "lines": beat},
+        {"op": "steps", "pattern": "01", "track": 12, "hit": "open", "line": "..............X."},
+        {"op": "cell", "pattern": "01", "track": 11, "row": 0, "items": [{"note": "A0", "gate": 4}]},
+        {"op": "cell", "pattern": "01", "track": 11, "row": 8, "chord": {"symbol": "Am7"}}]})
+    drums = cli("steps", "--track", "12", "--pattern", "01", name="Beat")["ops"]
+    assert len(drums) == 1 and set(drums[0]["lines"]) == {"kick", "clap", "hat", "open"}, drums
+    assert drums[0]["lines"]["kick"].replace(" ", "").replace("|", "") == beat["kick"], drums
+    fewer = {**drums[0], "lines": {"kick": "x...x...x...x...", "snare": "....x.......x..."}}
+    cli("apply", "-", name="Beat", edit={"ops": [fewer]})
+    after = cli("steps", "--track", "12", "--pattern", "01", name="Beat")["ops"][0]["lines"]
+    assert set(after) == {"kick", "snare"}, after
+    assert cli("steps", "--track", "11", "--pattern", "01", name="Beat")["ops"][0]["line"].startswith("A0:g4")
+    wrong = cli("apply", "-", name="Beat", edit={"ops": [{**fewer, "lines": {"gong": "x"}}]}, reject=True)
+    assert "has no pad called" in wrong["error"] and "Kick" in wrong["error"], wrong
+
     t = Terminal([str(build / "ion"), "--project", "Probe", "--silent", "--no-midi"], env, 80, 24)
 
     def send(k, caption=None):

@@ -82,7 +82,7 @@ void ChordReadPanel::preview(Context& c, bool original, bool single, bool loop) 
       previewRow_ = base;
       hearing_ = "Source";
     } else {
-      Song temp;
+      auto temp = Song::scratch();
       temp.bpm = song_->bpm;
       temp.rowsPerBeat = song_->rowsPerBeat;
       temp.beatsPerBar = song_->beatsPerBar;

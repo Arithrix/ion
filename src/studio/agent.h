@@ -12,6 +12,9 @@ nlohmann::json capabilities();
 // Used on an isolated background session. Write only after the entire edit
 // succeeds, so a rejected transaction never changes the stored project.
 void applyEdit(Session& session, const nlohmann::json& edit);
+// What an edit may call this key on a drum track: "kick", a sample's name or
+// a pitch. Empty on other tracks.
+std::string padKeyName(const Session& session, int track, int key);
 nlohmann::json describeSession(const Session& session);
 nlohmann::json describeMixes(const Session& session, const std::string& name = {});
 nlohmann::json catalog(const Session& session, const std::string& prefix);

@@ -63,7 +63,7 @@ void ChordTakePanel::preview(Context& c, bool single, bool loop) {
     return;
   }
   try {
-    Song temp;
+    auto temp = Song::scratch();
     const auto& s = c.session.song();
     temp.bpm = s.bpm;
     temp.swing = s.swing;

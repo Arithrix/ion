@@ -45,6 +45,10 @@ json constant(std::string_view name) {
 json ref(std::string name) {
   return {{"$ref", "#/definitions/" + name}};
 }
+json keyOrName(int lo) {
+  return {{"anyOf", json::array({integer(lo, 127), string(64, 1)})},
+          {"description", "MIDI number, a pitch such as \"C3\" (60), or on a drum track a pad's name such as \"kick\""}};
+}
 json choices(json values) {
   return {{"enum", std::move(values)}};
 }
@@ -194,7 +198,7 @@ void songSchemas(json& defs) {
              {"target", "points"});
   defs["note"] = object({{"row", row},
                          {"track", track},
-                         {"note", integer(-1, 127)},
+                         {"note", keyOrName(-1)},
                          {"velocity", velocity},
                          {"gate", gate},
                          {"delay", delay},
@@ -211,7 +215,7 @@ void songSchemas(json& defs) {
   defs["cellNote"]["properties"].erase("track");
   defs["cellNote"]["required"] = {"note"};
   defs["noteMatch"] =
-      object({{"row", row}, {"track", track}, {"note", integer(-1, 127)}, {"delay", delay}}, {"row", "track", "note"});
+      object({{"row", row}, {"track", track}, {"note", keyOrName(-1)}, {"delay", delay}}, {"row", "track", "note"});
   defs["clip"] = object({{"file", string(4096, 1)},
                          {"row", real(0, kMaxRows)},
                          {"length", {{"type", "number"}, {"exclusiveMinimum", 0}, {"maximum", kMaxRows}}},
@@ -605,17 +609,21 @@ json operations() {
   }
   {
     auto op = object({{"op", constant("steps")}, {"pattern", id}, {"track", track}, {"from", row},
-                      {"line", string(static_cast<int>(kMaxStepText), 1)}, {"hit", integer(0, 127)},
+                      {"line", string(static_cast<int>(kMaxStepText), 1)}, {"hit", keyOrName(0)},
+                      {"lines", {{"type", "object"}, {"minProperties", 1}, {"maxProperties", 128},
+                                 {"additionalProperties", string(static_cast<int>(kMaxStepText), 1)}}},
                       {"mode", choices({"empty", "overlay", "replace", "hit"})},
                       {"stride", rowLength}, {"repeat", rowLength},
                       {"velocity", velocity}, {"gate", gate}, {"delay", delay}, {"chance", chance}, {"ratchet", ratchet}},
-                     {"op", "pattern", "track", "line"});
+                     {"op", "pattern", "track"});
+    op["oneOf"] = json::array({{{"required", {"line"}}}, {{"required", {"lines"}}}});
     op["if"] = {{"required", {"mode"}}, {"properties", {{"mode", constant("hit")}}}};
-    op["then"] = {{"required", {"hit"}}};
+    op["then"] = {{"anyOf", json::array({{{"required", {"hit"}}}, {{"required", {"lines"}}}})}};
     op["description"] = "Space-separated tracker cells. C3 = MIDI 60. Use . rest, - tie, ! cut, x hit, X accent. "
                         "Stack with +, [symbol] for a chord or @0 for a voiced draft slot. Suffixes :v :g :d :p :r "
                         "set velocity, gate in rows, delay, chance and ratchet. Repeat a token with *N. "
-                        "Default empty mode protects occupied rows. Hit mode replaces only the hit key.";
+                        "Default empty mode protects occupied rows. Hit mode replaces only the hit key, and is the default when hit is given. "
+                        "For a beat, use lines in place of line and hit: {\"kick\": \"x...x...\", \"snare\": \"....x...\"}.";
     ops.push_back(std::move(op));
   }
   for (std::string name : {"erase", "transform", "copy"}) {
@@ -1100,7 +1108,7 @@ json capabilities() {
         {"modes", {"place", "update", "replace"}},
         {"take_base", 1},
         {"gap", 0}}},
-      {"clip_modes", {"once", "loop", "fit"}},
+      {"clip_modes", {"once", "loop", "fit", "stretch"}},
       {"compare",
        {{"bars", 16},
         {"max_seconds", 30},

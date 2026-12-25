@@ -10,6 +10,8 @@
 #include <stdexcept>
 #include <string_view>
 
+#include "engine/drum/drum_engine.h"
+#include "library/drum_sounds.h"
 #include "library/multisample.h"
 #include "library/sample_index.h"
 #include "project/media.h"
@@ -27,6 +29,7 @@
 #include "studio/groove_json.h"
 #include "studio/kits.h"
 #include "studio/setup.h"
+#include "studio/steps.h"
 #include "studio/steps_json.h"
 #include "studio/motion.h"
 #include "studio/pattern_pool.h"
@@ -100,7 +103,7 @@ void configureTrack(Session& s, std::map<int, std::string>& labels, const json& 
   } else if (track.contains("engine")) {
     const auto key = track.at("engine").get<std::string>();
     const auto type = engineFromKey(key.c_str());
-    require(key == engineKey(type), "unknown engine: " + key);
+    require(key == engineKey(type), "unknown engine: " + key + ". Choose fm, plaits, acid, chip, drum, sampler or none");
     if (s.track(i).engine != type) s.setEngine(i, type);
   }
   if (track.contains("channel")) s.setChannel(i, integer(track, "channel", 0, 16) - 1);
@@ -178,7 +181,11 @@ void insert(Session& s, const json& obj) {
   const int slot = integer(obj, "slot", 1, kInsertSlots) - 1;
   const auto key = obj.at("type").get<std::string>();
   const auto type = effectFromKey(key.c_str());
-  require(key == effectKey(type), "unknown effect: " + key);
+  if (key != effectKey(type)) {
+    std::string known;
+    for (int e = 1; e < kEffectTypes; ++e) known += (e > 1 ? ", " : "") + std::string(effectKey(static_cast<EffectType>(e)));
+    throw std::invalid_argument("unknown effect: " + key + ". Choose " + known + ". EQ, filters and sends are parameters of every strip");
+  }
   require(
       !s.insertFixed(scope, slot) || (s.insert(scope, slot) == type && obj.contains("preset") && !obj.contains("on")),
       "return slot 1 is fixed");
@@ -575,7 +582,9 @@ void editClip(const Session& s, json& song, json& dest, const json& op) {
     temporary = readSong(grid);
   } else {
     json current = {{"id", "01"}, {"rows", dest.value("rows", 64)}, {"clips", list}};
-    temporary = readSong({{"patterns", json::array({current})}, {"order", json::array({{{"pattern", "01"}}})}});
+    auto grid = writeSong(Song::scratch());
+    grid["patterns"] = json::array({current});
+    temporary = readSong(grid);
   }
   auto p = absolute ? ClipLane(temporary) : ClipLane(temporary.patterns.front());
   if (mode == "crossfade") {
@@ -722,7 +731,7 @@ void editCell(const json& song, json& pattern, const json& op) {
     keys(op, {"op", "pattern", "track", "row", "chord", "replace"});
     // Reuse the draft parser, voicing and strum expansion. Stage one
     // isolated shape so adjacent cells and the owner's draft stay intact.
-    auto staging = writeSong(Song{});
+    auto staging = writeSong(Song::scratch());
     if (song.contains("harmony")) {
       const auto& settings = song.at("harmony");
       for (const auto* field : {"key", "scale", "octave", "smooth"})
@@ -750,7 +759,7 @@ void editCell(const json& song, json& pattern, const json& op) {
 // Keep register edits independent of the number of notes in the session.
 // Reuse the song reader for symbolic chord spelling, timing and validation.
 void editVoices(json& song, const json& op) {
-  auto part = writeSong(Song{});
+  auto part = writeSong(Song::scratch());
   part["harmony"] = song.at("harmony");
   auto parsed = readSong(part);
   auto& h = parsed.harmony;
@@ -816,7 +825,7 @@ void editVoices(json& song, const json& op) {
 }
 
 void editPad(json& song, const json& op) {
-  json part = writeSong(Song{});
+  json part = writeSong(Song::scratch());
   part["harmony"] = song.at("harmony");
   auto next = readSong(part);
   auto& h = next.harmony;
@@ -1072,8 +1081,93 @@ void trackEdit(Session& s, const json& op) {
   require(ok, error.empty() ? "could not " + action + " track " + std::to_string(track + 1) : error);
 }
 
-void operation(const Session& s, Work& work, const json& op) {
-  require(op.is_object() && op.contains("op") && op.at("op").is_string(), "each operation needs an \"op\" name");
+// "kick", "Closed hat", "pad 3", a sample's name or a pitch such as C1.
+int namedKey(const Session& s, int track, const std::string& word) {
+  auto plainWord = [](std::string_view text) {
+    std::string out;
+    for (unsigned char c : text)
+      if (std::isalnum(c)) out += static_cast<char>(std::tolower(c));
+    return out;
+  };
+  if (track < 0 || track >= s.trackCount() || s.track(track).engine != EngineType::Drum) return stepPitch(word);
+  const auto want = plainWord(word);
+  require(!want.empty(), "Name a pad or a pitch");
+  int found = -1;
+  auto look = [&](auto matches) {
+    for (int pad = 0; pad < DrumEngine::kPads && found < 0; ++pad)
+      if (!s.track(track).pads[pad].sample.empty() && matches(pad)) found = pad;
+  };
+  look([&](int pad) { return plainWord(s.padName(track, pad)) == want || want == "pad" + std::to_string(pad + 1); });
+  static const std::map<std::string, std::string, std::less<>> kShort{
+      {"bd", "kick"}, {"kickdrum", "kick"}, {"bassdrum", "kick"}, {"sd", "snare"}, {"cp", "clap"}, {"rimshot", "rim"},
+      {"hh", "hat"},  {"hihat", "hat"},     {"closed", "hat"},    {"ch", "hat"},   {"oh", "open"}, {"openhihat", "open"},
+      {"tom", "mid_tom"}, {"cymbal", "crash"}, {"cowbell", "bell"}, {"perc", "block"}};
+  const auto alias = kShort.find(want);
+  const auto piece = plainWord(alias == kShort.end() ? want : alias->second);
+  auto isPiece = [&](int pad) { return plainWord(kDrumPieces[pad].id) == piece || plainWord(kDrumPieces[pad].name) == piece; };
+  // The user's own sample, "SO_deep_snare_04", beats the usual place of a snare.
+  look([&](int pad) {
+    if (!builtinDrum(s.track(track).pads[pad].sample)) {
+      const auto own = plainWord(s.padName(track, pad));
+      return own.find(want) != std::string::npos;
+    }
+    return isPiece(pad);
+  });
+  look(isPiece);
+  if (found >= 0) return static_cast<int>(std::lround(s.param(engineParamRef(track, DrumEngine::param(found, DrumEngine::kNote)))));
+  try {
+    return stepPitch(word);
+  } catch (const std::invalid_argument&) {
+    std::string known;
+    look([&](int pad) {
+      known += (known.empty() ? "" : ", ") + s.padName(track, pad);
+      return false;
+    });
+    throw std::invalid_argument("track " + std::to_string(track + 1) + " has no pad called \"" + word + "\"" +
+                                (known.empty() ? "" : ". It has " + known));
+  }
+}
+
+// Notes may be written as names. Everything after this reads numbers.
+void nameKeys(const Session& s, json& value, int track) {
+  if (value.is_array()) {
+    for (auto& item : value) nameKeys(s, item, track);
+    return;
+  }
+  if (!value.is_object()) return;
+  if (value.contains("track") && value.at("track").is_number_integer()) track = static_cast<int>(value.at("track").get<int64_t>()) - 1;
+  for (const char* field : {"note", "hit"})
+    if (value.contains(field) && value.at(field).is_string()) value[field] = namedKey(s, track, value.at(field).get<std::string>());
+  for (auto& [key, item] : value.items())
+    if (item.is_structured()) nameKeys(s, item, track);
+}
+
+void operation(const Session& s, Work& work, const json& given) {
+  require(given.is_object() && given.contains("op") && given.at("op").is_string(), "each operation needs an \"op\" name");
+  auto op = given;
+  nameKeys(s, op, -1);
+  if (op.at("op") == "steps" && op.contains("lines")) {
+    // A whole beat: one line for each pad or pitch.
+    const auto lines = op.at("lines");
+    require(lines.is_object() && !lines.empty() && !op.contains("line") && !op.contains("hit") && op.contains("track") &&
+                op.at("track").is_number_integer(),
+            "lines pairs each pad or pitch with its steps, such as {\"kick\": \"x...x...\"}, in place of line and hit");
+    op.erase("lines");
+    if (!op.contains("mode")) op["mode"] = "hit";
+    const bool replace = op.at("mode") == "replace";
+    for (const auto& [name, text] : lines.items()) {
+      op["hit"] = namedKey(s, static_cast<int>(op.at("track").get<int64_t>()) - 1, name);
+      op["line"] = text;
+      try {
+        operation(s, work, op);
+      } catch (const std::exception& e) {
+        throw std::invalid_argument(name + ": " + e.what());
+      }
+      // The first line clears the passage. The others join it.
+      if (replace) op["mode"] = "hit";
+    }
+    return;
+  }
   const auto action = op.at("op").get<std::string>();
   needTracks(op, work.tracks());
   if (action == "write_draft" || action == "insert_draft") return placeDraft(work, op, action == "insert_draft");
@@ -1422,6 +1516,26 @@ void mixOperation(Session& s, const json& entry) {
 }
 }  // namespace
 
+std::string padKeyName(const Session& s, int track, int key) {
+  if (track < 0 || track >= s.trackCount() || s.track(track).engine != EngineType::Drum) return "";
+  auto fits = [&](const std::string& name) {
+    try {
+      return !name.empty() && namedKey(s, track, name) == key;
+    } catch (const std::invalid_argument&) {
+      return false;
+    }
+  };
+  for (int pad = 0; pad < DrumEngine::kPads; ++pad) {
+    const auto& file = s.track(track).pads[pad].sample;
+    if (file.empty() || std::lround(s.param(engineParamRef(track, DrumEngine::param(pad, DrumEngine::kNote)))) != key) continue;
+    const auto built = builtinDrum(file);
+    const std::string piece(built ? kDrumPieces[built->piece].id : "");
+    for (const auto& name : {piece, s.padName(track, pad)})
+      if (fits(name)) return name;
+  }
+  return noteName(key);
+}
+
 void applyEdit(Session& s, const json& edit) {
   keys(edit, {"label", "revision", "track_edits", "setup", "tracks", "inserts", "swap_inserts", "params", "routes", "cc", "song", "ops", "write_draft",
               "insert_draft", "mixes", "relink"});
@@ -1495,7 +1609,9 @@ void applyEdit(Session& s, const json& edit) {
   Work work(s.song());
   if (edit.contains("song")) {
     require(edit["song"].is_object(), "song must be an object");
-    work.doc().update(edit["song"], true);
+    auto song = edit["song"];
+    if (song.contains("patterns")) nameKeys(s, song["patterns"], -1);
+    work.doc().update(song, true);
   }
   for (const auto& [i, label] : labels) work.doc().at("track_names").at(i) = label;
   each("ops", 16384, [&](const json& entry) { operation(s, work, entry); });

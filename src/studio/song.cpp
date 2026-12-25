@@ -257,7 +257,7 @@ int insertDraft(Song& song, int afterOrder, int track) {
 Song previewDraft(const Song& source, int order, int track, const Chord* choice, int slot) {
   const auto& h = source.harmony;
   const auto tempo = source.order.at(order).bpm;
-  Song temp;
+  auto temp = Song::scratch();
   temp.bpm = tempo > 0 ? tempo : source.bpm;
   temp.rowsPerBeat = source.rowsPerBeat;
   temp.beatsPerBar = source.beatsPerBar;
