@@ -1,4 +1,5 @@
  ion  Song  Edit  Sound  Mix  Browse  │  Arrange  Chords  Patterns F2  Cues ^N  ↶ undo ↷ redo        snapshot ● cpu 0% no audio
+ Draft  Next w  Find /  Shapes f  Build u  Sheet :  Pads y  Play G  Voices v  Parts Q  From tracker Z  Take F3  Saved V
  FIND CHORDS   ■ 001.01.00  120 bpm 4/4  4 r/b  swing 0%                                              01 › 01 Pattern 01 000/64
  C Major  k All 12                                      r Root C  s Bass —  t Top —                                      b Solo
  Tab  Any  Simple 2–3  Color 4  ● Rich 5+  Airy  Tense                                                               l Any size
@@ -28,7 +29,6 @@
 │                                                 │├───────────────────────────────────────────────────────────────────────────┤
 │                                                 ││ Space  Hear   o  Compare                                                  │
 │                                                 ││ Enter  Choose   *  Pin                                                    │
-│                                                 ││                                                                           │
 │                                                 ││                                                                           │
 ╰─────────────────────────────────────────────────╯╰───────────────────────────────────────────────────────────────────────────╯
  g MIDI Off  Y Tracker  v auto                                                                                       / maj13#11

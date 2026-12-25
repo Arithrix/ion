@@ -191,7 +191,7 @@ TEST_CASE(
   CHECK(r.session.song().clips[0].track == 1);
   CHECK(r.session.song().clips[0].row == 2);
   CHECK(r.session.undo() == "Move song clip");
-  auto pasted = r.draw({"H", "b", "Right", "z", "b", "b", "Right", "y", "4", "Home", "V"});
+  auto pasted = r.draw({"H", "z", "Right", "b", "z", "z", "Right", "y", "4", "Home", "V"});
   INFO(pasted);
   auto s = r.session.song();
   REQUIRE(s.clips.size() == 4);
@@ -202,12 +202,12 @@ TEST_CASE(
   CHECK(s.clips[3].length == 2);
   CHECK(s.clips[2].trimIn == 3);
   CHECK(r.session.undo() == "Paste song audio");
-  r.draw({"H", "b", "Right", "ShiftRight", "^X"});
+  r.draw({"H", "z", "Right", "ShiftRight", "^X"});
   CHECK(r.session.song().clips[0].length == 3);
   CHECK(r.session.song().clips[1].row == 9);
   CHECK(r.session.song().patterns == r.s.patterns);
   CHECK(r.session.undo() == "Cut song audio");
-  r.draw({"H", "b", "Right", "h"});
+  r.draw({"H", "z", "Right", "h"});
   CHECK(r.session.song().clips[0].outCurve == FadeCurve::Power);
   CHECK(r.session.song().clips[1].inCurve == FadeCurve::Power);
   CHECK(r.session.undo() == "Equal-power crossfade");

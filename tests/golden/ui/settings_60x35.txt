@@ -1,4 +1,4 @@
- ion Browse› Libra Sampl Vers Inbox Set ↶ ↷     ●  no audio
+ ion Browse› Libra Sampl Vers Set ↶ ↷           ●  no audio
 ╭ Audio · 1/6 ─────────────────────────────────────────────╮
 │backend        PipeWire (native)                          │
 │device         default output · follows the system        │

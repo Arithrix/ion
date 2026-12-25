@@ -1,4 +1,5 @@
  ion  Song  Edit  Sound  Mix  Browse  │  Arrange  Chords  Patterns F2  Cues ^N  ↶ undo ↷ redo         ● cpu 0% no audio
+ Draft  Next w  Find /  Shapes f  Build u  Sheet :  Pads y  Play G  Voices v  Parts Q  From tracker Z  Take F3  Saved V
  CHORD PLAY   ■ 001.01.00  120 bpm 4/4  4 r/b  swing 0%                                       01 › 01 Pattern 01 000/64
  Cmaj13(11)   y Shape  7 rows   − +                                                                              b Solo
   1 Stack      2 Pulse        3 Up        4 Down      5 Bounce     6 Out-in     7 In-out      8 Bass       9 Edit
@@ -21,7 +22,6 @@
 ╭ Velocity · whole slot ───────────────────────────────────────────────────────────────────────────────────────────────╮
 │ Hits    ▇     ·     ·     ▆     ▆     ▆     ▆    5 keys                                                              │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-
 
 
 

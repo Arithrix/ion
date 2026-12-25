@@ -214,7 +214,7 @@ void SongView::edit(Context& c, char action) {
     crossfadeAudio(c.session, s, ids[0], ids[1], curve);
     label = action == 'J' ? "Linear crossfade" : "Equal-power crossfade";
   } else if (action == 't') {
-    if (anchor_ < 0) throw std::invalid_argument("Mark a range with z first");
+    if (anchor_ < 0) throw std::invalid_argument("Mark a range with b first");
     auto [lo, hi] = range(c);
     to = std::max(a.row, double(lo));
     trimClip(s, index, to, std::min(a.row + a.length, double(hi)));
@@ -370,7 +370,7 @@ bool SongView::moveEvent(Context& c, const Event& e) {
     finishMove(c, true, e == key('d'));
   else if (e == key('p') || e == key('?') || e == key(' '))
     return false;
-  else if (e == key('b'))
+  else if (e == key('z'))
     snap_ = (snap_ + 1) % 3;
   else if (e == Event::ArrowLeft || e == Event::ArrowRight || e == kShiftLeft || e == kShiftRight) {
     const bool back = e == Event::ArrowLeft || e == kShiftLeft;
@@ -426,11 +426,11 @@ bool SongView::event(Context& c, const Event& e) {
       seek(c, 0);
     else if (e == Event::End)
       seek(c, plan_->count() - 1);
-    else if (e == key('z'))
+    else if (e == key('b'))
       anchor_ = anchor_ >= 0 ? -1 : row;
     else if (e == key('f'))
       c.cursor.follow = !c.cursor.follow;
-    else if (e == key('b'))
+    else if (e == key('z'))
       snap_ = (snap_ + 1) % 3;
     else if (e == key('[') || e == key(']'))
       next(c, e == key('[') ? -1 : 1);
@@ -441,7 +441,7 @@ bool SongView::event(Context& c, const Event& e) {
         focus_ = it + 1 == items.end() ? items.front() : *(it + 1);
       } else
         c.flash = "Tab switches between overlapping song clips";
-    } else if (e == key('g'))
+    } else if (e == key('j') || e == key('g'))
       promptNumber(
           c, "Song row", row, 0, plan_->count() - 1, [this](Context& ctx, double n) { seek(ctx, static_cast<int>(n)); },
           true);
@@ -473,7 +473,7 @@ bool SongView::event(Context& c, const Event& e) {
     else if (e == key('e'))
       startMove(c);
     else if (e == key('y') || e == Event::CtrlX || e == key('x') || e == Event::Delete)
-      copy(c, e == Event::CtrlX, e == key('x') || e == Event::Delete);
+      copy(c, e == Event::CtrlX || e == key('x'), e == Event::Delete);
     else if (e == key('V') || e == Event::CtrlV)
       paste(c);
     else if (e == key('c') || e == key('d') || e == key('h') || e == key('J') || e == key('t') || e == key('r'))
@@ -492,8 +492,8 @@ bool SongView::audition(Context& c) {
 Hints SongView::hints() const {
   if (move_)
     return {{"⏎", "Move"},    {"d", "Copy"}, {"Esc", "Cancel"},       {"← →", "Place"},
-            {"↑ ↓", "Track"}, {"b", "Step"}, {"Shift ← →", "By beat"}};
-  return {{"H", "Order"},   {"z", "Range"}, {"+ −", "Zoom"}, {"G", "Loop"},      {"P", "Punch"}, {"D", "Clip"},
+            {"↑ ↓", "Track"}, {"z", "Step"}, {"Shift ← →", "By beat"}};
+  return {{"H", "Order"},   {"b", "Range"}, {"+ −", "Zoom"}, {"G", "Loop"},      {"P", "Punch"}, {"D", "Clip"},
           {"⏎", "Tracker"}, {"e", "Move"},  {"c", "Split"},  {"h", "Crossfade"}, {"?", "Guide"}};
 }
 Hints SongView::guide() const {
@@ -501,13 +501,13 @@ Hints SongView::guide() const {
   return {{"H", "Order list"},
           {"← →", "Position"},
           {"↑ ↓", "Track"},
-          {"b", "Step by row, beat or bar"},
+          {"z", "Step by row, beat or bar"},
           {"< >", "Occurrence"},
           {"PgUp PgDn", "Half page"},
-          {"g", "Go to absolute row"},
+          {"j", "Go to absolute row"},
           {"+ − 0", "Zoom in / out / full song"},
           {"f", "Follow playback"},
-          {"z", "Mark rows or clear selection"},
+          {"b", "Mark rows or clear selection"},
           {"Shift ← →", "Extend selection"},
           {"G", "Loop marked rows or occurrence"},
           {"P", "Punch into marked rows"},
@@ -523,9 +523,9 @@ Hints SongView::guide() const {
           {"h", "Equal-power crossfade"},
           {"J", "Linear crossfade"},
           {"y", "Copy clip or range of song audio"},
-          {"^X", "Cut song audio"},
           {"V", "Paste at row"},
-          {"x", "Clear clip or range"},
+          {"x", "Cut clip or range"},
+          {"Del", "Clear clip or range"},
           {"k", "Mark location or range"},
           {"Q", "Add task"},
           {"^N", "All cues"},
@@ -756,7 +756,7 @@ Element SongView::footer(Context& c) {
   else
     first.push_back(text(" of " + clockText(plan_->duration())) | color(palette::dim));
   first.push_back(filler());
-  first.push_back(c.button(badge(stepLabel, palette::value, false), key('b')));
+  first.push_back(c.button(badge(stepLabel, palette::value, false), key('z')));
   if (c.width >= 92)
     first.push_back(
         c.button(text(c.cursor.follow ? " Follow " : " Free ") | color(c.cursor.follow ? palette::green : palette::dim),

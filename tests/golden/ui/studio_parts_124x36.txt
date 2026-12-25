@@ -1,4 +1,5 @@
  ion  Song  Edit  Sound  Mix  Browse  │  Arrange  Chords  Patterns F2  Cues ^N  ↶ undo ↷ redo             ● cpu 0% no audio
+ Draft  Next w  Find /  Shapes f  Build u  Sheet :  Pads y  Play G  Voices v  Parts Q  From tracker Z  Take F3  Saved V
  CHORD PARTS   ■ 001.01.00  120 bpm 4/4  4 r/b  swing 0%                                          01 › 01 Pattern 01 000/64
  1 Single   2 Split   3 Trio   4 Layers   5 Roll   6 Weave   7 Divide                                              r Ripple
  Custom · use Tab to change fields on the selected track
@@ -12,7 +13,6 @@
 │ 6 ● Pluck             Upper       Inside out    0     -23   1                             C#3–A#4     16 hits     1/16   │
 │ 7 ○ Bells             Off         ·             ·     ·     ·                                                     ·      │
 │ 8 ○ Texture           Off         ·             ·     ·     ·                                                     ·      │
-│                                                                                                                          │
 │                                                                                                                          │
 │                                                                                                                          │
 │                                                                                                                          │

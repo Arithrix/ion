@@ -1,4 +1,4 @@
- ion  Song  Edit  Sound  Mix  Browse  │  Library  Samples ^B  Versions ^T  Proposals ^P  Settings ,  ↶ undo ↷ redo    ●  no audio
+ ion  Song  Edit  Sound  Mix  Browse  │  Library  Samples ^B  Versions ^T  Settings ,  ↶ undo ↷ redo   snapshot ● cpu 0% no audio
  /tmp/ion-ui-snapshot/config/config.toml
 ╭ Audio ─────────────────────────────────────────────────────────────────────────╮╭ Track ↔ channel ─────────────────────────────╮
 │backend        PipeWire (native)                                                ││track 1        ch 1   FM                      │

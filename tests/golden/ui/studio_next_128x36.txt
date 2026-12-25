@@ -1,4 +1,5 @@
  ion  Song  Edit  Sound  Mix  Browse  │  Arrange  Chords  Patterns F2  Cues ^N  ↶ undo ↷ redo        snapshot ● cpu 0% no audio
+ Draft  Next w  Find /  Shapes f  Build u  Sheet :  Pads y  Play G  Voices v  Parts Q  From tracker Z  Take F3  Saved V
  NEXT CHORD   C Major · FM                                                                        k Outside  t Rich 5+  F9 MIDI
  ←          Mix          Settle          Bright           Dark           Float           Tension           Surprise           →
 ╭ 1–7 · hear a change ───────────────────────────────────────────────────────────────╮╭ Draft · slot 2 ────────────────────────╮
@@ -9,7 +10,6 @@
 │ 5  Fmaj9♯11/E         Bright    Major color                                    6 v ││                                        │
 │ 6  Fmaj13/C           Bright    Major color                                    6 v ││                                        │
 │ 7  G6/9/E             Bright    Major color                                    5 v ││                                        │
-│                                                                                    ││                                        │
 │                                                                                    ││                                        │
 │                                                                                    ││                                        │
 │                                                                                    ││                                        │

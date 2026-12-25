@@ -1,4 +1,5 @@
  ion  Song  Edit  Sound  Mix  Browse  │  Arrange  Chords  Patterns F2  Cues ^N  ↶ undo ↷ redo                snapshot ● cpu 0% no audio
+ Draft  Next w  Find /  Shapes f  Build u  Sheet :  Pads y  Play G  Voices v  Parts Q  From tracker Z  Take F3  Saved V
  CHORD PADS   ■ 001.01.00  120 bpm 4/4  4 r/b  swing 0%                                                       01 › 01 Pattern 01 000/64
  LEARN  ch 7  My pads  Pads only                                                                                           Solo T7 PLTS
  ▏ 01 1            C1 36  ▏ 02 2           C#1 37  ▏ 03 3            D1 38  ▏ 04 4           D#1 39   ╭ Pad 01 ────────────────────────╮
@@ -18,7 +19,6 @@
                                                                                                       │                                │
  ▏ 13 %            C2 48  ▏ 14 ^           C#2 49  ▏ 15 &            D2 50  ▏ 16 *           D#2 51   │                                │
    ·                        ·                        ·                        ·                       │                                │
-                                                                                                      │                                │
                                                                                                       │                                │
                                                                                                       │                                │
                                                                                                       │ k  Learn key order             │

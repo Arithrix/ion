@@ -1,4 +1,4 @@
- ion  Song  Edit  Sound  Mix  Browse  │  Library  Samples ^B  Versions ^T  Proposals ^P  Settings ,  ↶ undo ↷ redo    ●  no audio
+ ion  Song  Edit  Sound  Mix  Browse  │  Library  Samples ^B  Versions ^T  Settings ,  ↶ undo ↷ redo   snapshot ● cpu 0% no audio
 ╭ Browse ──────────────╮╭ Projects ────────────────────────────────────────────────╮╭ Project ───────────────────────────────────╮
 │ Projects           0 ││   name                                           tracks  ││snapshot                                    │
 │ FM patches        17 ││   no saved projects yet: w saves this one                ││● open · unsaved changes                    │

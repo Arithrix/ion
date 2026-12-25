@@ -1310,6 +1310,10 @@ class Chords final : public Screen {
     if (browser_ != Browser::None) return browseEvent(c, e);
     if (!e.is_character() || e.character().size() != 1) return false;
     const auto k = e.character()[0];
+    if (k == '8' || k == '9') {  // 1–7 are chords here, so no digit changes the track
+      c.flash = "1–7 play the chords of the scale · T changes the track";
+      return true;
+    }
     if (k < '1' || k > '7') return false;
     choice_.degree = k - '0';
     preview(c);
@@ -1557,8 +1561,84 @@ class Chords final : public Screen {
             {"* P", "Pin / favorites"},
             {"?", "Guide"}};
   }
+  // Every way to work on the draft, in one row. A click leaves the open tool
+  // as Escape would and opens the other.
+  struct Tool {
+    const char* name;
+    Event key;
+    const char* shown;
+  };
+  static const std::vector<Tool>& tools() {
+    static const std::vector<Tool> all = {
+        {"Draft", Event::Escape, ""},
+        {"Next", Event::Character('w'), "w"},
+        {"Find", Event::Character('/'), "/"},
+        {"Shapes", Event::Character('f'), "f"},
+        {"Build", Event::Character('u'), "u"},
+        {"Sheet", Event::Character(':'), ":"},
+        {"Pads", Event::Character('y'), "y"},
+        {"Play", Event::Character('G'), "G"},
+        {"Voices", Event::Character('v'), "v"},
+        {"Parts", Event::Character('Q'), "Q"},
+        {"From tracker", Event::Character('Z'), "Z"},
+        {"Take", Event::F3, "F3"},
+        {"Saved", Event::Character('V'), "V"},
+    };
+    return all;
+  }
+  int openTool() const {
+    if (taking_) return 11;
+    if (padPage_) return 6;
+    if (reading_) return 10;
+    switch (browser_) {
+      case Browser::Next: return 1;
+      case Browser::Finder: return 2;
+      case Browser::Shapes: return 3;
+      case Browser::Builder: return 4;
+      case Browser::Chart: return 5;
+      case Browser::Play: return 7;
+      case Browser::Leading: return 8;
+      case Browser::Parts: return 9;
+      case Browser::Ideas: return 12;
+      default: return 0;
+    }
+  }
+  void useTool(Context& c, int tool) {
+    auto send = [&](const Event& e) {
+      if (!beforeGlobal(c, e)) onEvent(c, e);
+    };
+    for (int i = 0; i < 6 && (openTool() || browser_ != Browser::None); ++i) send(Event::Escape);
+    if (openTool()) {
+      c.flash = "Finish this first, or cancel it with Esc";
+      return;
+    }
+    if (tool) send(tools()[static_cast<std::size_t>(tool)].key);
+  }
+  Element toolRow(Context& c) {
+    Elements row;
+    const int current = openTool();
+    for (int i = 0; i < static_cast<int>(tools().size()); ++i) {
+      const auto& tool = tools()[static_cast<std::size_t>(i)];
+      const bool on = i == current;
+      auto label = hbox({text(" " + std::string(tool.name)) | color(on ? palette::bg : palette::text),
+                         text(c.width >= 112 && *tool.shown ? " " + std::string(tool.shown) + " " : " ") |
+                             color(on ? palette::bg : palette::dim)});
+      if (on) label = label | bold | bgcolor(palette::lilac);
+      row.push_back(c.action(std::move(label), [this, i](Context& ctx) { useTool(ctx, i); }));
+    }
+    row.push_back(filler());
+    return hbox(std::move(row)) | bgcolor(palette::surface);
+  }
+
   Element render(Context& c) override {
     sync(c);
+    if (c.height < 28 || c.width < 90) return page(c);
+    c.height -= 1;
+    auto body = page(c);
+    c.height += 1;
+    return vbox({toolRow(c), body | flex});
+  }
+  Element page(Context& c) {
     if (reading_) return reader_.render(c);
     if (taking_) return take_.render(c);
     if (padPage_) return pads_.render(c);

@@ -35,4 +35,4 @@
  ▅ Notes  ▃ Audio  ◆ Automation  │ Occurrence  ·  +/- zoom  0 fit
  Pattern 01 ×1/1   View 0…63                                                                               Click or drag to select
  midi MIDI off  ·  last: nothing yet
- ^K  Find   H  Order   z  Range   + −  Zoom   G  Loop   P  Punch   D  Clip   ⏎  Tracker   e  Move   c  Split   h  Crossfade
+ ^K  Find   H  Order   b  Range   + −  Zoom   G  Loop   P  Punch   D  Clip   ⏎  Tracker   e  Move   c  Split   h  Crossfade

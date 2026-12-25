@@ -735,6 +735,10 @@ class App {
     };
     return all;
   }
+  // The inbox has a tab while something waits in it.
+  bool offered(std::size_t index) const {
+    return pages()[index].overlay != Overlay::Proposals || proposals_.pending() || overlay_ == Overlay::Proposals;
+  }
   std::size_t pageIndex() const {
     const auto& all = pages();
     const bool panel = overlay_ != Overlay::None && overlay_ != Overlay::Help && pageOverlay();
@@ -770,7 +774,7 @@ class App {
     std::vector<std::size_t> here;
     std::size_t place = 0;
     for (std::size_t i = 0; i < all.size(); ++i)
-      if (all[i].space == all[at].space) {
+      if (all[i].space == all[at].space && offered(i)) {
         if (i == at) place = here.size();
         here.push_back(i);
       }
@@ -1661,7 +1665,7 @@ class App {
     }
     for (std::size_t i = 0; i < all.size(); ++i) {
       const Page& p = all[i];
-      if (p.space != here) continue;
+      if (p.space != here || !offered(i)) continue;
       const bool on = i == at;
       std::string name = wide ? p.name : p.brief;
       if (ctx_.width < 76) name = name.substr(0, 5);
