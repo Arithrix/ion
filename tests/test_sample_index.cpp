@@ -1,7 +1,9 @@
 #include <doctest.h>
 
 #include <chrono>
+#include <cmath>
 #include <filesystem>
+#include <numbers>
 #include <future>
 #include <memory>
 #include <random>
@@ -194,4 +196,110 @@ TEST_CASE("studio samples: edge cases are classified without reading a waveform"
   CHECK(e.status() == "missing");
   CHECK(sampleCategories().size() == 18);
   CHECK(sampleSortName(SampleOrder::Shortest) == "shortest");
+}
+
+TEST_CASE("sample library: its own index, one listing per file, tempos and keys from names") {
+  IndexRig r;
+  const auto pack = r.pack / "Samples/packs/Deep";
+  const auto lib = r.pack / "Library";
+  const auto kick = r.add(pack / "DH_Kick_01.wav", 9000);
+  const auto loop = r.add(pack / "DH_loop.wav", 48000 * 2);
+  const auto link = [&](const fs::path& from, const fs::path& to) {
+    fs::create_directories(to.parent_path());
+    fs::create_hard_link(from, to);
+  };
+  link(kick, lib / "By Type/One-Shots/Drums/Kicks/kick_warm.wav");
+  link(kick, lib / "By Genre/House/kick_warm.wav");
+  link(loop, lib / "By Type/Loops/Keys/Piano/120_A#min_keys_a.wav");
+  REQUIRE(writeFileAtomic(lib / ".index.csv",
+                          "by_type,genres,pack,original_path,key,chord_type,bpm,tags\r\n"
+                          "One-Shots/Drums/Kicks/kick_warm.wav,Deep House;Techno,\"Deep, one\",Samples/packs/Deep/DH_Kick_01.wav,,,127,\"drums,warm\"\r\n"
+                          "Loops/Keys/Piano/120_A#min_keys_a.wav,Deep House,Deep,Samples/packs/Deep/DH_loop.wav,a#,minor,120,\"piano\"\n",
+                          r.error));
+  const auto report = r.scan({r.pack});
+  CHECK(report.added == 2);
+  CHECK(report.copies == 3);
+  auto bank = indexedSamples(r.paths);
+  REQUIRE(bank.size() == 2);
+  auto one = [&](const std::string& query) {
+    const auto hits = findSamples(bank, SampleFilter{.query = query});
+    REQUIRE_MESSAGE(hits.size() == 1, query);
+    return bank[hits.front()];
+  };
+  CHECK(one("cat:kick one-shot genre:techno warm").path == lib / "By Type/One-Shots/Drums/Kicks/kick_warm.wav");
+  CHECK(one("cat:kick").about.pack == "Deep, one");
+  CHECK(one("cat:kick").bpm == 0);
+  CHECK(one("loop cat:keys key:bbm bpm:120").key == "A#m");
+  CHECK(one("fits:C#").name == "120_A#min_keys_a.wav");
+  CHECK(r.scan({r.pack}).kept == 2);
+  // The same names are kept when only the packs are scanned.
+  CHECK(r.scan({r.pack / "Samples"}).missing == 0);
+  CHECK(indexedSamples(r.paths).size() == 2);
+
+  // Without an index, names and folders say it.
+  const auto top = r.add(r.root / "other/Loops/Tops/124_shuffle.wav", static_cast<std::size_t>(48000 * 60 / 124. * 8));
+  r.scan({r.root / "other"});
+  bank = indexedSamples(r.paths, std::vector{r.root / "other"});
+  REQUIRE(bank.size() == 1);
+  CHECK(bank[0].path == top);
+  CHECK(bank[0].bpm == 124);
+  CHECK(bank[0].loop);
+  CHECK(bank[0].category == "drums");
+}
+
+TEST_CASE("sample library: listening finds notes, brightness, decay and what's alike") {
+  IndexRig r;
+  const auto write = [&](const fs::path& name, double hz, double decay, double noise) {
+    wav::Audio a;
+    a.channels = 1;
+    a.sampleRate = 44100;
+    std::mt19937 rng(7);
+    std::uniform_real_distribution<float> white(-1, 1);
+    for (int i = 0; i < 44100; ++i) {
+      const double t = i / 44100.0;
+      a.samples.push_back(static_cast<float>(0.7 * std::exp(-t / decay) *
+                                             ((1 - noise) * std::sin(2 * std::numbers::pi * hz * t) + noise * white(rng))));
+    }
+    const auto path = r.pack / name;
+    fs::create_directories(path.parent_path());
+    REQUIRE(wav::write(path, a, r.error));
+    return path;
+  };
+  write("Kicks/a.wav", 43.65, 0.3, 0);
+  write("Kicks/b.wav", 46.25, 0.28, 0);
+  write("Kicks/c.wav", 110, 0.02, 0.4);
+  write("Kicks/d.wav", 220, 0.03, 0.6);
+  write("Kicks/e.wav", 440, 0.02, 0.9);
+  const std::vector roots{r.pack};
+  r.scan(roots);
+  ScanProgress p;
+  CHECK(listenSamples(r.paths, roots, p) == 5);
+  CHECK(p.heard.load() == 5);
+  ScanProgress again;
+  CHECK(listenSamples(r.paths, roots, again) == 0);
+  const auto bank = indexedSamples(r.paths);
+  const auto find = [&](const std::string& query) {
+    std::string names;
+    for (int i : findSamples(bank, SampleFilter{.query = query})) names += bank[i].name.substr(0, 1);
+    return names;
+  };
+  const auto& a = bank[findSamples(bank, SampleFilter{.query = "a.wav"}).front()];
+  REQUIRE(a.sound);
+  CHECK(a.sound->note == doctest::Approx(29).epsilon(0.005));  // F at 43.65 Hz
+  CHECK(a.sound->clarity > 0.9f);
+  CHECK(a.sound->sub > 0.9f);
+  CHECK(find("note:F") == "a");
+  CHECK(find("is:dark") == "ab");
+  CHECK(find("is:tonal is:sub") == "ab");
+  CHECK(find("is:bright") == "de");
+  CHECK(find("is:short -is:long").find('a') == std::string::npos);
+  CHECK_THROWS(find("is:purple"));
+  auto like = alikeSamples(bank, a, findSamples(bank, {}));
+  REQUIRE(like.size() == 4);
+  CHECK(bank[like.front()].name == "b.wav");
+  // A changed file is listened to again, and its old sound isn't used until then.
+  write("Kicks/a.wav", 880, 0.3, 0);
+  r.scan(roots, true);
+  CHECK_FALSE(indexedSamples(r.paths)[0].sound);
+  CHECK(listenSamples(r.paths, roots, again) == 1);
 }

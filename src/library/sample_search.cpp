@@ -20,6 +20,8 @@ std::string lower(std::string str) {
   for (char& c : str) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
   return str;
 }
+constexpr sv soundNames[] = {"dark", "bright", "short", "long",  "punchy", "soft",
+                             "noisy", "tonal", "sub",   "busy", "sparse"};
 bool includes(std::span<const sv> items, sv name) {
   return std::find(items.begin(), items.end(), name) != items.end();
 }
@@ -36,6 +38,13 @@ bool number(sv s, T& value) {
 int tempo(sv token) {
   int value;
   return number(token, value) && value >= 20 && value <= 400 ? value : 0;
+}
+// Names a key one way: flats become the sharp below.
+std::string sharp(std::string key) {
+  if (key.size() < 2 || key[1] != 'b') return key;
+  static constexpr sv flats = "DEGAB", sharps = "CDFGA";
+  if (const auto at = flats.find(key[0]); at != sv::npos) return std::string(1, sharps[at]) + "#" + key.substr(2);
+  return key[0] == 'C' ? "B" + key.substr(2) : "E" + key.substr(2);
 }
 std::string pitch(std::string token, bool explicitKey) {
   if (token.empty()) return {};
@@ -63,25 +72,38 @@ sv classify(sv token) {
   if (token == "hat" || token == "hats" || token == "hh" || token == "hihat" || token == "hihats" ||
       token == "openhat" || token == "closedhat" || token == "ohh" || token == "chh")
     return "hat";
-  if (token == "ride" || token == "crash" || token == "cymbal" || token == "cymbals" || token == "splash")
+  if (token == "ride" || token == "crash" || token == "cymbal" || token == "cymbals" || token == "splash" ||
+      token == "crashes" || token == "rides")
     return "cymbal";
   if (token == "tom" || token == "toms") return "tom";
   if (token == "perc" || token == "percussion" || token == "shaker" || token == "sticks" || token == "conga" ||
-      token == "tambourine")
+      token == "tambourine" || token == "bongo" || token == "bongos" || token == "congas" || token == "shakers" ||
+      token == "cabasa" || token == "cowbell" || token == "woodblock" || token == "clave" || token == "triangle" ||
+      token == "tabla" || token == "dholak" || token == "daf" || token == "ghatam" || token == "kanjira" ||
+      token == "mridangam" || token == "thavil" || token == "khamak" || token == "djembe")
     return "percussion";
-  if (token == "drum" || token == "drums" || token == "beat" || token == "break" || token == "breaks") return "drums";
-  if (token == "sub" || token == "bass" || token == "bassline") return "bass";
-  if (token == "keys" || token == "keyboard" || token == "piano" || token == "epiano" || token == "organ")
+  if (token == "drum" || token == "drums" || token == "beat" || token == "break" || token == "breaks" ||
+      token == "top" || token == "tops" || token == "drumloop" || token == "breakbeat")
+    return "drums";
+  if (token == "sub" || token == "bass" || token == "bassline" || token == "basses" || token == "reese") return "bass";
+  if (token == "keys" || token == "keyboard" || token == "piano" || token == "epiano" || token == "organ" ||
+      token == "rhodes" || token == "wurli" || token == "clav" || token == "clavi")
     return "keys";
-  if (token == "synth" || token == "synths" || token == "arp" || token == "lead" || token == "pluck" || token == "pad")
+  if (token == "synth" || token == "synths" || token == "arp" || token == "lead" || token == "pluck" || token == "pad" ||
+      token == "chord" || token == "chords" || token == "stab" || token == "stabs" || token == "leads" ||
+      token == "arps" || token == "plucks" || token == "pads")
     return "synth";
   if (token == "strings" || token == "string" || token == "violin" || token == "cello") return "strings";
   if (token == "gtr" || token == "guitar" || token == "guitars") return "guitar";
   if (token == "vox" || token == "vocal" || token == "vocals" || token == "voice" || token == "sung" ||
-      token == "choir")
+      token == "choir" || token == "adlib" || token == "adlibs" || token == "acapella")
     return "vocal";
-  if (token == "fx" || token == "sfx" || token == "riser" || token == "sweep" || token == "impact") return "fx";
+  if (token == "fx" || token == "sfx" || token == "riser" || token == "sweep" || token == "impact" ||
+      token == "risers" || token == "sweeps" || token == "impacts" || token == "downer" || token == "downlifter" ||
+      token == "uplifter")
+    return "fx";
   if (token == "texture" || token == "textures" || token == "field" || token == "ambience" || token == "atmo" ||
+      token == "atmosphere" || token == "atmospheres" || token == "drone" || token == "drones" || token == "foley" ||
       token == "noise")
     return "texture";
   if (token == "loop" || token == "loops") return "loop";
@@ -95,17 +117,33 @@ int priority(sv category) {
   if (category == "loop") return 1;
   return category.empty() ? 0 : 3;
 }
+// The type a folder path names: the most specific word, the deepest when they tie.
+std::string folderCategory(std::string path) {
+  for (auto& c : path)
+    if (!std::isalnum(static_cast<unsigned char>(c))) c = ' ';
+  std::istringstream words(lower(path));
+  sv best;
+  for (std::string word; words >> word;)
+    if (const auto type = classify(word); !type.empty() && priority(type) >= std::max(1, priority(best))) best = type;
+  return std::string(best);
+}
 void hints(SampleEntry& e, std::string name, bool filename) {
   for (auto& c : name)
     if (!std::isalnum(static_cast<unsigned char>(c)) && c != '#') c = ' ';
   std::istringstream words(name);
   std::string previous, part;
   sv category;
+  bool first = true;
   while (words >> part) {
     const auto token = lower(part);
     auto type = classify(token);
     if (priority(type) > priority(category)) category = type;
     if (filename && e.key.empty()) e.key = pitch(part, previous == "key");
+    if (filename && !e.bpm && first && token.size() >= 2 && token.size() <= 3 && !words.eof()) {
+      // "124_top_anyways": packs put a loop's tempo first.
+      if (const int n = tempo(token); n >= 60 && n <= 200 && e.info.seconds >= 60. / n * 3.9) e.bpm = n;
+    }
+    first = false;
     if (filename && !e.bpm) {
       if (token == "bpm")
         e.bpm = tempo(previous);
@@ -131,7 +169,7 @@ bool label(sv term, SampleEntry* e) {
   if (term.starts_with("key:")) {
     const auto key = pitch(std::string(term.substr(4)), true);
     if (key.empty()) throw std::invalid_argument("key tag expects a key such as Eb or F#m");
-    if (e) e->key = key;
+    if (e) e->key = sharp(key);
     return true;
   }
   if (term.starts_with("cat:")) {
@@ -151,6 +189,80 @@ std::string_view sampleSortName(SampleOrder order) {
   auto i = static_cast<std::size_t>(order);
   if (i >= std::size(sortNames)) throw std::invalid_argument("unknown sample sort");
   return sortNames[i];
+}
+
+std::string sampleKey(const std::string& text) {
+  return sharp(pitch(text, true));
+}
+std::span<const std::string_view> sampleSoundWords() {
+  return soundNames;
+}
+
+std::vector<uint16_t> soundWords(std::span<const SampleEntry> entries) {
+  std::vector<uint16_t> words(entries.size());
+  std::vector<int> group;
+  for (const bool loop : {false, true})
+    for (const auto category : categories) {
+      group.clear();
+      for (std::size_t i = 0; i < entries.size(); ++i)
+        if (entries[i].sound && entries[i].loop == loop && entries[i].category == category) group.push_back(static_cast<int>(i));
+      if (group.empty()) continue;
+      const auto grade = [&](auto&& value, int least, int most) {  // the lowest and highest quarter
+        std::vector<float> sorted;
+        for (int i : group) sorted.push_back(value(entries[i]));
+        std::sort(sorted.begin(), sorted.end());
+        const float a = sorted[sorted.size() / 4], b = sorted[sorted.size() - 1 - sorted.size() / 4];
+        if (a >= b) return;
+        for (int i : group) {
+          const float v = value(entries[i]);
+          if (least >= 0 && v <= a) words[i] |= static_cast<uint16_t>(1u << least);
+          if (most >= 0 && v >= b) words[i] |= static_cast<uint16_t>(1u << most);
+        }
+      };
+      grade([](const SampleEntry& e) { return e.sound->brightHz; }, 0, 1);
+      if (loop)
+        grade([](const SampleEntry& e) { return e.sound->hits; }, 10, 9);
+      else
+        grade([](const SampleEntry& e) { return e.sound->decayMs; }, 2, 3);
+      grade([](const SampleEntry& e) { return e.sound->punchDb; }, -1, 4);
+      grade([](const SampleEntry& e) { return e.sound->attackMs; }, -1, 5);
+      grade([](const SampleEntry& e) { return e.sound->noise; }, -1, 6);
+      for (int i : group) {
+        if (entries[i].sound->clarity >= 0.85f && !loop) words[i] |= 1u << 7;
+        if (entries[i].sound->sub >= 0.6f) words[i] |= 1u << 8;
+        if (entries[i].sound->attackMs < 12) words[i] &= static_cast<uint16_t>(~(1u << 5));
+      }
+    }
+  return words;
+}
+
+std::vector<int> alikeSamples(std::span<const SampleEntry> entries, const SampleEntry& target, std::vector<int> hits) {
+  if (!target.sound) throw std::invalid_argument("not listened to yet: scan its folder");
+  constexpr int kTraits = 10;
+  const auto traits = [](const SampleEntry& e) {
+    const auto& s = *e.sound;
+    const auto lg = [](double v) { return std::log2(std::max(v, 1.0)); };
+    return std::array<double, kTraits>{lg(s.brightHz), lg(s.brightHz) * 0.5, lg(s.decayMs), lg(s.attackMs) * 0.7, s.punchDb * 0.7,
+                                       s.noise,        s.sub,                s.low * 0.7,   s.mid * 0.7,           s.high};
+  };
+  std::erase_if(hits, [&](int i) { return !entries[i].sound || entries[i].loop != target.loop || entries[i].path == target.path; });
+  std::array<double, kTraits> mean{}, spread{};
+  std::vector<std::array<double, kTraits>> all;
+  for (int i : hits) all.push_back(traits(entries[i]));
+  for (const auto& t : all)
+    for (int k = 0; k < kTraits; ++k) mean[k] += t[k] / static_cast<double>(all.size());
+  for (const auto& t : all)
+    for (int k = 0; k < kTraits; ++k) spread[k] += (t[k] - mean[k]) * (t[k] - mean[k]) / static_cast<double>(all.size());
+  const auto wanted = traits(target);
+  std::vector<std::pair<double, int>> order;
+  for (std::size_t n = 0; n < hits.size(); ++n) {
+    double distance = 0;
+    for (int k = 0; k < kTraits; ++k) distance += (all[n][k] - wanted[k]) * (all[n][k] - wanted[k]) / (spread[k] + 1e-6);
+    order.emplace_back(distance, hits[n]);
+  }
+  std::sort(order.begin(), order.end());
+  for (std::size_t n = 0; n < hits.size(); ++n) hits[n] = order[n].second;
+  return hits;
 }
 
 std::string normalizeSampleTags(const std::string& text) {
@@ -181,12 +293,29 @@ std::string normalizeSampleTags(const std::string& text) {
 
 void describeSample(SampleEntry& e) {
   e.name = e.path.filename().string();
-  e.bpm = 0;
-  e.key.clear();
-  e.category.clear();
+  e.category = folderCategory(e.about.folder);
+  if (e.about.folder.empty()) {
+    e.bpm = 0;
+    e.key.clear();
+    e.category.clear();
+  }
+  const auto placed = e.category;
   hints(e, e.path.stem().string(), true);
-  if (e.category.empty() || e.category == "loop") hints(e, e.path.parent_path().filename().string(), false);
+  e.key = sharp(e.key);
+  if (!placed.empty() && placed != "loop") e.category = placed;
+  auto folder = e.path.parent_path();
+  for (int up = 0; up < 3 && folder.has_filename() && (e.category.empty() || e.category == "loop"); ++up, folder = folder.parent_path())
+    hints(e, folder.filename().string(), false);
   if (e.category.empty()) e.category = "other";
+  // A loop says so, or its length is a whole number of beats at its tempo.
+  const auto place = lower(e.about.folder.empty() ? e.path.string() : e.about.folder + "/" + e.name);
+  const double beats = e.bpm ? e.info.seconds * e.bpm / 60 : 0;
+  e.loop = place.find("loop") != std::string::npos || (beats > 3.9 && std::abs(beats - std::round(beats)) < 0.05);
+  if (place.find("one-shot") != std::string::npos || place.find("one shot") != std::string::npos ||
+      place.find("oneshot") != std::string::npos || place.find("one_shot") != std::string::npos) {
+    e.loop = false;
+    if (!placed.empty()) e.bpm = 0;  // a number in a hit's name isn't a tempo
+  }
   std::istringstream parts(e.tags);
   for (std::string t; parts >> t;) {
     try {
@@ -194,17 +323,19 @@ void describeSample(SampleEntry& e) {
     } catch (const std::invalid_argument&) { /* ignore a damaged label */
     }
   }
-  e.searchable = lower(e.path.string() + " " + e.category + " " + e.key + " " + e.tags + " " +
+  e.searchable = lower(e.path.string() + " " + e.category + " " + e.key + " " + e.tags + " " + e.about.words + " " +
+                       e.about.genres + " " + e.about.pack + " " + e.about.folder + " " +
                        (e.bpm ? std::to_string(e.bpm) + "bpm" : ""));
 }
 
 namespace {
 struct Term {
-  enum Kind { Word, Tag, Category, Key, Starred, Channel, Rate, Length, Tempo, Extension, State } kind = Word;
+  enum Kind { Word, Tag, Category, Key, Starred, Channel, Rate, Length, Tempo, Extension, State, Loop, Genre, Is, Fits, Note } kind = Word;
   bool exclude = false;
   std::string value;
   double lo = 0, hi = 0;
-  bool matches(const SampleEntry& e) const {
+  std::string other, root;  // the relative key, and the key's root with no mode
+  bool matches(const SampleEntry& e, uint16_t words = 0) const {
     auto inside = [&](double n) { return n > 0 && lo <= n && n <= hi; };
     switch (kind) {
       case Word:
@@ -237,6 +368,19 @@ struct Term {
         return lower(e.path.extension().string()) == "." + value;
       case State:
         return e.status() == value;
+      case Loop:
+        return e.loop;
+      case Genre:
+        return lower(e.about.genres + " " + e.about.words).find(value) != std::string::npos;
+      case Is:
+        return words >> static_cast<int>(lo) & 1;
+      case Fits:
+        return !e.key.empty() && (e.key == value || e.key == other || e.key == root);
+      case Note: {
+        if (!e.sound || e.sound->note < 0) return false;
+        const double off = std::fmod(e.sound->note - lo + 126, 12) - 6;  // −6…6 around the note
+        return std::abs(off) < 0.5;
+      }
     }
     return false;
   }
@@ -249,8 +393,17 @@ Term parseTerm(std::string word) {
   const auto split = word.find(':');
   auto field = word.substr(0, split);
   t.value = word.substr(split == std::string::npos ? 0 : split + 1);
+  const auto toneOf = [](const std::string& key) {
+    static constexpr int tones[] = {9, 11, 0, 2, 4, 5, 7};
+    return tones[key[0] - 'A'] + (key.size() > 1 && key[1] == '#');
+  };
+  static constexpr sv names[] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
   if (word == "*")
     t.kind = Term::Starred;
+  else if (word == "loop" || word == "loops" || word == "one-shot" || word == "oneshot" || word == "one-shots") {
+    t.kind = Term::Loop;
+    if (word.starts_with("one")) t.exclude = !t.exclude;
+  }
   else if (word == "mono" || word == "stereo") {
     t.kind = Term::Channel;
     t.lo = t.hi = word == "mono" ? 1 : 2;
@@ -262,7 +415,24 @@ Term parseTerm(std::string word) {
       t.kind = Term::Category;
     else if (field == "key") {
       t.kind = Term::Key;
-      t.value = pitch(t.value, true);
+      t.value = sharp(pitch(t.value, true));
+    } else if (field == "fits" || field == "note") {
+      t.value = sharp(pitch(t.value, true));
+      if (t.value.empty()) throw std::invalid_argument(field + ": expects a key such as Eb or F#m");
+      const int tone = toneOf(t.value);
+      t.kind = field == "fits" ? Term::Fits : Term::Note;
+      t.lo = tone;
+      const bool minor = t.value.back() == 'm';
+      t.root = names[tone];
+      t.other = minor ? std::string(names[(tone + 3) % 12]) : std::string(names[(tone + 9) % 12]) + "m";
+    } else if (field == "genre")
+      t.kind = Term::Genre;
+    else if (field == "is") {
+      const auto it = std::find(std::begin(soundNames), std::end(soundNames), t.value);
+      if (it == std::end(soundNames))
+        throw std::invalid_argument("is: expects dark, bright, short, long, punchy, soft, noisy, tonal, sub, busy or sparse");
+      t.kind = Term::Is;
+      t.lo = static_cast<double>(it - std::begin(soundNames));
     } else if (field == "tag")
       t.kind = Term::Tag;
     else if (field == "ext")
@@ -320,6 +490,8 @@ std::vector<int> findSamples(std::span<const SampleEntry> entries, const SampleF
   std::vector<int> hits;
   if (!ordering.empty() && ordering.size() != entries.size()) throw std::invalid_argument("stale sample ordering");
   hits.reserve(entries.size());
+  std::vector<uint16_t> words;
+  if (std::any_of(terms.begin(), terms.end(), [](const Term& t) { return t.kind == Term::Is; })) words = soundWords(entries);
   for (std::size_t pos = 0; pos < entries.size(); ++pos) {
     const auto i = ordering.empty() ? pos : static_cast<std::size_t>(ordering[pos]);
     if (i >= entries.size()) throw std::invalid_argument("stale sample index");
@@ -327,7 +499,7 @@ std::vector<int> findSamples(std::span<const SampleEntry> entries, const SampleF
     if (!statusTerm && filter.status != "any" && row.status() != filter.status) continue;
     if (filter.starred && !row.starred) continue;
     if (!filter.category.empty() && filter.category != row.category) continue;
-    if (std::all_of(terms.begin(), terms.end(), [&](const auto& term) { return term.matches(row) != term.exclude; }))
+    if (std::all_of(terms.begin(), terms.end(), [&](const auto& term) { return term.matches(row, words.empty() ? 0 : words[i]) != term.exclude; }))
       hits.push_back(static_cast<int>(i));
   }
   if (!ordering.empty()) return hits;

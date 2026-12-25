@@ -116,6 +116,7 @@ void SamplePanel::read(Context& c, std::vector<fs::path> roots, bool refresh) {
       if (!roots.empty()) {
         auto& r = result.report;
         r = scanSamples(paths, roots, *progress, refresh);
+        if (!r.cancelled) listenSamples(paths, roots, *progress);
         if (r.cancelled)
           result.notice = "Scan cancelled · previous index intact";
         else {
@@ -123,6 +124,7 @@ void SamplePanel::read(Context& c, std::vector<fs::path> roots, bool refresh) {
                           " refreshed · " + std::to_string(r.kept) + " unchanged";
           if (r.missing) result.notice += " · " + std::to_string(r.missing) + " missing";
           if (r.invalid) result.notice += " · " + std::to_string(r.invalid) + " invalid";
+          if (r.copies) result.notice += " · " + std::to_string(r.copies) + " copies left out";
           if (r.skipped) result.notice += " · " + std::to_string(r.skipped) + " skipped";
           if (!progress->visited && !r.problems.empty()) result.notice = r.problems.front();
         }
@@ -153,6 +155,7 @@ void SamplePanel::tick(Context& c, bool visiblePanel) {
     const auto previous = selected() ? selected()->path : fs::path{};
     rows_ = std::move(data.rows);
     ordering_ = std::move(data.ordering);
+    sounds_ = soundWords(rows_);
     by_ = data.by;
     hits_.clear();
     notice_ = std::move(data.notice);
@@ -181,6 +184,10 @@ void SamplePanel::update(Context& c, bool keep, bool load) {
       ordering_ = sampleOrdering(rows_, by_);
     }
     hits_ = findSamples(rows_, filter_, ordering_);
+    if (!like_.empty()) {
+      const auto target = std::find_if(rows_.begin(), rows_.end(), [&](const auto& row) { return row.path == like_; });
+      if (target != rows_.end()) hits_ = alikeSamples(rows_, *target, std::move(hits_));
+    }
   } catch (const std::exception& e) {
     hits_.clear();
     problem_ = e.what();
@@ -507,8 +514,28 @@ bool SamplePanel::handle(Context& c, const Event& e) {
       mode_ = Mode::Query;
       edit_ = filter_.query;
       notice_.clear();
+    } else if (e == key('y')) {
+      if (!like_.empty()) {
+        const auto back = std::exchange(like_, {});
+        update(c, false, false);
+        const auto it = std::find_if(hits_.begin(), hits_.end(), [&](int i) { return rows_[i].path == back; });
+        choose(c, it == hits_.end() ? 0 : static_cast<int>(it - hits_.begin()));
+        notice_.clear();
+      } else if (selected()) {
+        if (!selected()->sound) {
+          notice_ = "Not listened to yet · R rescans its folder";
+          return true;
+        }
+        like_ = selected()->path;
+        filter_.category = selected()->category;
+        const auto keys = sampleCategories();
+        category_ = static_cast<int>(std::find(keys.begin(), keys.end(), filter_.category) - keys.begin()) + 1;
+        update(c, false);
+        notice_ = "Closest to " + like_.filename().string() + " first · y goes back";
+      }
     } else if (e == key('x')) {
       filter_ = {};
+      like_.clear();
       category_ = 0;
       update(c, false);
     } else if (e == key(' ')) {
@@ -575,7 +602,7 @@ Hints SamplePanel::hints() const {
   if (mode_ == Mode::Query) return {{"⏎", "Keep search"}, {"↑↓", "Preview"}, {"^U", "Clear"}, {"Esc", "Cancel"}};
   return {{"/", "Find"},          {"Spc", "Hear"}, {"⏎", "Load"},      {"i", "Scan"},    {"l", "Relink"},
           {"J", "Reference"},     {"m", "Mark"},   {"?", "Help"},      {"Esc", "Close"}, {"*", "Star"},
-          {"t", "Tags"},          {"Tab", "Type"}, {"f", "Favorites"}, {"1–8", "Track"}, {"v", "Offline"},
+          {"t", "Tags"},          {"y", "Sounds like it"},          {"Tab", "Type"}, {"f", "Favorites"}, {"1–8", "Track"}, {"v", "Offline"},
           {"R", "Rescan folder"}, {"u", "Reload"}, {"x", "Reset"}};
 }
 
@@ -650,9 +677,26 @@ Element SamplePanel::inspector(Context& c, int width) {
       line(err.empty() ? "" : err, palette::record);
     }
     info.push_back(separator());
-    line("Type   " + row->category, palette::green);
+    line("Type   " + row->category + (row->loop ? " loop" : ""), palette::green);
     line("Hint   " + (row->bpm ? std::to_string(row->bpm) + " bpm" : "—") + "   " + (row->key.empty() ? "—" : row->key),
          palette::lilac);
+    if (row->sound) {
+      std::string how;
+      const auto names = sampleSoundWords();
+      const auto bits = sounds_.size() == rows_.size() ? sounds_[hits_[index_]] : 0;
+      for (std::size_t i = 0; i < names.size(); ++i)
+        if (bits >> i & 1) how += (how.empty() ? "" : " ") + std::string(names[i]);
+      if (row->sound->note >= 0 && !row->loop) {
+        const int n = static_cast<int>(std::lround(row->sound->note));
+        how = noteName(n) + (how.empty() ? "" : "  ") + how;
+      }
+      if (!how.empty()) line("Sound  " + how, palette::value);
+    }
+    if (!row->about.genres.empty()) {
+      auto genres = row->about.genres;
+      std::replace(genres.begin(), genres.end(), ';', ' ');
+      line("Genre  " + genres, palette::dim);
+    }
     line(row->tags.empty() ? "t  Add tags" : "Tags   " + row->tags, palette::text);
     if (c.height >= 25)
       line(row->starred ? "★ Favorite   * remove" : "*  Add to favorites",
@@ -668,6 +712,7 @@ Element SamplePanel::inspector(Context& c, int width) {
     line("mono    stereo    #tag", palette::dim);
     line("bpm:90..120   key:Ab", palette::lilac);
     line("len:..2   -exclude", palette::lilac);
+    line("is:dark   fits:Am  loop", palette::lilac);
     info.push_back(separator());
     line("c  Pattern   C  Song", palette::value);
     line("s  Sampler", palette::value);
@@ -694,6 +739,8 @@ Element SamplePanel::help(Context& c) {
   line("/   x", "Find, clear filters. Combine words and -exclude");
   line("Search", "#tag  mono  stereo  ext:wav  rate:48000");
   line("Ranges", "len:..2  bpm:90..120  key:F#m  cat:snare");
+  line("Sound", "is:dark  is:punchy  loop  one-shot  fits:Am  note:F");
+  line("y", "List what sounds most like this file");
   line("Tab  ⇧Tab", "Next or previous category. o changes order");
   line("*   f   v", "Star, favorites, include unavailable files");
   line("t", "Set tags. bpm:120 key:Db cat:keys override hints");
@@ -757,6 +804,8 @@ Element SamplePanel::render(Context& c) {
   if (busy()) {
     note = !scanning_          ? "Loading sample index…"
            : progress_->cancel ? "Cancelling scan…"
+           : progress_->toHear ? "Listening · " + std::to_string(progress_->heard.load()) + " of " +
+                                     std::to_string(progress_->toHear.load()) + " · X cancels"
                                : "Scanning · " + std::to_string(progress_->visited.load()) + " files · " +
                                      std::to_string(progress_->examined.load()) + " examined · X cancels";
   }

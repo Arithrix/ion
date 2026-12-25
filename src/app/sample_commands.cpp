@@ -2,12 +2,16 @@
 
 #include <algorithm>
 #include <charconv>
+#include <cmath>
+#include <cstdio>
 #include <filesystem>
 #include <nlohmann/json.hpp>
 #include <sstream>
 #include <stdexcept>
 
+#include "core/params.h"
 #include "library/sample_index.h"
+#include "project/config.h"
 #include "project/paths.h"
 
 namespace ion {
@@ -44,9 +48,18 @@ json scan(const Paths& paths, const Args& args) {
     else
       roots.push_back(expandHome(args[i]));
   }
+  if (roots.empty()) {
+    std::vector<std::string> warnings;
+    for (const auto& root : Config::load(paths.configFile, warnings).sampleRoots)
+      if (std::error_code ec; fs::is_directory(expandHome(root), ec)) roots.push_back(expandHome(root));
+    if (roots.empty()) throw std::invalid_argument("no sample folder is set. Name one, or set roots under [samples] in config.toml");
+  }
   ScanProgress progress;
   auto r = scanSamples(paths, roots, progress, refresh);
+  const int heard = listenSamples(paths, roots, progress);
   return {{"visited", progress.visited.load()},
+          {"heard", heard},
+          {"copies", r.copies},
           {"examined", progress.examined.load()},
           {"added", r.added},
           {"updated", r.updated},
@@ -79,7 +92,68 @@ json tag(const Paths& paths, const Args& args) {
   return result;
 }
 
-json entry(const SampleEntry& e, const fs::path& project) {
+std::string noteText(float note) {
+  const int n = static_cast<int>(std::lround(note)), cents = static_cast<int>(std::lround((note - static_cast<float>(n)) * 100));
+  auto name = noteName(n);
+  if (std::abs(cents) >= 10) name += (cents > 0 ? "+" : "") + std::to_string(cents) + "c";
+  return name;
+}
+json wordList(uint16_t bits) {
+  auto list = json::array();
+  const auto names = sampleSoundWords();
+  for (std::size_t i = 0; i < names.size(); ++i)
+    if (bits >> i & 1) list.push_back(names[i]);
+  return list;
+}
+// The beats a loop lasts at its tempo, when that's a whole number.
+json beatsOf(const SampleEntry& e) {
+  const double beats = e.bpm ? e.info.seconds * e.bpm / 60 : 0;
+  return beats > 0.9 && std::abs(beats - std::round(beats)) < 0.08 ? json(static_cast<int>(std::lround(beats))) : json(nullptr);
+}
+json soundOf(const SampleEntry& e) {
+  if (!e.sound) return nullptr;
+  const auto& s = *e.sound;
+  const auto rounded = [](double v, double unit) { return std::round(v / unit) * unit; };
+  const auto percent = [](float v) { return static_cast<int>(std::lround(v * 100)); };
+  json out = {{"peak_db", rounded(s.peakDb, 0.1)},
+              {"loud_db", rounded(s.loudDb, 0.1)},
+              {"punch_db", rounded(s.punchDb, 0.1)},
+              {"bright_hz", std::lround(s.brightHz)},
+              {"energy", {{"below_120", percent(s.sub)}, {"to_500", percent(s.low)}, {"to_4000", percent(s.mid)}, {"above", percent(s.high)}}},
+              {"attack_ms", std::lround(s.attackMs)},
+              {"decay_ms", std::lround(s.decayMs)},
+              {"noise", rounded(s.noise, 0.01)},
+              {"hits_per_second", rounded(s.hits, 0.1)},
+              {"silence_before_ms", std::lround(s.gapMs)}};
+  if (s.note >= 0) out["note"] = {{"name", noteText(s.note)}, {"midi", rounded(s.note, 0.01)}, {"sure", rounded(s.clarity, 0.01)}};
+  return out;
+}
+// One line a file: everything needed to choose, in little space.
+std::string lineOf(const SampleEntry& e, const fs::path& root, uint16_t words) {
+  std::string out = root.empty() ? e.path.string() : e.path.lexically_relative(root).string();
+  char text[96];
+  std::snprintf(text, sizeof text, " | %s%s", e.category.c_str(), e.loop ? " loop" : "");
+  out += text;
+  if (e.bpm) out += " " + std::to_string(e.bpm) + "bpm";
+  if (const auto beats = beatsOf(e); e.loop && !beats.is_null()) out += " " + std::to_string(beats.get<int>()) + "beats";
+  if (!e.key.empty()) out += " " + e.key;
+  std::snprintf(text, sizeof text, " | %.2fs", e.info.seconds);
+  out += text;
+  if (e.sound) {
+    std::snprintf(text, sizeof text, " %.0fdB %.0fHz", e.sound->loudDb, e.sound->brightHz);
+    out += text;
+    if (e.sound->note >= 0 && !e.loop) out += " " + noteText(e.sound->note);
+    std::string list;
+    for (const auto& w : wordList(words)) list += " " + w.get<std::string>();
+    if (!list.empty()) out += " |" + list;
+  }
+  if (e.starred) out += " | starred";
+  if (!e.about.genres.empty()) out += " | " + e.about.genres;
+  if (!e.tags.empty()) out += " | #" + e.tags;
+  return out;
+}
+
+json entry(const SampleEntry& e, const fs::path& project, uint16_t soundBits) {
   auto file = e.path;
   if (!project.empty()) {
     const auto relative = e.path.lexically_relative(project);
@@ -100,7 +174,14 @@ json entry(const SampleEntry& e, const fs::path& project) {
           {"tags", tags},
           {"status", e.status()},
           {"bpm_hint", e.bpm ? json(e.bpm) : json(nullptr)},
-          {"key_hint", e.key.empty() ? json(nullptr) : json(e.key)}};
+          {"key_hint", e.key.empty() ? json(nullptr) : json(e.key)},
+          {"loop", e.loop},
+          {"beats", beatsOf(e)},
+          {"genres", e.about.genres},
+          {"pack", e.about.pack},
+          {"words", e.about.words},
+          {"is", wordList(soundBits)},
+          {"sound", soundOf(e)}};
 }
 }  // namespace
 
@@ -110,7 +191,8 @@ json sampleCommand(const Paths& paths, const std::vector<std::string>& args) {
   SampleFilter filter;
   std::size_t offset = 0, limit = 64;
   fs::path project;
-  bool current = false;
+  bool current = false, lines = false;
+  fs::path like;
   std::vector<fs::path> roots;
   for (std::size_t i = 1; i < args.size(); ++i) {
     auto option = args[i];
@@ -131,6 +213,10 @@ json sampleCommand(const Paths& paths, const std::vector<std::string>& args) {
       filter.order = sortBy(next(args, i));
     else if (option == "--status")
       filter.status = next(args, i);
+    else if (option == "--like")
+      like = expandHome(next(args, i));
+    else if (option == "--lines")
+      lines = true;
     else if (option == "--current")
       current = true;
     else if (option == "--starred")
@@ -144,10 +230,32 @@ json sampleCommand(const Paths& paths, const std::vector<std::string>& args) {
   }
   auto entries = indexedSamples(paths, roots);
   auto matches = findSamples(entries, filter);
+  if (!like.empty()) {
+    like = fs::absolute(like).lexically_normal();
+    const auto target = std::find_if(entries.begin(), entries.end(), [&](const auto& e) { return e.path == like; });
+    if (target == entries.end()) throw std::invalid_argument("not in the sample index: " + like.string());
+    matches = alikeSamples(entries, *target, std::move(matches));
+  }
+  const auto words = soundWords(entries);
   if (current) std::erase_if(matches, [&](int index) { return !currentSample(entries[index], roots); });
   const auto last = std::min(matches.size(), offset + limit);
   json items = json::array();
-  for (std::size_t i = offset; i < last; ++i) items.push_back(entry(entries[matches[i]], project));
+  if (lines) {
+    // Paths from the folder they share.
+    fs::path root;
+    for (std::size_t i = offset; i < last; ++i) {
+      const auto folder = entries[matches[i]].path.parent_path();
+      if (i == offset) root = folder;
+      while (root != root.root_path() && folder != root && folder.lexically_relative(root).string().starts_with(".."))
+        root = root.parent_path();
+    }
+    for (std::size_t i = offset; i < last; ++i) items.push_back(lineOf(entries[matches[i]], root, words[matches[i]]));
+    return {{"total", matches.size()},
+            {"next", last < matches.size() ? json(last) : json(nullptr)},
+            {"folder", root.string()},
+            {"files", std::move(items)}};
+  }
+  for (std::size_t i = offset; i < last; ++i) items.push_back(entry(entries[matches[i]], project, words[matches[i]]));
   return {{"total", matches.size()},
           {"offset", offset},
           {"next", last < matches.size() ? json(last) : json(nullptr)},

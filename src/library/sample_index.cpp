@@ -5,10 +5,12 @@
 
 #include <algorithm>
 #include <cmath>
+#include <fstream>
 #include <limits>
 #include <memory>
 #include <nlohmann/json.hpp>
 #include <stdexcept>
+#include <thread>
 #include <unordered_map>
 #include <unordered_set>
 
@@ -31,7 +33,24 @@ CREATE TABLE IF NOT EXISTS sample (
  starred INTEGER NOT NULL DEFAULT 0,
  tags TEXT NOT NULL DEFAULT ''
 ) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS sample_about (
+ path TEXT PRIMARY KEY,
+ words TEXT NOT NULL,
+ genres TEXT NOT NULL,
+ pack TEXT NOT NULL,
+ folder TEXT NOT NULL,
+ key TEXT NOT NULL,
+ bpm INTEGER NOT NULL
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS sample_sound (
+ path TEXT PRIMARY KEY,
+ modified INTEGER NOT NULL,
+ bytes INTEGER NOT NULL,
+ version INTEGER NOT NULL,
+ sound TEXT NOT NULL
+) WITHOUT ROWID;
 )sql";
+constexpr int kSoundVersion = 1;  // listenTo changed: listen again
 
 using Connection = std::unique_ptr<sqlite3, decltype(&sqlite3_close)>;
 [[noreturn]] void fail(sqlite3* db) {
@@ -114,6 +133,13 @@ bool safeText(const std::string& value) {
 struct Stamp {
   int64_t modified, bytes;
   bool available;
+  // One file, whatever it's called.
+  uint64_t device = 0, inode = 0;
+  bool shared = false;  // it has other names
+};
+using FileId = std::pair<uint64_t, uint64_t>;
+struct FileIdHash {
+  std::size_t operator()(const FileId& id) const { return std::hash<uint64_t>{}(id.second * 31 + id.first); }
 };
 std::optional<Stamp> stamp(const fs::path& path) {
   struct stat st{};
@@ -121,7 +147,8 @@ std::optional<Stamp> stamp(const fs::path& path) {
   const auto s = st.st_mtim.tv_sec;
   // Clamp the file system's timestamp before converting it to nanoseconds.
   constexpr int64_t maxSeconds = (std::numeric_limits<int64_t>::max() - 999999999) / 1000000000;
-  return Stamp{std::clamp<int64_t>(s, -maxSeconds, maxSeconds) * 1000000000 + st.st_mtim.tv_nsec, st.st_size, true};
+  return Stamp{std::clamp<int64_t>(s, -maxSeconds, maxSeconds) * 1000000000 + st.st_mtim.tv_nsec, st.st_size, true,
+               st.st_dev, st.st_ino, st.st_nlink > 1};
 }
 bool within(const std::string& path, const std::vector<std::string>& roots) {
   if (roots.empty()) return true;
@@ -152,6 +179,82 @@ void issue(ScanReport& report, const std::string& message) {
   if (report.problems.size() < 16) report.problems.push_back(safeText(message) ? message : "invalid file name");
 }
 
+bool hasTable(sqlite3* db, const char* name) {
+  Query q(db, "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?1");
+  q.text(1, name);
+  return q.step();
+}
+
+// One line of the library's index. `path` is the file where the index says it is.
+struct Described {
+  fs::path path, original;
+  SampleEntry::About about;
+  std::string key;
+  int bpm = 0;
+};
+std::vector<std::vector<std::string>> readCsv(const fs::path& file) {
+  std::ifstream in(file, std::ios::binary);
+  std::vector<std::vector<std::string>> rows;
+  std::vector<std::string> row;
+  std::string cell;
+  bool quoted = false, any = false;
+  const auto endCell = [&] { row.push_back(std::exchange(cell, {})); };
+  const auto endRow = [&] {
+    if (any) endCell(), rows.push_back(std::exchange(row, {}));
+    any = false;
+  };
+  for (char c; in.get(c);) {
+    if (quoted) {
+      if (c != '"')
+        cell += c;
+      else if (in.peek() == '"')
+        cell += static_cast<char>(in.get());
+      else
+        quoted = false;
+      continue;
+    }
+    if (c == '\n') {
+      endRow();
+      continue;
+    }
+    if (c == '\r') continue;
+    any = true;
+    if (c == '"')
+      quoted = true;
+    else if (c == ',')
+      endCell();
+    else
+      cell += c;
+    if (rows.size() > 1000000 || cell.size() > 65536) return rows;
+  }
+  endRow();
+  return rows;
+}
+std::vector<Described> readLibraryIndex(const fs::path& file) {
+  const auto rows = readCsv(file);
+  std::vector<Described> out;
+  if (rows.empty()) return out;
+  const auto column = [&](std::string_view name) {
+    const auto it = std::find(rows[0].begin(), rows[0].end(), name);
+    return it == rows[0].end() ? std::string::npos : static_cast<std::size_t>(it - rows[0].begin());
+  };
+  const auto type = column("by_type"), original = column("original_path"), genres = column("genres"), pack = column("pack"),
+             key = column("key"), chord = column("chord_type"), bpm = column("bpm"), words = column("tags");
+  if (type == std::string::npos) return out;
+  for (std::size_t i = 1; i < rows.size(); ++i) {
+    const auto cell = [&](std::size_t c) { return c < rows[i].size() && safeText(rows[i][c]) ? rows[i][c].substr(0, 1024) : std::string(); };
+    if (cell(type).empty()) continue;
+    Described d;
+    d.path = file.parent_path() / "By Type" / cell(type);
+    if (!cell(original).empty()) d.original = file.parent_path().parent_path() / cell(original);
+    d.about = {cell(words), cell(genres), cell(pack), fs::path(cell(type)).parent_path().string()};
+    d.key = sampleKey(cell(key) + (cell(chord) == "minor" ? "m" : ""));
+    d.bpm = std::atoi(cell(bpm).c_str());
+    if (d.bpm < 20 || d.bpm > 400) d.bpm = 0;
+    out.push_back(std::move(d));
+  }
+  return out;
+}
 }  // namespace
 
 std::string_view SampleEntry::status() const {
@@ -188,7 +291,13 @@ std::vector<SampleEntry> indexedSamples(const Paths& paths, std::span<const fs::
   auto db = connect(paths, false);
   std::vector<SampleEntry> entries;
   if (!db) return entries;
-  Query rows(db.get(), "SELECT path,modified,bytes,seconds,rate,channels,valid,available,starred,tags FROM sample");
+  // An index from before these tables has neither until its next scan.
+  const bool more = hasTable(db.get(), "sample_about") && hasTable(db.get(), "sample_sound");
+  Query rows(db.get(), more ? R"sql(SELECT s.path,s.modified,s.bytes,seconds,rate,channels,valid,available,starred,tags,
+    ifnull(a.words,''),ifnull(a.genres,''),ifnull(a.pack,''),ifnull(a.folder,''),ifnull(a.key,''),ifnull(a.bpm,0),
+    CASE WHEN h.modified=s.modified AND h.bytes=s.bytes THEN h.sound ELSE '' END
+    FROM sample s LEFT JOIN sample_about a ON a.path=s.path LEFT JOIN sample_sound h ON h.path=s.path)sql"
+    : "SELECT path,modified,bytes,seconds,rate,channels,valid,available,starred,tags FROM sample");
   while (rows.step()) {
     auto file = rows.str(0);
     if (!within(file, allowed)) continue;
@@ -202,6 +311,12 @@ std::vector<SampleEntry> indexedSamples(const Paths& paths, std::span<const fs::
     item.starred = rows.num(8) != 0;
     item.tags = rows.str(9);
     if (!safeText(item.tags) || item.tags.size() > 256) item.tags.clear();
+    if (more) {
+      item.about = {rows.str(10), rows.str(11), rows.str(12), rows.str(13)};
+      item.key = rows.str(14);
+      item.bpm = static_cast<int>(rows.num(15));
+      item.sound = SampleSound::parse(rows.str(16));
+    }
     describeSample(item);
   }
   return entries;
@@ -227,6 +342,7 @@ ScanReport scanSamples(const Paths& paths, std::span<const fs::path> roots, Scan
   ScanReport report;
   const auto list = filters(roots);
   std::unordered_map<std::string, Stamp> previous;
+  std::vector<std::string> known;  // in the index, under any folder
   std::unordered_set<std::string> seen;
   std::vector<Update> changes;
   auto cancelled = [&]() {
@@ -241,9 +357,47 @@ ScanReport scanSamples(const Paths& paths, std::span<const fs::path> roots, Scan
     while (rows.step()) {
       if (cancelled()) return report;
       auto path = rows.str(0);
+      known.push_back(path);
       if (within(path, list)) previous.emplace(std::move(path), Stamp{rows.num(1), rows.num(2), rows.num(3) != 0});
     }
   }
+  // The library's own index, wherever it is relative to the folder scanned.
+  std::vector<Described> described;
+  std::unordered_map<FileId, std::size_t, FileIdHash> describedAs;
+  std::unordered_map<std::string, std::size_t> aboutPath;
+  {
+    std::unordered_set<std::string> read;
+    for (const auto& root : list) {
+      std::vector<fs::path> places;
+      for (fs::path p = root; p.has_relative_path(); p = p.parent_path()) places.push_back(p);
+      std::error_code ec;
+      for (fs::directory_iterator it(root, ec), end; !ec && it != end; it.increment(ec))
+        if (std::error_code e; it->is_directory(e) && !it->is_symlink(e)) places.push_back(it->path());
+      for (const auto& place : places) {
+        const auto file = place / ".index.csv";
+        if (cancelled()) return report;
+        if (!stamp(file) || !read.insert(file.string()).second) continue;
+        for (auto& d : readLibraryIndex(file)) {
+          for (const auto& p : {d.path, d.original})
+            if (auto s = p.empty() ? std::nullopt : stamp(p)) describedAs.emplace(FileId{s->device, s->inode}, described.size());
+          described.push_back(std::move(d));
+        }
+      }
+    }
+  }
+  // Which name a file with several goes by: one already indexed, or its place
+  // in the library, or the first found.
+  std::unordered_map<FileId, std::string, FileIdHash> names;
+  for (const auto& path : known)
+    if (const auto s = stamp(path); s && s->shared && isAudioFile(path)) {
+      auto& name = names[{s->device, s->inode}];
+      if (name.empty() || path < name) name = path;
+    }
+  for (const auto& [id, i] : describedAs) {
+    const auto path = described[i].path.lexically_normal().string();
+    if (const auto s = stamp(path); s && FileId{s->device, s->inode} == id && within(path, list)) names.emplace(id, path);
+  }
+  std::vector<std::string> renamed;  // indexed under a name it no longer goes by
   auto inspect = [&](const fs::path& file) {
     if (!isAudioFile(file)) return;
     auto path = file.string();
@@ -257,7 +411,14 @@ ScanReport scanSamples(const Paths& paths, std::span<const fs::path> roots, Scan
       issue(report, "unreadable: " + path);
       return;
     }
+    const FileId id{current->device, current->inode};
+    if (current->shared && names.try_emplace(id, path).first->second != path) {
+      ++report.copies;
+      if (previous.contains(path)) renamed.push_back(path);
+      return;
+    }
     seen.insert(path);
+    if (const auto it = describedAs.find(id); it != describedAs.end()) aboutPath.emplace(path, it->second);
     ++progress.visited;
     auto last = previous.find(path);
     if (!refresh && last != previous.end() && last->second.available && last->second.modified == current->modified &&
@@ -310,9 +471,10 @@ ScanReport scanSamples(const Paths& paths, std::span<const fs::path> roots, Scan
     if (ec) issue(report, "folder scan incomplete: " + root);
   }
   std::vector<std::string> absent;
+  const std::unordered_set<std::string> copies(renamed.begin(), renamed.end());
   for (const auto& [path, state] : previous)
-    if (state.available && !seen.contains(path)) absent.push_back(path);
-  if (cancelled() || (changes.empty() && absent.empty())) return report;
+    if (state.available && !seen.contains(path) && !copies.contains(path)) absent.push_back(path);
+  if (cancelled() || (changes.empty() && absent.empty() && aboutPath.empty() && renamed.empty())) return report;
 
   auto db = connect(paths, true);
   exec(db.get(), "BEGIN IMMEDIATE");
@@ -333,6 +495,23 @@ ScanReport scanSamples(const Paths& paths, std::span<const fs::path> roots, Scan
     update.apply();
     ++progress.written;
   }
+  Query about(db.get(), "INSERT OR REPLACE INTO sample_about (path,words,genres,pack,folder,key,bpm) VALUES (?1,?2,?3,?4,?5,?6,?7)");
+  for (const auto& [path, i] : aboutPath) {
+    const auto& d = described[i];
+    about.text(1, path);
+    about.text(2, d.about.words);
+    about.text(3, d.about.genres);
+    about.text(4, d.about.pack);
+    about.text(5, d.about.folder);
+    about.text(6, d.key);
+    about.integer(7, d.bpm);
+    about.apply();
+  }
+  Query drop(db.get(), "DELETE FROM sample WHERE path=?1 AND starred=0 AND tags=''");
+  for (const auto& path : renamed) {
+    drop.text(1, path);
+    drop.apply();
+  }
   // Do not mark a file stale if another scan replaced its metadata.
   Query mark(db.get(), "UPDATE sample SET available=0 WHERE path=?1 AND modified=?2 AND bytes=?3 AND available=1");
   for (const auto& path : absent) {
@@ -347,5 +526,63 @@ ScanReport scanSamples(const Paths& paths, std::span<const fs::path> roots, Scan
   if (cancelled()) return report;
   exec(db.get(), "COMMIT");
   return report;
+}
+
+int listenSamples(const Paths& paths, std::span<const fs::path> roots, ScanProgress& progress) {
+  struct Job {
+    std::string path;
+    int64_t modified, bytes;
+    std::string sound;
+  };
+  std::vector<Job> jobs;
+  const auto list = filters(roots);
+  if (!connect(paths, false)) return 0;
+  auto db = connect(paths, true);  // adds the tables to an older index
+  {
+    Query rows(db.get(), R"sql(SELECT s.path,s.modified,s.bytes FROM sample s LEFT JOIN sample_sound h ON h.path=s.path
+      WHERE s.valid=1 AND s.available=1 AND s.seconds<=?1
+        AND (h.path IS NULL OR h.modified!=s.modified OR h.bytes!=s.bytes OR h.version!=?2) ORDER BY s.path)sql");
+    rows.real(1, SampleLoader::kMaxSeconds);
+    rows.integer(2, kSoundVersion);
+    while (rows.step())
+      if (auto path = rows.str(0); within(path, list)) jobs.push_back({std::move(path), rows.num(1), rows.num(2), {}});
+  }
+  progress.toHear = static_cast<int>(jobs.size());
+  Query put(db.get(), "INSERT OR REPLACE INTO sample_sound (path,modified,bytes,version,sound) VALUES (?1,?2,?3,?4,?5)");
+  int done = 0;
+  constexpr std::size_t kBatch = 256;
+  for (std::size_t from = 0; from < jobs.size() && !progress.cancel.load(std::memory_order_relaxed); from += kBatch) {
+    const auto end = std::min(jobs.size(), from + kBatch);
+    std::atomic<std::size_t> next{from};
+    {
+      std::vector<std::jthread> threads;
+      const auto listen = [&] {
+        for (std::size_t i; (i = next.fetch_add(1)) < end && !progress.cancel.load(std::memory_order_relaxed);) {
+          std::string error;
+          try {
+            if (const auto sample = SampleLoader::loadNow(jobs[i].path, error)) jobs[i].sound = listenTo(*sample).text();
+          } catch (const std::exception&) { /* the file stays unheard */
+          }
+          ++progress.heard;
+        }
+      };
+      const unsigned count = std::clamp(std::thread::hardware_concurrency(), 1u, 32u);
+      for (unsigned t = 1; t < count; ++t) threads.emplace_back(listen);
+      listen();
+    }
+    exec(db.get(), "BEGIN IMMEDIATE");
+    for (auto i = from; i < end; ++i) {
+      if (jobs[i].sound.empty()) continue;
+      put.text(1, jobs[i].path);
+      put.integer(2, jobs[i].modified);
+      put.integer(3, jobs[i].bytes);
+      put.integer(4, kSoundVersion);
+      put.text(5, jobs[i].sound);
+      put.apply();
+      ++done;
+    }
+    exec(db.get(), "COMMIT");
+  }
+  return done;
 }
 }  // namespace ion

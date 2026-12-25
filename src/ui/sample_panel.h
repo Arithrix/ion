@@ -57,10 +57,12 @@ class SamplePanel {
   std::vector<SampleEntry> rows_;
   std::vector<int> hits_;
   std::vector<int> ordering_;
+  std::vector<uint16_t> sounds_;  // soundWords(rows_)
   SampleOrder by_ = SampleOrder::Name;
   bool pending_ = false;
   std::chrono::steady_clock::time_point lastKey_;
   std::vector<std::filesystem::path> marked_;
+  std::filesystem::path like_;  // listed by how alike they sound to this one
   SampleFilter filter_;
   int index_ = 0, category_ = 0, track_ = 0, pad_ = 0, row_ = 0, absolute_ = 0, pattern_ = 0;
   std::string edit_, notice_, problem_, folder_;

@@ -6,6 +6,8 @@
 │ /   x       Find, clear filters. Combine words and -exclude                  │
 │ Search      #tag  mono  stereo  ext:wav  rate:48000                          │
 │ Ranges      len:..2  bpm:90..120  key:F#m  cat:snare                         │
+│ Sound       is:dark  is:punchy  loop  one-shot  fits:Am  note:F              │
+│ y           List what sounds most like this file                             │
 │ Tab  ⇧Tab   Next or previous category. o changes order                       │
 │ *   f   v   Star, favorites, include unavailable files                       │
 │ t           Set tags. bpm:120 key:Db cat:keys override hints                 │
@@ -17,8 +19,6 @@
 │ [   ]       Choose first pad. Enter loads the selection                      │
 │ F5 F7 F8    Play song, loop pattern, stop                                    │
 │ Esc         Close. Background scans continue                                 │
-│                                                                              │
-│                                                                              │
 ╰──────────────────────────────────────────────────────────────────────────────╯
  midi MIDI off  ·  last: nothing yet
  Esc  Back   ?  Close

@@ -6,11 +6,11 @@
 │                                              ││ mono    stereo    #tag       │
 │                                              ││ bpm:90..120   key:Ab         │
 │                                              ││ len:..2   -exclude           │
-│                                              │├──────────────────────────────┤
-│  No indexed audio yet                        ││ c  Pattern   C  Song         │
-│  i  Scan a folder                            ││ s  Sampler                   │
-│  r  Use sample roots                         ││ d  Drum pads                 │
-│                                              ││                              │
+│                                              ││ is:dark   fits:Am  loop      │
+│  No indexed audio yet                        │├──────────────────────────────┤
+│  i  Scan a folder                            ││ c  Pattern   C  Song         │
+│  r  Use sample roots                         ││ s  Sampler                   │
+│                                              ││ d  Drum pads                 │
 │                                              ││                              │
 │                                              ││                              │
 │                                              ││                              │
