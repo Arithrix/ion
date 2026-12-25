@@ -193,6 +193,14 @@ std::string roleFromWords(std::string text) {
       if (w == word) return std::string(role);
     at = end + 1;
   }
+  // "filterpad", "alphasub"
+  for (at = 0; at < text.size();) {
+    const auto end = std::min(text.find(' ', at), text.size());
+    const auto word = std::string_view(text).substr(at, end - at);
+    for (const std::string_view w : {"kick", "snare", "clap", "bass", "sub", "lead", "pad", "pads", "chord", "stab", "pluck", "organ", "piano", "strings"})
+      if (word.size() > w.size() + 2 && word.ends_with(w)) return roleFromWords(std::string(w));
+    at = end + 1;
+  }
   return {};
 }
 

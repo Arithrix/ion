@@ -64,7 +64,7 @@ add_executable(ion-tests
   test_recording.cpp
   test_undo.cpp
   test_plaits.cpp
-  test_modulation.cpp
+  test_modulation.cpp test_multisample.cpp
   test_acid.cpp
   test_chip.cpp
   test_sweep.cpp

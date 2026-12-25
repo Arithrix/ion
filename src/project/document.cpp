@@ -149,13 +149,17 @@ void track(const Object& obj) {
   }
   if (type == EngineType::None || !obj.data.contains(engine)) return;
   const auto instrument = obj.child(engine);
-  instrument.allow({"name", "params", "source", "voice", "kit", "pads", "patches", "sample"});
+  instrument.allow({"name", "params", "source", "voice", "kit", "pads", "patches", "sample", "zones"});
   instrument.parameters("params", engineParams(type));
   for (const auto* label : {"name", "source", "kit", "sample"}) instrument.text(label);
   instrument.voice();
   instrument.indexed("pads", DrumEngine::kPads, "pad", [](const Object& pad) {
     pad.allow({"pad", "sample"});
     pad.text("sample");
+  });
+  instrument.array("zones", DrumEngine::kPads, [](const Object& zone) {
+    zone.allow({"root", "sample"});
+    zone.text("sample");
   });
   instrument.array("patches", Session::kMaxPlaitsPatches, [](const Object& patch) {
     patch.allow({"voice", "name"});

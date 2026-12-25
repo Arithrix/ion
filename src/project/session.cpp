@@ -1,5 +1,6 @@
 #include "project/session.h"
 #include "project/track_layout.h"
+#include "library/multisample.h"
 #include "library/drum_sounds.h"
 #include "project/document.h"
 #include "project/changes.h"
@@ -430,13 +431,17 @@ void Session::installEngine(int t, EngineType type) {
   // The new engine has empty pads: load the track's samples onto it (or, for
   // another engine, forget them).
   padLoads_[static_cast<std::size_t>(t)] = {};
+  if (type != EngineType::Sampler)
+    for (PadState& pad : tr.pads) pad.root = -1;
   if (type == EngineType::Drum) {
     for (int pad = 0; pad < DrumEngine::kPads; ++pad) requestPad(t, pad);
   } else if (type == EngineType::Sampler) {
-    // A sampler has one sample (pad 0 here).
-    for (int pad = 1; pad < DrumEngine::kPads; ++pad) tr.pads[static_cast<std::size_t>(pad)] = {};
+    // One sample (pad 0 here), or zones.
+    if (tr.pads[0].root < 0)
+      for (int pad = 1; pad < DrumEngine::kPads; ++pad) tr.pads[static_cast<std::size_t>(pad)] = {};
     tr.kit.clear();
-    requestPad(t, 0);
+    for (int pad = 0; pad < DrumEngine::kPads; ++pad)
+      if (pad == 0 || !tr.pads[static_cast<std::size_t>(pad)].sample.empty()) requestPad(t, pad);
   } else {
     tr.pads = {};
     tr.kit.clear();
@@ -848,9 +853,41 @@ void Session::setPadSample(int t, int pad, const std::string& path) {
   if (!tr.kit.empty() && tr.pads[static_cast<std::size_t>(pad)].sample != path)
     for (const auto& kit : kDrumKits)
       if (tr.kit == kit.name) tr.kit.clear();
-  tr.pads[static_cast<std::size_t>(pad)].sample = path;
+  if (tr.engine == EngineType::Sampler)  // one sample in place of any zones
+    for (int zone = 1; zone < DrumEngine::kPads; ++zone)
+      if (!tr.pads[static_cast<std::size_t>(zone)].sample.empty()) {
+        tr.pads[static_cast<std::size_t>(zone)] = {};
+        requestPad(t, zone);
+      }
+  tr.pads[static_cast<std::size_t>(pad)] = {path, -1};
   requestPad(t, pad);
   markDirty();
+}
+
+void Session::setZones(int t, const std::vector<PadState>& zones, const std::string& name) {
+  if (t < 0 || t >= kMaxTracks || zones.empty() || zones.size() > DrumEngine::kPads) return;
+  TrackState& tr = tracks_[static_cast<std::size_t>(t)];
+  if (tr.engine != EngineType::Sampler) return;
+  for (const auto& zone : zones)
+    if (!validUtf8(zone.sample)) {
+      message_ = "That file's name isn't valid UTF-8. Rename it to use it in a project";
+      return;
+    }
+  editLabel("Track " + std::to_string(t + 1) + " · " + name + ", " + std::to_string(zones.size()) + " notes");
+  for (std::size_t i = 0; i < DrumEngine::kPads; ++i) {
+    const PadState next = i < zones.size() ? zones[i] : PadState{};
+    if (tr.pads[i] == next) continue;
+    tr.pads[i] = next;
+    requestPad(t, static_cast<int>(i));
+  }
+  setParam(engineRef(t, SamplerEngine::kRoot), 60);
+  markDirty();
+}
+
+int Session::zoneCount(int t) const {
+  const TrackState& tr = tracks_[static_cast<std::size_t>(t)];
+  if (tr.engine != EngineType::Sampler || tr.pads[0].root < 0) return 0;
+  return static_cast<int>(std::count_if(tr.pads.begin(), tr.pads.end(), [](const PadState& p) { return !p.sample.empty(); }));
 }
 
 void Session::requestPad(int t, int pad) {
@@ -878,6 +915,7 @@ void Session::sendSample(int t, int pad, const SampleLoader::Ptr& sample) {
   c.type = Command::Type::SetSample;
   c.track = static_cast<uint16_t>(t);
   c.slot = pad;
+  c.value = static_cast<float>(type == EngineType::Sampler ? tracks_[static_cast<std::size_t>(t)].pads[static_cast<std::size_t>(pad)].root + 1 : 0);
   c.sample = sample.get();
   send(c);
 }
@@ -958,6 +996,11 @@ SampleLoader::Ptr Session::padSample(int t, int pad) const {
 std::string Session::padName(int t, int pad) const {
   const std::string& stored = tracks_[static_cast<std::size_t>(t)].pads[static_cast<std::size_t>(pad)].sample;
   if (const auto piece = builtinDrum(stored)) return drumName(*piece);
+  if (const int zones = pad == 0 ? zoneCount(t) : 0) {
+    const auto stem = fs::path(stored).stem().string();
+    const auto note = noteInName(stem);
+    return (note && !note->name.empty() ? note->name : stem) + " · " + std::to_string(zones) + " notes";
+  }
   return stored.empty() ? std::string() : fs::path(stored).stem().string();
 }
 
@@ -1762,6 +1805,11 @@ json Session::trackJson(int t) const {
     }
     if (tr.engine == EngineType::Sampler) {
       je["sample"] = tr.pads[0].sample;
+      if (tr.pads[0].root >= 0) {
+        auto& zones = je["zones"] = json::array();
+        for (const PadState& zone : tr.pads)
+          if (!zone.sample.empty()) zones.push_back({{"root", zone.root}, {"sample", zone.sample}});
+      }
       je["name"] = padName(t, 0);
     }
     jt[engineKey(tr.engine)] = je;
@@ -1861,7 +1909,14 @@ void Session::trackFromJson(int t, const json& jt) {
         if (pad >= 0 && pad < DrumEngine::kPads) tr.pads[static_cast<std::size_t>(pad)].sample = jp.value("sample", std::string());
       }
   }
-  if (type == EngineType::Sampler) tr.pads[0].sample = je.value("sample", std::string());
+  if (type == EngineType::Sampler) {
+    tr.pads[0].sample = je.value("sample", std::string());
+    if (je.contains("zones") && je["zones"].is_array()) {
+      std::size_t zone = 0;
+      for (const json& jz : je["zones"])
+        if (zone < tr.pads.size()) tr.pads[zone++] = {jz.value("sample", std::string()), std::clamp(jz.value("root", 60), 0, 127)};
+    }
+  }
   if (type == EngineType::Plaits && je.contains("patches") && je["patches"].is_array())
     for (const json& jp : je["patches"]) {
       syx::Voice v{};

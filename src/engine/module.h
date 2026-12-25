@@ -87,7 +87,7 @@ struct Command {
     CancelLearn,
     SetTiming,     // `value`: MidiTiming
     SetPrograms,   // `programs` (may be null: program change off); the old table comes back as a Notification
-    SetSample,     // `sample` (may be null) onto pad `slot` of drum `track`; the old one comes back as SampleReleased
+    SetSample,     // `sample` (may be null) onto pad or zone `slot` of `track`, a zone's root + 1 in `value`; the old one comes back as SampleReleased
     Preview,       // play `sample` once at gain `value`, straight to the master (null stops); comes back as SampleReleased
     SetInsert,     // `effect` (may be null) into insert `slot` of `scope`; the old one comes back as EffectRetired
     Record,        // start `take` (armed until the next downbeat if it's synced); comes back as TakeDone

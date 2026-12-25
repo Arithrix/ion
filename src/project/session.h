@@ -52,6 +52,7 @@ struct PadState {
   // ("samples/bd.wav", after collect), or a versioned ion:drum reference.
   // An empty string means no sample.
   std::string sample;
+  int root = -1;  // the note of a zone in a sampler with several samples
   bool operator==(const PadState&) const = default;
 };
 
@@ -64,7 +65,8 @@ struct TrackState {
   syx::Voice voice{};       // as stored, without macros
   std::string voiceSource;  // bank it came from, e.g. "rom1a", or "saved"
   int64_t libraryId = 0;    // in this machine's library, or 0
-  // Drum: 16 pads; Sampler: its one sample is pads[0]. Their settings are
+  // Drum: 16 pads; Sampler: its sample is pads[0], or up to 16 zones with their
+  // roots, low to high. Their settings are
   // engine parameters, like FM's macros.
   std::array<PadState, DrumEngine::kPads> pads{};
   std::string kit;  // the kit's name, if it was loaded from or saved as one
@@ -313,6 +315,10 @@ class Session {
   // thread and starts playing once tick() hands it over; the pad's old sample
   // plays until then. An empty path clears the pad.
   void setPadSample(int t, int pad, const std::string& path);
+  // A sampler's samples, each played around its root. The root parameter goes
+  // back to C3, where it shifts nothing.
+  void setZones(int t, const std::vector<PadState>& zones, const std::string& name);
+  int zoneCount(int t) const;  // 0 for a single sample
   enum class PadStatus { Empty, Loading, Ready, Failed };
   PadStatus padStatus(int t, int pad) const;
   const std::string& padError(int t, int pad) const;  // why it Failed

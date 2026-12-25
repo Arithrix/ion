@@ -82,7 +82,7 @@ std::vector<MediaAsset> projectMedia(const Session& s) {
     const auto& t = s.track(track);
     const bool sampler = t.engine == EngineType::Sampler;
     if (t.engine != EngineType::Drum && !sampler) continue;
-    for (int pad = 0; pad < (sampler ? 1 : DrumEngine::kPads); ++pad) {
+    for (int pad = 0; pad < DrumEngine::kPads; ++pad) {
       const auto& file = t.pads[pad].sample;
       if (file.empty() || builtinDrum(file)) continue;
       auto& row = add(file);
@@ -178,8 +178,16 @@ void Session::relinkMedia(std::span<const MediaLink> links) {
   for (const auto& asset : assets) {
     auto it = replace.find(asset.file);
     if (it == replace.end()) continue;
-    for (const auto& use : asset.uses)
-      if (use.pad >= 0) setPadSample(use.track, use.pad, it->second->file);
+    for (const auto& use : asset.uses) {
+      if (use.pad < 0) continue;
+      if (zoneCount(use.track)) {
+        auto& zone = tracks_[static_cast<std::size_t>(use.track)].pads[static_cast<std::size_t>(use.pad)];
+        zone.sample = it->second->file;
+        requestPad(use.track, use.pad);
+        markDirty();
+      } else
+        setPadSample(use.track, use.pad, it->second->file);
+    }
   }
 }
 
@@ -187,7 +195,7 @@ int Session::retryUnavailableMedia() {
   int count = 0;
   for (int t = 0; t < trackCount(); ++t) {
     const auto kind = track(t).engine;
-    const int n = kind == EngineType::Drum ? DrumEngine::kPads : kind == EngineType::Sampler ? 1 : 0;
+    const int n = kind == EngineType::Drum || kind == EngineType::Sampler ? DrumEngine::kPads : 0;
     for (int pad = 0; pad < n; ++pad)
       if (padStatus(t, pad) == PadStatus::Failed) {
         requestPad(t, pad);

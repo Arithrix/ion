@@ -10,6 +10,7 @@
 #include <stdexcept>
 #include <string_view>
 
+#include "library/multisample.h"
 #include "library/sample_index.h"
 #include "project/media.h"
 #include "project/session.h"
@@ -77,7 +78,7 @@ ParamRef resolve(const Session& s, const std::string& key) {
   return *ref;
 }
 void configureTrack(Session& s, std::map<int, std::string>& labels, const json& track) {
-  keys(track, {"track", "engine", "sound", "kit", "kit_mode", "reset_keys", "channel", "name", "samples", "fm_patch", "output"});
+  keys(track, {"track", "engine", "sound", "kit", "kit_mode", "reset_keys", "channel", "name", "samples", "multisample", "fm_patch", "output"});
   require(track.contains("kit") || (!track.contains("kit_mode") && !track.contains("reset_keys")),
           "kit_mode and reset_keys require a kit");
   const int i = integer(track, "track", 1, kMaxTracks) - 1;
@@ -91,7 +92,8 @@ void configureTrack(Session& s, std::map<int, std::string>& labels, const json& 
     selection.resetKeys = track.value("reset_keys", false);
     s.applyKit(i, selection);
   } else if (track.contains("sound")) {
-    require(!track.contains("samples") && !track.contains("fm_patch"), "sound already supplies an instrument");
+    require(!track.contains("samples") && !track.contains("fm_patch") && !track.contains("multisample"),
+            "sound already supplies an instrument");
     auto sound = resolveSound(s.paths(), track.at("sound").get<std::string>());
     require(!track.contains("engine") || track.at("engine") == engineKey(sound.engine), "Engine does not match sound");
     s.applySound(i, sound);
@@ -135,6 +137,21 @@ void configureTrack(Session& s, std::map<int, std::string>& labels, const json& 
       number -= static_cast<int>(voices.size());
     }
     require(found, "patch number outside FM bank");
+  }
+  if (track.contains("multisample")) {
+    require(!track.contains("samples"), "Choose samples or a multisample");
+    if (s.track(i).engine != EngineType::Sampler) {
+      require(!track.contains("engine"), "A multisample needs the sampler engine");
+      s.setEngine(i, EngineType::Sampler);
+    }
+    const auto where = track.at("multisample").get<std::string>();
+    require(where.find('\0') == std::string::npos, "invalid path");
+    const auto found = findMultisample(s.paths(), s.resolveSample(where));
+    require(!found.zones.empty(), "No notes there. A multisample is a folder with files such as pad_C2.wav, pad_F#2.wav and pad_C3.wav");
+    std::vector<PadState> zones;
+    for (const auto& zone : found.zones) zones.push_back({zone.file.string(), zone.root});
+    s.setZones(i, zones, found.name);
+    if (!track.contains("name") && s.song().names[static_cast<std::size_t>(i)].empty()) labels[i] = found.name.substr(0, 48);
   }
   if (track.contains("samples")) {
     auto type = s.track(i).engine;

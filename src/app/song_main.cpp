@@ -91,6 +91,7 @@ ion-song schema [edit|song|project]
 ion-song catalog mixer|mod|ENGINE|EFFECT
 ion-song sounds [--query WORDS] [--engine ENGINE] [--family NAME] [--min-voices N] [--factory] [--limit N] [--offset N]
 ion-song sounds --id SOUND_ID
+ion-song multisamples [--query WORDS]   (folders with a file per note)
 ion-song samples --roots   (the folders set up in ion)
 ion-song patches [--query "WORDS is:dark -is:short"] [--category NAME] [--like dx7:ID] [--starred] [--limit N] [--offset N]
 ion-song save-sound NAME LABEL --track N [--revision TOKEN]
@@ -695,7 +696,11 @@ void importDocument(Session& session, const std::string& path) {
   };
   if (project.contains("tracks"))
     for (auto& track : project["tracks"]) {
-      if (track.contains("sampler")) expand(track["sampler"], "sample");
+      if (track.contains("sampler")) {
+        expand(track["sampler"], "sample");
+        if (track["sampler"].contains("zones"))
+          for (auto& zone : track["sampler"]["zones"]) expand(zone, "sample");
+      }
       if (track.contains("drum") && track["drum"].contains("pads"))
         for (auto& pad : track["drum"]["pads"]) expand(pad, "sample");
     }
@@ -949,7 +954,7 @@ json run(std::vector<std::string> args) {
     require(args.size() == 3 && args[1] == "--id" && !args[2].empty(), "Use kits or kits --id ID");
     return kitCatalog(args[2]);
   }
-  if (command == "samples" || command == "scan-samples" || command == "tag-sample") return sampleCommand(paths, args);
+  if (command == "samples" || command == "multisamples" || command == "scan-samples" || command == "tag-sample") return sampleCommand(paths, args);
   if (command == "capabilities" && args.size() == 1) return capabilities();
   if (command == "schema" && args.size() <= 2) return schema(args.size() == 1 ? "edit" : args[1]);
   if (command == "catalog" && args.size() == 2) return descriptor(args[1]);

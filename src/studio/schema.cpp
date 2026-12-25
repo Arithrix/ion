@@ -817,6 +817,7 @@ void editSchema(json& defs) {
                            {"name", string(48)},
                            {"channel", integer(0, 16)},
                            {"samples", array(sample, 16)},
+                           {"multisample", string(4096, 1)},
                            {"fm_patch", patch}},
                           {"track"});
   auto presets = json::array();
@@ -940,7 +941,10 @@ void projectSchema(json& defs) {
     if (engine == EngineType::None) continue;
     json props = {{"name", string(8192)}, {"params", params}};
     if (engine == EngineType::Fm) props.update({{"source", string(8192)}, {"voice", voice}});
-    if (engine == EngineType::Sampler) props["sample"] = string(4096);
+    if (engine == EngineType::Sampler) {
+      props["sample"] = string(4096);
+      props["zones"] = array(object({{"root", integer(0, 127)}, {"sample", string(4096)}}, {"root", "sample"}), 16);
+    }
     if (engine == EngineType::Plaits) props["patches"] = array(patch, Session::kMaxPlaitsPatches);
     if (engine == EngineType::Drum) {
       props["kit"] = string(8192);

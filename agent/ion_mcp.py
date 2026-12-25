@@ -305,6 +305,8 @@ tool("ion_samples", "Search the player's sample library by name, kind and sound.
       "like": text("Absolute path of an indexed file", 4096, minLength=1), "starred": BOOL,
       "sort": {"enum": ["name", "shortest", "longest", "recent", "tempo", "folder"]},
       "offset": OFFSET, "limit": integer(1, 200)})
+tool("ion_multisamples", "List instruments sampled note by note, one per folder. Put the folder in tracks[].multisample.",
+     {"query": text(maximum=128)})
 tool("ion_scan_samples", "Bring the index of the player's sample folders up to date and listen to what's new. "
      "The first time takes a minute or two for thousands of files.", {}, writes=True)
 tool("ion_patches", "Search the player's DX7 voices by name, bank, kind and how C3 sounds. Put the dx7: number in "
@@ -507,6 +509,12 @@ class Bridge:
                 for key, child in value.items():
                     if key == "sound" and isinstance(child, str) and child.startswith("user:"):
                         require(self.settings.personal_sounds, "Personal sounds require --sound-library")
+                    if key == "multisample" and child:
+                        require(isinstance(child, str) and "\0" not in child, "Invalid media path")
+                        path = Path(child)
+                        path = (path if path.is_absolute() else base / path).resolve()
+                        require(any(path.is_relative_to(root) for root in roots) and path.exists(),
+                                "Use a folder in this project or a configured media root")
                     if key == "file" and child:
                         require(isinstance(child, str) and "\0" not in child, "Invalid media path")
                         require(not child.startswith("~"), "Use a project-relative or configured absolute media path")
@@ -809,13 +817,15 @@ class Bridge:
             require(not any(field in args for field in ("query", "category", "starred", "sort")),
                     "Search by metadata requires indexed=true")
             return self.media(args, cancel)
-        if name in ("ion_samples", "ion_scan_samples"):
+        if name in ("ion_samples", "ion_multisamples", "ion_scan_samples"):
             require(self.settings.roots, "No sample folders. Add them under Browse in ion, or start with --media-root")
             if name == "ion_scan_samples":
                 return run("scan-samples", *(str(path) for path in self.settings.roots))
             if "like" in args:
                 self.check_media(project or self.settings.project or "library", {"file": args["like"]})
             roots = [part for path in self.settings.roots for part in ("--root", str(path))]
+            if name == "ion_multisamples":
+                return run("multisamples", *roots, *options("query"))
             return run("samples", "--lines", *roots, *options("query", "category", "like", "starred", "sort", "offset", "limit"))
         if name == "ion_patches":
             return run("patches", *options("query", "category", "like", "starred", "offset", "limit"))

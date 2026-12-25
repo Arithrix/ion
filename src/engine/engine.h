@@ -60,8 +60,11 @@ class Engine {
   virtual void seed(uint32_t) {}
 
   // ---- engines that play samples (Drum, Sampler; DECISIONS D-36) ----
-  // Puts `s` (may be null) in a slot: a drum pad, or the sampler's one zone.
+  // Puts `s` (may be null) in a slot: a drum pad, or one of the sampler's zones.
   virtual void setSample(int /*slot*/, const Sample* /*s*/) {}
+  // The note at which a sampler zone plays at its own speed; −1 for a single
+  // sample, which goes by the root parameter.
+  virtual void setZoneRoot(int /*slot*/, int /*note*/) {}
   // A sample the engine has finished with, for the module to hand back.
   virtual bool popReleased(const Sample*& /*s*/) { return false; }
   // Every sample reference still held. Only for an engine the audio thread has

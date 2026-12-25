@@ -1379,9 +1379,10 @@ void Module::handleCommand(const Command& c) noexcept {
       timing_ = c.value >= 0.5f ? MidiTiming::Immediate : MidiTiming::Tight;
       break;
     case Command::Type::SetSample:
-      if (Engine* e = engines_[track]; e && (e->type() == EngineType::Drum || e->type() == EngineType::Sampler))
+      if (Engine* e = engines_[track]; e && (e->type() == EngineType::Drum || e->type() == EngineType::Sampler)) {
+        e->setZoneRoot(c.slot, static_cast<int>(c.value) - 1);
         e->setSample(c.slot, c.sample);
-      else
+      } else
         releaseSample(c.sample);  // the track changed engine meanwhile: never used
       break;
     case Command::Type::Preview: {

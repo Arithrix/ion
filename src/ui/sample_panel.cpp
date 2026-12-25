@@ -6,6 +6,7 @@
 #include <stdexcept>
 
 #include "ui/sample_view.h"
+#include "library/multisample.h"
 #include "ui/studio.h"
 
 namespace ion::ui {
@@ -347,9 +348,18 @@ bool SamplePanel::apply(Context& c, bool confirm) {
       return true;
     }
     if (t.engine == EngineType::None) s.setEngine(track_, kind);
-    for (std::size_t i = 0; i < stored.size(); ++i) s.setPadSample(track_, start + static_cast<int>(i), stored[i]);
     c.pad[track_] = start;
-    c.flash = "Loaded " + count(files.size()) + (files.size() == 1 ? " sample" : " samples") + " · Ctrl+Z undoes";
+    // One note of a sampled instrument brings the others.
+    const auto notes = kind == EngineType::Sampler ? findMultisample(s.paths(), files.front()) : Multisample{};
+    if (!notes.zones.empty()) {
+      std::vector<PadState> zones;
+      for (const auto& zone : notes.zones) zones.push_back({projectReference(s, zone.file), zone.root});
+      s.setZones(track_, zones, notes.name);
+      c.flash = "Loaded " + notes.name + ", " + std::to_string(zones.size()) + " notes · Ctrl+Z undoes";
+    } else {
+      for (std::size_t i = 0; i < stored.size(); ++i) s.setPadSample(track_, start + static_cast<int>(i), stored[i]);
+      c.flash = "Loaded " + count(files.size()) + (files.size() == 1 ? " sample" : " samples") + " · Ctrl+Z undoes";
+    }
     jump = Jump::Instrument;
   }
   c.track = track_;
@@ -757,6 +767,7 @@ Element SamplePanel::help(Context& c) {
   line("Spc   a", "Listen or stop. Toggle preview on movement");
   line("1–8  c C", "Choose track. c pattern clip · C song clip");
   line("s   d", "Use sampler or drum pads on an empty track");
+  line("", "One note of a sampled instrument loads them all");
   line("m   M", "Mark in pad order or clear all marks");
   line("[   ]", "Choose first pad. Enter loads the selection");
   line("F5 F7 F8", "Play song, loop pattern, stop");

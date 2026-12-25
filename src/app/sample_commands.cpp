@@ -5,11 +5,15 @@
 #include <cmath>
 #include <cstdio>
 #include <filesystem>
+#include <map>
 #include <nlohmann/json.hpp>
+#include <set>
 #include <sstream>
 #include <stdexcept>
 
 #include "core/params.h"
+#include "core/params.h"
+#include "library/multisample.h"
 #include "library/sample_index.h"
 #include "project/config.h"
 #include "project/paths.h"
@@ -185,7 +189,57 @@ json entry(const SampleEntry& e, const fs::path& project, uint16_t soundBits) {
 }
 }  // namespace
 
+// Folders holding one instrument, a file per note.
+json instruments(const Paths& paths, const std::vector<std::string>& args) {
+  std::string query;
+  std::vector<fs::path> roots;
+  for (std::size_t i = 1; i < args.size(); ++i) {
+    if (args[i] == "--query")
+      query = next(args, i);
+    else if (args[i] == "--root")
+      roots.push_back(fs::absolute(expandHome(next(args, i))).lexically_normal());
+    else
+      throw std::invalid_argument("unknown multisamples option: " + args[i]);
+  }
+  struct Found {
+    std::set<int> pitches;
+    double seconds = 0;
+    float bright = 0, hold = 0;
+    int heard = 0;
+  };
+  std::map<std::pair<fs::path, std::string>, Found> found;
+  for (const auto& e : indexedSamples(paths, roots)) {
+    const auto note = noteInName(e.path.stem().string());
+    if (!note || e.loop) continue;
+    auto& f = found[{e.path.parent_path(), note->name}];
+    f.pitches.insert(note->pitch);
+    f.seconds = std::max(f.seconds, e.info.seconds);
+    if (e.sound) f.bright += e.sound->brightHz, f.hold += e.sound->decayMs, ++f.heard;
+  }
+  std::istringstream in(query);
+  std::vector<std::string> words;
+  const auto lowered = [](std::string s) {
+    for (char& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    return s;
+  };
+  for (std::string w; in >> w;) words.push_back(lowered(w));
+  json items = json::array();
+  for (const auto& [where, f] : found) {
+    if (f.pitches.size() < 3) continue;
+    const auto title = where.first.filename().string();
+    const auto text = lowered(title + " " + where.second);
+    if (!std::all_of(words.begin(), words.end(), [&](const auto& w) { return text.find(w) != std::string::npos; })) continue;
+    char line[160];
+    std::snprintf(line, sizeof line, " | %zu notes %s-%s | %.1f s | %.0f Hz bright", f.pitches.size(), noteName(*f.pitches.begin()).c_str(),
+                  noteName(*f.pitches.rbegin()).c_str(), f.seconds, static_cast<double>(f.heard ? f.bright / static_cast<float>(f.heard) : 0));
+    items.push_back(title + line + " | " + where.first.string());
+  }
+  return {{"total", items.size()}, {"columns", "name | notes, as named | longest | centre of its spectrum | folder"}, {"items", items},
+          {"field", "tracks[].multisample"}};
+}
+
 json sampleCommand(const Paths& paths, const std::vector<std::string>& args) {
+  if (args.at(0) == "multisamples") return instruments(paths, args);
   if (args.at(0) == "scan-samples") return scan(paths, args);
   if (args[0] == "tag-sample") return tag(paths, args);
   if (args.size() == 2 && args[1] == "--roots") {  // the folders set up in ion
