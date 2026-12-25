@@ -112,13 +112,14 @@ int split(Song& song, int index, int repeat) {
 void retime(Song& next, int index, const std::string& id, RetimeReport& result, bool ripple) {
   const int prior = find(next, next.order[index].pattern).rows;
   const int after = find(next, id).rows;
-  if (ripple && prior != after && (!next.lanes.empty() || !next.cues.empty())) {
+  if (ripple && prior != after && (!next.lanes.empty() || !next.cues.empty() || !next.clips.empty())) {
     // followSections needs only order, pattern lengths and global points.
     // Avoid duplicating every note and clip of a large arrangement.
     Song grid;
     grid.order = next.order;
     grid.lanes = std::move(next.lanes);
     grid.cues = std::move(next.cues);
+    grid.clips = std::move(next.clips);
     grid.patterns.clear();
     for (const auto& p : next.patterns) grid.patterns.push_back({p.id, p.name, p.rows, {}, {}, {}});
     next.order[index].pattern = id;
@@ -230,11 +231,12 @@ PlacedPattern buildScenes(const Song& before, const ScenePlan& plan) {
   // Splitting the order does not change absolute time. Use this equivalent
   // grid to map points after the selected pass to the end of the new run.
   Song grid;
-  const bool follow = plan.ripple && (!song.lanes.empty() || !song.cues.empty());
+  const bool follow = plan.ripple && (!song.lanes.empty() || !song.cues.empty() || !song.clips.empty());
   if (follow) {
     grid.order = song.order;
     grid.lanes = std::move(song.lanes);
     grid.cues = std::move(song.cues);
+    grid.clips = std::move(song.clips);
     grid.patterns.clear();
     for (const auto& p : song.patterns) grid.patterns.push_back({p.id, p.name, p.rows, {}, {}, {}});
   }

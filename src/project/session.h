@@ -3,6 +3,7 @@
 #include <array>
 #include <chrono>
 #include <deque>
+#include <functional>
 #include <memory>
 #include <map>
 #include <optional>
@@ -121,6 +122,20 @@ class Session {
   void newProject(const std::string& name);  // empty tracks, defaults
   bool load(const std::string& name, std::string& error);
   bool save(std::string& error);
+  // Takes on `next`, an edit made elsewhere to `base`, as one undo step. Only
+  // what differs changes, so playback and held notes carry on. Edits made here
+  // since `base` are kept; if both changed the same thing, nothing happens.
+  bool adopt(const std::string& base, const std::string& next, const std::string& label, std::string& error);
+  // The project as it is now, saved or not. The text stays the same (and so
+  // does its revision) until something changes.
+  const std::string& liveDocument();
+  // ion-song on a project that's open in the program: start from `document`
+  // and give finished work to `save` instead of the disk.
+  using Saver = std::function<bool(std::string& document, std::string& error)>;
+  bool attach(const std::string& name, const std::string& document, Saver save, std::string& error);
+  bool attached() const { return static_cast<bool>(saver_); }
+  // Leave samples on disk: for reading and comparing documents.
+  void setDocumentOnly(bool on) { documentOnly_ = on; }
   // Single-threaded offline editor. Must never run alongside an audio worker.
   void setBackground(bool enabled) { background_ = enabled; }
   std::string revision() const;
@@ -497,7 +512,9 @@ class Session {
   std::string historyWarning_;
   std::filesystem::path conflictFile_;
   std::string conflictRevision_;
-  bool background_ = false;
+  bool background_ = false, documentOnly_ = false;
+  Saver saver_;
+  std::string liveText_;
   std::array<TrackState, kTrackCount> tracks_{};
   std::array<CcMapping, kMaxCcMappings> cc_{};
   std::array<std::array<EffectType, kInsertSlots>, kScopeCount> inserts_{};
@@ -573,6 +590,7 @@ class Session {
   };
   static constexpr std::size_t kMaxSteps = 256;
   Doc doc() const;
+  bool replaceContents(const std::string& document, std::string& error);
   bool docUnchanged() const;  // the document is still undoDoc_
   void restoreDoc(const Doc& d);
   void syncModTargets(int t, const TrackState& want);

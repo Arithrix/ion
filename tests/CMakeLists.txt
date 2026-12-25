@@ -74,6 +74,7 @@ add_executable(ion-tests
   test_ui.cpp
   test_version.cpp
   test_playback_faults.cpp
+  test_project_faults.cpp
 )
 target_link_libraries(ion-tests PRIVATE ion_ui ion_engine plaits dr_libs samplerate ion_warnings doctest PkgConfig::ALSA ${CMAKE_DL_LIBS})
 target_include_directories(ion-tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
@@ -140,6 +141,19 @@ if(Python3_Interpreter_FOUND)
       ${Python3_EXECUTABLE} -I -B ${CMAKE_SOURCE_DIR}/agent/ion_mcp.py)
     set_tests_properties(studio-mcp PROPERTIES TIMEOUT 180)
   endif()
+endif()
+
+# These drive the program and ion-song through the saved files. live_test.py
+# covers a project that's open while ion-song edits it.
+get_property(all_tests DIRECTORY PROPERTY TESTS)
+foreach(name IN LISTS all_tests)
+  if(name MATCHES "^studio-")
+    set_property(TEST ${name} APPEND PROPERTY ENVIRONMENT "ION_LIVE=0;ION_SONG_FULL=1")
+  endif()
+endforeach()
+if(Python3_Interpreter_FOUND)
+  add_test(NAME live COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/live_test.py $<TARGET_FILE_DIR:ion>)
+  set_tests_properties(live PROPERTIES TIMEOUT 120)
 endif()
 
 add_executable(studio-soak tools/studio_soak.cpp)

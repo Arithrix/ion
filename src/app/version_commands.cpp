@@ -1,3 +1,4 @@
+#include "app/open_project.h"
 #include "app/version_commands.h"
 
 #include <algorithm>
@@ -54,9 +55,13 @@ json versionCommand(Session& s, const std::vector<std::string>& args, bool dry) 
     return out;
   }
 
-  const bool loaded = s.load(name, error);
-  if (!loaded) {
-    if (!history) throw std::runtime_error(error);
+  bool loaded = true;
+  try {
+    openProject(s, name);
+  } catch (const std::exception& e) {
+    if (!history) throw;
+    error = e.what();
+    loaded = false;
     s.newProject(name);
   }
   require(history || args.size() >= 3, naming ? "Supply a checkpoint name" : "Supply a version ID from history");
@@ -140,7 +145,6 @@ json versionCommand(Session& s, const std::vector<std::string>& args, bool dry) 
   if (seen.contains("--details")) out["details"] = detailProject(parseDocument(before), parseDocument(after));
   out["changed"] = before != after;
   if (restore) {
-    require(!s.hasRecovery(name), "Resolve the newer autosave in Studio before restoring");
     out["dry_run"] = dry;
     if (before != after) {
       if (!s.acceptExternal(review, error)) throw std::runtime_error(error);

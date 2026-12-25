@@ -222,7 +222,7 @@ def main(root):
     assert run("collect", "Independent", "--revision", "old", code=2)["error"]
     single = {"op": "clip", "pattern": "01", "index": 0}
     clip_edit = {"ops": [
-        {"op": "pattern", "pattern": "02"},
+        {"op": "pattern", "pattern": "02", "rows": 64},
         {"op": "clips", "pattern": "01", "items": [
             {"file": "samples/input.wav", "track": 1, "row": 0, "length": 8, "mode": "loop", "span": 0.01}]},
         {**single, "action": "split", "row": 2.125},

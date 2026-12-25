@@ -443,6 +443,30 @@ nlohmann::json mergeProjects(const nlohmann::json& base, const nlohmann::json& l
   conflicts.clear();
   Merge report{conflicts};
   auto result = report.visit("", &base, &local, &incoming);
+  // Song automation, cues and song clips sit at rows of the whole song. If one
+  // side moved the sections while the other changed what sits on them, neither
+  // set of rows is right.
+  auto sections = [](const nlohmann::json& doc) {
+    auto out = nlohmann::json::array();
+    std::map<std::string, nlohmann::json> rows;
+    for (const auto& p : get(get(doc, "song"), "patterns")) rows[p.at("id").get<std::string>()] = get(p, "rows");
+    for (const auto& o : get(get(doc, "song"), "order")) {
+      const auto id = o.value("pattern", std::string());
+      out.push_back({rows[id], o.value("repeat", 1)});
+    }
+    return out;
+  };
+  auto placed = [](const nlohmann::json& doc) {
+    const auto& song = get(doc, "song");
+    return nlohmann::json::array({get(song, "automation"), get(song, "cues"), get(song, "clips")});
+  };
+  if (result && conflicts.empty()) {
+    const auto grid = sections(base);
+    const auto what = placed(base);
+    if ((sections(local) != grid && placed(incoming) != what && sections(incoming) != sections(local)) ||
+        (sections(incoming) != grid && placed(local) != what && sections(incoming) != sections(local)))
+      report.conflict("sections moved while song automation, cues or clips changed");
+  }
   if (result && conflicts.empty()) bindingConflicts(base, local, incoming, *result, report);
   return result && conflicts.empty() ? std::move(*result) : nlohmann::json();
 }

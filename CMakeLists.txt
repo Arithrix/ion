@@ -197,6 +197,7 @@ add_library(ion_engine STATIC
   src/project/proposal.cpp
   src/project/session.cpp
   src/project/media.cpp
+  src/project/live.cpp
   src/project/session_song.cpp
   src/project/session_rec.cpp
   src/project/session_undo.cpp

@@ -1,5 +1,7 @@
 #include "studio/arrange.h"
 
+#include "studio/clip_edit.h"
+
 #include <algorithm>
 #include <cmath>
 #include <numeric>
@@ -74,12 +76,17 @@ std::string RetimeReport::message() const {
     text += "Cues · " + std::to_string(cuesMoved) + " moved";
     if (cuesUnpinned) text += " · " + std::to_string(cuesUnpinned) + " to inbox";
   }
+  if (clipsMoved || clipsRemoved) {
+    if (!text.empty()) text += " · ";
+    text += "Song clips · " + std::to_string(clipsMoved) + " moved";
+    if (clipsRemoved) text += " · " + std::to_string(clipsRemoved) + " removed";
+  }
   return text;
 }
 
 RetimeReport followSections(const Song& before, Song& after, SectionEdit edit) {
   RetimeReport report;
-  if (before.lanes.empty() && before.cues.empty()) return report;
+  if (before.lanes.empty() && before.cues.empty() && before.clips.empty()) return report;
   const Layout src(before), dst(after);
   const auto where = destinations(static_cast<int>(src.sections.size()), static_cast<int>(dst.sections.size()), edit);
   // Cues are anchored by their first row. Keep their duration through moves
@@ -145,8 +152,40 @@ RetimeReport followSections(const Song& before, Song& after, SectionEdit edit) {
       if (lane.points[i - 1].row >= lane.points[i].row)
         throw std::invalid_argument("Automation points would coincide on " + lane.target);
   }
+  // Recordings laid across the song stay with the section they start in.
+  auto clips = before.clips;
+  std::erase_if(clips, [&](Clip& clip) {
+    if (clip.row < 0 || clip.row >= src.length) return false;
+    auto end = std::upper_bound(src.sections.begin(), src.sections.end(), clip.row,
+                                [](double row, const Section& item) { return row < item.start; });
+    const auto& a = *(end - 1);
+    const int to = where[static_cast<std::size_t>(end - src.sections.begin() - 1)];
+    const int repeat = (static_cast<int>(clip.row) - a.start) / a.rows;
+    const double offset = clip.row - (a.start + repeat * a.rows);
+    if (to < 0 || repeat >= dst.sections[to].repeat || offset >= dst.sections[to].rows) {
+      // One that plays on into a section that stays keeps that part, in time.
+      const double last = clip.row + clip.length;
+      for (std::size_t next = static_cast<std::size_t>(end - src.sections.begin()); next < src.sections.size(); ++next) {
+        const double start = src.sections[next].start;
+        if (start >= last) break;
+        if (where[next] < 0) continue;
+        clip = clipWindow(clip, start, last);
+        clip.row = dst.sections[where[next]].start;
+        ++report.clipsMoved;
+        return false;
+      }
+      ++report.clipsRemoved;
+      return true;
+    }
+    const auto& b = dst.sections[to];
+    const double row = b.start + repeat * b.rows + offset;
+    if (row != clip.row) ++report.clipsMoved;
+    clip.row = row;
+    return false;
+  });
   after.lanes = std::move(lanes);
   after.cues = std::move(cues);
+  if (!before.clips.empty()) after.clips = std::move(clips);
   return report;
 }
 }  // namespace ion
@@ -172,6 +211,12 @@ void pasteAutomation(const Song& src, int index, int count, Song& dest, int to) 
       match->points.push_back(point);
     }
   }
+  // Recordings that belong wholly to the copied sections come along.
+  for (auto clip : src.clips)
+    if (clip.row >= first && clip.row + clip.length <= end && dest.clips.size() < kMaxSongClips) {
+      clip.row += at - first;
+      dest.clips.push_back(std::move(clip));
+    }
 }
 }  // namespace
 

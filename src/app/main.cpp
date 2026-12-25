@@ -393,6 +393,10 @@ int main(int argc, char** argv) {
     }
     std::puts("");
   } else {
+    // A closed terminal or a shutdown ends the UI, then comes here instead of
+    // killing the process, so the work below is still kept.
+    for (int signal : {SIGHUP, SIGTERM, SIGINT, SIGQUIT}) std::signal(signal, [](int) {});
+    std::signal(SIGPIPE, SIG_IGN);
     ion::ui::run(session, *module, {audioOk ? &audio : nullptr, midiOk ? &midi : nullptr, offerRecovery, screenFromName(args.snapshotScreen), notice, args.noMidi?nullptr:&midiOut});
   }
 

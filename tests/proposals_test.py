@@ -180,7 +180,6 @@ def exercise(build, root):
     original = file.read_bytes()
     auto.write_bytes(original + b' ')
     os.utime(auto, (time.time() + 20,) * 2)
-    assert "error" in call("apply", "-", edit={"song": {"bpm": 111}}, rejected=True)
     incoming = call("propose", "After recovery", "-", edit={"song": {"bpm": 111}})
     assert incoming["recovery"] and incoming["submitted"]
     assert file.read_bytes() == original and auto.read_bytes() == original + b' '

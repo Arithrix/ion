@@ -70,7 +70,8 @@ TEST_CASE("studio scenes: expand a pass with full, partial and empty copies") {
   CHECK(empty.lanes.back().target == "master.trim");
   CHECK(next.totalRows() == 64);
   CHECK(compileTimeline(next)->count() == 64);
-  CHECK(next.clips == s.clips);
+  REQUIRE(next.clips.size() == 1);
+  CHECK(next.clips[0].row == s.clips[0].row + 32);  // it follows the pass it starts in
   const auto& points = next.lanes[0].points;
   REQUIRE(points.size() == 5);
   CHECK(points[1].row == 9.5);

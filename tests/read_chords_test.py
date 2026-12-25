@@ -39,7 +39,7 @@ def exercise(build, root):
     assert abs(stack["chord"]["strum"] + .58) < 1e-8
     raw = cli("read-chords", "--pattern", "01", "--track", "1", "--full")
     assert raw["stacks"][0]["pitches"] == [n - 2 for n in stack["pitches"]]
-    assert raw["end"] == 64 and not raw["exact"]
+    assert raw["end"] == 64 and not raw["exact"], raw
     copy = {"ops": [{"op": "read_chords", **read["source"], "action": "replace"}],
             "write_draft": {"order": 0, "track": 1, "row": 9}}
     again = cli("read-chords", *source, "--from", "9", "--edit", "-", edit=copy)

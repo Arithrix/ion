@@ -44,6 +44,8 @@
 #include "ui/sample_browse.h"
 #include "ui/sample_panel.h"
 #include "ui/piano.h"
+#include "project/live.h"
+#include <nlohmann/json.hpp>
 #include "ui/studio.h"
 #include "ui/theme.h"
 
@@ -55,6 +57,13 @@ using Clock = std::chrono::steady_clock;
 
 constexpr int kScreenCount = static_cast<int>(ScreenId::Count);
 constexpr uint8_t kAuditionNote = 60;  // C3
+
+const char* screenLabel(ScreenId id) {
+  static constexpr const char* names[] = {"tracks", "instrument", "mixer", "effects", "record", "library", "settings", "modulation",
+                                          "tracker", "arrange", "chords", "automation", "clips", "master", "export"};
+  static_assert(std::size(names) == kScreenCount);
+  return names[static_cast<int>(id)];
+}
 
 std::string describeMidi(const MidiMessage& m) {
   char buf[64];
@@ -107,6 +116,24 @@ class App {
     screens_[static_cast<int>(ScreenId::Library)] = makeLibraryScreen();
     screens_[static_cast<int>(ScreenId::Settings)] = makeSettingsScreen();
     screens_[static_cast<int>(ScreenId::Mod)] = makeModScreen();
+  }
+
+  // Let ion-song (and the agent using it) work on what's open here.
+  void openLive() {
+    live_ = std::make_unique<live::Host>(
+        ctx_.session,
+        [this](nlohmann::json& out) {
+          const auto& tr = ctx_.module.transport();
+          ctx_.cursor.sync(ctx_.session);
+          out["screen"] = screenLabel(current_);
+          out["track"] = ctx_.track + 1;
+          out["row"] = ctx_.cursor.global(ctx_.session);
+          out["pattern"] = pattern(ctx_).id;
+          out["pattern_row"] = ctx_.cursor.row;
+          out["playing"] = tr.playing.load();
+          if (tr.playing.load()) out["playing_row"] = tr.global.load();
+        },
+        [this](const nlohmann::json& request) { liveControl(request); });
   }
 
   ~App() {
@@ -259,6 +286,38 @@ class App {
   }
 
  private:
+  void liveControl(const nlohmann::json& request) {
+    auto& s = ctx_.session;
+    const auto command = request.at("cmd").get<std::string>();
+    if (command == "adopted") {
+      flash(request.at("label").get<std::string>() + " · Ctrl+Z undoes");
+      return;
+    }
+    if (command == "stop") {
+      s.stop();
+      return;
+    }
+    const int rows = s.song().totalRows();
+    if (command != "play" && command != "show") throw std::invalid_argument("Unknown request " + command);
+    if (s.take() || s.review()) throw std::invalid_argument("A recording is in progress in the program");
+    if (request.contains("track")) ctx_.track = std::clamp(request.at("track").get<int>(), 1, kTrackCount) - 1;
+    if (request.contains("row")) {
+      const auto at = locateCue(s.song(), std::clamp(request.at("row").get<int>(), 0, rows - 1));
+      ctx_.cursor.order = at.order;
+      ctx_.cursor.repeat = at.repeat;
+      ctx_.cursor.row = at.local;
+    }
+    if (command == "show") return;
+    PlayRequest play{ctx_.cursor.global(s), LoopMode::Once};
+    if (request.value("loop", false)) play.mode = LoopMode::Song;
+    if (request.contains("end")) {
+      play.mode = LoopMode::Range;
+      play.from = play.row;
+      play.end = std::clamp(request.at("end").get<int>(), play.from + 1, rows);
+    }
+    screen().stopAudition(ctx_);
+    s.play(play);
+  }
   void quitWithRecovery() {
     if (ctx_.session.autosaveIfNeeded(&quitError_)) {
       quit_ = true;
@@ -583,6 +642,7 @@ class App {
   void tick() {
     Session& s = ctx_.session;
     s.tick();
+    if (live_) live_->poll();
     timing_.tick(ctx_);
     samplePanel_.tick(ctx_,overlay_==Overlay::Samples);
     if (overlay_ == Overlay::Proposals) proposals_.tick(ctx_);
@@ -1538,6 +1598,7 @@ class App {
   };
 
   Context ctx_;
+  std::unique_ptr<live::Host> live_;
   std::array<std::unique_ptr<Screen>, kScreenCount> screens_;
   ScreenId current_ = ScreenId::Tracks;
   Guide guide_;
@@ -1632,6 +1693,7 @@ int run(Session& session, Module& module, const RunOptions& options) {
   screen.ForceHandleCtrlZ(false);  // Ctrl+Z is undo, not suspend
   App app(session, module, options.audio, options.midi,options.midiOut);
   app.show(options.start);
+  app.openLive();
   if (!options.notice.empty()) app.flash(options.notice);
   if (options.offerRecovery) app.offerRecovery();
 

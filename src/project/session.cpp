@@ -25,6 +25,7 @@
 #define TOML_EXCEPTIONS 0
 #include <toml.hpp>
 
+#include "core/text.h"
 #include "core/version.h"
 #include "engine/drum/drum_engine.h"
 #include "engine/envelope_params.h"
@@ -833,6 +834,10 @@ void Session::setPadSample(int t, int pad, const std::string& path) {
   if (t < 0 || t >= kTrackCount || pad < 0 || pad >= DrumEngine::kPads) return;
   TrackState& tr = tracks_[static_cast<std::size_t>(t)];
   if (tr.engine != EngineType::Drum && !(tr.engine == EngineType::Sampler && pad == 0)) return;
+  if (!validUtf8(path)) {
+    message_ = "That file's name isn't valid UTF-8. Rename it to use it in a project";
+    return;
+  }
   editLabel("Track " + std::to_string(t + 1) + (tr.engine == EngineType::Sampler ? std::string(" · sample") : " · pad " + std::to_string(pad + 1)) +
             (path.empty() ? std::string(" cleared") : ": " + fs::path(path).stem().string()));
   if (!tr.kit.empty() && tr.pads[static_cast<std::size_t>(pad)].sample != path)
@@ -855,6 +860,7 @@ void Session::requestPad(int t, int pad) {
     pl.sample = nullptr;
     return;
   }
+  if (documentOnly_) return;
   pl.loading = true;
   loader_->request(builtinDrum(stored) ? fs::path(stored) : resolveSample(stored), pl.tag);
 }
@@ -1713,7 +1719,8 @@ std::string Session::toJson() const {
     programs.push_back({{"name", syx::name(p.voice)}, {"source", p.source}, {"voice", toHex(p.voice.data(), p.voice.size())}});
   j["programs"] = programs;
   j["rec"] = recJson();
-  return j.dump(2) + "\n";
+  // A name in an old encoding must never stop a save.
+  return j.dump(2, ' ', false, json::error_handler_t::replace) + "\n";
 }
 
 // One track as saved, onto track t: on a fresh project (load) or over what's
@@ -1921,6 +1928,7 @@ std::string Session::revision() const {
   return revisionOf(diskText_);
 }
 bool Session::changedOnDisk() const {
+  if (saver_) return false;  // the open program settles that
   std::string text;
   std::error_code ec;
   const auto file = paths_.projectFile(name_);
@@ -2044,6 +2052,105 @@ Session::ExternalReview Session::reviewVersion(const std::string& id, Recall sel
   return review;
 }
 
+// The UI, exporter and agent all save through this path. On a canonical
+// document only the wall-clock stamp can differ after an untouched save.
+// Compare the byte ranges around that one field. This avoids parsing a large
+// arrangement again and keeps the full byte comparison for concurrency.
+bool sameProjectContent(std::string_view stored, std::string_view next) {
+  if (stored == next) return true;
+  constexpr std::string_view marker = "\n  \"saved_at\": \"";
+  constexpr std::size_t stampSize = sizeof("YYYY-MM-DDTHH:MM:SS") - 1;
+  if (stored.size() != next.size()) return false;
+  const auto key = next.find(marker);
+  if (key == std::string_view::npos) return false;
+  const auto first = key + marker.size();
+  const auto last = first + stampSize;
+  if (last >= next.size() || next[last] != '"' || next.substr(0, first) != stored.substr(0, first) ||
+      next.substr(last) != stored.substr(last)) return false;
+  for (auto i = first; i < last; ++i)
+    if (stored[i] != next[i] && !(stored[i] >= '0' && stored[i] <= '9' && next[i] >= '0' && next[i] <= '9'))
+      return false;
+  return true;
+}
+
+// Everything in `document`, applied to the running session part by part (as
+// undo does) instead of loading it, which would stop the music.
+bool Session::replaceContents(const std::string& document, std::string& error) {
+  auto module = std::make_unique<Module>();
+  Session next(*module, paths_, config_);
+  next.setBackground(true);
+  next.setDocumentOnly(true);
+  next.newProject(name_);
+  if (!next.fromJson(document, error)) return false;
+  stopMixPreview();
+  const Values target = next.values_;
+  restoreDoc(next.doc());
+  for (TrackState& tr : tracks_)
+    if (tr.hasVoice && tr.libraryId == 0) linkLibrary(tr);
+  for (std::size_t i = 0; i < values_.size(); ++i) {
+    if (values_[i] == target[i]) continue;
+    const ParamRef ref{static_cast<uint8_t>(i / ParamStore::kPerScope), static_cast<uint16_t>(i % ParamStore::kPerScope)};
+    if (paramInfo(ref)) setValue(ref, target[i]);
+    else values_[i] = target[i];
+  }
+  editLabel_.clear();  // the parts named themselves; the caller names the whole
+  markDirty();
+  return true;
+}
+
+bool Session::adopt(const std::string& base, const std::string& next, const std::string& label, std::string& error) {
+  if (take_ || review_) {
+    error = "A recording is in progress in the program";
+    return false;
+  }
+  commitEdit();
+  std::string document = next;
+  try {
+    const auto local = reviewDocument(liveDocument());
+    const auto before = reviewDocument(base);
+    if (local != before) {
+      std::vector<std::string> conflicts;
+      const auto merged = mergeProjects(before, local, reviewDocument(next), conflicts);
+      if (!conflicts.empty()) {
+        error = "Changed in the program meanwhile: ";
+        for (std::size_t i = 0; i < std::min<std::size_t>(3, conflicts.size()); ++i) error += (i ? ", " : "") + conflicts[i];
+        error += ". Read the project again";
+        return false;
+      }
+      validateProjectFields(merged);
+      document = merged.dump();
+    }
+  } catch (const std::exception& e) {
+    error = e.what();
+    return false;
+  }
+  if (!replaceContents(document, error)) return false;
+  editLabel(label);
+  commitEdit();
+  return true;
+}
+
+const std::string& Session::liveDocument() {
+  if (!dirty() && !diskText_.empty()) return diskText_;
+  auto now = toJson();
+  if (!sameProjectContent(liveText_, now)) liveText_ = std::move(now);
+  return liveText_;
+}
+
+bool Session::attach(const std::string& name, const std::string& document, Saver save, std::string& error) {
+  const std::string old = std::exchange(name_, name);
+  if (!fromJson(document, error)) {
+    name_ = old;
+    return false;
+  }
+  diskText_ = document;
+  recoveryText_.clear();
+  saved_ = autosaved_ = values_;
+  dirty_ = autosavedDirty_ = false;
+  saver_ = std::move(save);
+  return true;
+}
+
 bool Session::acceptExternal(const ExternalReview& review, std::string& error) {
   if (!review.ready()) {
     error = review.error.empty() ? "Overlapping edits cannot be merged" : review.error;
@@ -2060,7 +2167,8 @@ bool Session::acceptExternal(const ExternalReview& review, std::string& error) {
   ProjectGuard guard(paths_.projectDir(name_));
   if (guard.fd < 0) { error = "Project folder busy or unavailable"; return false; }
   std::string incoming;
-  if (review.disk.empty() ? changedOnDisk() : (!readFile(paths_.projectFile(name_), incoming) || incoming != review.disk)) {
+  if (saver_) incoming = diskText_;
+  else if (review.disk.empty() ? changedOnDisk() : (!readFile(paths_.projectFile(name_), incoming) || incoming != review.disk)) {
     error = "The saved version changed. Review again with Ctrl+G";
     return false;
   }
@@ -2093,21 +2201,8 @@ bool Session::acceptExternal(const ExternalReview& review, std::string& error) {
     }
   }
 
-  // Loading rebuilds the entire audio graph. Retain the current document and
-  // history so accepting a revision is reversible as one user action.
   commitEdit();
-  auto history = std::move(undo_);
-  const Doc before = doc();
-  const Values previous = values_;
-  const bool clock = followsClock();
-  if (!fromJson(review.candidate, error)) {
-    undo_ = std::move(history);
-    return false;
-  }
-  undo_ = std::move(history);
-  if (clock) followClock(true);
-  undoDoc_ = before;
-  undoValues_ = previous;
+  if (!replaceContents(review.candidate, error)) return false;
   editLabel(review.snapshot ? "restore version" : review.packet ? "apply proposal" :
             review.merging ? "merge external changes" : "reload external changes");
   commitEdit();
@@ -2135,30 +2230,16 @@ bool Session::save(std::string& error) {
     error = "the project has no name";
     return false;
   }
+  if (saver_) {
+    auto text = toJson();
+    if (sameProjectContent(diskText_, text)) return true;
+    if (!saver_(text, error)) return false;
+    diskText_ = std::move(text);
+    return true;
+  }
   ProjectGuard guard(paths_.projectDir(name_));
   if (guard.fd < 0) { error = "project folder busy or unavailable"; return false; }
   return saveLocked(error);
-}
-
-// The UI, exporter and agent all save through this path. On a canonical
-// document only the wall-clock stamp can differ after an untouched save.
-// Compare the byte ranges around that one field. This avoids parsing a large
-// arrangement again and keeps the full byte comparison for concurrency.
-bool sameProjectContent(std::string_view stored, std::string_view next) {
-  if (stored == next) return true;
-  constexpr std::string_view marker = "\n  \"saved_at\": \"";
-  constexpr std::size_t stampSize = sizeof("YYYY-MM-DDTHH:MM:SS") - 1;
-  if (stored.size() != next.size()) return false;
-  const auto key = next.find(marker);
-  if (key == std::string_view::npos) return false;
-  const auto first = key + marker.size();
-  const auto last = first + stampSize;
-  if (last >= next.size() || next[last] != '"' || next.substr(0, first) != stored.substr(0, first) ||
-      next.substr(last) != stored.substr(last)) return false;
-  for (auto i = first; i < last; ++i)
-    if (stored[i] != next[i] && !(stored[i] >= '0' && stored[i] <= '9' && next[i] >= '0' && next[i] <= '9'))
-      return false;
-  return true;
 }
 
 bool Session::saveLocked(std::string& error) {
@@ -2316,6 +2397,7 @@ bool Session::writeAutosave(std::string& error) {
 }
 
 bool Session::hasRecovery(const std::string& name) const {
+  if (saver_ && name == name_) return false;
   std::error_code ec;
   const fs::path autosave = paths_.autosaveFile(name);
   if (!fs::exists(autosave, ec)) return false;

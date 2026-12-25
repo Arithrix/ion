@@ -2,6 +2,7 @@
 #include <set>
 
 #include "project/session.h"
+#include "core/text.h"
 #include "studio/controls.h"
 
 namespace ion {
@@ -48,6 +49,12 @@ bool Session::setCues(std::vector<Cue> cues, const std::string& label, std::stri
 
 bool Session::setSong(Song next, const std::string& label, std::string& error) {
   try {
+    auto name = [](const Clip& c) {
+      if (!validUtf8(c.file)) throw std::invalid_argument("An audio file's name isn't valid UTF-8. Rename it to use it");
+    };
+    for (const auto& c : next.clips) name(c);
+    for (const auto& p : next.patterns)
+      for (const auto& c : p.clips) name(c);
     normalizeSong(next);
   } catch (const std::exception& e) {
     error = e.what();
@@ -89,6 +96,7 @@ void Session::syncClips() {
   std::erase_if(clips_, [&](const auto& pair) { return !want.contains(pair.first); });
   for (const auto& file : want) {
     if (clips_.contains(file)) continue;
+    if (documentOnly_) continue;
     auto& c = clips_[file];
     c.tag = nextTag_++;
     c.loading = true;

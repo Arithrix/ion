@@ -38,10 +38,52 @@
 #include "studio/reference.h"
 #include "studio/stretch.h"
 #include "studio/tones.h"
+#include "project/live.h"
+#include "app/open_project.h"
+
+namespace {
+using json = nlohmann::json;
+json liveState;            // the program's last answer, when the project is open in it
+bool recovered = false;    // the project included work from an autosave
+std::string editName = "agent edit";
+}  // namespace
+
+namespace ion {
+// The project as it is now: what's on screen if it's open in the program, else
+// work left in an autosave, else the saved file. Saving goes back the same way.
+void openProject(Session& s, const std::string& name, bool recover) {
+  std::string error;
+  if (auto reply = live::ask(s.paths(), name, {{"cmd", "state"}})) {
+    auto save = [paths = s.paths(), name, basis = reply->at("document").get<std::string>()](std::string& document,
+                                                                                             std::string& why) mutable {
+      try {
+        auto done = live::ask(paths, name,
+                              {{"cmd", "apply"}, {"revision", revisionOf(basis)}, {"document", document}, {"label", editName}});
+        if (!done) throw std::runtime_error("The program closed before the edit arrived. Run the command again");
+        document = done->at("document").get<std::string>();
+        basis = document;
+        liveState = *done;
+        return true;
+      } catch (const std::exception& e) {
+        why = e.what();
+        return false;
+      }
+    };
+    if (!s.attach(name, reply->at("document").get<std::string>(), save, error)) throw std::runtime_error(error);
+    liveState = std::move(*reply);
+    return;
+  }
+  const bool saved = s.load(name, error);
+  if (recover && s.hasRecovery(name)) {
+    if (!s.recover(name, error)) throw std::runtime_error(error);
+    recovered = true;
+  } else if (!saved)
+    throw std::runtime_error(error);
+}
+}  // namespace ion
 
 namespace {
 using namespace ion;
-using json = nlohmann::json;
 constexpr auto usage = R"(ion · agent interface
 ion-song list | harmony | capabilities
 ion-song schema [edit|song|project]
@@ -82,7 +124,8 @@ ion-song find-chords [NAME [--slot N] [--at ROW [--track N]] [--revision TOKEN]]
                      [--chromatic] [--color any|simple|color|rich|airy|tense] [--voicing ID]
                      [--max-voices N] [--text WORDS] [--offset N] [--limit N]
 ion-song new NAME [EDIT.json|-] [--dry-run]
-ion-song apply NAME EDIT.json|- [--dry-run]
+ion-song apply NAME EDIT.json|- [--dry-run] [--full]
+ion-song live NAME [play|stop|show] [--row N] [--end N] [--loop] [--track N]   (when it's open in ion)
 ion-song propose NAME TITLE EDIT.json|- [--message TEXT] [--dry-run]
 ion-song proposals NAME [--archived]
 ion-song proposal NAME ID [--edit] [--details]
@@ -128,7 +171,7 @@ ion-song render NAME OUT.wav [--bits 16|24|32] [--tail SECONDS] [--stems DIR] [-
                 [--from ROW] [--end ROW] [--target LUFS] [--peak DBTP] [--revision TOKEN]
                 [--mix MIX] [--edit EDIT.json|-] [--spectrum SCOPE] [--profile 1..256]
 
-All results are JSON. Put --compact before the command for single-line output. Use ION_STUDIO_HOME for an isolated workspace.
+All results are JSON. Put --compact before the command for single-line output. Use ION_HOME for an isolated workspace.
 Timeline, analyze and render also take --proposal ID or --version ID in place of --edit.
 Use --pattern ID with timeline, analyze or render to hear one isolated pattern at song tempo.
 Use - to read an edit object from stdin. See docs/AGENTS.md.
@@ -664,8 +707,7 @@ void importDocument(Session& session, const std::string& path) {
 json stretchCommand(Session& s, const std::vector<std::string>& args, bool dry) {
   std::string error;
   const auto& name = args[1];
-  if (!s.load(name, error)) throw std::runtime_error(error);
-  require(!s.hasRecovery(name), "Resolve the newer autosave in Studio before stretching");
+  openProject(s, name);
   int order = -1, index = -1;
   std::optional<bool> visible, fine;
   bool formants = false;
@@ -745,7 +787,7 @@ json stretchCommand(Session& s, const std::vector<std::string>& args, bool dry) 
   if (!dry) {
     StretchProgress progress;
     auto result = stretchAudio(plan, progress);
-    require(!s.changedOnDisk() && !s.hasRecovery(name), "Project changed during stretch · read the project again");
+    require(!s.changedOnDisk(), "Project changed during stretch · read the project again");
     StretchFile file(s.paths().projectDir(name) / "samples", *result.sample);
     applyStretch(s, plan, file);
     if (!s.save(error)) throw std::runtime_error(error + " · audio kept at samples/" + file.name());
@@ -817,7 +859,7 @@ json midiExchange(Session& session, const std::vector<std::string>& args, bool d
   }
   std::string error;
   if (!reading || append) {
-    if (!session.load(name, error)) throw std::runtime_error(error);
+    openProject(session, name);
   } else {
     require(!std::filesystem::exists(session.paths().projectFile(name)), "project exists, use --append or a new name");
     session.newProject(name);
@@ -826,7 +868,6 @@ json midiExchange(Session& session, const std::vector<std::string>& args, bool d
   MidiReport report;
   json result;
   if (reading) {
-    require(!session.hasRecovery(name), "newer autosave exists, resolve it before importing");
     auto before = json::parse(session.toJson());
     report = importMidiFile(session, path, in);
     require(session.waitForSamples(60000), "timed out loading project media");
@@ -855,6 +896,37 @@ json midiExchange(Session& session, const std::vector<std::string>& args, bool d
                     {"controls", report.controls},
                     {"routes", std::move(routes)}};
   return result;
+}
+
+// Ask the open program where the player is, or play a passage for them to hear.
+json liveCommand(const Paths& paths, const std::vector<std::string>& args) {
+  json request = {{"cmd", "state"}};
+  std::size_t i = 2;
+  if (args.size() > 2 && !args[2].starts_with("--")) {
+    require(args[2] == "play" || args[2] == "stop" || args[2] == "show", "Expected live NAME [play|stop|show]");
+    request["cmd"] = args[2];
+    i = 3;
+  }
+  for (; i < args.size(); ++i) {
+    const auto key = args[i];
+    if (key == "--loop") {
+      request["loop"] = true;
+      continue;
+    }
+    require((key == "--row" || key == "--end" || key == "--track") && i + 1 < args.size(),
+            "Use --row N, --end N, --track N or --loop");
+    const auto& value = args[++i];
+    require(!value.empty() && value.size() < 7 && value.find_first_not_of("0123456789") == std::string::npos,
+            "Expected integer for " + key);
+    request[key.substr(2)] = std::stoi(value);
+  }
+  auto reply = live::ask(paths, args[1], request);
+  if (!reply) return {{"project", args[1]}, {"open", false}};
+  if (reply->contains("document")) (*reply)["revision"] = revisionOf(reply->at("document").get<std::string>());
+  reply->erase("document");
+  reply->erase("ok");
+  (*reply)["open"] = true;
+  return *reply;
 }
 
 json run(std::vector<std::string> args) {
@@ -954,11 +1026,17 @@ json run(std::vector<std::string> args) {
   s.setBackground(true);
   if (command == "find-chords") return chordSearchCommand(s, args);
   if (command == "list" && args.size() == 1) return {{"projects", s.listProjects()}};
-  bool dry = args.back() == "--dry-run";
-  if (dry) args.pop_back();
+  // ION_SONG_FULL=1: edits always answer with the whole project description.
+  const char* wanted = std::getenv("ION_SONG_FULL");
+  bool dry = false, full = wanted && std::string_view(wanted) == "1";
+  while (args.size() > 1 && (args.back() == "--dry-run" || (args.back() == "--full" && command != "read-chords"))) {
+    (args.back() == "--full" ? full : dry) = true;
+    args.pop_back();
+  }
   require(args.size() >= 2, "expected a project name; see ion-song --help");
   const auto name = args[1];
   require(validProjectName(name), "invalid project name");
+  if (command == "live") return liveCommand(paths, args);
   if (command == "history" || command == "checkpoint" || command == "version" || command == "restore" ||
       command == "fork-version")
     return versionCommand(s, args, dry);
@@ -973,8 +1051,8 @@ json run(std::vector<std::string> args) {
   if (creating) {
     require(!std::filesystem::exists(paths.projectFile(name)) && !s.hasRecovery(name), "project already exists");
     s.newProject(name);
-  } else if (!s.load(name, error))
-    throw std::runtime_error(error);
+  } else
+    openProject(s, name, command != "propose" && command != "proposal" && command != "proposals");
   if (command == "print") {
     auto request = readPrintRequest(args);
     const auto revision = s.revision();
@@ -1058,7 +1136,6 @@ json run(std::vector<std::string> args) {
         {"project", name}, {"revision", s.revision()}, {"mixes", describeMixes(s, args.size() == 3 ? args[2] : "")}};
   }
   if (command == "fork" || command == "collect" || importing) {
-    require(!s.hasRecovery(name), "newer autosave exists, resolve it in Studio first");
     if (importing) {
       require(args.size() == 3 || (args.size() == 4 && args[3] == "--collect"),
               "expected project.json and optional --collect");
@@ -1267,9 +1344,12 @@ json run(std::vector<std::string> args) {
       request = readEdit(args[3]);
       applyEdit(s, request);
     } else {
-      require(!s.hasRecovery(name), "newer autosave exists; resolve it in Studio before editing");
       require(args.size() == 3 || (creating && args.size() == 2), "expected an edit file or - for stdin");
-      if (args.size() == 3) applyEdit(s, readEdit(args[2]));
+      if (args.size() == 3) {
+        const auto edit = readEdit(args[2]);
+        editName = edit.is_object() ? edit.value("label", editName) : editName;
+        applyEdit(s, edit);
+      }
     }
   }
   if (command == "params" && args.size() <= 3) return catalog(s, args.size() == 3 ? args[2] : "");
@@ -1293,8 +1373,30 @@ json run(std::vector<std::string> args) {
       out["recovery"] = s.hasRecovery(name);
       return out;
     }
+    std::set<std::string> ordered;
+    std::set<std::tuple<int, int, int>> heard;
+    for (const auto& o : s.song().order) ordered.insert(o.pattern);
+    for (const auto& p : s.song().patterns)
+      if (ordered.contains(p.id))
+        for (const auto& n : p.notes) heard.insert({n.row, n.track, n.note});
+    // Notes left behind in a pattern nothing plays, rather than copied out of it.
+    for (const auto& pattern : s.song().patterns)
+      if (!ordered.contains(pattern.id))
+        if (std::any_of(pattern.notes.begin(), pattern.notes.end(),
+                        [&](const Note& n) { return !heard.contains({n.row, n.track, n.note}); }))
+          check->warnings.push_back("Pattern " + pattern.id + " has music but isn't in the order, so it won't play");
     if (!dry && !s.save(error)) throw std::runtime_error(error);
-    auto out = describeSession(s);
+    json out;
+    if (full) out = describeSession(s);
+    else
+      out = {{"project", name},
+             {"revision", s.revision()},
+             {"path", paths.projectFile(name).string()},
+             {"rows", s.song().totalRows()},
+             {"seconds", static_cast<double>(check->duration()) / kSampleRate},
+             {"warnings", json::array()}};
+    for (const auto& warning : check->warnings)
+      if (auto& list = out["warnings"]; std::find(list.begin(), list.end(), warning) == list.end()) list.push_back(warning);
     out["changes"] = std::move(changes);
     out["written"] = !dry;
     return out;
@@ -1316,6 +1418,10 @@ int main(int argc, char** argv) {
   try {
     bool compact = argc >= 3 && std::string_view(argv[1]) == "--compact";
     auto result = run({argv + (compact ? 2 : 1), argv + argc});
+    if (result.is_object() && !liveState.is_null() && !result.contains("open"))
+      result["open_in_program"] = {{"row", liveState["row"]}, {"track", liveState["track"]}, {"screen", liveState["screen"]},
+                                   {"playing", liveState["playing"]}, {"unsaved", liveState["unsaved"]}};
+    if (result.is_object() && recovered) result["included_autosave"] = true;
     std::cout << result.dump(compact ? -1 : 2) << '\n';
     return result.is_object() && !result.value("valid", true) ? 1 : 0;
   } catch (const std::exception& e) {

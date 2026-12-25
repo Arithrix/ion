@@ -4,6 +4,8 @@
 #include <sys/file.h>
 #include <unistd.h>
 
+#include <cerrno>
+
 #include <filesystem>
 
 namespace ion {
@@ -15,7 +17,12 @@ struct ProjectGuard {
     std::error_code ec;
     std::filesystem::create_directories(dir, ec);
     if (!ec) fd = ::open(dir.c_str(), O_RDONLY | O_DIRECTORY | O_CLOEXEC);
-    if (fd >= 0 && ::flock(fd, LOCK_EX | LOCK_NB) < 0) {
+    // Another save takes a few milliseconds: wait a little rather than fail.
+    for (int attempt = 0; fd >= 0 && ::flock(fd, LOCK_EX | LOCK_NB) < 0; ++attempt) {
+      if (attempt < 25 && (errno == EWOULDBLOCK || errno == EINTR)) {
+        ::usleep(10000);
+        continue;
+      }
       ::close(fd);
       fd = -1;
     }

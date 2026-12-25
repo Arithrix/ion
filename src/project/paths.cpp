@@ -104,7 +104,8 @@ bool validProjectName(const std::string& name) {
   if (name.empty() || name.size() > 64 || name == "." || name == "..") return false;
   for (unsigned char c : name)
     if (!(std::isalnum(c) || c == '-' || c == '_' || c == '.' || c == ' ')) return false;
-  return name.front() != ' ' && name.back() != ' ';
+  // A leading dash reads as an option, a leading dot hides the folder.
+  return name.front() != ' ' && name.front() != '-' && name.front() != '.' && name.back() != ' ';
 }
 
 }  // namespace ion

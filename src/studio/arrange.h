@@ -17,6 +17,7 @@ struct SectionEdit {
 struct RetimeReport {
   int moved = 0, removed = 0;
   int cuesMoved = 0, cuesUnpinned = 0;
+  int clipsMoved = 0, clipsRemoved = 0;
   std::string message() const;
 };
 

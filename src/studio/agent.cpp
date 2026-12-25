@@ -37,15 +37,28 @@
 namespace ion {
 namespace {
 using json = nlohmann::json;
+// nlohmann's own messages, in words: "[json.exception.out_of_range.403] key 'track' not found".
+std::string plain(std::string what) {
+  if (what.starts_with("[json.exception"))
+    if (const auto end = what.find("] "); end != std::string::npos) what.erase(0, end + 2);
+  if (what.starts_with("key '") && what.ends_with("' not found")) what = "needs " + what.substr(5, what.size() - 16);
+  return what;
+}
 void require(bool ok, const std::string& why) {
   if (!ok) throw std::invalid_argument(why);
 }
 void keys(const json& obj, std::initializer_list<std::string_view> names) {
   require(obj.is_object(), "expected an object");
   for (auto it = obj.begin(); it != obj.end(); ++it)
-    require(std::find(names.begin(), names.end(), it.key()) != names.end(), "unknown field: " + it.key());
+    if (std::find(names.begin(), names.end(), it.key()) == names.end()) {
+      std::string known;
+      for (auto n : names)
+        if (n != "op") known += (known.empty() ? "" : ", ") + std::string(n);
+      throw std::invalid_argument("unknown field: " + it.key() + " (it takes " + known + ")");
+    }
 }
 int integer(const json& o, const char* key, int lo, int hi) {
+  require(o.contains(key), std::string("needs ") + key + ", an integer in " + std::to_string(lo) + ".." + std::to_string(hi));
   const auto& v = o.at(key);
   require(v.is_number_integer() && v.get<double>() >= lo && v.get<double>() <= hi,
           std::string(key) + " must be an integer in " + std::to_string(lo) + ".." + std::to_string(hi));
@@ -367,6 +380,7 @@ Song layout(const json& song, bool points) {
   json j = {{"patterns", std::move(patterns)}, {"order", song.at("order")}};
   if (points) j["automation"] = song.at("automation");
   if (points && song.contains("cues")) j["cues"] = song.at("cues");
+  if (points && song.contains("clips")) j["clips"] = song.at("clips");
   return readSong(j);
 }
 
@@ -824,7 +838,152 @@ ScenePlan sceneEdit(const json& op) {
   return plan;
 }
 
-void operation(const Session& s, json& song, const json& op) {
+PlacePattern placement(const json& op) {
+  PlacePattern spec;
+  const auto mode = op.at("action").get<std::string>();
+  spec.source = op.at("pattern").get<std::string>();
+  if (mode == "remove_unused") {
+    keys(op, {"op", "action", "pattern"});
+    spec.action = PlacePattern::RemoveUnused;
+  } else {
+    spec.index = integer(op, "index", 0, kMaxOrders - 1);
+    if (op.contains("as")) {
+      spec.copy = op.at("as").get<std::string>();
+      require(!spec.copy.empty(), "Choose a fresh pattern ID");
+    }
+    if (mode == "insert") {
+      keys(op, {"op", "action", "pattern", "index", "as", "ripple"});
+      spec.action = PlacePattern::Insert;
+    } else if (mode == "replace") {
+      keys(op, {"op", "action", "pattern", "index", "as", "occurrence", "ripple"});
+      spec.action = PlacePattern::Replace;
+    } else {
+      require(mode == "layers", "Unknown place_pattern action");
+      keys(op, {"op", "action", "pattern", "index", "as", "occurrence", "tracks", "fit"});
+      spec.action = PlacePattern::Layers;
+      const auto& tracks = op.at("tracks");
+      require(tracks.is_array() && !tracks.empty() && tracks.size() <= kTrackCount, "Choose one or more tracks");
+      for (const auto& n : tracks) {
+        require(n.is_number_integer() && n >= 1 && n <= kTrackCount, "Expected track in 1..8");
+        const int t = n.get<int>() - 1;
+        require(!spec.tracks[t], "Duplicate layer track");
+        spec.tracks.set(t);
+      }
+      spec.fit = op.value("fit", false);
+    }
+    spec.repeat = op.contains("occurrence") ? integer(op, "occurrence", 0, 63) : 0;
+    spec.ripple = op.value("ripple", false);
+  }
+  return spec;
+}
+
+// The song during a batch, as JSON or as a Song: whichever the last operation
+// used. Converting a long song both ways for every operation was most of the
+// time a large batch took.
+class Work {
+ public:
+  explicit Work(const Song& song) : song_(song), haveSong_(true) {}
+  json& doc() {
+    if (!haveJson_) {
+      json_ = writeSong(song_);
+      haveJson_ = true;
+    }
+    haveSong_ = false;
+    return json_;
+  }
+  const Song& song() {
+    if (!haveSong_) {
+      song_ = readSong(json_);
+      haveSong_ = true;
+    }
+    return song_;
+  }
+  void set(Song next) {
+    normalizeSong(next);
+    song_ = std::move(next);
+    haveSong_ = true;
+    haveJson_ = false;
+  }
+
+ private:
+  json json_;
+  Song song_;
+  bool haveJson_ = false, haveSong_ = false;
+};
+
+void placeDraft(Work& work, const json& dest, bool insert) {
+  Song next = work.song();
+  if (insert) {
+    keys(dest, {"op", "after_order", "track", "ripple"});
+    const int at = integer(dest, "after_order", 0, static_cast<int>(next.order.size()) - 1);
+    const Song before = next;
+    const int added = insertDraft(next, at, integer(dest, "track", 1, kTrackCount) - 1);
+    if (dest.value("ripple", false)) followSections(before, next, {SectionEdit::Insert, at + 1, added});
+    work.set(std::move(next));
+    return;
+  }
+  keys(dest, {"op", "pattern", "order", "track", "row", "replace", "ripple"});
+  require(dest.contains("order") != dest.contains("pattern"), "write_draft requires a pattern or an order index");
+  int index = 0, transpose = 0;
+  if (dest.contains("order")) {
+    const auto& order = next.order.at(integer(dest, "order", 0, static_cast<int>(next.order.size()) - 1));
+    index = next.index(order.pattern);
+    transpose = order.transpose;
+  } else
+    index = next.index(dest.at("pattern").get<std::string>());
+  require(index >= 0, "unknown write_draft pattern");
+  const Song before = next;
+  writeDraft(next, index, integer(dest, "track", 1, kTrackCount) - 1, integer(dest, "row", 0, kMaxRows - 1),
+             dest.value("replace", false), transpose);
+  if (dest.value("ripple", false)) followSections(before, next);
+  work.set(std::move(next));
+}
+
+void documentOperation(const Session& s, json& song, const json& op);
+
+void operation(const Session& s, Work& work, const json& op) {
+  require(op.is_object() && op.contains("op") && op.at("op").is_string(), "each operation needs an \"op\" name");
+  const auto action = op.at("op").get<std::string>();
+  if (action == "write_draft" || action == "insert_draft") return placeDraft(work, op, action == "insert_draft");
+  if (action == "chart") {
+    auto doc = work.song();
+    doc.harmony = applyChart(doc, readChart(op)).harmony;
+    return work.set(std::move(doc));
+  }
+  if (action == "scenes") return work.set(buildScenes(work.song(), sceneEdit(op)).song);
+  if (action == "parts") {
+    const auto& doc = work.song();
+    const auto plan = readParts(op);
+    const auto score = scoreParts(doc, plan);
+    return work.set(placeParts(doc, plan, score).song);
+  }
+  if (action == "groove") {
+    auto doc = work.song();
+    grooveEdit(doc, op);
+    return work.set(std::move(doc));
+  }
+  if (action == "place_pattern") return work.set(placePattern(work.song(), placement(op)).song);
+  if (action == "sections") {
+    const auto mode = op.at("action").get<std::string>();
+    const auto type = mode == "copy"     ? SectionAction::Copy
+                      : mode == "clone"  ? SectionAction::Clone
+                      : mode == "remove" ? SectionAction::Remove
+                      : mode == "move"   ? SectionAction::Move
+                      : mode == "unlink" ? SectionAction::Unlink
+                                         : throw std::invalid_argument("sections action must be copy, clone, remove, move or unlink");
+    if (mode == "unlink" || mode == "remove")
+      keys(op, {"op", "action", "index", "count", "ripple"});
+    else
+      keys(op, {"op", "action", "index", "count", "to", "ripple"});
+    const int index = integer(op, "index", 0, kMaxOrders - 1);
+    const int count = integer(op, "count", 1, kMaxOrders);
+    const int to = (mode == "move" || op.contains("to")) ? integer(op, "to", 0, kMaxOrders - 1) : index + count;
+    return work.set(editSections(work.song(), type, index, count, to, op.value("ripple", false)).song);
+  }
+  documentOperation(s, work.doc(), op);
+}
+
+void documentOperation(const Session& s, json& song, const json& op) {
   if (op.at("op") == "comp") {
     keys(op, {"op", "file", "pattern", "row", "track", "order", "repeat", "take", "picks", "fade_ms", "mode"});
     compEdit(s, song, op);
@@ -835,29 +994,6 @@ void operation(const Session& s, json& song, const json& op) {
     return;
   }
   const auto action = op.at("op").get<std::string>();
-  if (action == "chart") {
-    auto doc = readSong(song);
-    doc.harmony = applyChart(doc, readChart(op)).harmony;
-    song = writeSong(doc);
-    return;
-  }
-  if (action == "scenes") {
-    song = writeSong(buildScenes(readSong(song), sceneEdit(op)).song);
-    return;
-  }
-  if (action == "parts") {
-    const auto doc = readSong(song);
-    const auto plan = readParts(op);
-    const auto score = scoreParts(doc, plan);
-    song = writeSong(placeParts(doc, plan, score).song);
-    return;
-  }
-  if (action == "groove") {
-    auto doc = readSong(song);
-    grooveEdit(doc, op);
-    song = writeSong(doc);
-    return;
-  }
   if (action == "lead") {
     editVoices(song, op);
     return;
@@ -954,74 +1090,18 @@ void operation(const Session& s, json& song, const json& op) {
     song = writeSong(next);
     return;
   }
-  if (action == "place_pattern") {
-    PlacePattern spec;
-    const auto mode = op.at("action").get<std::string>();
-    spec.source = op.at("pattern").get<std::string>();
-    if (mode == "remove_unused") {
-      keys(op, {"op", "action", "pattern"});
-      spec.action = PlacePattern::RemoveUnused;
-    } else {
-      spec.index = integer(op, "index", 0, kMaxOrders - 1);
-      if (op.contains("as")) {
-        spec.copy = op.at("as").get<std::string>();
-        require(!spec.copy.empty(), "Choose a fresh pattern ID");
-      }
-      if (mode == "insert") {
-        keys(op, {"op", "action", "pattern", "index", "as", "ripple"});
-        spec.action = PlacePattern::Insert;
-      } else if (mode == "replace") {
-        keys(op, {"op", "action", "pattern", "index", "as", "occurrence", "ripple"});
-        spec.action = PlacePattern::Replace;
-      } else {
-        require(mode == "layers", "Unknown place_pattern action");
-        keys(op, {"op", "action", "pattern", "index", "as", "occurrence", "tracks", "fit"});
-        spec.action = PlacePattern::Layers;
-        const auto& tracks = op.at("tracks");
-        require(tracks.is_array() && !tracks.empty() && tracks.size() <= kTrackCount, "Choose one or more tracks");
-        for (const auto& n : tracks) {
-          require(n.is_number_integer() && n >= 1 && n <= kTrackCount, "Expected track in 1..8");
-          const int t = n.get<int>() - 1;
-          require(!spec.tracks[t], "Duplicate layer track");
-          spec.tracks.set(t);
-        }
-        spec.fit = op.value("fit", false);
-      }
-      spec.repeat = op.contains("occurrence") ? integer(op, "occurrence", 0, 63) : 0;
-      spec.ripple = op.value("ripple", false);
-    }
-    song = writeSong(placePattern(readSong(song), spec).song);
-    return;
-  }
-  if (action == "sections") {
-    const auto mode = op.at("action").get<std::string>();
-    const auto type = mode == "copy"     ? SectionAction::Copy
-                      : mode == "clone"  ? SectionAction::Clone
-                      : mode == "remove" ? SectionAction::Remove
-                      : mode == "move"   ? SectionAction::Move
-                      : mode == "unlink" ? SectionAction::Unlink
-                                         : throw std::invalid_argument("unknown sections action");
-    if (mode == "unlink" || mode == "remove")
-      keys(op, {"op", "action", "index", "count", "ripple"});
-    else
-      keys(op, {"op", "action", "index", "count", "to", "ripple"});
-    const int index = integer(op, "index", 0, kMaxOrders - 1);
-    const int count = integer(op, "count", 1, kMaxOrders);
-    const int to = (mode == "move" || op.contains("to")) ? integer(op, "to", 0, kMaxOrders - 1) : index + count;
-    song = writeSong(editSections(readSong(song), type, index, count, to, op.value("ripple", false)).song);
-    return;
-  }
   if ((action == "order" || action == "pattern") && op.contains("ripple")) {
     const bool move = op.at("ripple").get<bool>();
     auto edit = op;
     edit.erase("ripple");
     if (!move || (song.contains("automation") && song.at("automation").empty() &&
-                  (!song.contains("cues") || song.at("cues").empty()))) {
-      operation(s, song, edit);
+                  (!song.contains("cues") || song.at("cues").empty()) &&
+                  (!song.contains("clips") || song.at("clips").empty()))) {
+      documentOperation(s, song, edit);
       return;
     }
     const auto before = layout(song, true);
-    operation(s, song, edit);
+    documentOperation(s, song, edit);
     auto after = layout(song, false);
     SectionEdit change;
     if (action == "order") {
@@ -1034,6 +1114,7 @@ void operation(const Session& s, json& song, const json& op) {
     auto result = writeSong(after);
     song["automation"] = std::move(result["automation"]);
     song["cues"] = std::move(result["cues"]);
+    song["clips"] = std::move(result["clips"]);
     return;
   }
   if (action == "idea") {
@@ -1082,6 +1163,8 @@ void operation(const Session& s, json& song, const json& op) {
     for (auto& pat : patterns)
       if (pat.at("id") == id) p = &pat;
     if (!p) {
+      require(op.contains("copy") || op.contains("rows") || op.contains("name"),
+              "unknown pattern: " + id + ". To create it, give its rows or a pattern to copy");
       require(patterns.size() < kMaxPatterns, "pattern limit reached");
       json fresh = {{"id", id}, {"notes", json::array()}, {"automation", json::array()}, {"clips", json::array()}};
       if (op.contains("copy")) {
@@ -1159,7 +1242,11 @@ void operation(const Session& s, json& song, const json& op) {
   } else if (action == "erase" || action == "transform" || action == "copy") {
     editRegion(song, *dest, op, action);
   } else
-    throw std::invalid_argument("unknown operation: " + action);
+    throw std::invalid_argument(
+        "unknown operation: " + action +
+        " (note, notes, cell, steps, pattern, order, sections, scenes, place_pattern, copy, transform, erase, clip, clips, "
+        "comp, point, lane, curve, groove, chart, parts, slot, favorite, idea, lead, tone, chord_pad, play_chords, "
+        "read_chords, write_draft, insert_draft, cue)");
 }
 void mixOperation(Session& s, const json& entry) {
   const auto action = entry.at("action").get<std::string>();
@@ -1199,7 +1286,7 @@ void mixOperation(Session& s, const json& entry) {
 }  // namespace
 
 void applyEdit(Session& s, const json& edit) {
-  keys(edit, {"revision", "setup", "tracks", "inserts", "swap_inserts", "params", "routes", "cc", "song", "ops", "write_draft",
+  keys(edit, {"label", "revision", "setup", "tracks", "inserts", "swap_inserts", "params", "routes", "cc", "song", "ops", "write_draft",
               "insert_draft", "mixes", "relink"});
   if (edit.contains("revision")) require(edit["revision"] == s.revision(), "revision conflict; read the project again");
   if (edit.contains("setup")) s.applySetup(readSetup(edit.at("setup")));
@@ -1222,29 +1309,39 @@ void applyEdit(Session& s, const json& edit) {
     const auto& list = edit.at(key);
     require(list.is_array(), std::string(key) + " must be an array");
     require(list.size() <= limit, std::string(key) + " has too many entries");
+    // Report every entry that fails, not just the first. Nothing is written
+    // when any does.
+    std::string failures;
+    int failed = 0;
     for (std::size_t i = 0; i < list.size(); ++i) {
       try {
         perform(list[i]);
       } catch (const std::exception& e) {
-        throw std::invalid_argument(std::string(key) + "[" + std::to_string(i) + "]: " + e.what());
+        if (++failed > 8) continue;
+        const auto& item = list[i];
+        const bool named = item.is_object() && item.contains("op") && item.at("op").is_string();
+        failures += (failures.empty() ? "" : "\n") + std::string(key) + "[" + std::to_string(i) + "]" +
+                    (named ? " " + item.at("op").get<std::string>() : "") + ": " + plain(e.what());
       }
     }
+    if (failed > 8) failures += "\n… and " + std::to_string(failed - 8) + " more";
+    if (failed) throw std::invalid_argument(failures);
   };
   // Device changes can disarm inherited automation. Build the song after
   // those changes so explicit replacement lanes in this batch take priority.
   std::map<int, std::string> labels;
   each("tracks", kTrackCount, [&](const json& entry) { configureTrack(s, labels, entry); });
   each("inserts", kScopeCount * kInsertSlots, [&](const json& entry) { insert(s, entry); });
-  json song = writeSong(s.song());
+  Work work(s.song());
   if (edit.contains("song")) {
     require(edit["song"].is_object(), "song must be an object");
-    song.update(edit["song"], true);
+    work.doc().update(edit["song"], true);
   }
-  for (const auto& [i, label] : labels) song.at("track_names").at(i) = label;
-  each("ops", 4096, [&](const json& entry) { operation(s, song, entry); });
+  for (const auto& [i, label] : labels) work.doc().at("track_names").at(i) = label;
+  each("ops", 16384, [&](const json& entry) { operation(s, work, entry); });
   each("routes", kTrackCount * kModRoutes, [&](const json& entry) {
     keys(entry, {"track", "route", "target"});
-    int tr = integer(entry, "track", 1, 8) - 1;
+    int tr = integer(entry, "track", 1, kTrackCount) - 1;
     int route = integer(entry, "route", 1, kModRoutes) - 1;
     std::optional<ParamRef> target;
     if (!entry.at("target").is_null()) {
@@ -1277,35 +1374,18 @@ void applyEdit(Session& s, const json& edit) {
       }
     }
   }
-  auto next = readSong(song);
-  if (edit.contains("insert_draft")) {
-    require(!edit.contains("write_draft"), "choose one draft destination");
-    const auto& dest = edit.at("insert_draft");
-    keys(dest, {"after_order", "track", "ripple"});
-    const int at = integer(dest, "after_order", 0, static_cast<int>(next.order.size()) - 1);
-    const bool move = dest.value("ripple", false);
-    const auto before = move ? layout(song, true) : Song{};
-    const int added = insertDraft(next, at, integer(dest, "track", 1, kTrackCount) - 1);
-    if (move) followSections(before, next, {SectionEdit::Insert, at + 1, added});
-  }
-  if (edit.contains("write_draft")) {
-    const auto& dest = edit.at("write_draft");
-    keys(dest, {"pattern", "order", "track", "row", "replace", "ripple"});
-    require(dest.contains("order") != dest.contains("pattern"), "write_draft requires a pattern or an order index");
-    int index = 0, transpose = 0;
-    if (dest.contains("order")) {
-      const auto& order = next.order.at(integer(dest, "order", 0, static_cast<int>(next.order.size()) - 1));
-      index = next.index(order.pattern);
-      transpose = order.transpose;
-    } else
-      index = next.index(dest.at("pattern").get<std::string>());
-    require(index >= 0, "unknown write_draft pattern");
-    writeDraft(next, index, integer(dest, "track", 1, 8) - 1, integer(dest, "row", 0, kMaxRows - 1),
-               dest.value("replace", false), transpose);
-    if (dest.value("ripple", false)) followSections(layout(song, true), next);
-  }
+  require(!edit.contains("insert_draft") || !edit.contains("write_draft"), "choose one draft destination");
+  for (const char* key : {"insert_draft", "write_draft"})
+    if (edit.contains(key)) {
+      try {
+        placeDraft(work, edit.at(key), key[0] == 'i');
+      } catch (const std::exception& e) {
+        throw std::invalid_argument(std::string(key) + ": " + plain(e.what()));
+      }
+    }
+  auto next = work.song();
   std::string error;
-  if (!s.setSong(std::move(next), "Agent edit", error)) throw std::invalid_argument(error);
+  if (!s.setSong(std::move(next), edit.value("label", std::string("agent edit")), error)) throw std::invalid_argument(error);
 }
 
 json describeMixes(const Session& s, const std::string& name) {
