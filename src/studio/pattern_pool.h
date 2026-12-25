@@ -9,14 +9,14 @@
 
 namespace ion {
 
-using PatternTracks = std::bitset<kTrackCount>;
+using PatternTracks = std::bitset<kMaxTracks>;
 
 struct PatternInventory {
   struct Track {
     int notes = 0, cuts = 0, clips = 0, lanes = 0;
     bool used() const { return notes || cuts || clips || lanes; }
   };
-  std::array<Track, kTrackCount> tracks{};
+  std::array<Track, kMaxTracks> tracks{};
   std::vector<int> sections;
   int uses = 0;
 };

@@ -94,7 +94,7 @@ class Tracker final : public Screen {
   }
   void move(Context& c, int rows, int tracks = 0) {
     c.cursor.row = std::clamp(c.cursor.row + rows, 0, pattern(c).rows - 1);
-    c.track = std::clamp(c.track + tracks, 0, kTrackCount - 1);
+    c.track = std::clamp(c.track + tracks, 0, c.session.trackCount() - 1);
     voice_ = 0;
     if (c.module.transport().playing.load()) c.cursor.follow = false;
   }
@@ -176,7 +176,7 @@ class Tracker final : public Screen {
       c.flash = "Use y to copy first";
       return;
     }
-    if (c.cursor.row + clipRows_ > pattern(c).rows || c.track + clipTracks_ > kTrackCount) {
+    if (c.cursor.row + clipRows_ > pattern(c).rows || c.track + clipTracks_ > c.session.trackCount()) {
       c.flash = "Paste would cross the edge of the grid";
       return;
     }
@@ -716,9 +716,9 @@ class Tracker final : public Screen {
     inspector_.update(c);
     const int side = inspector_.width(c);
     const int width = std::max(12, c.width - 8 - side);
-    const int columns = std::clamp(width / 9, 1, kTrackCount);
+    const int columns = std::clamp(width / 9, 1, c.session.trackCount());
     const int cw = width / columns;
-    const int left = std::clamp(c.track - columns / 2, 0, kTrackCount - columns);
+    const int left = std::clamp(c.track - columns / 2, 0, c.session.trackCount() - columns);
     const int count = std::max(1, c.height - 10);
     const int top = std::clamp(cur.row - count / 2, 0, std::max(0, pat.rows - count));
     Elements headers = {text(" Row  ") | color(palette::dim)};
@@ -726,7 +726,7 @@ class Tracker final : public Screen {
     for (int track = left; track < left + columns; ++track) {
       const auto type = c.session.track(track).engine;
       Color color1 = type == EngineType::None ? palette::dim : engineColor(type);
-      const auto scope = static_cast<uint8_t>(track);
+      const auto scope = static_cast<uint16_t>(track);
       bool mute = c.session.param({scope, kMute}) > 0, solo = c.session.param({scope, kSolo}) > 0;
       const auto tag = std::string(mute ? "M" : solo ? "S" : " ") + std::to_string(track + 1) + " ";
       auto h =

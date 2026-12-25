@@ -42,7 +42,7 @@ struct SeekRig {
     auto* p = new GateProbe;
     Command c;
     c.type = Command::Type::SetEngine;
-    c.track = static_cast<uint8_t>(track);
+    c.track = static_cast<uint16_t>(track);
     c.engine = p;
     REQUIRE(m->pushCommand(c));
     return p;
@@ -73,7 +73,7 @@ TEST_CASE("studio chase: per-key index finds just the attacks spanning any seek 
   s.order[0].repeat = 2;
   s.swing = .31;
   for (int i = 0; i < p.rows; ++i) {
-    for (int tr = 0; tr < kTrackCount; ++tr) {
+    for (int tr = 0; tr < kNewTracks; ++tr) {
       if (rng() % 4) continue;
       const int note = rng() % 12 ? 60 : -1;
       p.notes.push_back(
@@ -82,7 +82,7 @@ TEST_CASE("studio chase: per-key index finds just the attacks spanning any seek 
   }
   normalizeSong(s);
   auto t = compileTimeline(s);
-  REQUIRE(t->gateRuns.size() == kTrackCount);
+  REQUIRE(t->gateRuns.size() == kNewTracks);
   Timeline::HeldAttacks found;
   auto compare = [&](int64_t f) {
     std::vector<uint32_t> oracle;

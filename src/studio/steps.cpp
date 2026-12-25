@@ -266,7 +266,7 @@ int stepPitch(std::string_view word) {
 }
 
 StepEdit expandSteps(const Harmony& h, const StepLine& line, int rows) {
-  check(rows >= 1 && rows <= kMaxRows && line.track >= 0 && line.track < kTrackCount && line.from >= 0 &&
+  check(rows >= 1 && rows <= kMaxRows && line.track >= 0 && line.track < kMaxTracks && line.from >= 0 &&
             line.from < rows,
         "Choose a track and start row within the pattern");
   check(line.stride >= 1 && line.stride <= kMaxRows && line.repeat >= 1 && line.repeat <= kMaxRows,
@@ -302,7 +302,7 @@ StepEdit applySteps(const Pattern& p, const Harmony& h, const StepLine& line) {
 }
 
 StepLine readSteps(const Pattern& pattern, int track, int from, int end, int beat, int pitch, bool midi) {
-  check(track >= 0 && track < kTrackCount && from >= 0 && end <= pattern.rows && from < end && beat > 0 &&
+  check(track >= 0 && track < kMaxTracks && from >= 0 && end <= pattern.rows && from < end && beat > 0 &&
             pitch >= -1 && pitch <= 127,
         "Choose an ordered range, track and optional MIDI key");
   StepLine line;

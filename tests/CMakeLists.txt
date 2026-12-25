@@ -75,6 +75,7 @@ add_executable(ion-tests
   test_version.cpp
   test_playback_faults.cpp
   test_project_faults.cpp
+  test_tracks.cpp
 )
 target_link_libraries(ion-tests PRIVATE ion_ui ion_engine plaits dr_libs samplerate ion_warnings doctest PkgConfig::ALSA ${CMAKE_DL_LIBS})
 target_include_directories(ion-tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})

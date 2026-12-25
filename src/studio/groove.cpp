@@ -30,7 +30,7 @@ std::vector<Attack> collect(const Pattern& pattern, const GrooveRange& range, in
                             double group) {
   check(divisions >= 1 && divisions <= 24 && rowsPerBeat >= 1 && rowsPerBeat <= 24, "Use 1–24 divisions per beat");
   check(range.end <= pattern.rows && range.end > range.from && range.from >= 0, "Invalid row range");
-  check(range.track >= 0 && range.lastTrack >= range.track && range.lastTrack < kTrackCount, "Invalid track range");
+  check(range.track >= 0 && range.lastTrack >= range.track && range.lastTrack < kMaxTracks, "Invalid track range");
   check(group >= 0 && group <= 50, "Group close notes within 0–50%");
   std::bitset<128> mask;
   for (int pitch : range.pitches) {
@@ -38,8 +38,8 @@ std::vector<Attack> collect(const Pattern& pattern, const GrooveRange& range, in
     mask.set(pitch);
   }
   const double width = .01 * group * rowsPerBeat / divisions;
-  std::array<std::bitset<128>, kTrackCount> used{};
-  std::array<int, kTrackCount> last;
+  std::array<std::bitset<128>, kMaxTracks> used{};
+  std::array<int, kMaxTracks> last;
   last.fill(-1);
   std::vector<Attack> attacks;
   for (size_t i = 0; i < pattern.notes.size(); ++i) {
@@ -104,16 +104,16 @@ void validate(const Groove& spec) {
 void checkOrdering(const std::vector<Note>& notes, int rows) {
   // Notes are still in original order. Preserve attack order per key, and
   // preserve which notes each explicit track cut can silence.
-  std::array<std::array<double, 128>, kTrackCount> keys{};
+  std::array<std::array<double, 128>, kMaxTracks> keys{};
   for (auto& t : keys) t.fill(-1.);
-  std::array<double, kTrackCount> last{}, cut{};
+  std::array<double, kMaxTracks> last{}, cut{};
   last.fill(-1.);
   cut.fill(-1.);
-  std::vector<int> count(rows * kTrackCount);
+  std::vector<int> count(rows * kMaxTracks);
   for (const auto& n : notes) {
     const int t = n.track;
     double now = onset(n);
-    if (++count[n.row * kTrackCount + t] > kMaxPoly)
+    if (++count[n.row * kMaxTracks + t] > kMaxPoly)
       throw std::invalid_argument("Groove · More than 16 events at row " + std::to_string(n.row) +
                                   " · try a finer grid");
     if (n.note < 0) {

@@ -13,8 +13,6 @@ constexpr float fine = 1.f / 120.f, coarse = 1.f / 16.f;
 constexpr double butterworth = std::numbers::sqrt2;
 const char* const shapes[] = {"Bell", "Low shelf", "Hi shelf", "Wide"};
 const char* const target[] = {"Stereo", "Mid", "Side", "Left", "Right"};
-const char* const source[] = {"Self",    "Track 1", "Track 2", "Track 3", "Track 4",
-                              "Track 5", "Track 6", "Track 7", "Track 8"};
 const char* const detectors[] = {"Peak", "RMS"};
 
 constexpr ParamInfo frequency(const char* key, const char* label, float lo, float hi, float v) {
@@ -32,7 +30,7 @@ constexpr ParamInfo ratio(const char* key, const char* label, float v) {
 constexpr ParamInfo timing(const char* key, const char* label, float lo, float hi, float v) {
   return {key, label, lo, hi, v, Curve::Log, Unit::Ms, fine, coarse};
 }
-const ParamInfo keyParam{"key", "Sidechain", 0, 8, 0, Curve::Choice, Unit::None, 1, 1, source};
+const ParamInfo keyParam{"key", "Sidechain", 0, kMaxTracks, 0, Curve::Choice, Unit::Track, 1, 8, nullptr, nullptr, "Self"};
 const ParamInfo stereoParam{"target", "Process", 0, 4, 0, Curve::Choice, Unit::None, 1, 1, target};
 const ParamInfo detectorParam{"detector", "Detector", 0, 1, 0, Curve::Choice, Unit::None, 1, 1, detectors};
 const ParamInfo mixParam{"mix", "Mix", 0, 1, 1, Curve::Linear, Unit::Percent, .01f, .1f};

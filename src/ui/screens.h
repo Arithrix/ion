@@ -78,7 +78,7 @@ struct Context {
   FmBrowse* fm = nullptr;  // the FM library browser's state, shared by Tracks and Instrument
   SampleBrowse* samples = nullptr;  // the sample browser's state
   int track = 0;        // selected track, 0-7
-  std::array<int, kTrackCount> pad{};  // selected pad on each drum track, 0-15 (Space plays it)
+  std::array<int, kMaxTracks> pad{};  // selected pad on each drum track, 0-15 (Space plays it)
   int width = 130;      // terminal size this frame
   int height = 36;
   bool piano = false;   // piano mode on (pane borders change colour)

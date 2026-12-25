@@ -35,9 +35,9 @@ std::string slotKey(int scope, int slot) {
 // Enumerate by the layout stored with a mix, even if the active rack has changed.
 template <typename F>
 void eachControl(const SavedMix& mix, F f) {
-  for (uint8_t i = 0; i < kScopeCount; ++i) {
+  for (int i = 0; i < kScopeCount; i = nextScope(i, mix.tracks)) {
     for (uint16_t k = 0; k < kMixerParamCount; ++k)
-      if (routedControl({i, k})) f(ParamRef{i, k}, mixerParams()[k]);
+      if (const ParamRef ref{static_cast<uint16_t>(i), k}; routedControl(ref)) f(ref, mixerParams()[k]);
     for (int slot = 0; slot < kInsertSlots; ++slot) {
       auto type = mix.inserts[i][slot];
       if (type == EffectType::None) continue;
@@ -57,6 +57,7 @@ void matching(const Session& s, const SavedMix& mix, MixSelection range, F f) {
   checkRange(range);
   eachControl(mix, [&](ParamRef ref, const ParamInfo& info) {
     if (range.scope != -1 && range.scope != ref.scope) return;
+    if (isTrack(ref.scope) && ref.scope >= s.trackCount()) return;
     if (range.part != MixPart::All && range.part != mixPartFor(ref)) return;
     if (ref.isInsert() && s.insert(ref.scope, ref.slot()) != mix.inserts[ref.scope][ref.slot()]) return;
     f(ref, info, mix.params[ref.scope][ref.index]);
@@ -127,7 +128,8 @@ SavedMix captureMix(const Session& s, const std::string& name) {
   checkName(name);
   SavedMix result;
   result.name = name;
-  for (int i = 0; i < kScopeCount; ++i)
+  result.tracks = s.trackCount();
+  for (int i = 0; i < kScopeCount; i = nextScope(i, result.tracks))
     for (int j = 0; j < kInsertSlots; ++j) result.inserts[i][j] = s.insert(i, j);
   eachControl(result, [&](ParamRef ref, const ParamInfo&) { result.params[ref.scope][ref.index] = s.param(ref); });
   return result;
@@ -150,7 +152,7 @@ float mixValue(const ParamInfo& info, float a, float b, float amount) noexcept {
 MixComparison compareMix(const Session& s, const SavedMix& mix, MixSelection range) {
   MixComparison result;
   if (range.part == MixPart::All || range.part == MixPart::Fx)
-    for (int i = 0; i < kScopeCount; ++i) {
+    for (int i = 0; i < kScopeCount; i = nextScope(i, std::min(mix.tracks, s.trackCount()))) {
       if (range.scope != -1 && range.scope != i) continue;
       for (int j = 0; j < kInsertSlots; ++j)
         if (s.insert(i, j) != mix.inserts[i][j]) result.skipped.push_back(slotKey(i, j));
@@ -182,7 +184,7 @@ json writeMixes(const MixBank& bank) {
   auto result = json::array();
   for (const auto& mix : bank) {
     auto inserts = json::object();
-    for (int i = 0; i < kScopeCount; ++i)
+    for (int i = 0; i < kScopeCount; i = nextScope(i, mix.tracks))
       for (int j = 0; j < kInsertSlots; ++j)
         if (mix.inserts[i][j] != EffectType::None) inserts[slotKey(i, j)] = effectKey(mix.inserts[i][j]);
     auto params = json::object();
@@ -206,9 +208,13 @@ MixBank readMixes(const json& array) {
     checkName(mix.name);
     check(mixIndex(result, mix.name) < 0, "Duplicate saved mix " + mix.name);
     const auto& inserts = item.at("inserts");
+    mix.tracks = 1;
+    for (const auto& [key, value] : item.at("params").items())
+      if (const auto dot = key.find('.'); key.starts_with("track") && dot != key.npos)
+        mix.tracks = std::max(mix.tracks, trackNumber(std::string_view(key).substr(5, dot - 5)));
     check(inserts.is_object(), "Mix inserts must be an object");
     std::size_t count = 0;
-    for (int i = 0; i < kScopeCount; ++i)
+    for (int i = 0; i < kScopeCount; i = nextScope(i, mix.tracks))
       for (int j = 0; j < kInsertSlots; ++j) {
         const auto key = slotKey(i, j);
         if (!inserts.contains(key)) continue;

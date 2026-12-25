@@ -10,7 +10,7 @@
 namespace ion {
 namespace {
 int strip(const Lane& lane) {
-  for (int i = 0; i < kTrackCount; ++i)
+  for (int i = 0; i < kMaxTracks; ++i)
     if (lane.target.starts_with(scopeKey(i) + ".")) return i;
   return -1;
 }

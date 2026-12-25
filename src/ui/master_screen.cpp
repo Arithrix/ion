@@ -109,7 +109,7 @@ class Master final : public Screen {
   std::vector<ParamRef> params(Context& c) const {
     std::vector<ParamRef> refs;
     refs.reserve(24);
-    auto add = [&](MixerParam index) { refs.push_back({static_cast<uint8_t>(scope_), static_cast<uint16_t>(index)}); };
+    auto add = [&](MixerParam index) { refs.push_back({static_cast<uint16_t>(scope_), static_cast<uint16_t>(index)}); };
     add(kTrim);
     add(kWidth);
     add(kBassMono);
@@ -121,7 +121,7 @@ class Master final : public Screen {
     add(kDuckAttack);
     add(kDuckRelease);
     add(kFader);
-    if (scope_ < kTrackCount) add(kOutput);
+    if (scope_ < kMaxTracks) add(kOutput);
     if (scope_ == kMasterScope) {
       add(kLimitCeiling);
       add(kLimitRelease);
@@ -136,8 +136,8 @@ class Master final : public Screen {
     return refs;
   }
   void select(Context& c, int scope) {
-    scope_ = (scope + kScopeCount) % kScopeCount;
-    if (scope_ < kTrackCount) c.track = scope_;
+    scope_ = scope;
+    if (scope_ < kMaxTracks) c.track = scope_;
     row_ = 0;
   }
 
@@ -202,7 +202,7 @@ class Master final : public Screen {
     if (e == Event::ArrowUp || e == Event::ArrowDown)
       row_ = std::clamp(row_ + (e == Event::ArrowDown ? 1 : -1), 0, static_cast<int>(params(c).size()) - 1);
     else if (e == Event::Tab || e == Event::TabReverse)
-      select(c, scope_ + (e == Event::Tab ? 1 : -1));
+      select(c, stepScope(scope_, e == Event::Tab ? 1 : -1, c.session.trackCount()));
     else if (key('0'))
       select(c, kMasterScope);
     else if (key('a')) {

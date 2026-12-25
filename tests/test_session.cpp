@@ -288,7 +288,7 @@ void importBank(Rig& r, const std::vector<syx::Voice>& voices) {
   REQUIRE(r.session.openLibrary(error));
 }
 
-ParamRef fmParam(int track, int p) { return {static_cast<uint8_t>(track), static_cast<uint16_t>(kEngineParamBase + p)}; }
+ParamRef fmParam(int track, int p) { return {static_cast<uint16_t>(track), static_cast<uint16_t>(kEngineParamBase + p)}; }
 
 }  // namespace
 

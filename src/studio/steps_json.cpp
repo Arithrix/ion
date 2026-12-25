@@ -29,7 +29,7 @@ StepLine parse(const json& op) {
   keys(op, {"op", "pattern", "track", "line", "from", "mode", "repeat", "stride", "hit", "velocity", "gate", "delay",
             "chance", "ratchet"});
   StepLine line;
-  line.track = number(op, "track", 1, kTrackCount) - 1;
+  line.track = number(op, "track", 1, kMaxTracks) - 1;
   expect(line.track >= 0, "Choose a track");
   line.from = number(op, "from", 0, kMaxRows - 1, 0);
   line.stride = number(op, "stride", 1, kMaxRows, 1);
@@ -95,7 +95,8 @@ json stepReport(const Song& s, const json& options) {
   int i = s.index(id);
   expect(i >= 0, "Unknown pattern " + id);
   const auto& p = s.patterns[i];
-  int track = number(options, "track", 1, kTrackCount);
+  int track = number(options, "track", 1, kMaxTracks);
+  if (track > 0) requireTrack(track - 1, s.trackCount());
   const int from = number(options, "from", 0, p.rows - 1, 0);
   const int end = number(options, "end", from + 1, p.rows, p.rows);
   const int pitch = number(options, "pitch", 0, 127);
@@ -105,7 +106,7 @@ json stepReport(const Song& s, const json& options) {
   int uses = 0;
   for (const auto& part : s.order)
     if (part.pattern == id) uses += part.repeat;
-  for (int t = 0; t < kTrackCount; ++t) {
+  for (int t = 0; t < s.trackCount(); ++t) {
     if (track > 0 && t != track - 1) continue;
     auto line = readSteps(p, t, from, end, s.rowsPerBeat, pitch, midi);
     json op = {{"op", "steps"},

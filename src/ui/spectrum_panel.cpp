@@ -15,21 +15,6 @@ using namespace ftxui;
 constexpr std::array<const char*, 6> names{"HP", "Low shelf", "Bell 1", "Bell 2", "High shelf", "LP"};
 constexpr std::array<const char*, 3> points{"Pre EQ", "Post EQ", "Output"};
 constexpr std::array<const char*, 5> channels{"Stereo", "Mid", "Side", "Left", "Right"};
-constexpr std::array<int, kScopeCount> order{0,
-                                             1,
-                                             2,
-                                             3,
-                                             4,
-                                             5,
-                                             6,
-                                             7,
-                                             kDelayScope,
-                                             kReverbScope,
-                                             kMasterScope,
-                                             kFirstGroup,
-                                             kFirstGroup + 1,
-                                             kFirstGroup + 2,
-                                             kFirstGroup + 3};
 constexpr double range = 18;
 int cycle(int x, int size) {
   return (x % size + size) % size;
@@ -62,7 +47,7 @@ int nearest(double x) {
 }  // namespace
 
 ParamRef SpectrumPanel::ref(int index) const {
-  return {static_cast<uint8_t>(scope_), static_cast<uint16_t>(index)};
+  return {static_cast<uint16_t>(scope_), static_cast<uint16_t>(index)};
 }
 ParamRef SpectrumPanel::focused() const {
   return ref(fieldParam(kBands[band_], field_));
@@ -73,7 +58,7 @@ void SpectrumPanel::clearTrace() {
 }
 void SpectrumPanel::select(Context& c, int scope) {
   scope_ = scope;
-  if (scope_ < kTrackCount) c.track = scope_;
+  if (scope_ < kMaxTracks) c.track = scope_;
   c.module.spectrum().listen(scope_, point_);
   if (!window_) window_ = std::make_unique<SpectrumWindow>();
   window_->clear();
@@ -128,8 +113,7 @@ bool SpectrumPanel::handle(Context& c, const Event& e, int initialScope, int ini
   if (e == key('z') || e == Event::Escape) {
     leave(c);
   } else if (e == Event::Tab || e == Event::TabReverse) {
-    const int current = static_cast<int>(std::find(order.begin(), order.end(), scope_) - order.begin());
-    select(c, order[cycle(current + (e == Event::Tab ? 1 : -1), kScopeCount)]);
+    select(c, stepScope(scope_, e == Event::Tab ? 1 : -1, session.trackCount()));
   } else if (e == key('0')) {
     select(c, kMasterScope);
   } else if (e.is_character() && e.character().size() == 1 && e.character()[0] >= '1' && e.character()[0] <= '8') {
@@ -400,7 +384,7 @@ Element SpectrumPanel::render(Context& c) {
     return c.button(badge(name, ink, filled), key(k));
   };
   auto scope = groupName(c.session, scope_);
-  if (scope_ < kTrackCount && c.width >= 98) scope += " · " + fit(c.session.song().names[scope_], 16);
+  if (scope_ < kMaxTracks && c.width >= 98) scope += " · " + fit(c.session.song().names[scope_], 16);
   auto source = c.button(badge(scope, palette::accent, true), Event::Tab);
   Elements top = {source,
                   text(" "),

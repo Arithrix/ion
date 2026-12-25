@@ -19,7 +19,7 @@ EffectActivity DynamicsMeter::read() const noexcept {
   return reading;
 }
 unsigned InsertMonitor::address(int scope, int slot, EffectType type) noexcept {
-  return static_cast<unsigned>(scope) << 24 | static_cast<unsigned>(slot) << 16 | static_cast<unsigned>(type) << 8;
+  return static_cast<unsigned>(scope) << 20 | static_cast<unsigned>(slot) << 16 | static_cast<unsigned>(type) << 8;
 }
 void InsertMonitor::select(int scope, int slot, EffectType type, InsertFeed feed) noexcept {
   const int bands = type == EffectType::Multiband                                      ? 3

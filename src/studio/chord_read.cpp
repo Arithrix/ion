@@ -115,7 +115,7 @@ ChordReading readChords(const Song& song, const ChordSource& source) {
   require(index >= 0, "Choose an existing pattern");
   const auto& p = song.patterns[index];
   const int end = source.end ? source.end : p.rows;
-  require(source.track >= 0 && source.track < kTrackCount, "Choose a track from 1 to 8");
+  requireTrack(source.track, song.trackCount());
   require(source.from >= 0 && source.from < end && end <= p.rows, "Choose a nonempty range inside the pattern");
   require(source.window >= 1 && source.window <= 64, "The grouping window must be 1 to 64 rows");
   require(source.minimum >= 1 && source.minimum <= 12, "Choose 1 to 12 minimum keys");

@@ -70,7 +70,7 @@ class MidiOutput {
     bool audible = true, pedal = false, initialized = false;
     int64_t sampleAt = 0;
   };
-  std::array<State, kTrackCount> states_{};
+  std::array<State, kMaxTracks> states_{};
   MidiRouting config_{};
   GroupRouting routing_;
   bool playing_ = false, preview_ = false;
@@ -80,7 +80,7 @@ class MidiOutput {
   double nextPulse_ = 0, lastTick_ = 0;
   int64_t lastPosition_ = -1;
   std::atomic<uint32_t> generation_{0}, overflows_{0}, clipped_{0};
-  std::array<std::atomic<uint32_t>, kTrackCount> notes_{};
+  std::array<std::atomic<uint32_t>, kMaxTracks> notes_{};
   SpscQueue<OutgoingMidi, 4096> queue_;
 };
 }  // namespace ion

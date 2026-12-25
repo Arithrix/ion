@@ -21,7 +21,7 @@ std::string lower(std::string s) {
 }
 std::string selection(PatternTracks chosen) {
   std::string names;
-  for (int t = 0; t < kTrackCount; ++t) {
+  for (int t = 0; t < kMaxTracks; ++t) {
     if (!chosen[t]) continue;
     if (!names.empty()) names += ",";
     names += std::to_string(t + 1);
@@ -79,7 +79,7 @@ void PatternPanel::update(Context& c, const std::string& id) {
     if (!terms.empty()) {
       auto hay = lower(p.id + " " + p.name);
       for (auto i : info.sections) hay += " " + lower(s.order[i].label);
-      for (int tr = 0; tr < kTrackCount; ++tr)
+      for (int tr = 0; tr < c.session.trackCount(); ++tr)
         if (info.tracks[tr].used()) hay += " " + lower(s.names[tr]) + " t" + std::to_string(tr + 1);
       if (!std::all_of(terms.begin(), terms.end(),
                        [&](const auto& term) { return hay.find(term) != std::string::npos; }))
@@ -194,7 +194,7 @@ bool PatternPanel::openTracker(Context& c, int order, int repeat, const std::str
   if (c.module.transport().playing.load() && !c.module.transport().preview.load()) c.cursor.follow = false;
   c.cursor.sync(c.session);
   if (tracks_.any()) {
-    for (int tr = 0; tr < kTrackCount; ++tr)
+    for (int tr = 0; tr < c.session.trackCount(); ++tr)
       if (tracks_[tr]) {
         c.track = tr;
         break;
@@ -439,7 +439,7 @@ Element PatternPanel::tracks(Context& c, const Pattern& p, const PatternInventor
   const int right = width >= 64 ? 19 : width >= 39 ? 6 : 0;
   const int bins = std::clamp(width - 9 - left - right, 4, 144);
   const auto col = [&](double pos) { return std::clamp(static_cast<int>(pos * bins / p.rows), 0, bins - 1); };
-  std::array<std::array<int, 144>, kTrackCount> cells{};
+  std::array<std::array<int, 144>, kMaxTracks> cells{};
   for (const auto& clip : p.clips) {
     int a = col(clip.row), end = col(std::nextafter(clip.row + clip.length, 0.));
     for (int i = a; i <= end; ++i) cells[clip.track][i] = 1;
@@ -451,7 +451,7 @@ Element PatternPanel::tracks(Context& c, const Pattern& p, const PatternInventor
     else
       mark = std::max(3, mark + 1);
   }
-  for (int t = 0; t < kTrackCount; ++t) {
+  for (int t = 0; t < c.session.trackCount(); ++t) {
     auto& stats = info.tracks[t];
     bool chosen = tracks_[t];
     auto paint = chosen ? palette::accent : stats.used() ? palette::value : palette::faint;

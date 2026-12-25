@@ -232,7 +232,7 @@ struct Rig {
   void drive(int track, float value) {
     Command c;
     c.type = Command::Type::SetEngine;
-    c.track = static_cast<uint8_t>(track);
+    c.track = static_cast<uint16_t>(track);
     c.engine = new ConstantProbe(value);
     REQUIRE(m->pushCommand(c));
   }

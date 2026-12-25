@@ -261,9 +261,6 @@ TEST_CASE("studio MIDI: bounded import with no partial changes on rejection") {
   smf::Sequence seq;
   seq.tracks = {"Invalid"};
   seq.length = 960;
-  SUBCASE("channels") {
-    for (int i = 0; i < 9; ++i) seq.events.push_back({0, 0, {static_cast<uint8_t>(0x90 | i), 0, 5}});
-  }
   SUBCASE("tempo") {
     seq.tempos = {{0, 15000}};
   }
@@ -280,4 +277,17 @@ TEST_CASE("studio MIDI: bounded import with no partial changes on rejection") {
   CHECK_FALSE(rig.s.dirty());
   CHECK_FALSE(rig.s.canUndo());
   CHECK(rig.s.song() == Song{});
+}
+
+TEST_CASE("studio midi file: more channels than tracks add the tracks they need") {
+  MidiRig rig;
+  smf::Sequence seq;
+  seq.ppq = 960;
+  seq.tracks = {"Band"};
+  seq.length = 960;
+  for (int i = 0; i < 16; ++i) seq.events.push_back({0, 0, {static_cast<uint8_t>(0x90 | i), 60, 90}});
+  importMidi(rig.s, seq);
+  CHECK(rig.s.trackCount() == 16);
+  CHECK(rig.s.track(15).engine != EngineType::None);
+  CHECK(rig.s.song().patterns[0].notes.size() == 16);
 }

@@ -112,7 +112,7 @@ def exercise(build, root):
 
     # Stored project files are human-readable, ordinary format 11 documents.
     for copy in file.parent.glob("versions/*.ion.json"):
-        assert json.loads(copy.read_bytes())["format"] == 11
+        assert json.loads(copy.read_bytes())["format"] == 12
     refreshed = cli("inspect")["revision"]
     rollback = cli("restore", token, "--revision", refreshed)
     assert rollback["written"] and cli("inspect")["rows"] == 12 and cli("song")["bpm"] == 115

@@ -1381,7 +1381,7 @@ class Chords final : public Screen {
     else if (key('e'))
       c.request = Context::Request::ChooseEngine;
     else if (key('[') || key(']')) {
-      c.track = wrap(c.track + (key('[') ? -1 : 1), kTrackCount);
+      c.track = wrap(c.track + (key('[') ? -1 : 1), c.session.trackCount());
       if (midi_) setMidi(c, true, learn_);
     } else if (e == Event::F9)
       setMidi(c, !midi_ || learn_);

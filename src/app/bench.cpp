@@ -276,11 +276,11 @@ int main(int argc, char** argv) {
     auto moduleCost = [&](bool routes) {
       auto m = std::make_unique<ion::Module>();
       if (routes)
-        for (int t = 0; t < ion::kTrackCount; ++t)
+        for (int t = 0; t < ion::kNewTracks; ++t)
           for (int r = 0; r < ion::kModRoutes; ++r) {
             ion::Command c;
             c.type = ion::Command::Type::SetModTarget;
-            c.track = static_cast<uint8_t>(t);
+            c.track = static_cast<uint16_t>(t);
             c.slot = r;
             c.value = r % 2 ? ion::kPan : ion::kFader;
             m->pushCommand(c);

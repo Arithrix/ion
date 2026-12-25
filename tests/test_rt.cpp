@@ -113,18 +113,18 @@ TEST_CASE("real time: the audio thread never allocates or frees, with everything
 
     const EngineType engines[] = {EngineType::Fm, EngineType::Drum, EngineType::Sampler, EngineType::Plaits,
                                   EngineType::Acid, EngineType::Chip, EngineType::Plaits, EngineType::Fm};
-    for (int t = 0; t < kTrackCount; ++t) {
+    for (int t = 0; t < kNewTracks; ++t) {
       s.setEngine(t, engines[t]);
       s.setChannel(t, t);
-      s.setParam({static_cast<uint8_t>(t), kOutput}, static_cast<float>(1 + t % kGroupCount));
+      s.setParam({static_cast<uint16_t>(t), kOutput}, static_cast<float>(1 + t % kGroupCount));
       s.setInsert(t, 0, static_cast<EffectType>(1 + t % (kEffectTypes - 1)));
-      s.setParam({static_cast<uint8_t>(t), static_cast<uint16_t>(kSendA)}, -10);
-      s.setParam({static_cast<uint8_t>(t), static_cast<uint16_t>(kSendB)}, -10);
+      s.setParam({static_cast<uint16_t>(t), static_cast<uint16_t>(kSendA)}, -10);
+      s.setParam({static_cast<uint16_t>(t), static_cast<uint16_t>(kSendB)}, -10);
       // Modulation on every track: an LFO on the fader, an envelope on pan.
-      s.setModTarget(t, 0, ParamRef{static_cast<uint8_t>(t), static_cast<uint16_t>(kFader)});
+      s.setModTarget(t, 0, ParamRef{static_cast<uint16_t>(t), static_cast<uint16_t>(kFader)});
       s.setParam(routeRef(t, 0, kRouteSource), kSrcLfo1);
       s.setParam(routeRef(t, 0, kRouteDepth), 0.2f);
-      s.setModTarget(t, 1, ParamRef{static_cast<uint8_t>(t), static_cast<uint16_t>(kPan)});
+      s.setModTarget(t, 1, ParamRef{static_cast<uint16_t>(t), static_cast<uint16_t>(kPan)});
       s.setParam(routeRef(t, 1, kRouteSource), kSrcEnv1);
       s.setParam(routeRef(t, 1, kRouteDepth), 0.5f);
       s.setParam(lfoRef(t, 0, kLfoSync), 1);
@@ -260,7 +260,7 @@ TEST_CASE("real time: the audio thread never allocates or frees, with everything
     module->midiOutput().arm();
     seek.midiOut.clock=ClockSend::Transport;
     seek.midiOut.audition=true;
-    for (int i=0;i<kTrackCount;i++) {
+    for (int i=0;i<kNewTracks;i++) {
       auto& dest=seek.midiOut.tracks[i];
       dest.channel=static_cast<uint8_t>(i+1);
       dest.thru=true;
@@ -269,7 +269,7 @@ TEST_CASE("real time: the audio thread never allocates or frees, with everything
     seek.lanes = {{"track1.midi.wheel", {{1, 0}, {2, 127}}},
                   {"track3.midi.pressure", {{1, 127}, {2, 0}}},
                   {"track4.midi.bend", {{1, -8192}, {2, 8191}}}};
-    for (int i = 0; i < kTrackCount; ++i)
+    for (int i = 0; i < kNewTracks; ++i)
       seek.patterns.front().notes.push_back({0, i, 60, 40, 1.5});
     REQUIRE(s.setSong(seek, "Seek", error));
     s.play({1, LoopMode::Range, 1, 2});

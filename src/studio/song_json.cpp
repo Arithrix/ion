@@ -61,7 +61,7 @@ class Fields {
   void track(int& t) {
     int number = t + 1;
     field("track", number, true);
-    if (number < 1 || number > kTrackCount) fail("track must be 1..8");
+    if (number < 1 || number > kMaxTracks) fail("track must be 1..256");
     t = number - 1;
   }
   void finish() {
@@ -144,7 +144,7 @@ void patternFields(Fields& f, Pattern& p) {
   f.list("clips", p.clips, clipFields);
 }
 
-void midiFields(json& j, bool read, MidiRouting& routes) {
+void midiFields(json& j, bool read, MidiRouting& routes, int tracks) {
   Fields out(j, read, "song.midi_out");
   std::string clock = sendClockName(routes.clock);
   out.field("clock", clock);
@@ -161,10 +161,10 @@ void midiFields(json& j, bool read, MidiRouting& routes) {
   if (delay < 0 || delay > 200) out.fail("delay_ms must be 0..200");
   routes.delayMs = static_cast<uint8_t>(delay);
   out.field("audition", routes.audition);
-  for (int i = 0; i < kTrackCount; ++i) {
+  for (int i = 0; i < tracks; ++i) {
     auto key = scopeKey(i);
-    if (read && !j.contains(key)) continue;
     auto& route = routes.tracks[i];
+    if (read ? !j.contains(key) : i >= kNewTracks && route == MidiRoute{}) continue;
     Fields f(j[key], read, "song.midi_out." + key);
     int channel = route.channel, program = route.program, transpose = route.transpose;
     bool expression = !route.notesOnly;
@@ -217,14 +217,14 @@ void songFields(json& j, bool read, Song& s) {
     s.chase = ChaseMode::All;
   else
     f.fail("note_chase must be pitched, all or off");
-  if (read && j.contains("track_names") && (!j["track_names"].is_array() || j["track_names"].size() != kTrackCount))
-    f.fail("track_names needs exactly eight strings");
+  if (read && j.contains("track_names") && (!j["track_names"].is_array() || j["track_names"].empty() || j["track_names"].size() > kMaxTracks))
+    f.fail("track_names needs one name per track, 1..256");
   f.field("track_names", s.names);
   if (read && j.contains("group_names") && (!j["group_names"].is_array() || j["group_names"].size() != kGroupCount))
     f.fail("group_names needs exactly four strings");
   f.field("group_names", s.groupNames);
   if (!read || j.contains("midi_out")) {
-    midiFields(j["midi_out"], read, s.midiOut);
+    midiFields(j["midi_out"], read, s.midiOut, s.trackCount());
     if (read) j.erase("midi_out");
   }
   f.list("patterns", s.patterns, patternFields, true);
@@ -250,7 +250,7 @@ void songFields(json& j, bool read, Song& s) {
     cf.field("end", cue.end);
     int track = cue.track + 1;
     cf.field("track", track);
-    if (track < 0 || track > kTrackCount) cf.fail("track must be 0..8");
+    if (track < 0 || track > kMaxTracks) cf.fail("track must be 0..256, 0 for none");
     cue.track = track - 1;
     cf.field("owner", cue.owner);
     cf.field("detail", cue.detail);
@@ -376,9 +376,9 @@ Song readSong(const nlohmann::json& j) {
   normalizeSong(s);
   return s;
 }
-nlohmann::json writeMidiRouting(MidiRouting routing) {
+nlohmann::json writeMidiRouting(MidiRouting routing, int tracks) {
   json j;
-  midiFields(j, false, routing);
+  midiFields(j, false, routing, tracks);
   return j;
 }
 nlohmann::json writeSong(const Song& song) {

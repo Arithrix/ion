@@ -16,8 +16,9 @@ inline std::size_t expressionCapacity(int rows) noexcept {
   return static_cast<std::size_t>(std::min(rows * 64, 1048576)) + 1;
 }
 inline bool expressionKey(std::string_view key) noexcept {
-  if (!key.starts_with("track") || key.size() < 8 || key[5] < '1' || key[5] > '8' || key[6] != '.') return false;
-  key.remove_prefix(7);
+  const auto dot = key.find('.');
+  if (!key.starts_with("track") || dot == key.npos || !trackNumber(key.substr(5, dot - 5))) return false;
+  key.remove_prefix(dot + 1);
   return key == "midi.bend" || key == "midi.wheel" || key == "midi.pressure";
 }
 

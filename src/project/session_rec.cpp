@@ -40,7 +40,7 @@ std::string nowIso() {
 }
 
 ParamRef mixer(int scope, int index) {
-  return {static_cast<uint8_t>(scope), static_cast<uint16_t>(index)};
+  return {static_cast<uint16_t>(scope), static_cast<uint16_t>(index)};
 }
 
 // "E.PIANO 1" → "e.piano-1": safe in a file name, readable in a list.
@@ -58,15 +58,11 @@ std::string slug(const std::string& s) {
   return out;
 }
 
-std::string tracksText(uint8_t bits, const char* joiner) {
+std::string tracksText(const std::bitset<kMaxTracks>& bits, const char* joiner) {
   std::string out;
-  for (int t = 0; t < kTrackCount; ++t)
-    if (bits >> t & 1) out += (out.empty() ? "" : joiner) + std::to_string(t + 1);
+  for (std::size_t t = 0; t < bits.size(); ++t)
+    if (bits[t]) out += (out.empty() ? "" : joiner) + std::to_string(t + 1);
   return out;
-}
-
-int trackCount(uint8_t bits) {
-  return __builtin_popcount(bits);
 }
 
 void writeStereo(WaveWriter& file, const float* l, const float* r, int64_t frames, int64_t fadeIn = 0,
@@ -153,20 +149,20 @@ bool Session::canRecord(std::string& error) const {
     return false;
   }
   if (rec_.source == RecSource::Tracks) {
-    if (rec_.tracks == 0) {
+    if (rec_.tracks.none()) {
       error = "choose the tracks to record (⏎ on the tracks row)";
       return false;
     }
     bool any = false;
-    for (int t = 0; t < kTrackCount; ++t)
-      any |= (rec_.tracks >> t & 1) && tracks_[static_cast<std::size_t>(t)].engine != EngineType::None;
+    for (int t = 0; t < trackCount(); ++t)
+      any |= rec_.tracks[static_cast<std::size_t>(t)] && tracks_[static_cast<std::size_t>(t)].engine != EngineType::None;
     for (const auto& a : song().clips)
-      if ((rec_.tracks >> a.track) & 1) any = true;
+      if (rec_.tracks[static_cast<std::size_t>(a.track)]) any = true;
     for (const auto& p : song().patterns)
       for (const auto& a : p.clips)
-        if ((rec_.tracks >> a.track) & 1) any = true;
+        if (rec_.tracks[static_cast<std::size_t>(a.track)]) any = true;
     if (!any) {
-      error = trackCount(rec_.tracks) == 1 ? "track " + tracksText(rec_.tracks, "") + " is empty"
+      error = rec_.tracks.count() == 1 ? "track " + tracksText(rec_.tracks, "") + " is empty"
                                            : "tracks " + tracksText(rec_.tracks, " and ") + " are empty";
       return false;
     }
@@ -180,7 +176,7 @@ bool Session::armPunch(Punch range, std::string& error) {
     if (followsClock()) throw std::invalid_argument("Punch uses the internal transport · F10 switches off MIDI sync");
     if (samplesLoading() > 0) throw std::invalid_argument("Waiting for audio files to load");
     if (range.first < 0 || range.end <= range.first || range.end > song().totalRows() || range.track < 0 ||
-        range.track >= kTrackCount || range.leadBars < 0 || range.leadBars > 8)
+        range.track >= kMaxTracks || range.leadBars < 0 || range.leadBars > 8)
       throw std::invalid_argument("Choose valid punch rows, track and lead-in");
     auto backing = song();
     if (range.replace) clearSongAudio(backing, range.track, range.first, range.end);
@@ -388,7 +384,7 @@ void Session::finishTake(Take* done) {
   // A name from what was recorded, its tempo and length: "e.piano-1_124bpm_4bar".
   std::string what = take->source == RecSource::Input    ? "input"
                      : take->source == RecSource::Master ? "mix"
-                     : trackCount(take->tracks) == 1     ? soundSlug(__builtin_ctz(take->tracks))
+                     : take->tracks.count() == 1         ? soundSlug(static_cast<int>(take->tracks._Find_first()))
                                                          : "tracks-" + tracksText(take->tracks, "-");
   char tail[48];
   if (take->stream)
@@ -412,7 +408,7 @@ void Session::finishTake(Take* done) {
   std::string error;
   const std::string sources = take->source == RecSource::Input    ? "input"
                               : take->source == RecSource::Master ? "master"
-                              : trackCount(take->tracks) == 1     ? "track " + tracksText(take->tracks, "")
+                              : take->tracks.count() == 1     ? "track " + tracksText(take->tracks, "")
                                                                   : "tracks " + tracksText(take->tracks, " + ");
   json side;
   side["ion_recording"] = 1;
@@ -437,9 +433,9 @@ void Session::finishTake(Take* done) {
   side["saved_by"] = versionLine();
   // What made it, so a bounced track can be rebuilt: the source tracks (all of them for the master).
   json settings = json::array();
-  for (int t = 0; t < kTrackCount; ++t) {
+  for (int t = 0; t < trackCount(); ++t) {
     const bool src = take->source == RecSource::Master ? tracks_[static_cast<std::size_t>(t)].engine != EngineType::None
-                                                       : (take->tracks >> t & 1) != 0;
+                                                       : take->tracks[static_cast<std::size_t>(t)];
     if (src) settings.push_back(trackJson(t));
   }
   side["settings"] = settings;
@@ -502,11 +498,11 @@ void Session::finishTake(Take* done) {
   editLabel("take " + stem);
 
   const RecSetup::Dest dest = rec_.dest;
-  const int dt = std::clamp(rec_.destTrack, 0, kTrackCount - 1);
+  const int dt = std::clamp(rec_.destTrack, 0, trackCount() - 1);
   // Mute what was recorded, except a track that's about to play the recording.
   if (rec_.muteSources && take->source == RecSource::Tracks)
-    for (int t = 0; t < kTrackCount; ++t) {
-      if (!(take->tracks >> t & 1) || (dest != RecSetup::Dest::Library && t == dt)) continue;
+    for (int t = 0; t < trackCount(); ++t) {
+      if (!take->tracks[static_cast<std::size_t>(t)] || (dest != RecSetup::Dest::Library && t == dt)) continue;
       const ParamRef m = mixer(t, kMute);
       if (param(m) < 0.5f) setParam(m, 1);
     }

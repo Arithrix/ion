@@ -46,7 +46,7 @@ class TracksScreen final : public Screen {
                          text(ctx.narrow() ? "" : "   dB  "), text("    ")}) |
                    color(palette::dim));
     int used = 0;
-    for (int t = 0; t < kTrackCount; ++t) {
+    for (int t = 0; t < ctx.session.trackCount(); ++t) {
       const TrackState& tr = s.track(t);
       if (tr.engine != EngineType::None) ++used;
       const uint32_t notes = st.trackNotes[static_cast<std::size_t>(t)].load(std::memory_order_relaxed);
@@ -69,10 +69,10 @@ class TracksScreen final : public Screen {
       std::snprintf(head, sizeof head, compact ? " %d " : " %d  ", t + 1);
       char ch[16];
       std::snprintf(ch, sizeof ch, compact ? "%02d " : "%02d  ", tr.channel + 1);
-      const float fader = s.param({static_cast<uint8_t>(t), kFader});
+      const float fader = s.param({static_cast<uint16_t>(t), kFader});
       std::string ms;
-      if (s.param({static_cast<uint8_t>(t), kSolo}) >= 0.5f) ms = "S";
-      if (s.param({static_cast<uint8_t>(t), kMute}) >= 0.5f) ms = "M";
+      if (s.param({static_cast<uint16_t>(t), kSolo}) >= 0.5f) ms = "S";
+      if (s.param({static_cast<uint16_t>(t), kMute}) >= 0.5f) ms = "M";
       char db[16];
       if (fader <= kFaderMinDb) std::snprintf(db, sizeof db, "   −∞ ");
       else std::snprintf(db, sizeof db, "%5.1f ", static_cast<double>(fader));
@@ -122,10 +122,10 @@ class TracksScreen final : public Screen {
       return true;
     }
     if (pane_ == 0) {
-      if (e == Event::ArrowUp) { ctx.track = (ctx.track + kTrackCount - 1) % kTrackCount; return true; }
-      if (e == Event::ArrowDown) { ctx.track = (ctx.track + 1) % kTrackCount; return true; }
+      if (e == Event::ArrowUp) { ctx.track = (ctx.track + ctx.session.trackCount() - 1) % ctx.session.trackCount(); return true; }
+      if (e == Event::ArrowDown) { ctx.track = (ctx.track + 1) % ctx.session.trackCount(); return true; }
       if (const Nudge n = nudgeOf(e); n.direction) {
-        s.nudgeParam({static_cast<uint8_t>(ctx.track), kFader}, n.direction, n.coarse);
+        s.nudgeParam({static_cast<uint16_t>(ctx.track), kFader}, n.direction, n.coarse);
         return true;
       }
       if (e == Event::Return) {
@@ -181,7 +181,7 @@ class TracksScreen final : public Screen {
   }
 
   std::optional<ParamRef> focusedParam(Context& ctx) override {
-    if (pane_ == 0) return ParamRef{static_cast<uint8_t>(ctx.track), kFader};
+    if (pane_ == 0) return ParamRef{static_cast<uint16_t>(ctx.track), kFader};
     const auto rows = detailRows(ctx);
     return rows[static_cast<std::size_t>(std::min(row_, static_cast<int>(rows.size()) - 1))].param;
   }
@@ -195,7 +195,7 @@ class TracksScreen final : public Screen {
 
   std::vector<Row> detailRows(Context& ctx) const {
     const int t = ctx.track;
-    const auto tt = static_cast<uint8_t>(t);
+    const auto tt = static_cast<uint16_t>(t);
     std::vector<Row> rows;
     const EngineType type = ctx.session.track(t).engine;
     rows.push_back({Row::Engine, "engine", std::nullopt});
@@ -354,9 +354,9 @@ class TracksScreen final : public Screen {
 
   int pane_ = 0;
   int row_ = 0;
-  std::array<uint32_t, kTrackCount> lastNotes_{};
-  std::array<Clock::time_point, kTrackCount> lastActivity_{};
-  std::array<PeakHold, kTrackCount> holds_{};
+  std::array<uint32_t, kMaxTracks> lastNotes_{};
+  std::array<Clock::time_point, kMaxTracks> lastActivity_{};
+  std::array<PeakHold, kMaxTracks> holds_{};
 };
 
 }  // namespace
@@ -393,7 +393,7 @@ std::string trackSoundName(const Session& s, int t) {
 
 // "hp 40 · lo +2 · 420 −1.5 · 2.5k +1.5"
 std::string eqSummary(const Session& s, int t) {
-  auto p = [&](MixerParam m) { return s.param({static_cast<uint8_t>(t), m}); };
+  auto p = [&](MixerParam m) { return s.param({static_cast<uint16_t>(t), m}); };
   if (p(kEqBypass) >= 0.5f) return "bypassed";
   auto freq = [](float f) {
     char b[16];

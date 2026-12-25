@@ -18,7 +18,7 @@ struct Rig {
   void engine(int track, std::unique_ptr<Engine> e) {
     Command c;
     c.type = Command::Type::SetEngine;
-    c.track = static_cast<uint8_t>(track);
+    c.track = static_cast<uint16_t>(track);
     c.engine = e.release();
     cmd(c);
   }
@@ -32,7 +32,7 @@ struct Rig {
   void sample(int track, int slot, const Sample* s) {
     Command c;
     c.type = Command::Type::SetSample;
-    c.track = static_cast<uint8_t>(track);
+    c.track = static_cast<uint16_t>(track);
     c.slot = static_cast<int8_t>(slot);
     c.sample = s;
     cmd(c);
@@ -40,7 +40,7 @@ struct Rig {
   void insert(int scope, int slot, EffectType type) {
     Command c;
     c.type = Command::Type::SetInsert;
-    c.scope = static_cast<uint8_t>(scope);
+    c.scope = static_cast<uint16_t>(scope);
     c.slot = static_cast<int8_t>(slot);
     c.effect = createEffect(type).release();
     cmd(c);

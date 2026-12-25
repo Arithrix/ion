@@ -77,7 +77,7 @@ json readProject(const Session& s, const std::vector<std::string>& args) {
       require(!value.empty(), "Pattern ID cannot be empty");
       pattern = value;
     } else if (flag == "--track")
-      track = integer(value, 1, kTrackCount);
+      track = integer(value, 1, kMaxTracks);
     else if (flag == "--path") {
       require(value.size() <= 1024 && (value.empty() || value.front() == '/'), "Use a JSON Pointer starting with /");
       path = value;

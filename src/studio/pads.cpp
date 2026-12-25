@@ -39,7 +39,7 @@ void Module::releasePads() noexcept {
 }
 
 void Module::setChordPads(const Command& c) noexcept {
-  if (!c.token || c.token != seq_.captureToken() || c.track >= kTrackCount || channels_[c.track] != c.slot) return;
+  if (!c.token || c.token != seq_.captureToken() || c.track >= kMaxTracks || channels_[c.track] != c.slot) return;
   if (pads_.track != c.track || pads_.channel != c.slot) {
     releasePads();
     pads_.track = c.track;

@@ -44,7 +44,7 @@ int KitPlan::trigger(int pad) const {
 }
 
 KitPlan planKit(const Session& s, int track, const KitSelection& sel) {
-  check(track >= 0 && track < kTrackCount, "Choose a drum track");
+  requireTrack(track, s.trackCount());
   check(sel.kit >= 0 && sel.kit < static_cast<int>(kDrumKits.size()), "Unknown kit");
   check(validPad(sel.piece) && validPad(sel.pad), "Choose pad 1–16");
   check(!sel.resetKeys || sel.mode == KitLoad::Kit, "Only a full kit can reset pad keys");

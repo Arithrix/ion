@@ -106,7 +106,7 @@ PROPOSAL = text("ID from ion_propose or ion_proposals", 16, pattern=r"^[0-9a-f]{
 VERSION_ID = text("Version ID from ion_history", 34, pattern=r"^[ak][0-9a-f]{16}-[0-9a-f]{16}$")
 RECALL = {"id": VERSION_ID, "part": choice("project", "song", "harmony", "pattern"),
           "pattern": text("Pattern ID for part=pattern", 32, minLength=1), "details": BOOL}
-TRACK = integer(1, 8, "One-based track number")
+TRACK = integer(1, 256, "One-based track number")
 NOTE = text("Pitch name or MIDI number as a string", 8, minLength=1)
 ROW = number(0, 131072)
 OFFSET = integer(0, 2147483647)
@@ -114,8 +114,8 @@ PAGE = {"offset": OFFSET, "limit": integer(1, 2048)}
 SOURCE = {"project": PROJECT, "proposal": PROPOSAL, "version": VERSION_ID}
 EDIT = {**shape({
     "setup": {"anyOf": [text(maximum=32, minLength=1), OBJECT]},
-    "song": OBJECT, "tracks": array(OBJECT, 8), "inserts": array(OBJECT, 45),
-    "swap_inserts": array(OBJECT, 45), "ops": array(OBJECT, 4096), "routes": array(OBJECT, 64),
+    "song": OBJECT, "track_edits": array(OBJECT, 64), "tracks": array(OBJECT, 256), "inserts": array(OBJECT, 789), "relink": array(OBJECT, 4096),
+    "swap_inserts": array(OBJECT, 789), "ops": array(OBJECT, 16384), "routes": array(OBJECT, 2048),
     "cc": array(OBJECT, 64), "params": OBJECT, "mixes": array(OBJECT, 64),
     "write_draft": OBJECT, "insert_draft": OBJECT, "revision": text(maximum=16),
 }), "description": "One ion-song edit object. Use ion_schema for fields, references, operation types and limits."}

@@ -25,6 +25,7 @@
 #include "core/spsc_queue.h"
 #include "engine/channel_eq.h"
 #include "engine/clock.h"
+#include "engine/crew.h"
 #include "engine/modulation.h"
 #include "engine/engine.h"
 #include "engine/fx/effects.h"
@@ -72,7 +73,8 @@ struct ProgramTable {
 struct Command {
   enum class Type : uint8_t {
     Midi,          // `midi`, dispatched like live input (piano mode, audition)
-    MidiRouting,
+    SetTracks,     // the song has `slot` tracks now
+    MidiRouting,   // `midiRouting`; the old one comes back as RoutingRetired
     Panic,
     SetTimeline, Play, Stop, TrackMidi, Capture, SetChordPads, ResetMeter, FollowClock, MixPreview,
     SoundPreview,
@@ -101,7 +103,7 @@ struct Command {
   PlayRequest play{};
   AutomationSink automation{};
   uint32_t token = 0;
-  uint8_t track = 0;
+  uint16_t track = 0;
   MidiMessage midi{};
   ParamRef param{};
   float value = 0;
@@ -112,11 +114,11 @@ struct Command {
   union {
     syx::Voice voice{};
     ChordPads pads;
-    ion::MidiRouting midiRouting;
   };
   ProgramTable* programs = nullptr;
   const Sample* sample = nullptr;
-  uint8_t scope = 0;  // SetInsert: any scope, returns and master included
+  ion::MidiRouting* midiRouting = nullptr;
+  uint16_t scope = 0;  // SetInsert: any scope, returns and master included
   Effect* effect = nullptr;
   Take* take = nullptr;
   PlaitsBank* plaitsBank = nullptr;
@@ -133,6 +135,7 @@ struct Notification {
     EffectRetired,    // delete `effect`
     TakeDone,         // the audio thread has finished with `take` (Done or Cancelled)
     BankRetired,      // delete `plaitsBank`
+    RoutingRetired,   // delete `midiRouting`
   };
   Type type = Type::EngineRetired;
   Engine* engine = nullptr;
@@ -140,12 +143,13 @@ struct Notification {
   uint8_t cc = 0;
   ParamRef param{};
   ProgramTable* programs = nullptr;
-  uint8_t track = 0;
+  uint16_t track = 0;
   uint8_t program = 0;
   const Sample* sample = nullptr;
   Effect* effect = nullptr;
   Take* take = nullptr;
   PlaitsBank* plaitsBank = nullptr;
+  ion::MidiRouting* midiRouting = nullptr;
 };
 
 struct MeterStatus {
@@ -165,27 +169,27 @@ struct ModuleStatus {
   std::atomic<uint32_t> droppedMidi{0};
   std::atomic<uint32_t> clippedBlocks{0};
   std::atomic<uint32_t> healed{0};  // blocks dropped because a sound or effect produced NaN or infinity
-  std::array<MeterStatus, kTrackCount> track{};
+  std::array<MeterStatus, kMaxTracks> track{};
   MeterStatus master{};
   MasterReadings programme;
   std::array<std::atomic<float>, kScopeCount> duck{};
   std::array<MeterStatus, kGroupCount> groups{};
-  std::array<std::atomic<int>, kTrackCount> outputs{};
+  std::array<std::atomic<int>, kMaxTracks> outputs{};
   std::array<MeterStatus, 2> returns{};  // delay, reverb
   // Gain reduction in dB of each insert (compressors), and of the master limiter.
   std::array<std::array<std::atomic<float>, kInsertSlots>, kScopeCount> reduction{};
   std::array<std::array<DynamicsMeter, kInsertSlots>, kScopeCount> dynamics{};
   std::atomic<float> limiter{0}, limiterPeak{0};
   std::atomic<int> limiterPeakOffset{0};
-  std::array<std::atomic<uint32_t>, kTrackCount> trackNotes{};  // note-on counter, for activity lights
-  std::array<std::atomic<int>, kTrackCount> trackVoices{};
-  std::array<std::atomic<uint8_t>, kTrackCount> trackEngine{};  // EngineType
-  std::array<std::array<std::atomic<uint32_t>, 16>, kTrackCount> padHits{};  // drum pad trigger counters
+  std::array<std::atomic<uint32_t>, kMaxTracks> trackNotes{};  // note-on counter, for activity lights
+  std::array<std::atomic<int>, kMaxTracks> trackVoices{};
+  std::array<std::atomic<uint8_t>, kMaxTracks> trackEngine{};  // EngineType
+  std::array<std::array<std::atomic<uint32_t>, 16>, kMaxTracks> padHits{};  // drum pad trigger counters
   // Modulation, for the UI: each route's target as modulation has it now
   // (0…1 of its range; −1 when the route isn't moving anything), and the
   // LFOs' and envelopes' outputs (LFOs −1…1, envelopes 0…1).
-  std::array<std::array<std::atomic<float>, kModRoutes>, kTrackCount> modLive{};
-  std::array<std::array<std::atomic<float>, kLfos + kModEnvs>, kTrackCount> modSources{};
+  std::array<std::array<std::atomic<float>, kModRoutes>, kMaxTracks> modLive{};
+  std::array<std::array<std::atomic<float>, kLfos + kModEnvs>, kMaxTracks> modSources{};
   std::atomic<bool> previewing{false};
   std::atomic<float> bpm{0};
   std::atomic<bool> clockPresent{false};
@@ -195,7 +199,7 @@ struct ModuleStatus {
   std::atomic<bool> learning{false};
 };
 
-// The sound module: eight tracks, MIDI dispatch, mixer, master.
+// The sound module: the tracks, MIDI dispatch, mixer, master.
 //
 // Threads: exactly one MIDI producer (pushMidi), one control thread
 // (pushCommand / popNotification) and the audio thread (process).
@@ -205,6 +209,12 @@ class Module {
   ~Module();
   Module(const Module&) = delete;
   Module& operator=(const Module&) = delete;
+
+  // Threads that help render the tracks. Set up on the control thread before
+  // audio runs. Auto uses them only when there's enough work to share.
+  enum class Share : uint8_t { Auto, Always, Never };
+  Crew& crew() { return crew_; }
+  void share(Share how) { share_ = how; }
 
   // ---- producers ----
   uint32_t primeInput(uint32_t quantum) noexcept { return input_.prime(quantum); }
@@ -235,7 +245,7 @@ class Module {
     std::array<float, 2 * kBlockSize> stereo{};
   };
   void offlineInput(DryTap* tap) noexcept {
-    offlineInput_ = tap && tap->track >= 0 && tap->track < kTrackCount ? tap : nullptr;
+    offlineInput_ = tap && tap->track >= 0 && tap->track < kMaxTracks ? tap : nullptr;
   }
   // Offline consumer only, immediately after process() with exactly one block.
   void copyStem(int scope, float* interleaved) const noexcept;
@@ -278,9 +288,9 @@ class Module {
   void dispatchTrack(int t, const MidiMessage& m, Source source = Source::Tracker) noexcept;
   // Gate ownership is the union of independent inputs to this pitch. A late
   // note-off from one input must never release a key held by another.
-  std::array<std::array<uint8_t,128>,kTrackCount> gateSources_{};
-  std::array<std::array<uint8_t,128>,kTrackCount> gateVelocity_{};
-  std::array<bool,kTrackCount> sustained_{};
+  std::array<std::array<uint8_t,128>,kMaxTracks> gateSources_{};
+  std::array<std::array<uint8_t,128>,kMaxTracks> gateVelocity_{};
+  std::array<bool,kMaxTracks> sustained_{};
   // A hand on a controller is live input, separate from the project's
   // saved settings. Keep it available when a lane ends or playback stops.
   struct LiveExpression {
@@ -288,7 +298,7 @@ class Module {
     int64_t until = 0;
     uint32_t run = 0;
   };
-  std::array<std::array<LiveExpression, kExpressionCount>, kTrackCount> expression_{};
+  std::array<std::array<LiveExpression, kExpressionCount>, kMaxTracks> expression_{};
   void heal(int scope, float* left, float* right) noexcept;
   void resetExpression(int track) noexcept;
   struct Pending {
@@ -296,6 +306,11 @@ class Module {
     int64_t frame;  // -1 = as soon as possible
   };
 
+  template <class F>
+  void eachScope(F&& f) noexcept {  // the tracks in use, then the master, returns and groups
+    for (int s = 0; s < tracks_; ++s) f(s);
+    for (int s = kMasterScope; s < kScopeCount; ++s) f(s);
+  }
   void renderBlock() noexcept;
   void renderEngines(std::size_t from, std::size_t to) noexcept;
   void mix() noexcept;
@@ -329,17 +344,20 @@ class Module {
   bool capturing() const noexcept { return take_ && take_->state.load(std::memory_order_relaxed) == Take::State::Recording; }
 
   // ---- audio-thread state ----
-  std::array<Engine*, kTrackCount> engines_{};
-  std::array<int, kTrackCount> channels_{};
+  int tracks_ = kNewTracks;  // how many the song has
+  Crew crew_;
+  Share share_ = Share::Auto;
+  std::array<Engine*, kMaxTracks> engines_{};
+  std::array<int, kMaxTracks> channels_{};  // −1: listens to none
   GroupRouting::Controls values_{};
   GroupRouting routing_;
   std::array<CcMapping, kMaxCcMappings> ccMap_{};
   std::optional<ParamRef> learn_;
   MidiTiming timing_ = MidiTiming::Tight;
   ProgramTable* programs_ = nullptr;
-  std::array<TrackModulation, kTrackCount> mod_{};
-  std::array<std::array<int16_t, kModRoutes>, kTrackCount> modTarget_{};  // −1: none
-  std::array<std::array<int16_t, kModRoutes>, kTrackCount> modApplied_{};  // targets moved last block (to put back)
+  std::array<TrackModulation, kMaxTracks> mod_{};
+  std::array<std::array<int16_t, kModRoutes>, kMaxTracks> modTarget_{};  // −1: none
+  std::array<std::array<int16_t, kModRoutes>, kMaxTracks> modApplied_{};  // targets moved last block (to put back)
 
   // The sample browser's preview: plays once into the master. A new preview
   // fades the previous one out over 5 ms instead of cutting it.
@@ -372,15 +390,14 @@ class Module {
   InsertMonitor insertMonitor_;
   SpectrumTap spectrum_;
   std::array<StudioStrip, kScopeCount> stereo_{};
-  float keyPeaks_[kTrackCount][kBlockSize]{};
-  float keyLeft_[kTrackCount][kBlockSize]{},keyRight_[kTrackCount][kBlockSize]{};
+  float keyPeaks_[kMaxTracks][kBlockSize]{};
+  float keyLeft_[kMaxTracks][kBlockSize]{},keyRight_[kMaxTracks][kBlockSize]{};
   // Blocks each scope's EQ and inserts have had silence in and (near) silence
   // out: past a few, they're skipped until sound arrives (an idle reverb costs nothing).
   std::array<int, kScopeCount> quiet_{};
   bool asleep(int scope, const float* l, const float* r) noexcept;
   void settle(int scope, const float* l, const float* r) noexcept;
   float busLeft_[2][kBlockSize]{}, busRight_[2][kBlockSize]{};
-  float scratchLeft_[kBlockSize]{}, scratchRight_[kBlockSize]{};
   ClockFollower clock_;
 
   InputQueue input_;
@@ -391,11 +408,11 @@ class Module {
   int64_t takeEnd_ = -1;   // capture stops here (exclusive) once known
   int takeTicks_ = 0;      // clock ticks since the start tick
   float recLeft_[kBlockSize]{}, recRight_[kBlockSize]{};  // the tracks being recorded, summed
-  std::array<float, kTrackCount> recGainLeft_{}, recGainRight_{};  // post-fx tap: fader and pan, ramped
+  std::array<float, kMaxTracks> recGainLeft_{}, recGainRight_{};  // post-fx tap: fader and pan, ramped
 
   DryTap* offlineInput_ = nullptr;
-  float trackLeft_[kTrackCount][kBlockSize]{};
-  float trackRight_[kTrackCount][kBlockSize]{};
+  float trackLeft_[kMaxTracks][kBlockSize]{};
+  float trackRight_[kMaxTracks][kBlockSize]{};
   float left_[kBlockSize]{};
   float right_[kBlockSize]{};
 

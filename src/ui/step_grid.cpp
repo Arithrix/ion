@@ -287,10 +287,10 @@ bool StepGrid::event(Context& c, const Event& e) {
     } else if (key('i')) {
       do {
         ++ghosts_;
-        if (ghosts_ > kTrackCount) ghosts_ = -1;
+        if (ghosts_ > c.session.trackCount()) ghosts_ = -1;
       } while (ghosts_ == c.track);
       c.flash = ghosts_ < 0 ? "Guide off"
-                : ghosts_ == kTrackCount
+                : ghosts_ == c.session.trackCount()
                     ? "Guide · all other strips"
                     : "Guide · " + trackLabel(c, ghosts_) + " on strip " + std::to_string(ghosts_ + 1);
     } else if (key('t')) {
@@ -694,7 +694,7 @@ Element StepGrid::render(Context& c, bool armed) {
   if (c.width >= 78)
     info.push_back(button(" i " +
                               (ghosts_ < 0              ? std::string("Off")
-                               : ghosts_ == kTrackCount ? "All"
+                               : ghosts_ == c.session.trackCount() ? "All"
                                                         : "T" + std::to_string(ghosts_ + 1)) +
                               " ",
                           'i', ghosts_ < 0 ? palette::dim : palette::lilac));
@@ -716,7 +716,7 @@ Element StepGrid::render(Context& c, bool armed) {
   // retriggers and strip releases. Probability remains visible on the hit.
   for (int i = static_cast<int>(p.notes.size()) - 1; i >= 0; --i) {
     const auto& n = p.notes[i];
-    const bool guide = n.track != c.track && (ghosts_ == n.track || ghosts_ == kTrackCount);
+    const bool guide = n.track != c.track && (ghosts_ == n.track || ghosts_ == c.session.trackCount());
     if (n.track != c.track && !guide) continue;
     int col = n.row - view.start;
     if (col >= view.columns) continue;

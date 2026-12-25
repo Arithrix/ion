@@ -39,7 +39,7 @@ void SoundAudition::select(SoundPreview* next) noexcept {
     retire(next);
     return;
   }
-  if (next && (next->track < 0 || next->track >= kTrackCount)) {
+  if (next && (next->track < 0 || next->track >= kMaxTracks)) {
     retire(next);
     return;
   }

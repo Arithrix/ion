@@ -36,7 +36,7 @@ struct Finding {
 
 struct ProjectCheck {
   std::vector<Finding> findings;
-  std::array<int, kTrackCount> attacks{}, clips{};
+  std::array<int, kMaxTracks> attacks{}, clips{};
   std::array<int, 3> counts{};
   bool loading = false;
 };

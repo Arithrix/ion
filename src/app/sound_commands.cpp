@@ -87,7 +87,7 @@ json storeSound(const Session& session, const std::vector<std::string>& args) {
   int target = 0;
   for (std::size_t i = 3; i < args.size(); i += 2) {
     if (args[i] == "--track" && target == 0)
-      target = number(args[i + 1], 1, kTrackCount);
+      target = number(args[i + 1], 1, kMaxTracks);
     else if (args[i] == "--revision" && rev.empty() && !args[i + 1].empty())
       rev = args[i + 1];
     else
@@ -95,6 +95,7 @@ json storeSound(const Session& session, const std::vector<std::string>& args) {
   }
   require(target > 0, "Choose a track with --track N");
   require(rev.empty() || rev == session.revision(), "Revision conflict");
+  requireTrack(target - 1, session.trackCount());
   const auto sound = captureSound(session, target - 1, args[2]);
   saveSound(session.paths(), sound);
   return {{"project", session.name()},

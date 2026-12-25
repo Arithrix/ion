@@ -29,7 +29,7 @@ struct ChordPart {
 
 enum class PartDestination { Insert, Cursor, Replace, Start };
 struct PartPlan {
-  std::array<ChordPart, kTrackCount> parts{};
+  std::array<ChordPart, kMaxTracks> parts{};
   int order = 0, row = 0;  // insert after this order or write at this row of its pattern
   PartDestination destination = PartDestination::Insert;
   int first = 0, end = -1;  // half-open draft slot selection, -1 through the end
@@ -42,14 +42,14 @@ struct PartStats {
 struct PartSlot {
   int index = 0, row = 0, rows = 0;
   std::string name;
-  std::array<std::vector<int>, kTrackCount> keys;
+  std::array<std::vector<int>, kMaxTracks> keys;
 };
 struct PartScore {
   Song isolated;
-  std::array<PartStats, kTrackCount> stats;
+  std::array<PartStats, kMaxTracks> stats;
   std::vector<PartSlot> slots;
   int notes = 0;
-  std::bitset<kTrackCount> active;
+  std::bitset<kMaxTracks> active;
 };
 struct PartWrite {
   Song song;

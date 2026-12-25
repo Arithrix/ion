@@ -136,7 +136,7 @@ void track(const Object& obj) {
   const auto type = engineFromKey(engine.c_str());
   require(!obj.current || engine.empty() || engine == engineKey(type), "unknown engine in " + obj.path);
   obj.allow({"track", "channel", "engine", "mixer", "inserts", "mod", engine});
-  obj.number("channel", 1, 16);
+  obj.number("channel", 0, 16);
   strip(obj, true);
   if (obj.data.contains("mod")) {
     auto mod = obj.child("mod");
@@ -169,7 +169,7 @@ void validateProjectFields(const json& root) {
   const Object doc(root, "project", root.at("format") == kProjectFormat);
   doc.allow({"format", "song", "saved_by", "saved_at", "tracks", "master", "returns", "groups", "cc", "programs", "rec",
              "mixes"});
-  doc.indexed("tracks", kTrackCount, "track", track);
+  doc.indexed("tracks", kMaxTracks, "track", track);
   if (root.contains("master")) {
     const auto master = doc.child("master");
     master.allow({"mixer", "inserts"});
@@ -218,7 +218,7 @@ void validateProjectFields(const json& root) {
     rec.text("start", {"next bar", "now"});
     rec.text("send_to", {"drum", "sampler", "library", "clip", "song clip"});
     rec.text("slice", {"equal", "transients", "chords"});
-    rec.number("track", 1, kTrackCount);
+    rec.number("track", 1, kMaxTracks);
     rec.number("first_pad", 1, DrumEngine::kPads);
     int bars = rec.number("bars", 0, 16);
     int slices = rec.number("slices", 4, 16);
@@ -228,7 +228,7 @@ void validateProjectFields(const json& root) {
     if (rec.data.contains("tracks")) {
       require(rec.data.at("tracks").is_array(), "rec.tracks must be a list");
       for (const auto& tr : rec.data.at("tracks"))
-        require(tr.is_number_integer() && tr >= 1 && tr <= kTrackCount, "invalid recording track");
+        require(tr.is_number_integer() && tr >= 1 && tr <= kMaxTracks, "invalid recording track");
     }
   }
 }

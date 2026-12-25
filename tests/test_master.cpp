@@ -72,7 +72,7 @@ TEST_CASE("studio strip: unity, mono collapse, keyed attenuation and limiter cei
   for(int i=0;i<kMixerParamCount;++i) p[i]=mixerParams()[i].def;
   StudioStrip strip;
   std::array<float,kBlockSize> l,r;
-  float peaks[kTrackCount][kBlockSize]{};
+  float peaks[kMaxTracks][kBlockSize]{};
   l.fill(.4f);r.fill(-.4f);
   strip.process(p.data(),l.data(),r.data(),peaks);
   CHECK(l[0]==.4f);

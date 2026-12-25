@@ -17,16 +17,19 @@ namespace {
 constexpr auto kMergeWindow = std::chrono::milliseconds(1500);
 
 ParamRef refOf(std::size_t i) {
-  return {static_cast<uint8_t>(i / ParamStore::kPerScope), static_cast<uint16_t>(i % ParamStore::kPerScope)};
+  return {static_cast<uint16_t>(i / ParamStore::kPerScope), static_cast<uint16_t>(i % ParamStore::kPerScope)};
 }
 
 }  // namespace
 
-Session::Doc Session::doc() const { return Doc{tracks_, inserts_, cc_, programs_, song_, mixes_, rec_}; }
+Session::Doc Session::doc() const {
+  return Doc{{tracks_.begin(), tracks_.begin() + trackCount()}, inserts_, cc_, programs_, song_, mixes_, rec_};
+}
 
 bool Session::docUnchanged() const {
   return rec_ == undoDoc_.recording && song_ == undoDoc_.song && mixes_ == undoDoc_.mixes &&
-         tracks_ == undoDoc_.tracks && inserts_ == undoDoc_.inserts && cc_ == undoDoc_.cc &&
+         std::equal(undoDoc_.tracks.begin(), undoDoc_.tracks.end(), tracks_.begin(), tracks_.begin() + trackCount()) &&
+         inserts_ == undoDoc_.inserts && cc_ == undoDoc_.cc &&
          programs_ == undoDoc_.programs;
 }
 
@@ -62,7 +65,7 @@ void Session::commitEdit(uint64_t group) {
     for (const ValueChange& v : step.values) have[v.index] = true;
     auto whole = [&](int scope, int from, int count) {
       for (int k = 0; k < count; ++k) {
-        const auto i = static_cast<uint32_t>(ParamStore::index({static_cast<uint8_t>(scope), static_cast<uint16_t>(from + k)}));
+        const auto i = static_cast<uint32_t>(ParamStore::index({static_cast<uint16_t>(scope), static_cast<uint16_t>(from + k)}));
         if (!have[i]) step.values.push_back({i, undoValues_[i], values_[i]});
       }
     };
@@ -71,8 +74,9 @@ void Session::commitEdit(uint64_t group) {
         if (undoDoc_.inserts[static_cast<std::size_t>(scope)][static_cast<std::size_t>(slot)] !=
             inserts_[static_cast<std::size_t>(scope)][static_cast<std::size_t>(slot)])
           whole(scope, kInsertBase + slot * kInsertStride, kInsertStride);
-    for (int t = 0; t < kTrackCount; ++t)
-      if (undoDoc_.tracks[static_cast<std::size_t>(t)].engine != tracks_[static_cast<std::size_t>(t)].engine)
+    for (int t = 0; t < std::max(trackCount(), static_cast<int>(undoDoc_.tracks.size())); ++t)
+      if ((t < static_cast<int>(undoDoc_.tracks.size()) ? undoDoc_.tracks[static_cast<std::size_t>(t)].engine : EngineType::None) !=
+          tracks_[static_cast<std::size_t>(t)].engine)
         whole(t, kEngineParamBase, kMaxEngineParams);
     step.before = std::move(undoDoc_);
     step.after = doc();
@@ -210,8 +214,10 @@ void Session::syncModTargets(int t, const TrackState& want) {
 void Session::restoreDoc(const Doc& d) {
   mixes_ = d.mixes;
   if (!take_ && !review_) rec_ = d.recording;
+  const int before = trackCount();
   if (song_ != d.song) {
     song_ = d.song;
+    if (trackCount() > before) syncTracks();
     syncMidiOutput();
     syncClips();
     timelineDirty_ = true;
@@ -222,7 +228,8 @@ void Session::restoreDoc(const Doc& d) {
     for (int slot = 0; slot < kInsertSlots; ++slot)
       if (insert(scope, slot) != d.inserts[static_cast<std::size_t>(scope)][static_cast<std::size_t>(slot)])
         installInsert(scope, slot, d.inserts[static_cast<std::size_t>(scope)][static_cast<std::size_t>(slot)]);
-  for (int t = 0; t < kTrackCount; ++t) {
+  syncTracks();
+  for (int t = 0; t < static_cast<int>(d.tracks.size()); ++t) {
     TrackState& tr = tracks_[static_cast<std::size_t>(t)];
     const TrackState& want = d.tracks[static_cast<std::size_t>(t)];
     if (tr == want) continue;

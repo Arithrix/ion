@@ -27,7 +27,7 @@ struct RecordingRig {
     song.patterns[0].rows = 8;
     std::string error;
     REQUIRE(s.setSong(song, "fixture", error));
-    for (int t = 0; t < kTrackCount; ++t) s.setChannel(t, t);
+    for (int t = 0; t < kNewTracks; ++t) s.setChannel(t, t);
     s.commitEdit();
     capture.arm(s, *m);
   }

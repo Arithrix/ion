@@ -101,14 +101,14 @@ void randomEdit(Rig& r, std::mt19937& rng) {
   Session& s = *r.session;
   auto pick = [&](int n) { return static_cast<int>(rng() % static_cast<unsigned>(n)); };
   auto unit = [&] { return static_cast<float>(rng() % 10001) / 10000.0f; };
-  const int t = pick(kTrackCount);
+  const int t = pick(kNewTracks);
   switch (pick(14)) {
     case 0: s.setEngine(t, kEngines[pick(7)]); break;
     case 1:
     case 2:
     case 3: {  // a value somewhere on the track: mixer, insert, engine, modulation
       const int area = pick(4);
-      ParamRef ref{static_cast<uint8_t>(t), 0};
+      ParamRef ref{static_cast<uint16_t>(t), 0};
       if (area == 0) ref.index = static_cast<uint16_t>(pick(kMixerParamCount));
       else if (area == 1) ref.index = static_cast<uint16_t>(kInsertBase + pick(kInsertSlots * kInsertStride));
       else if (area == 2) ref.index = static_cast<uint16_t>(kEngineParamBase + pick(kMaxEngineParams));
@@ -122,14 +122,14 @@ void randomEdit(Rig& r, std::mt19937& rng) {
     case 4: s.setInsert(pick(kScopeCount), pick(kInsertSlots), static_cast<EffectType>(pick(kEffectTypes))); break;
     case 5: s.moveInsert(pick(kScopeCount), pick(kInsertSlots), pick(2) ? 1 : -1); break;
     case 6: {
-      const ParamRef target{static_cast<uint8_t>(t), static_cast<uint16_t>(pick(kModBase))};
+      const ParamRef target{static_cast<uint16_t>(t), static_cast<uint16_t>(pick(kModBase))};
       if (s.modulatable(target)) s.addModRoute(target);
       break;
     }
     case 7: s.setModTarget(t, pick(kModRoutes), std::nullopt); break;
     // CCs the test also plays (1, the mod wheel; 123, all notes off) aren't
     // mapped: a CC move is playing, not an edit, and undo rightly leaves it.
-    case 8: s.addMapping(static_cast<uint8_t>(pick(16)), static_cast<uint8_t>(2 + pick(118)), {static_cast<uint8_t>(t), static_cast<uint16_t>(pick(kMixerParamCount))}); break;
+    case 8: s.addMapping(static_cast<uint8_t>(pick(16)), static_cast<uint8_t>(2 + pick(118)), {static_cast<uint16_t>(t), static_cast<uint16_t>(pick(kMixerParamCount))}); break;
     case 9:
       if (!s.ccMappings().empty()) s.removeMapping(s.ccMappings()[static_cast<std::size_t>(pick(static_cast<int>(s.ccMappings().size())))].slot);
       break;
@@ -315,7 +315,7 @@ TEST_CASE("sweep: every effect under random settings stays finite and bounded") 
 TEST_CASE("sweep: random MIDI bytes, clock and transport included, never break the module") {
   Rig r;
   Session& s = *r.session;
-  for (int t = 0; t < kTrackCount; ++t) {
+  for (int t = 0; t < kNewTracks; ++t) {
     s.setEngine(t, kEngines[1 + t % 6]);
     s.setChannel(t, t);
   }
@@ -352,7 +352,7 @@ TEST_CASE("sweep: random keys and clicks on every screen, at every size") {
   Rig r;
   Session& s = *r.session;
   // Something on every track, so every screen has something to show.
-  for (int t = 0; t < kTrackCount; ++t) s.setEngine(t, kEngines[1 + t % 6]);
+  for (int t = 0; t < kNewTracks; ++t) s.setEngine(t, kEngines[1 + t % 6]);
   s.setPadSample(1, 0, r.samples[0]);
   s.setPadSample(2, 0, r.samples[1]);
   s.waitForSamples();

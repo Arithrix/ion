@@ -57,7 +57,7 @@ int main(int argc, char** argv) {
     std::fprintf(stderr, "ion-render: samples still loading after 30 s\n");
     return 1;
   }
-  for (int t = 0; t < ion::kTrackCount; ++t)
+  for (int t = 0; t < session.trackCount(); ++t)
     for (int pad = 0; pad < ion::DrumEngine::kPads; ++pad)
       if (session.padStatus(t, pad) == ion::Session::PadStatus::Failed)
         std::fprintf(stderr, "ion-render: track %d pad %d: %s (%s)\n", t + 1, pad + 1, session.padError(t, pad).c_str(),

@@ -21,7 +21,7 @@ class GroupRouting {
     bool audible = true, sends = true;
   };
   void reset() noexcept { first_ = true; }
-  void prepare(const Controls& values) noexcept;
+  void prepare(const Controls& values, int tracks) noexcept;
   const Track& track(int index) const noexcept { return routes_[index]; }
   bool audible(int group) const noexcept { return audible_[group]; }
   Audio& input(int group) noexcept { return inputs_[group]; }
@@ -33,7 +33,7 @@ class GroupRouting {
 
  private:
   bool first_ = true;
-  std::array<Track, kTrackCount> routes_{};
+  std::array<Track, kMaxTracks> routes_{};
   std::array<bool, kGroupCount> audible_{};
   std::array<Audio, kGroupCount> inputs_{};
 };

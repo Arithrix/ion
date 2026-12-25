@@ -44,7 +44,7 @@ class Overdub {
     double at = -1;
     float value = 0;
   };
-  std::array<std::array<LastGesture, kExpressionCount>, kTrackCount> gestures_{};
+  std::array<std::array<LastGesture, kExpressionCount>, kMaxTracks> gestures_{};
   std::set<int> stepHeld_;
   std::array<bool, 16> pedals_{};
   uint32_t token_ = 0, run_ = 0, dropped_ = 0;

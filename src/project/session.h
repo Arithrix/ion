@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <bitset>
 #include <chrono>
 #include <deque>
 #include <functional>
@@ -42,7 +43,8 @@ struct MediaLink;
 // 6: the Rec screen's setup (v0.6.0). 7: Plaits tracks (v0.7.0). 8: modulation (v0.8.0).
 // 9: ACID tracks and Drive inserts (v0.9.0). 10: CHIP tracks (v0.10.0).
 // 11: tracker, arrangement, automation, audio clips and chord draft.
-inline constexpr int kProjectFormat = 11;
+// 12: any number of tracks, tracks without a MIDI channel.
+inline constexpr int kProjectFormat = 12;
 
 struct PadState {
   // As saved: an absolute path, or one relative to the project folder
@@ -54,7 +56,7 @@ struct PadState {
 
 struct TrackState {
   EngineType engine = EngineType::None;
-  int channel = 0;  // 0-15
+  int channel = 0;  // 0-15, −1 listens to none
   // FM. The voice is kept in the project too, so a project plays the same
   // even on a machine whose library doesn't have it.
   bool hasVoice = false;
@@ -79,7 +81,7 @@ struct TrackState {
 // How the next take is recorded and where it goes (the Rec screen's Setup).
 struct RecSetup {
   RecSource source = RecSource::Master;
-  uint8_t tracks = 0;      // RecSource::Tracks: bit t = track t
+  std::bitset<kMaxTracks> tracks;  // RecSource::Tracks
   RecTap tap = RecTap::Post;
   int bars = 4;            // 1, 2, 4, 8 or 16; 0 = until stopped
   bool synced = true;      // start on the next tracker or MIDI bar, else at once
@@ -180,7 +182,7 @@ class Session {
       EngineType engine = EngineType::None;
       std::string sound;
     };
-    std::array<Track, kTrackCount> tracks{};
+    std::vector<Track> tracks;
     int programs = 0;
     std::string savedAt;  // ISO time from the file
     bool ok = false;
@@ -231,6 +233,16 @@ class Session {
   int applySetup(const SetupSelection& selection);
   bool previewingMix() const { return previewMix_; }
   // ---- tracks ----
+  int trackCount() const { return song_->trackCount(); }
+  // `count` new empty tracks after the last. Returns the first, or −1 when there's no room.
+  int addTracks(int count = 1);
+  // Reorders, removes, copies and inserts tracks: from[i] is the track that
+  // becomes track i, or −1 for a new one. Everything about a track goes along:
+  // notes, clips, curves, cues, routing, sound, mix and saved mixes.
+  bool arrangeTracks(const std::vector<int>& from, const std::string& label, std::string& error);
+  bool removeTrack(int t, std::string& error);
+  bool moveTrack(int t, int to, std::string& error);
+  bool duplicateTrack(int t, std::string& error);  // the copy follows it
   const TrackState& track(int t) const { return tracks_[static_cast<std::size_t>(t)]; }
   void setEngine(int t, EngineType type);
   void setVoice(int t, const syx::Voice& voice, const std::string& source);
@@ -492,6 +504,9 @@ class Session {
 
   void syncClips();
   void syncMidiOutput();
+  void blankTrack(int t);
+  void syncTracks();  // tells the Module how many there are; clears those that went
+  int sentTracks_ = kNewTracks;
   MidiRouting sentMidiRouting_{};
   void swapMixInserts(int scope, int a, int b);
   std::shared_ptr<const MixBank> mixes_ = std::make_shared<MixBank>();
@@ -515,7 +530,7 @@ class Session {
   bool background_ = false, documentOnly_ = false;
   Saver saver_;
   std::string liveText_;
-  std::array<TrackState, kTrackCount> tracks_{};
+  std::vector<TrackState> tracks_ = std::vector<TrackState>(kMaxTracks);
   std::array<CcMapping, kMaxCcMappings> cc_{};
   std::array<std::array<EffectType, kInsertSlots>, kScopeCount> inserts_{};
   std::optional<ParamRef> learning_;
@@ -533,7 +548,7 @@ class Session {
     std::string error;
   };
   std::map<std::string, PadLoad> clips_;
-  std::array<std::array<PadLoad, DrumEngine::kPads>, kTrackCount> padLoads_{};
+  std::vector<std::array<PadLoad, DrumEngine::kPads>> padLoads_ = std::vector<std::array<PadLoad, DrumEngine::kPads>>(kMaxTracks);
   std::vector<SampleLoader::Ptr> pinned_;
   uint64_t nextTag_ = 1;
   uint64_t previewTag_ = 0;
@@ -544,17 +559,18 @@ class Session {
 
   // Library "last used": a patch counts once it has stayed on a track a while,
   // so scrolling past it doesn't.
-  std::array<std::chrono::steady_clock::time_point, kTrackCount> loadedAt_{};
-  std::array<int64_t, kTrackCount> usedMarked_{};
+  std::array<std::chrono::steady_clock::time_point, kMaxTracks> loadedAt_{};
+  std::array<int64_t, kMaxTracks> usedMarked_{};
 
   // Parameter values as the user intends them. Edits update this at once (so
   // repeated key presses never read a value the audio thread hasn't applied
   // yet); CC moves made on the audio thread are pulled in by tick().
-  using Values = std::array<float, ParamStore::kScopes * ParamStore::kPerScope>;
-  Values values_{};
-  Values lastStore_{};  // ParamStore as seen at the last tick
-  Values saved_{};      // values at the last save/load
-  Values autosaved_{};  // values at the last autosave
+  using Values = std::vector<float>;  // kValues of them: too many for the stack
+  static constexpr std::size_t kValues = ParamStore::kScopes * ParamStore::kPerScope;
+  Values values_ = Values(kValues);
+  Values lastStore_ = Values(kValues);  // ParamStore as seen at the last tick
+  Values saved_ = Values(kValues);      // values at the last save/load
+  Values autosaved_ = Values(kValues);  // values at the last autosave
 
   // Resampling.
   RecSetup rec_;
@@ -567,7 +583,7 @@ class Session {
   // Undo and redo (D-54). The document outside parameter values, as plain
   // data: cheap to copy and compare on every key press.
   struct Doc {
-    std::array<TrackState, kTrackCount> tracks{};
+    std::vector<TrackState> tracks;
     std::array<std::array<EffectType, kInsertSlots>, kScopeCount> inserts{};
     std::array<CcMapping, kMaxCcMappings> cc{};
     std::vector<ProgramEntry> programs;
@@ -601,7 +617,7 @@ class Session {
   std::deque<Step> undo_, redo_;
   uint64_t nextGroup_=0;
   Doc undoDoc_;           // the document as of the last step
-  Values undoValues_{};   // …and the values
+  Values undoValues_ = Values(kValues);   // …and the values
   std::string editLabel_;
 
   bool dirty_ = false;          // non-parameter edits since the last save

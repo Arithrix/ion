@@ -9,7 +9,7 @@ bool routedControl(ParamRef ref) {
     case kMute:
       return ref.scope != kMasterScope;
     case kOutput:
-      return ref.scope < kTrackCount;
+      return ref.scope < kMaxTracks;
     case kSolo:
     case kSendA:
     case kSendPre:
@@ -27,9 +27,9 @@ bool routedControl(ParamRef ref) {
 std::vector<ParamRef> controlCatalog(const Session& session) {
   std::vector<ParamRef> result;
   result.reserve(1024);
-  for (int i = 0; i < kScopeCount; ++i)
+  for (int i = 0; i < kScopeCount; i = nextScope(i, session.trackCount()))
     for (int j = 0; j < ParamStore::kPerScope; ++j) {
-      ParamRef ref{static_cast<uint8_t>(i), static_cast<uint16_t>(j)};
+      ParamRef ref{static_cast<uint16_t>(i), static_cast<uint16_t>(j)};
       if (routedControl(ref) && session.paramInfo(ref)) result.push_back(ref);
     }
   return result;

@@ -1,6 +1,7 @@
 #include "studio/sequencer.h"
 
 #include <algorithm>
+#include <bitset>
 #include <cmath>
 #include <limits>
 #include <utility>
@@ -39,7 +40,7 @@ void Sequencer::publish(Timeline* t) noexcept {
   if (playing_) {
     // Edits arrive only between blocks. Preserve gates still present at their
     // new time and release anything the edit removed (including its note-off).
-    for (int tr = 0; tr < kTrackCount; ++tr) {
+    for (int tr = 0; tr < m_.tracks_; ++tr) {
       for (int note = 0; note < 128; ++note) {
         auto& on = held_[tr][note];
         if (on < 0) continue;
@@ -71,7 +72,7 @@ void Sequencer::publish(Timeline* t) noexcept {
     const auto newPosition =
         clocked_ ? std::min(t->duration() - 1, t->frameAtTick(localTick(m_.frames_))) : t->frameAt(row);
     if (newPosition >= end_ || newPosition < first_) {
-      for (int tr = 0; tr < kTrackCount; ++tr) release(tr);
+      for (int tr = 0; tr < m_.tracks_; ++tr) release(tr);
       if (request_.mode == LoopMode::Once)
         stop();
       else {
@@ -201,7 +202,7 @@ void Sequencer::cutClips(int64_t at) noexcept {
       if (c.end > position_) c.add(cutLeft_[c.track].data(), cutRight_[c.track].data(), position_, kDeclick);
     });
   const float level = static_cast<float>(entering_) / kDeclick;
-  for (int t = 0; t < kTrackCount; ++t)
+  for (int t = 0; t < m_.tracks_; ++t)
     for (int i = 0; i < kDeclick; ++i) {
       const float fade = level * (1.f - static_cast<float>(i + 1) / kDeclick);
       const bool more = tail_ + i < kDeclick;
@@ -217,7 +218,7 @@ void Sequencer::engines(std::size_t from, std::size_t to) noexcept {
   m_.renderEngines(from, to);
   if (tail_ == kDeclick) return;
   const int n = std::min(kDeclick - tail_, static_cast<int>(to - from));
-  for (int t = 0; t < kTrackCount; ++t)
+  for (int t = 0; t < m_.tracks_; ++t)
     for (int i = 0; i < n; ++i) {
       m_.trackLeft_[t][from + i] += tailLeft_[t][tail_ + i];
       m_.trackRight_[t][from + i] += tailRight_[t][tail_ + i];
@@ -248,7 +249,7 @@ void Sequencer::finish(int64_t at) noexcept {
   m_.takeClockStopped(true, at);
   // mix() still needs the last block's automation. Restore it on the next
   // prepare(), or after the effect tail for an offline bounce.
-  for (int tr = 0; tr < kTrackCount; ++tr) release(tr);
+  for (int tr = 0; tr < m_.tracks_; ++tr) release(tr);
   m_.midiOut_.finish();
   leading_ = false;
   status_.countLeft.store(0);
@@ -341,16 +342,17 @@ void Sequencer::automate(bool midBlock) noexcept {
     const auto ref = old[i];
     if (!std::isfinite(automated_[ParamStore::index(ref)]) && m_.info(ref)) m_.applyEffective(ref, m_.liveValue(ref));
   }
-  uint64_t modulated = 0;
+  std::bitset<kMaxTracks> modulated;
   for (int i = 0; i < activeCount_; ++i) {
     auto ref = active_[i];
     m_.applyEffective(ref, base(ref));
-    if (midBlock && ref.scope < kTrackCount)
+    if (midBlock && ref.scope < kMaxTracks)
       for (int16_t target : m_.modApplied_[ref.scope])
-        if (target == ref.index) modulated |= uint64_t{1} << ref.scope;
+        if (target == ref.index) modulated.set(ref.scope);
   }
-  for (int track = 0; modulated; ++track, modulated >>= 1)
-    if (modulated & 1) m_.modulate(track);
+  if (modulated.any())
+    for (int track = 0; track < m_.tracks_; ++track)
+      if (modulated[static_cast<std::size_t>(track)]) m_.modulate(track);
 }
 // A value written on a row belongs to the notes on that row, so bring the
 // lanes to the exact frame of a row or note instead of the next audio block.
@@ -466,7 +468,7 @@ void Sequencer::render(std::size_t from, std::size_t to) noexcept {
           (request_.cycles > 0 && status_.loops.load() + 1 >= static_cast<uint64_t>(request_.cycles)))
         finish(m_.frames_ + static_cast<int64_t>(from));
       else {
-        for (int tr = 0; tr < kTrackCount; ++tr) release(tr);
+        for (int tr = 0; tr < m_.tracks_; ++tr) release(tr);
         cutClips(m_.frames_ + static_cast<int64_t>(from));
         seek(first_);
         status_.loops.fetch_add(1);

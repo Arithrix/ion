@@ -92,7 +92,7 @@ void MidiOutput::clearRoute(int t) noexcept {
 void MidiOutput::configure(const MidiRouting& next) noexcept {
   if (config_ == next || midiRoutingError(next)) return;
   if (active()) {
-    for (int t = 0; t < kTrackCount; t++) {
+    for (int t = 0; t < kMaxTracks; t++) {
       const auto& old = config_.tracks[t];
       const auto& route = next.tracks[t];
       if (old.channel != route.channel || old.transpose != route.transpose)
@@ -188,8 +188,8 @@ void MidiOutput::prepare(const Module& m, bool playing, bool preview, bool exter
     nextPulse_ = tick;
     lastTick_ = tick;
   }
-  routing_.prepare(m.values_);
-  for (int t = 0; t < kTrackCount; t++) {
+  routing_.prepare(m.values_, m.tracks_);
+  for (int t = 0; t < kMaxTracks; t++) {
     if (!route(t)) continue;
     const auto& r = config_.tracks[t];
     auto& state = states_[t];
@@ -252,7 +252,7 @@ void MidiOutput::finish() noexcept {
   if (clock_ == ClockSend::Transport) send({0xfc}, at_);
   clock_ = ClockSend::Off;
   preview_ = playing_ = false;
-  for (int t = 0; t < kTrackCount; t++)
+  for (int t = 0; t < kMaxTracks; t++)
     if (route(t)) {
       release(t, bit(GateSource::Tracker));
       states_[t].sampleAt = 0;

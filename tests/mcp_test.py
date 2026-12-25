@@ -153,7 +153,7 @@ def exercise(argv, root):
         print("Handshake, framing, protocol errors and embedded guides passed")
         about = c.call("workspace")
         assert about["projects"] == [] and about["mode"] == "edit"
-        assert about["capabilities"]["tracks"] == 8
+        assert about["capabilities"]["tracks"]["max"] == 256
         assert not about["personal_sounds"]
         assert tools["ion_setups"]["annotations"]["readOnlyHint"]
         setups = c.call("setups")["setups"]

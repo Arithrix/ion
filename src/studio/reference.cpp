@@ -36,7 +36,7 @@ void check(bool valid, const std::string& why) {
 }
 void validate(ListenRange range) {
   check(range.from >= 0 && range.from <= kMaxSongRows && range.bars >= 1 && range.bars <= 16 &&
-            range.draftTrack >= -1 && range.draftTrack < kTrackCount && range.order >= 0 && range.order < kMaxOrders,
+            range.draftTrack >= -1 && range.draftTrack < kMaxTracks && range.order >= 0 && range.order < kMaxOrders,
         "Invalid listening range");
 }
 

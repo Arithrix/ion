@@ -15,7 +15,7 @@ void check(bool ok, const char* message) {
 }
 void validGrid(const PassSet& source, const CompGrid& grid) {
   validatePasses(source);
-  check(grid.track >= 0 && grid.track < kTrackCount && grid.row >= 0 && grid.row <= kMaxRows - source.rows,
+  check(grid.track >= 0 && grid.track < kMaxTracks && grid.row >= 0 && grid.row <= kMaxRows - source.rows,
         "Invalid comp destination");
   check(grid.at.size() == static_cast<size_t>(source.rows + 1) && grid.at.front() == 0 &&
             grid.at.back() <= int64_t{kMaxRows} * 6 * kSampleRate &&
@@ -41,7 +41,7 @@ struct Edge {
 
 void validatePasses(const PassSet& source) {
   check(!source.file.empty() && !source.pattern.empty(), "A take needs a file and an original pattern");
-  check(source.track >= 0 && source.track < kTrackCount, "Invalid take track");
+  check(source.track >= 0 && source.track < kMaxTracks, "Invalid take track");
   check(source.count >= 1 && source.count <= kMaxPasses, "Take count must be in 1..16");
   check(source.rows >= 1 && source.rows <= kMaxRows && source.first >= 0 && source.first <= kMaxRows - source.rows,
         "Invalid take range");
@@ -53,7 +53,7 @@ CompGrid compGrid(const Timeline& t, int absolute, int track, int rows) {
   check(
       rows >= 1 && rows <= kMaxRows && absolute >= 0 && absolute < t.count() && rows <= t.rows[absolute].end - absolute,
       "The take must fit in one pattern occurrence");
-  check(track >= 0 && track < kTrackCount, "Invalid comp track");
+  check(track >= 0 && track < kMaxTracks, "Invalid comp track");
   CompGrid grid{track, t.rows[absolute].row, {}};
   grid.at.reserve(rows + 1);
   const auto first = t.rows[absolute].frame;

@@ -107,7 +107,7 @@ void Sequencer::renderClocked(std::size_t from, std::size_t to) noexcept {
     m_.midiOut_.at(frame);
     const auto boundary = dueFrame(t.ticks());
     if (boundary <= frame) {
-      for (int track = 0; track < kTrackCount; ++track) release(track);
+      for (int track = 0; track < m_.tracks_; ++track) release(track);
       cutClips(frame);
       pulse_ -= t.ticks();
       seek(0);

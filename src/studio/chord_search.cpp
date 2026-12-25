@@ -149,7 +149,7 @@ std::optional<ChordResult> shapeFor(const Harmony& h, const ChordFilter& f, cons
 
 std::vector<int> trackerKeysAt(const Session& session, double row, int track) {
   const auto& song = session.song();
-  if (!(row >= 0 && row < song.totalRows()) || track < -1 || track >= kTrackCount)
+  if (!(row >= 0 && row < song.totalRows()) || track < -1 || track >= song.trackCount())
     throw std::invalid_argument("Choose a row and track in the song");
   const auto plan = session.timeline(song);
   const auto frame = plan->frameAt(row);

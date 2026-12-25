@@ -127,7 +127,7 @@ bool ReviewPlayer::handle(Context& c, const Event& key, const Session::ExternalR
     else if (k('[') || k(']')) {
       if (!draft_) start_ = 0;
       draft_ = true;
-      track_ = (track_ + kTrackCount + (k(']') ? 1 : -1)) % kTrackCount;
+      track_ = (track_ + c.session.trackCount() + (k(']') ? 1 : -1)) % c.session.trackCount();
     } else if (k('-') || k('+') || k('=')) {
       bars_ = std::clamp(k('-') ? bars_ / 2 : bars_ * 2, 1, 16);
     } else if (k(',') || k('.')) {

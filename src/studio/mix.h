@@ -26,6 +26,7 @@ struct MixSelection {
 using MixValues = std::array<std::array<float, kEngineParamBase>, kScopeCount>;
 struct SavedMix {
   std::string name;
+  int tracks = kNewTracks;  // how many the song had
   std::array<std::array<EffectType, kInsertSlots>, kScopeCount> inserts{};
   MixValues params{};
   bool operator==(const SavedMix&) const = default;

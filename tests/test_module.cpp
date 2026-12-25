@@ -50,7 +50,7 @@ TEST_CASE("studio spectrum: exactly one selected block at each point, before the
   std::array<float, 2 * kBlockSize> data{}, stem{};
   m->process(data.data(), kBlockSize);
   CHECK_FALSE(m->spectrum().pop());
-  for (int scope = 0; scope < kScopeCount; ++scope) {
+  for (int scope = 0; scope < kScopeCount; scope = nextScope(scope, kNewTracks)) {
     for (auto point : {SpectrumPoint::BeforeEq, SpectrumPoint::AfterEq, SpectrumPoint::Output}) {
       auto id = m->spectrum().listen(scope, point);
       m->process(data.data(), kBlockSize);

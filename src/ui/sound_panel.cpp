@@ -159,7 +159,7 @@ void SoundPanel::hear(Context& c, Hear mode) {
     preview_ = entry->id;
     if (entry->voices() < static_cast<int>(notes.size()))
       c.flash = "Needs " + std::to_string(notes.size()) + " voices · v filters sounds";
-    else if (c.session.param({static_cast<uint8_t>(track_), kMute}) > .5f)
+    else if (c.session.param({static_cast<uint16_t>(track_), kMute}) > .5f)
       c.flash = "Track is muted";
   } catch (const std::exception& ex) {
     stop(c);

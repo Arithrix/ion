@@ -377,7 +377,7 @@ bool SongView::moveEvent(Context& c, const Event& e) {
     const int distance = e == kShiftLeft || e == kShiftRight ? c.session.song().rowsPerBeat : step(c);
     seek(c, c.cursor.global(c.session) + (back ? -distance : distance));
   } else if (e == Event::ArrowUp || e == Event::ArrowDown)
-    c.track = std::clamp(c.track + (e == Event::ArrowUp ? -1 : 1), 0, kTrackCount - 1);
+    c.track = std::clamp(c.track + (e == Event::ArrowUp ? -1 : 1), 0, c.session.trackCount() - 1);
   else if (e.is_character() && e.character().size() == 1 && e.character()[0] >= '1' && e.character()[0] <= '8')
     c.track = e.character()[0] - '1';
   else if (e == Event::Home)
@@ -414,7 +414,7 @@ bool SongView::event(Context& c, const Event& e) {
       const bool back = e == Event::ArrowLeft || e == kShiftLeft;
       seek(c, row + (back ? -step(c) : step(c)), e == kShiftLeft || e == kShiftRight);
     } else if (e == Event::ArrowUp || e == Event::ArrowDown) {
-      c.track = std::clamp(c.track + (e == Event::ArrowUp ? -1 : 1), 0, kTrackCount - 1);
+      c.track = std::clamp(c.track + (e == Event::ArrowUp ? -1 : 1), 0, c.session.trackCount() - 1);
       focus_ = -1;
     } else if (e == kShiftUp || e == key('<'))
       seek(c, timing.first == row && row > 0 ? plan_->rows[row - 1].first : timing.first);
@@ -632,7 +632,7 @@ Element SongView::strip(Context& c, int track, int height) {
   const bool selected = track == c.track;
   const auto& song = c.session.song();
   const auto& tr = c.module.transport();
-  const auto scope = static_cast<uint8_t>(track);
+  const auto scope = static_cast<uint16_t>(track);
   const bool mute = c.session.param({scope, kMute}) > 0, solo = c.session.param({scope, kSolo}) > 0;
   const auto& m = c.module.status().track[track];
   const int cur = c.cursor.global(c.session);
@@ -810,10 +810,10 @@ Element SongView::render(Context& c) {
   // Two lane rows per strip fit at 80 × 24. At 35 lines and above,
   // automation has an independent lane and each track has a meter.
   int available = c.height - 8 - (frame ? 2 : 0) - (c.height >= 28 ? 1 : 0);
-  int lanes = std::clamp(available / kTrackCount, 1, 4);
+  int lanes = std::clamp(available / c.session.trackCount(), 1, 4);
   Elements grid = {header(c)};
-  for (int track = 0; track < kTrackCount; ++track) {
-    int h = lanes + (track == c.track && available > lanes * kTrackCount && lanes < 3 ? 1 : 0);
+  for (int track = 0; track < c.session.trackCount(); ++track) {
+    int h = lanes + (track == c.track && available > lanes * c.session.trackCount() && lanes < 3 ? 1 : 0);
     grid.push_back(strip(c, track, h));
   }
   grid.push_back(filler());

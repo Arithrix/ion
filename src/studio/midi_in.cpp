@@ -197,8 +197,8 @@ Grid makeGrid(Song& song, const smf::Sequence& file, const MidiInOptions& option
 
 std::array<int, 16> assignments(const Session& session, Song& song, const smf::Sequence& file,
                                 const MidiInOptions& options, MidiReport& result) {
-  require(options.channel >= -1 && options.channel < 16 && options.track >= -1 && options.track < kTrackCount,
-          "Invalid source channel or target track");
+  require(options.channel >= -1 && options.channel < 16, "Invalid source channel");
+  if (options.track != -1) requireTrack(options.track, song.trackCount());
   std::map<int, std::string> channels;
   std::array<bool, 16> hasNotes{}, mappedWheel{};
   if (options.controllers)
@@ -223,7 +223,6 @@ std::array<int, 16> assignments(const Session& session, Song& song, const smf::S
         channels.try_emplace(ch);
     }
   }
-  require(channels.size() <= kTrackCount, "More than eight MIDI channels with notes or expression. Select one channel");
   require(options.channel < 0 || !channels.empty() || options.controllers,
           "No notes or expression on this MIDI channel");
   require(options.track < 0 || channels.size() <= 1, "Select one source channel before choosing a target track");
@@ -237,7 +236,7 @@ std::array<int, 16> assignments(const Session& session, Song& song, const smf::S
       map[ch] = options.track;
       break;
     }
-    for (int t = 0; t < kTrackCount; ++t) {
+    for (int t = 0; t < song.trackCount(); ++t) {
       if (session.track(t).channel != ch) continue;
       map[ch] = t;
       if (session.track(t).engine != EngineType::None) break;
@@ -246,15 +245,18 @@ std::array<int, 16> assignments(const Session& session, Song& song, const smf::S
   }
   for (auto& [ch, name] : channels) {
     if (map[ch] < 0) {
-      for (int t = 0; t < kTrackCount; ++t)
+      for (int t = 0; t < song.trackCount(); ++t)
         if (session.track(t).engine == EngineType::None && !used.contains(t)) {
           map[ch] = t;
           break;
         }
     }
+    if (map[ch] < 0) {  // every track is in use: add one
+      map[ch] = song.trackCount();
+      require(map[ch] < kMaxTracks, "No room for another track. Select a channel and destination explicitly");
+      song.names.emplace_back();
+    }
     const int t = map[ch];
-    require(t >= 0, "No free strip for MIDI channel " + std::to_string(ch + 1) +
-                        ". Select a channel and destination explicitly");
     used.insert(t);
     result.routes.push_back(
         {ch, t, 0, hasNotes[ch] && options.instruments && session.track(t).engine == EngineType::None});

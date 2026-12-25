@@ -82,7 +82,7 @@ struct Timeline {
   struct GateRun {
     uint32_t begin, end;
   };
-  using HeldAttacks = std::array<uint32_t, kTrackCount * 128>;
+  using HeldAttacks = std::array<uint32_t, kMaxTracks * 128>;
   std::vector<uint32_t> attacks;
   std::vector<GateRun> gateRuns;
   std::size_t heldBefore(int64_t frame, HeldAttacks& out) const noexcept;

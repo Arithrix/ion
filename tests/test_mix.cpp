@@ -289,7 +289,7 @@ TEST_CASE("studio mixes: a large offline batch drains controls without running t
   r.s.setBackground(true);
   r.s.storeMix(captureMix(r.s, "Base"));
   auto alt = captureMix(r.s, "Alt");
-  for (uint8_t t = 0; t < kTrackCount; ++t) {
+  for (uint16_t t = 0; t < kNewTracks; ++t) {
     for (int i = 0; i < kMixerParamCount; ++i) {
       const ParamRef ref{t, static_cast<uint16_t>(i)};
       if (const auto* info = r.s.paramInfo(ref)) alt.params[t][i] = info->def == info->max ? info->min : info->max;

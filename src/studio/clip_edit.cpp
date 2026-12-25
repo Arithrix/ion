@@ -63,7 +63,7 @@ void revealClip(ClipLane p, int index) {
 void duplicateClip(ClipLane p, int index, double row, int track) {
   auto c = getClip(p, index);
   room(p);
-  if (!(row >= 0 && row < p.rows && track >= 0 && track < kTrackCount))
+  if (!(row >= 0 && row < p.rows && track >= 0 && track < kMaxTracks))
     throw std::invalid_argument("Clip destination is outside the timeline");
   c.row = row;
   c.track = track;
@@ -135,7 +135,7 @@ void crossfadeAudio(const Session& s, Song& song, int a, int b, FadeCurve curve)
 }
 
 void clearSongAudio(Song& song, int track, double from, double end) {
-  if (!(track >= 0 && track < kTrackCount && from >= 0 && end > from && end <= song.totalRows()))
+  if (!(track >= 0 && track < kMaxTracks && from >= 0 && end > from && end <= song.totalRows()))
     throw std::invalid_argument("Choose a valid song range");
   std::vector<Clip> next;
   for (const auto& clip : song.clips) {

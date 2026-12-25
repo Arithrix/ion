@@ -62,7 +62,7 @@ void meter(const float* l, const float* r, std::size_t n, float& peakL, float& p
 }  // namespace
 
 Module::Module() : clock_(kSampleRate) {
-  for (int t = 0; t < kTrackCount; ++t) channels_[static_cast<std::size_t>(t)] = t;
+  for (int t = 0; t < kMaxTracks; ++t) channels_[static_cast<std::size_t>(t)] = t < 16 ? t : -1;
   for (int s = 0; s < ParamStore::kScopes; ++s)
     for (int i = 0; i < kMixerParamCount; ++i)
       values_[static_cast<std::size_t>(s)][static_cast<std::size_t>(i)] = mixerParams()[static_cast<std::size_t>(i)].def;
@@ -73,9 +73,9 @@ Module::Module() : clock_(kSampleRate) {
   }
   master_.gainLeft = master_.gainRight = 1.0f;
   // Every track's modulation starts at its defaults, routed nowhere.
-  for (int t = 0; t < kTrackCount; ++t) {
+  for (int t = 0; t < kMaxTracks; ++t) {
     for (int i = 0; i < kModParamCount; ++i) {
-      const ParamRef ref{static_cast<uint8_t>(t), static_cast<uint16_t>(kModBase + i)};
+      const ParamRef ref{static_cast<uint16_t>(t), static_cast<uint16_t>(kModBase + i)};
       values_[static_cast<std::size_t>(t)][ref.index] = modParams()[static_cast<std::size_t>(i)].def;
       store_.publish(ref, modParams()[static_cast<std::size_t>(i)].def);
     }
@@ -102,6 +102,7 @@ Module::Module() : clock_(kSampleRate) {
 }
 
 Module::~Module() {
+  crew_.stop();
   for (Engine* e : engines_) delete e;
   for (auto& scope : fx_)
     for (Effect* e : scope) delete e;
@@ -112,6 +113,7 @@ Module::~Module() {
     if (n->type == Notification::Type::ProgramsRetired) delete n->programs;
     if (n->type == Notification::Type::EffectRetired) delete n->effect;
     if (n->type == Notification::Type::BankRetired) delete n->plaitsBank;
+    if (n->type == Notification::Type::RoutingRetired) delete n->midiRouting;
   }
   // Engines and tables still in flight to the audio thread.
   while (auto c = commandQueue_.pop()) {
@@ -122,6 +124,7 @@ Module::~Module() {
     if (c->type == Command::Type::SetPrograms) delete c->programs;
     if (c->type == Command::Type::SetInsert) delete c->effect;
     if (c->type == Command::Type::SetPlaitsBank) delete c->plaitsBank;
+    if (c->type == Command::Type::MidiRouting) delete c->midiRouting;
   }
 }
 
@@ -186,6 +189,10 @@ void Module::process(float* out, std::size_t frames, int64_t cycleNs) noexcept {
     ++pendingCount_;
   }
 
+  // Sharing starts at a load worth a few thread wake-ups. The sound is the
+  // same either way, so moving back and forth is harmless.
+  if (crew_.helpers() && (share_ == Share::Always || (share_ == Share::Auto && load_ > .1f))) crew_.wake();
+
   std::size_t done = 0;
   while (done < frames) {
     if (blockPos_ == kBlockSize) {
@@ -200,6 +207,7 @@ void Module::process(float* out, std::size_t frames, int64_t cycleNs) noexcept {
     blockPos_ += n;
     done += n;
   }
+  crew_.rest();
   monitor_.apply(out, frames);
   outFrame_ += static_cast<int64_t>(frames);
 
@@ -231,11 +239,12 @@ void Module::renderBlock() noexcept {
   if (!clock_.present()) takeClockStopped();
   FmEngine::setClock(static_cast<uint64_t>(frames_));
 
-  for (Engine* e : engines_) if (e) e->setTempo(seq_.tempo());
+  for (int t = 0; t < tracks_; ++t)
+    if (Engine* e = engines_[t]) e->setTempo(seq_.tempo());
   sounds_.tempo(seq_.tempo());
   // Modulation (D-58): move the sources on a block, then put the routes on their targets.
   const double bpm = seq_.tempo();
-  for (int t = 0; t < kTrackCount; ++t) {
+  for (int t = 0; t < tracks_; ++t) {
     const auto ti = static_cast<std::size_t>(t);
     mod_[ti].advance(&values_[ti][kModBase], bpm, kBlockSize);
     modulate(t);
@@ -243,7 +252,7 @@ void Module::renderBlock() noexcept {
       status_.modSources[ti][static_cast<std::size_t>(s)].store(mod_[ti].source(kSrcLfo1 + s), std::memory_order_relaxed);
   }
 
-  for (int t = 0; t < kTrackCount; ++t) {
+  for (int t = 0; t < tracks_; ++t) {
     std::memset(trackLeft_[t], 0, sizeof trackLeft_[t]);
     std::memset(trackRight_[t], 0, sizeof trackRight_[t]);
   }
@@ -272,8 +281,8 @@ void Module::renderBlock() noexcept {
       offlineInput_->stereo[2*i+1] = trackRight_[t][i];
     }
   }
-  for (Engine* e : engines_)
-    if (e)
+  for (int t = 0; t < tracks_; ++t)
+    if (Engine* e = engines_[t])
       for (const Sample* s; e->popReleased(s);) releaseSample(s);
 
   mix();
@@ -291,10 +300,15 @@ void Module::renderBlock() noexcept {
 }
 
 void Module::renderEngines(std::size_t from, std::size_t to) noexcept {
-  for (int t = 0; t < kTrackCount; ++t) {
+  auto play = [&](int t) {
     if (Engine* e = engines_[static_cast<std::size_t>(t)]) e->render(trackLeft_[t] + from, trackRight_[t] + from, to - from);
     if (sounds_.blending(t)) sounds_.render(t, trackLeft_[t]+from, trackRight_[t]+from, to-from);
-  }
+  };
+  // A sliver between two notes isn't worth handing out.
+  if (to - from >= 16)
+    crew_.each(tracks_, play);
+  else
+    for (int t = 0; t < tracks_; ++t) play(t);
   // The sequencer adds clips to this slice after the instruments.
   if (offlineInput_ && offlineInput_->instrumentOnly) {
     const int t = offlineInput_->track;
@@ -322,7 +336,7 @@ void Module::runInserts(int scope, float* l, float* r) noexcept {
     }
     if (m == 0) e->reset();  // coming back in: no stale tail
     const int key=e->keyTrack();
-    const bool external=key>=0 && key<kTrackCount;
+    const bool external=key>=0 && key<kMaxTracks;
     const bool monitor=insertMonitor_.matches(scope,slot,e->type());
     auto* tap=monitor?insertMonitor_.before(l,r):nullptr;
     auto run=[&](float* left,float* right) {
@@ -332,6 +346,7 @@ void Module::runInserts(int scope, float* l, float* r) noexcept {
       run(l,r);
     } else {
       // Switching in or out: crossfade over this block.
+      float scratchLeft_[kBlockSize], scratchRight_[kBlockSize];
       std::memcpy(scratchLeft_, l, sizeof scratchLeft_);
       std::memcpy(scratchRight_, r, sizeof scratchRight_);
       run(scratchLeft_,scratchRight_);
@@ -404,9 +419,9 @@ void Module::strip(int scope, float* l, float* r, float gainScale, float* outL, 
 
 void Module::copyStem(int scope, float* interleaved) const noexcept {
   if (scope < 0 || scope >= kScopeCount || scope == kMasterScope) return;
-  const float* l = scope < kTrackCount ? trackLeft_[scope] : isGroup(scope) ?
+  const float* l = scope < kMaxTracks ? trackLeft_[scope] : isGroup(scope) ?
       routing_.input(scope-kFirstGroup).left.data() : busLeft_[scope-kDelayScope];
-  const float* r = scope < kTrackCount ? trackRight_[scope] : isGroup(scope) ?
+  const float* r = scope < kMaxTracks ? trackRight_[scope] : isGroup(scope) ?
       routing_.input(scope-kFirstGroup).right.data() : busRight_[scope-kDelayScope];
   for (std::size_t i = 0; i < kBlockSize; ++i) {
     interleaved[2*i] = l[i];
@@ -416,7 +431,7 @@ void Module::copyStem(int scope, float* interleaved) const noexcept {
 
 void Module::copyMixStem(int scope, float* interleaved) const noexcept {
   copyStem(scope, interleaved);
-  if (scope >= 0 && scope < kTrackCount) routing_.directOnly(scope, interleaved);
+  if (scope >= 0 && scope < kMaxTracks) routing_.directOnly(scope, interleaved);
 }
 
 // One bad sample must not stay in a filter, delay or reverb and silence it for
@@ -436,7 +451,7 @@ void Module::heal(int scope, float* l, float* r) noexcept {
 
 void Module::mix() noexcept {
   insertMonitor_.begin();
-  for (int t = 0; t < kTrackCount; ++t) heal(t, trackLeft_[t], trackRight_[t]);
+  for (int t = 0; t < tracks_; ++t) heal(t, trackLeft_[t], trackRight_[t]);
   const auto source = spectrum_.request();
   auto inspect = [&](int scope, SpectrumPoint point, const float* l, const float* r) {
     if (source.matches(scope, point)) spectrum_.capture(source, l, r, values_[scope].data());
@@ -448,23 +463,23 @@ void Module::mix() noexcept {
 
   // Tempo for synced effects: the OXI's clock, or 120 BPM without one.
   const double bpm = seq_.tempo();
-  for (auto& scope : fx_)
-    for (Effect* e : scope)
+  eachScope([&](int scope) {
+    for (Effect* e : fx_[scope])
       if (e) e->setTempo(bpm);
-
+  });
 
   // Take the detector feeds before any track is processed. A later slot
   // can use a muted track or an earlier track without forming a feedback path.
-  std::memcpy(keyLeft_,trackLeft_,sizeof keyLeft_);
-  std::memcpy(keyRight_,trackRight_,sizeof keyRight_);
-  for (int t = 0; t < kTrackCount; ++t)
+  std::memcpy(keyLeft_, trackLeft_, static_cast<std::size_t>(tracks_) * sizeof keyLeft_[0]);
+  std::memcpy(keyRight_, trackRight_, static_cast<std::size_t>(tracks_) * sizeof keyRight_[0]);
+  for (int t = 0; t < tracks_; ++t)
     for (std::size_t i = 0; i < kBlockSize; ++i)
       keyPeaks_[t][i] = std::max(std::abs(trackLeft_[t][i]), std::abs(trackRight_[t][i]));
   auto studio = [&](int scope, float* l, float* r) {
     stereo_[scope].process(values_[scope].data(), l, r, keyPeaks_);
     status_.duck[scope].store(stereo_[scope].reduction(), std::memory_order_relaxed);
   };
-  routing_.prepare(values_);
+  routing_.prepare(values_, tracks_);
 
   int voices = 0;
   constexpr float kInvBlock = 1.0f / static_cast<float>(kBlockSize);
@@ -520,29 +535,41 @@ void Module::mix() noexcept {
     std::memset(recLeft_, 0, sizeof recLeft_);
     std::memset(recRight_, 0, sizeof recRight_);
   }
-  for (int t = 0; t < kTrackCount; ++t) {
+  for (int t = 0; t < tracks_; ++t) {
     const auto ti = static_cast<std::size_t>(t);
-    const auto& v = values_[ti];
-    StripState& s = strips_[ti];
     float* l = trackLeft_[t];
     float* r = trackRight_[t];
-    const bool rec = recording && take_->source == RecSource::Tracks && (take_->tracks >> t & 1);
+    const bool rec = recording && take_->source == RecSource::Tracks && take_->tracks[ti];
     if (rec && take_->tap == RecTap::Pre)
       for (std::size_t i = 0; i < kBlockSize; ++i) {
         recLeft_[i] += l[i];
         recRight_[i] += r[i];
       }
-
+  }
+  // Each track's own EQ and inserts can run side by side: they read other
+  // tracks only through the detector feeds copied above.
+  crew_.each(tracks_, [&](int t) {
+    float* l = trackLeft_[t];
+    float* r = trackRight_[t];
     studio(t, l, r);
     const bool awake = !asleep(t, l, r);
     inspect(t, SpectrumPoint::BeforeEq, l, r);
-    if (awake) eq_[ti].process(l, r, kBlockSize, EqSettings::fromParams(v.data()));
+    if (awake) eq_[t].process(l, r, kBlockSize, EqSettings::fromParams(values_[t].data()));
     inspect(t, SpectrumPoint::AfterEq, l, r);
     if (awake) {
       runInserts(t, l, r);
       heal(t, l, r);
       settle(t, l, r);
     }
+  });
+  // Summing is in track order, so the mix is the same bit for bit however the work was shared.
+  for (int t = 0; t < tracks_; ++t) {
+    const auto ti = static_cast<std::size_t>(t);
+    const auto& v = values_[ti];
+    StripState& s = strips_[ti];
+    float* l = trackLeft_[t];
+    float* r = trackRight_[t];
+    const bool rec = recording && take_->source == RecSource::Tracks && take_->tracks[ti];
 
     if (rec && take_->tap == RecTap::Post) {
       // What the track sends to the master, but heard even when muted or soloed out.
@@ -704,7 +731,7 @@ void Module::startTake(Take* t) noexcept {
   takeTicks_ = 0;
   recGainLeft_.fill(0);
   recGainRight_.fill(0);
-  for (int tr = 0; tr < kTrackCount; ++tr) {
+  for (int tr = 0; tr < tracks_; ++tr) {
     // Start the post-fx tap at the track's gain, not ramping up from zero.
     const auto& v = values_[static_cast<std::size_t>(tr)];
     const PanGains p = panGains(v[kPan]);
@@ -741,7 +768,7 @@ void Module::startTake(Take* t) noexcept {
 }
 
 void Module::downbeat(int bar) noexcept {
-  for (int t = 0; t < kTrackCount; ++t)
+  for (int t = 0; t < tracks_; ++t)
     mod_[static_cast<std::size_t>(t)].downbeat(&values_[static_cast<std::size_t>(t)][kModBase], bar, seq_.beatsPerBar());
 }
 
@@ -917,7 +944,7 @@ void Module::dispatch(const MidiMessage& m, int64_t frame) noexcept {
     if (mapped && m.data1 != kCcAllNotesOff) return;
   }
 
-  for (int t = 0; t < kTrackCount; ++t) {
+  for (int t = 0; t < tracks_; ++t) {
     const auto ti = static_cast<std::size_t>(t);
     if (channels_[ti]!=ch) continue;
     if (const auto input = expressionEvent(m)) {
@@ -1035,7 +1062,7 @@ void Module::dispatchTrack(int t, const MidiMessage& m, Source source) noexcept 
       if (sounds_.track() != t && programs_ && m.data1 < programs_->count && e->type() == EngineType::Fm) {
         static_cast<FmEngine*>(e)->loadVoice(programs_->voices[m.data1]);
         Notification n{Notification::Type::ProgramChanged};
-        n.track = static_cast<uint8_t>(t);
+        n.track = static_cast<uint16_t>(t);
         n.program = m.data1;
         notify(n);
       }
@@ -1056,12 +1083,12 @@ const ParamInfo* Module::info(ParamRef ref) const noexcept {
   }
   if (ref.isMod()) {
     const std::size_t i = ref.index - kModBase;
-    return ref.scope < kTrackCount && i < static_cast<std::size_t>(kModParamCount) ? &modParams()[i] : nullptr;
+    return ref.scope < kMaxTracks && i < static_cast<std::size_t>(kModParamCount) ? &modParams()[i] : nullptr;
   }
-  if (ref.index == kOutput && ref.scope >= kTrackCount) return nullptr;
+  if (ref.index == kOutput && ref.scope >= kMaxTracks) return nullptr;
   if (ref.index >= kLimitCeiling && ref.index < kMixerParamCount && ref.scope != kMasterScope) return nullptr;
   if (!ref.isEngine()) return ref.index < kMixerParamCount ? &mixerParams()[ref.index] : nullptr;
-  if (ref.scope >= kTrackCount) return nullptr;
+  if (ref.scope >= kMaxTracks) return nullptr;
   const Engine* e = engines_[ref.scope];
   if (!e) return nullptr;
   const auto table = engineParams(e->type());
@@ -1077,7 +1104,7 @@ void Module::applyParam(ParamRef ref, float value) noexcept {
   store_.publish(ref, value);
   applyEffective(ref, seq_.base(ref));
   // A value modulation is moving: modulate from its new setting now, not a block later.
-  if (ref.scope < kTrackCount)
+  if (ref.scope < kMaxTracks)
     for (int16_t was : modApplied_[ref.scope])
       if (was == ref.index) {
         modulate(ref.scope);
@@ -1122,7 +1149,7 @@ void Module::auditionSound(SoundPreview* next) noexcept {
 
 void Module::auditionMix(MixPreview* next) noexcept {
   auto* old = audition_.exchange(next);
-  for (uint8_t scope = 0; scope < kScopeCount; ++scope) {
+  for (uint16_t scope = 0; scope < kScopeCount; ++scope) {
     for (uint16_t k = 0; k < kEngineParamBase; ++k) {
       if ((!old || !std::isfinite(old->targets[scope][k])) &&
           (!next || !std::isfinite(next->targets[scope][k])))
@@ -1198,13 +1225,13 @@ void Module::modulate(int t) noexcept {
     bool still = false;
     for (int k = 0; k < n; ++k) still |= targets[static_cast<std::size_t>(k)] == was;
     if (!still) {
-      const ParamRef ref{static_cast<uint8_t>(t), static_cast<uint16_t>(was)};
+      const ParamRef ref{static_cast<uint16_t>(t), static_cast<uint16_t>(was)};
       if (info(ref)) applyEffective(ref, seq_.base(ref));
       was = -1;
     }
   }
   for (int k = 0; k < n; ++k) {
-    const ParamRef ref{static_cast<uint8_t>(t), static_cast<uint16_t>(targets[static_cast<std::size_t>(k)])};
+    const ParamRef ref{static_cast<uint16_t>(t), static_cast<uint16_t>(targets[static_cast<std::size_t>(k)])};
     const ParamInfo* pi = info(ref);
     if (!pi || pi->curve == Curve::Toggle || pi->curve == Curve::Choice || ref.isMod()) continue;
     const float norm = std::clamp(toNormalized(*pi, seq_.base(ref)) + offsets[static_cast<std::size_t>(k)], 0.0f, 1.0f);
@@ -1224,13 +1251,20 @@ void Module::modulate(int t) noexcept {
 }
 
 void Module::handleCommand(const Command& c) noexcept {
-  if (c.track >= kTrackCount) {  // nothing a well-behaved caller sends; give back what it carries
+  if (c.track >= kMaxTracks) {  // nothing a well-behaved caller sends; give back what it carries
     if (c.type == Command::Type::SetEngine && c.engine) notify({Notification::Type::EngineRetired, c.engine, 0, 0, {}});
     return;
   }
   const auto track = static_cast<std::size_t>(c.track);
   switch (c.type) {
-    case Command::Type::MidiRouting: midiOut_.configure(c.midiRouting); break;
+    case Command::Type::SetTracks: tracks_ = std::clamp(c.slot, 1, kMaxTracks); break;
+    case Command::Type::MidiRouting: {
+      midiOut_.configure(*c.midiRouting);
+      Notification n{Notification::Type::RoutingRetired};
+      n.midiRouting = c.midiRouting;
+      notify(n);
+      break;
+    }
     case Command::Type::Midi:
       dispatch(c.midi, frames_);
       break;
@@ -1266,7 +1300,7 @@ void Module::handleCommand(const Command& c) noexcept {
       sounds_.panic();
       for (Engine* e : engines_)
         if (e) e->allNotesOff();
-      for (int t = 0; t < kTrackCount; ++t) resetExpression(t);
+      for (int t = 0; t < tracks_; ++t) resetExpression(t);
       for (PreviewVoice& p : preview_) {
         releaseSample(p.sample);
         p = {};
@@ -1302,7 +1336,7 @@ void Module::handleCommand(const Command& c) noexcept {
       if (c.engine) {
         const auto table = engineParams(c.engine->type());
         for (std::size_t i = 0; i < table.size(); ++i) {
-          const ParamRef ref{static_cast<uint8_t>(track), static_cast<uint16_t>(kEngineParamBase + i)};
+          const ParamRef ref{static_cast<uint16_t>(track), static_cast<uint16_t>(kEngineParamBase + i)};
           values_[track][ref.index] = table[i].def;
           store_.publish(ref, table[i].def);
         }
@@ -1312,7 +1346,7 @@ void Module::handleCommand(const Command& c) noexcept {
       break;
     }
     case Command::Type::SetChannel: {
-      const int next=std::clamp(static_cast<int>(c.value), 0, 15);
+      const int next=std::clamp(static_cast<int>(c.value), -1, 15);
       if(channels_[track]!=next && pads_.track==static_cast<int>(track)){
         releasePads();
         pads_.track=-1;

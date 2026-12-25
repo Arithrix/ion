@@ -120,7 +120,7 @@ json chordSearchCommand(Session& s, const std::vector<std::string>& args) {
       row = std::stod(value, &used);
       require(used == value.size() && std::isfinite(*row), "Invalid row");
     } else if (project && key == "--track")
-      track = integer(value, 1, kTrackCount) - 1;
+      track = integer(value, 1, kMaxTracks) - 1;
     else
       throw std::invalid_argument("Unknown or inapplicable find-chords option: " + key);
   }

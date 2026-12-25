@@ -42,7 +42,7 @@ class PrintPanel {
   std::string detail() const;
 
   bool active_ = false, playing_ = false, writing_ = false;
-  int field_ = Source, first_ = 0, end_ = 1, rows_ = 1;
+  int field_ = Source, first_ = 0, end_ = 1, rows_ = 1, tracks_ = kNewTracks;
   PrintSource source_;
   PrintTarget target_;
   std::string error_, invalid_, document_;

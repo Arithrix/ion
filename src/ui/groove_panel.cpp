@@ -64,8 +64,8 @@ void GroovePanel::open(Context& c, GrooveRange range, int pitch) {
   edit_.source = pattern_;
   edit_.end = p.rows;
   edit_.track = c.track;
-  for (int i = 1; i <= kTrackCount; ++i) {
-    const int candidate = (c.track + i) % kTrackCount;
+  for (int i = 1; i <= c.session.trackCount(); ++i) {
+    const int candidate = (c.track + i) % c.session.trackCount();
     if (hasAttacks(p, candidate)) {
       edit_.track = candidate;
       break;
@@ -187,7 +187,7 @@ GroovePanel::Limits GroovePanel::bounds(int field) const {
     case Group:
       return {g.group, 0, 50, false};
     case Source:
-      return {double(edit_.track + 1), 1, kTrackCount, true};
+      return {double(edit_.track + 1), 1, double(song_ ? song_->trackCount() : kNewTracks), true};
     case Cycle:
       return {double(edit_.cycle), 1, kGrooveSteps, true};
     case Accent:
@@ -366,8 +366,8 @@ bool GroovePanel::handle(Context& c, const Event& e) {
       next.first = 0;
       const auto& src = song_->patterns[next.source];
       next.end = src.rows;
-      for (int i = 0; i < kTrackCount; ++i) {
-        int t = (next.track + i) % kTrackCount;
+      for (int i = 0; i < c.session.trackCount(); ++i) {
+        int t = (next.track + i) % c.session.trackCount();
         if (hasAttacks(src, t)) {
           next.track = t;
           break;

@@ -175,6 +175,7 @@ add_library(ion_engine STATIC
   src/engine/chip/chip_engine.cpp
   src/engine/plaits/plaits_engine.cpp
   src/engine/plaits/plaits_voice.cpp
+  src/engine/crew.cpp
   src/engine/module.cpp
   src/engine/modulation.cpp
   src/audio/pipewire_out.cpp
@@ -198,6 +199,7 @@ add_library(ion_engine STATIC
   src/project/session.cpp
   src/project/media.cpp
   src/project/live.cpp
+  src/project/track_layout.cpp
   src/project/session_song.cpp
   src/project/session_rec.cpp
   src/project/session_undo.cpp

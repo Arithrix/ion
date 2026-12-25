@@ -18,7 +18,7 @@ struct TrackActivity {
 struct OverviewColumn {
   int row = 0, end = 0, sections = 0, cues = 0, tasks = 0, busPoints = 0;
   int64_t frame = 0, stop = 0;
-  std::array<TrackActivity, kTrackCount> tracks{};
+  std::array<TrackActivity, kMaxTracks> tracks{};
 };
 struct PlaybackOverview {
   int first = 0, end = 0;

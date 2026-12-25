@@ -28,9 +28,9 @@ bool external(const std::string& file) {
   return path.is_absolute() || (!path.empty() && *path.begin() == "..");
 }
 int trackOf(const std::string& key) {
-  for (int t = 0; t < kTrackCount; ++t)
-    if (key.starts_with(scopeKey(t) + ".")) return t;
-  return -1;
+  const auto dot = key.find('.');
+  if (!key.starts_with("track") || dot == key.npos) return -1;
+  return trackNumber(std::string_view(key).substr(5, dot - 5)) - 1;
 }
 
 // One actionable item per problem and pattern/strip, even for a very
@@ -42,7 +42,7 @@ struct Events {
 struct PatternCheck {
   int first = -1;
   std::vector<int> starts;
-  std::array<Events, kTrackCount> events{};
+  std::array<Events, kMaxTracks> events{};
   std::vector<int> clips;
 };
 struct VoiceCheck {
@@ -67,21 +67,21 @@ class Inspector {
     };
     registerLanes(t.lanes);
     for (const auto& local : t.local) registerLanes(local);
-    for (int tr = 0; tr < kTrackCount; ++tr) {
+    for (int tr = 0; tr < song.trackCount(); ++tr) {
       auto& v = voices[tr];
       v.poly = polyphony(s, tr);
       v.fixed = !((v.poly.voices && automated(*v.poly.voices)) || (v.poly.mono && automated(*v.poly.mono)));
     }
-    for (uint8_t scope = 0; scope < kScopeCount; ++scope) {
-      if (!canSolo(scope)) continue;
+    for (uint16_t scope = 0; scope < kScopeCount; ++scope) {
+      if (!canSolo(scope) || (isTrack(scope) && scope >= s.trackCount())) continue;
       for (auto param : {kOutput, kMute, kSolo}) {
-        if (param == kOutput && scope >= kTrackCount) continue;
+        if (param == kOutput && scope >= kMaxTracks) continue;
         ParamRef ref{scope, param};
         controls[scope][param] = s.param(ref);
         if (automated(ref)) routeCurves.push_back(ref);
       }
     }
-    routing.prepare(controls);
+    routing.prepare(controls, s.trackCount());
   }
 
   ProjectCheck run() {
@@ -115,7 +115,7 @@ class Inspector {
   const Song& song;
   const Timeline& time;
   std::vector<PatternCheck> patterns;
-  std::array<VoiceCheck, kTrackCount> voices{};
+  std::array<VoiceCheck, kMaxTracks> voices{};
   std::array<bool, kParamCount> active{};
   std::vector<ParamRef> routeCurves;
   GroupRouting routing;
@@ -158,7 +158,7 @@ class Inspector {
   }
 
   void pads() {
-    for (int tr = 0; tr < kTrackCount; ++tr) {
+    for (int tr = 0; tr < song.trackCount(); ++tr) {
       auto type = s.track(tr).engine;
       if (type != EngineType::Drum && type != EngineType::Sampler) continue;
       const int count = type == EngineType::Drum ? DrumEngine::kPads : 1;
@@ -262,7 +262,7 @@ class Inspector {
     if (!routeCurves.empty() && routeFrame != frame) {
       routeFrame = frame;
       for (auto ref : routeCurves) controls[ref.scope][ref.index] = pos.get(ref);
-      routing.prepare(controls);
+      routing.prepare(controls, s.trackCount());
     }
     const auto& path = routing.track(at.track);
     if (path.sends) return;
@@ -442,7 +442,7 @@ class Inspector {
 
   void summarize() {
     for (int i = 0; i < static_cast<int>(patterns.size()); ++i) {
-      for (int tr = 0; tr < kTrackCount; ++tr) {
+      for (int tr = 0; tr < song.trackCount(); ++tr) {
         const auto& e = patterns[i].events[tr];
         if (e.skipped && !e.attacks && !e.transpose) {
           const auto& note = song.patterns[i].notes[e.chanceIndex];
@@ -561,13 +561,13 @@ ProjectCheck checkProject(const Session& session) {
 nlohmann::json checkReport(const Session& session, const CheckFilter& filter) {
   if (filter.offset < 0 || filter.limit < 1 || filter.limit > 1024)
     throw std::invalid_argument("Offset must be non-negative and limit in 1..1024");
-  if (filter.track < -1 || filter.track >= kTrackCount) throw std::invalid_argument("Track must be in 1..8");
+  if (filter.track != -1) requireTrack(filter.track, session.trackCount());
   if (!filter.pattern.empty() && session.song().index(filter.pattern) < 0)
     throw std::invalid_argument("Unknown pattern " + filter.pattern);
   auto result = checkProject(session);
   json list = json::array(), summary = json::object(), profiles = json::array();
   for (int i = 0; i < 3; ++i) summary[severityName(static_cast<Severity>(i))] = result.counts[i];
-  for (int i = 0; i < kTrackCount; ++i)
+  for (int i = 0; i < session.trackCount(); ++i)
     profiles.push_back({{"track", i + 1}, {"attacks", result.attacks[i]}, {"clips", result.clips[i]}});
   int total = 0;
   for (const auto& item : result.findings) {

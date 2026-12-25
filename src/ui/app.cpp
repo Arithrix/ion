@@ -158,7 +158,7 @@ class App {
     if (channel && slot) screen().focusInsert(ctx_, *channel, *slot);
     ctx_.cursor.sync(ctx_.session);
   }
-  void selectTrack(int t) { ctx_.track = std::clamp(t, 0, kTrackCount - 1); }
+  void selectTrack(int t) { ctx_.track = std::clamp(t, 0, ctx_.session.trackCount() - 1); }
   void setPiano(bool on) {
     if (!on) releasePiano();
     // Drum tracks start at octave 1, so the Z row plays pads 1-16 (C1-D#2).
@@ -300,7 +300,7 @@ class App {
     const int rows = s.song().totalRows();
     if (command != "play" && command != "show") throw std::invalid_argument("Unknown request " + command);
     if (s.take() || s.review()) throw std::invalid_argument("A recording is in progress in the program");
-    if (request.contains("track")) ctx_.track = std::clamp(request.at("track").get<int>(), 1, kTrackCount) - 1;
+    if (request.contains("track")) ctx_.track = std::clamp(request.at("track").get<int>(), 1, ctx_.session.trackCount()) - 1;
     if (request.contains("row")) {
       const auto at = locateCue(s.song(), std::clamp(request.at("row").get<int>(), 0, rows - 1));
       ctx_.cursor.order = at.order;
@@ -559,7 +559,7 @@ class App {
             const int scope = screen().focusedScope(ctx_).value_or(ctx_.track);
             if (scope == kMasterScope) return true;                    // the master has neither
             if (c[0] == 's' && !canSolo(scope)) return true;      // returns are solo-safe
-            s.nudgeParam({static_cast<uint8_t>(scope), c[0] == 'm' ? kMute : kSolo}, 1, false);
+            s.nudgeParam({static_cast<uint16_t>(scope), c[0] == 'm' ? kMute : kSolo}, 1, false);
             return true;
           }
           case ' ':

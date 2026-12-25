@@ -19,7 +19,7 @@ struct MidiRoute {
   bool operator==(const MidiRoute&) const = default;
 };
 struct MidiRouting {
-  std::array<MidiRoute, kTrackCount> tracks;
+  std::array<MidiRoute, kMaxTracks> tracks;
   ClockSend clock;
   uint8_t delayMs;
   bool audition;

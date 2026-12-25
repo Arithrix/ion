@@ -10,7 +10,7 @@ float crossfade(std::size_t i) noexcept {
 }
 }  // namespace
 
-void GroupRouting::prepare(const Controls& values) noexcept {
+void GroupRouting::prepare(const Controls& values, int tracks) noexcept {
   // Solo is a union. Soloing a group opens its members, soloing a member
   // opens its parent, and explicit mutes still win on either strip.
   bool anySolo = false;
@@ -20,7 +20,7 @@ void GroupRouting::prepare(const Controls& values) noexcept {
     groupSolo[g] = values[kFirstGroup + g][kSolo] >= .5f;
     anySolo |= groupSolo[g];
   }
-  for (int t = 0; t < kTrackCount; ++t) {
+  for (int t = 0; t < tracks; ++t) {
     auto& route = routes_[t];
     const float destination = values[t][kOutput];
     const auto next = std::isfinite(destination)
@@ -38,7 +38,7 @@ void GroupRouting::prepare(const Controls& values) noexcept {
     const bool allowed = !anySolo || groupSolo[g] || childSolo[g];
     audible_[g] = allowed && values[kFirstGroup + g][kMute] < .5f;
   }
-  for (int t = 0; t < kTrackCount; ++t) {
+  for (int t = 0; t < tracks; ++t) {
     auto& route = routes_[t];
     const bool selected = !anySolo || values[t][kSolo] >= .5f || (route.to && groupSolo[route.to - 1]);
     route.audible = selected && values[t][kMute] < .5f;

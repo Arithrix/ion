@@ -111,7 +111,7 @@ void KitPanel::fire(Context& c) {
   heard_ = edit_;
   waiting_ = false;
   live_ = true;
-  if (c.session.param({static_cast<uint8_t>(track_), kMute}) > .5f) notice_ = "Track muted · check Mixer";
+  if (c.session.param({static_cast<uint16_t>(track_), kMute}) > .5f) notice_ = "Track muted · check Mixer";
   if (startPattern_) {
     startPattern_ = false;
     if (c.session.followsClock()) {

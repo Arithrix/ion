@@ -18,7 +18,7 @@
 using namespace ion;
 using nlohmann::json;
 namespace {
-constexpr uint8_t g1 = kFirstGroup, g2 = g1 + 1;
+constexpr uint16_t g1 = kFirstGroup, g2 = g1 + 1;
 using Block = std::array<float, kBlockSize>;
 using StereoBlock = std::array<float, 2 * kBlockSize>;
 
@@ -53,7 +53,7 @@ struct RouterRig {
   void feed(int t, float level) {
     Command c;
     c.type = Command::Type::SetEngine;
-    c.track = static_cast<uint8_t>(t);
+    c.track = static_cast<uint16_t>(t);
     c.engine = new Calibration(level);
     REQUIRE(module->pushCommand(c));
   }
@@ -92,15 +92,15 @@ TEST_CASE("studio groups: randomized transitions conserve each track at every sa
     // multiply-add in the live sum can round once, versus twice for files.
     const float divisor = block % 2 ? 1000.f : 1024.f;
     const float tolerance = block % 2 ? 1.e-6f : 0.f;
-    for (int t = 0; t < kTrackCount; ++t) controls[t][kOutput] = static_cast<float>(random() % (kGroupCount + 1));
-    router.prepare(controls);
+    for (int t = 0; t < kNewTracks; ++t) controls[t][kOutput] = static_cast<float>(random() % (kGroupCount + 1));
+    router.prepare(controls, kNewTracks);
     l.fill(0);
     r.fill(0);
     sourceL.fill(0);
     sourceR.fill(0);
     directL.fill(0);
     directR.fill(0);
-    for (int t = 0; t < kTrackCount; ++t) {
+    for (int t = 0; t < kNewTracks; ++t) {
       Block a{}, b{};
       for (std::size_t i = 0; i < kBlockSize; ++i) {
         a[i] = static_cast<float>(int(random() % 1000) - 500) / divisor;
@@ -136,27 +136,27 @@ TEST_CASE("studio groups: member solo opens its path, group solo is a union and 
   controls[0][kOutput] = controls[1][kOutput] = 1;
   controls[2][kOutput] = 2;
   controls[g1][kMute] = 1;
-  router.prepare(controls);
+  router.prepare(controls, kNewTracks);
   CHECK(router.track(0).audible);
   CHECK_FALSE(router.track(0).sends);
   CHECK_FALSE(router.audible(0));
   CHECK(router.track(2).sends);
   controls[g1][kMute] = 0;
   controls[0][kSolo] = 1;
-  router.prepare(controls);
+  router.prepare(controls, kNewTracks);
   CHECK(router.track(0).sends);
   CHECK(router.audible(0));
   CHECK_FALSE(router.track(1).audible);
   CHECK_FALSE(router.audible(1));
   controls[g2][kSolo] = 1;
-  router.prepare(controls);
+  router.prepare(controls, kNewTracks);
   CHECK(router.audible(0));
   CHECK(router.audible(1));
   CHECK(router.track(2).audible);
   CHECK_FALSE(router.track(3).audible);
   controls[g1][kSolo] = 1;
   controls[0][kMute] = 1;
-  router.prepare(controls);
+  router.prepare(controls, kNewTracks);
   CHECK_FALSE(router.track(0).audible);
   CHECK(router.track(1).audible);
   CHECK(router.track(2).sends);
@@ -331,7 +331,7 @@ TEST_CASE("studio groups: routing matrix batches checked strips and moves focus 
   RouterRig rig;
   auto& s = rig.session;
   rig.run();
-  auto output = [&](int t) { return s.param({static_cast<uint8_t>(t), kOutput}); };
+  auto output = [&](int t) { return s.param({static_cast<uint16_t>(t), kOutput}); };
   const auto matrix = rig.view({"o", "x", "Down", "x", "Right", "Right", "Return"});
   CAPTURE(matrix);
   CHECK(matrix.find("Track outputs") != std::string::npos);
@@ -363,7 +363,7 @@ TEST_CASE("studio groups: routing matrix batches checked strips and moves focus 
   CHECK(s.insert(kDelayScope, 0) == EffectType::Delay);
   CHECK(s.insert(kDelayScope, 1) != EffectType::None);
   rig.view({"o", "*", "0", "Return"});
-  for (int t = 0; t < kTrackCount; ++t) CHECK(output(t) == 0);
+  for (int t = 0; t < kNewTracks; ++t) CHECK(output(t) == 0);
 }
 
 TEST_CASE("studio groups: routing matrix opens the chosen output for learn and automation") {

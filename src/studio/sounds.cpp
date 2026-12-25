@@ -23,7 +23,7 @@ void require(bool valid, const std::string& message) {
   if (!valid) throw std::invalid_argument(message);
 }
 void checkTrack(int track) {
-  require(track >= 0 && track < kTrackCount, "Track out of range");
+  require(track >= 0 && track < kMaxTracks, "Track out of range");
 }
 void checkEngine(EngineType type) {
   require(type == EngineType::Plaits || type == EngineType::Acid || type == EngineType::Chip || type == EngineType::Fm,

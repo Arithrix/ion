@@ -69,7 +69,7 @@ class FxScreen final : public Screen {
     presets_.leave(c);
     c.module.insertMonitor().clear();
     const bool preserve = focusedScope(c) == scope && (!isReturn(scope) || rack_ > kGroupCount);
-    if (scope < kTrackCount) c.track = scope;
+    if (scope < kMaxTracks) c.track = scope;
     if (preserve) return;
     if (scope != kMasterScope) rack_ = isGroup(scope) ? scope - kFirstGroup + 1 : isReturn(scope) ? kGroupCount + 1 : 0;
     picking_ = false;
@@ -214,7 +214,7 @@ class FxScreen final : public Screen {
     }
     if (e == Event::Character('b')) {
       if (it.kind == Item::Kind::Eq)
-        s.nudgeParam({static_cast<uint8_t>(it.scope), kEqBypass}, 1, false);
+        s.nudgeParam({static_cast<uint16_t>(it.scope), kEqBypass}, 1, false);
       else if (it.kind == Item::Kind::Slot && s.insert(it.scope, it.slot) != EffectType::None &&
                !s.insertFixed(it.scope, it.slot))
         s.nudgeParam(insertOnRef(it.scope, it.slot), 1, false);
@@ -248,20 +248,20 @@ class FxScreen final : public Screen {
     }
     if (const Nudge nd = nudgeOf(e); nd.direction) {
       if (it.kind == Item::Kind::Send)
-        s.nudgeParam({static_cast<uint8_t>(it.scope), it.slot == 0 ? kSendA : kSendB}, nd.direction, nd.coarse);
-      if (it.kind == Item::Kind::SendPre) s.nudgeParam({static_cast<uint8_t>(it.scope), kSendPre}, 1, false);
+        s.nudgeParam({static_cast<uint16_t>(it.scope), it.slot == 0 ? kSendA : kSendB}, nd.direction, nd.coarse);
+      if (it.kind == Item::Kind::SendPre) s.nudgeParam({static_cast<uint16_t>(it.scope), kSendPre}, 1, false);
       return true;
     }
     if (e == Event::Return) {
       if (it.kind == Item::Kind::Eq) {
-        if (it.scope < kTrackCount) ctx.track = it.scope;
+        if (it.scope < kMaxTracks) ctx.track = it.scope;
         ctx.request = Context::Request::ShowMixer;
       } else if (it.kind == Item::Kind::Slot && s.insert(it.scope, it.slot) == EffectType::None) {
         openPicker(s, it);
       } else if (it.kind == Item::Kind::Slot || it.kind == Item::Kind::Bus) {
         pane_ = 1;
       } else if (it.kind == Item::Kind::SendPre) {
-        s.nudgeParam({static_cast<uint8_t>(it.scope), kSendPre}, 1, false);
+        s.nudgeParam({static_cast<uint16_t>(it.scope), kSendPre}, 1, false);
       }
       return true;
     }
@@ -302,9 +302,9 @@ class FxScreen final : public Screen {
     const auto list = items(ctx);
     const Item it = list[static_cast<std::size_t>(std::clamp(sel_, 0, static_cast<int>(list.size()) - 1))];
     if (pane_ == 0) {
-      if (it.kind == Item::Kind::Send) return ParamRef{static_cast<uint8_t>(it.scope), it.slot == 0 ? kSendA : kSendB};
-      if (it.kind == Item::Kind::SendPre) return ParamRef{static_cast<uint8_t>(it.scope), kSendPre};
-      if (it.kind == Item::Kind::Eq) return ParamRef{static_cast<uint8_t>(it.scope), kEqBypass};
+      if (it.kind == Item::Kind::Send) return ParamRef{static_cast<uint16_t>(it.scope), it.slot == 0 ? kSendA : kSendB};
+      if (it.kind == Item::Kind::SendPre) return ParamRef{static_cast<uint16_t>(it.scope), kSendPre};
+      if (it.kind == Item::Kind::Eq) return ParamRef{static_cast<uint16_t>(it.scope), kEqBypass};
       return std::nullopt;
     }
     const auto rows = paramRows(ctx.session, it);
@@ -430,7 +430,7 @@ class FxScreen final : public Screen {
 
       std::string slot, name, summary, on;
       Color onColor = palette::faint;
-      const auto sc = static_cast<uint8_t>(it.scope);
+      const auto sc = static_cast<uint16_t>(it.scope);
       switch (it.kind) {
         case Item::Kind::Eq: {
           name = "EQ";
@@ -673,10 +673,10 @@ class FxScreen final : public Screen {
           break;
         }
         out.push_back(hbox({text("A → delay   "),
-                            text(paramText(s, {static_cast<uint8_t>(it.scope), kSendA})) | color(palette::value)}));
+                            text(paramText(s, {static_cast<uint16_t>(it.scope), kSendA})) | color(palette::value)}));
         out.push_back(hbox({text("B → reverb  "),
-                            text(paramText(s, {static_cast<uint8_t>(it.scope), kSendB})) | color(palette::value)}));
-        out.push_back(text(std::string("taken ") + (s.param({static_cast<uint8_t>(it.scope), kSendPre}) >= 0.5f
+                            text(paramText(s, {static_cast<uint16_t>(it.scope), kSendB})) | color(palette::value)}));
+        out.push_back(text(std::string("taken ") + (s.param({static_cast<uint16_t>(it.scope), kSendPre}) >= 0.5f
                                                         ? "before the fader: the fader doesn't change them"
                                                         : "after the fader: they follow it")) |
                       color(palette::dim));
@@ -761,7 +761,7 @@ class FxScreen final : public Screen {
         }
         if (it.kind == Item::Kind::Bus) {
           out.push_back(text(""));
-          out.push_back(text(fit("return: " + dbShort(s.param({static_cast<uint8_t>(it.scope), kFader})) +
+          out.push_back(text(fit("return: " + dbShort(s.param({static_cast<uint16_t>(it.scope), kFader})) +
                                      " dB · fader, pan and EQ in the Mixer" +
                                      (it.scope == kDelayScope ? " · its send B feeds the reverb" : ""),
                                  width - 4)) |

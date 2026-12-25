@@ -149,7 +149,10 @@ bool MixPanel::handle(Context& c, const Event& e) {
     int jump = (e == key('j') || e == key('k')) ? 1 : std::max(1, c.height - 14);
     offset_ = std::max(0, offset_ + ((e == Event::PageUp || e == key('k')) ? -jump : jump));
   } else if (e == Event::Tab || e == Event::TabReverse) {
-    range_.scope = cycle(range_.scope + 1 + (e == Event::Tab ? 1 : -1), kScopeCount + 1) - 1;
+    const int tracks = c.session.trackCount();
+    const int slot = range_.scope < 0 ? 0 : scopeSlot(range_.scope, tracks) + 1;
+    const int next = cycle(slot + (e == Event::Tab ? 1 : -1), scopeSlots(tracks) + 1);
+    range_.scope = next ? scopeAt(next - 1, tracks) : -1;
     update(c);
   } else if (e.is_character() && e.character().size() == 1 && e.character()[0] >= '0' && e.character()[0] <= '8') {
     const char ch = e.character()[0];

@@ -37,8 +37,8 @@ std::string stripName(int scope) {
 }
 
 std::string destination(const Session& s, int t) {
-  if (t >= kTrackCount) return {};
-  const int dest = static_cast<int>(s.param({static_cast<uint8_t>(t), kOutput}));
+  if (t >= s.trackCount()) return {};
+  const int dest = static_cast<int>(s.param({static_cast<uint16_t>(t), kOutput}));
   return dest ? "→G" + std::to_string(dest) : "";
 }
 
@@ -51,7 +51,7 @@ std::string dbShort(float db) {
 std::vector<float> trackValues(const Session& s, int t) {
   std::vector<float> v(kMixerParamCount);
   for (int i = 0; i < kMixerParamCount; ++i)
-    v[static_cast<std::size_t>(i)] = s.param({static_cast<uint8_t>(t), static_cast<uint8_t>(i)});
+    v[static_cast<std::size_t>(i)] = s.param({static_cast<uint16_t>(t), static_cast<uint8_t>(i)});
   return v;
 }
 
@@ -111,7 +111,7 @@ class MixerScreen final : public Screen {
       return true;
     }
     if (e == Event::Character('g')) {
-      const int assigned = static_cast<int>(ctx.session.param({static_cast<uint8_t>(ctx.track), kOutput}));
+      const int assigned = static_cast<int>(ctx.session.param({static_cast<uint16_t>(ctx.track), kOutput}));
       int group = assigned ? assigned - 1 : lastGroup_;
       focusChannel(ctx, groups_ ? ctx.track : kFirstGroup + group);
       return true;
@@ -155,7 +155,7 @@ class MixerScreen final : public Screen {
       pane_ = 1 - pane_;
       return true;
     }
-    const auto scope = static_cast<uint8_t>(scopeOf(strip_));
+    const auto scope = static_cast<uint16_t>(scopeOf(strip_));
     if (e == Event::Character('b')) {
       s.nudgeParam({scope, kEqBypass}, 1, false);
       return true;
@@ -265,7 +265,7 @@ class MixerScreen final : public Screen {
     if (isGroup(scope)) {
       groups_ = true;
       strip_ = lastGroup_ = scope - kFirstGroup;
-    } else if (scope < kTrackCount) {
+    } else if (scope < kMaxTracks) {
       groups_ = false;
       c.track = strip_ = scope;
     } else if (isReturn(scope))
@@ -275,11 +275,11 @@ class MixerScreen final : public Screen {
   }
 
   std::optional<ParamRef> focusedParam(Context& c) override {
-    if (routing_.visible()) return ParamRef{static_cast<uint8_t>(c.track), kOutput};
+    if (routing_.visible()) return ParamRef{static_cast<uint16_t>(c.track), kOutput};
     followTrack(c);
     if (spectrum_.visible()) return spectrum_.focused();
     if (mixes_.visible()) return std::nullopt;
-    const auto scope = static_cast<uint8_t>(scopeOf(strip_));
+    const auto scope = static_cast<uint16_t>(scopeOf(strip_));
     if (pane_ == 0) return ParamRef{scope, kFader};
     const int p = fieldParam(kBands[static_cast<std::size_t>(band_)], field_);
     if (p < 0) return std::nullopt;
@@ -287,7 +287,7 @@ class MixerScreen final : public Screen {
   }
 
  private:
-  int bankSize() const { return groups_ ? kGroupCount : kTrackCount; }
+  int bankSize() const { return groups_ ? kGroupCount : tracks_; }
   int stripCount() const { return bankSize() + 3; }
   int masterIndex() const { return stripCount() - 1; }
   int scopeOf(int index) const {
@@ -296,7 +296,11 @@ class MixerScreen final : public Screen {
     return kDelayScope + index - bankSize();
   }
   void followTrack(const Context& ctx) {
-    if (!groups_ && strip_ < kTrackCount) strip_ = ctx.track;
+    const int was = tracks_;
+    tracks_ = ctx.session.trackCount();
+    // The master and returns come after the tracks: stay on them when there are more.
+    if (!groups_ && strip_ >= was) strip_ += tracks_ - was;
+    if (!groups_ && strip_ < ctx.session.trackCount()) strip_ = ctx.track;
   }
   void syncTrack(Context& ctx) {
     if (strip_ >= bankSize()) return;
@@ -312,11 +316,11 @@ class MixerScreen final : public Screen {
   Element strip(Context& ctx, int index, int width, int meterHeight) {
     const Session& s = ctx.session;
     const ModuleStatus& st = ctx.module.status();
-    const auto scope = static_cast<uint8_t>(scopeOf(index));
+    const auto scope = static_cast<uint16_t>(scopeOf(index));
     const bool master = scope == kMasterScope;
     const bool ret = scope == kDelayScope || scope == kReverbScope;
     const bool sel = index == strip_;
-    const EngineType type = scope < kTrackCount ? s.track(scope).engine : EngineType::None;
+    const EngineType type = scope < kMaxTracks ? s.track(scope).engine : EngineType::None;
     const MeterStatus& m = meterAt(st, scope);
 
     const float fader = s.param({scope, kFader});
@@ -344,7 +348,7 @@ class MixerScreen final : public Screen {
     const bool muted = !master && s.param({scope, kMute}) >= 0.5f;
     const bool solo = canSolo(scope) && s.param({scope, kSolo}) >= 0.5f;
     const bool eqBypassed = s.param({scope, kEqBypass}) >= 0.5f;
-    const bool idle = scope < kTrackCount && type == EngineType::None;
+    const bool idle = scope < kMaxTracks && type == EngineType::None;
     const bool compact = width < 8;
     // Sends: a track's A (delay) and B (reverb); the delay return's into the reverb.
     std::string sends = " ";
@@ -429,7 +433,7 @@ class MixerScreen final : public Screen {
     const ModuleStatus& st = ctx.module.status();
     Elements rows;
     for (int i = 0; i < stripCount(); ++i) {
-      const auto scope = static_cast<uint8_t>(scopeOf(i));
+      const auto scope = static_cast<uint16_t>(scopeOf(i));
       const bool master = scope == kMasterScope;
       const bool ret = scope == kDelayScope || scope == kReverbScope;
       const bool sel = i == strip_ && pane_ == 0;
@@ -438,7 +442,7 @@ class MixerScreen final : public Screen {
                                                            std::max(m.peakLeft.load(), m.peakRight.load()));
       std::string ms =
           master ? "" : (s.param({scope, kMute}) >= 0.5f ? "M" : (s.param({scope, kSolo}) >= 0.5f ? "S" : ""));
-      const EngineType type = scope < kTrackCount ? s.track(scope).engine : EngineType::None;
+      const EngineType type = scope < kMaxTracks ? s.track(scope).engine : EngineType::None;
       const std::string id = stripName(scope);
       const std::string label = master                  ? "master"
                                 : scope == kDelayScope  ? "delay"
@@ -501,7 +505,7 @@ class MixerScreen final : public Screen {
 
   Element bandTable(Context& ctx, int t) {
     const Session& s = ctx.session;
-    const auto tt = static_cast<uint8_t>(t);
+    const auto tt = static_cast<uint16_t>(t);
     Elements rows;
     rows.push_back(hbox({text("band        "), text("on   "), text("freq      "), text("gain     "), text("Q")}) |
                    color(palette::dim));
@@ -549,8 +553,8 @@ class MixerScreen final : public Screen {
   Element eqPane(Context& ctx, int t) {
     const Session& s = ctx.session;
     std::string title = "EQ · " + groupName(s, t);
-    if (t < kTrackCount) title += destination(s, t);
-    if (t < kTrackCount && s.track(t).engine != EngineType::None) title += " · " + trackSoundName(s, t);
+    if (t < ctx.session.trackCount()) title += destination(s, t);
+    if (t < ctx.session.trackCount() && s.track(t).engine != EngineType::None) title += " · " + trackSoundName(s, t);
     const int tableWidth = 44;
     const int curveCols = ctx.narrow() ? std::max(10, ctx.width - 4) : std::max(10, ctx.width - tableWidth - 8);
     int overhead = 28;
@@ -580,6 +584,7 @@ class MixerScreen final : public Screen {
     return pane(title, body, pane_ == 1 ? palette::accent : palette::border);
   }
 
+  int tracks_ = kNewTracks;
   bool groups_ = false;
   int lastGroup_ = 0;
   std::array<std::array<PeakHold, 2>, kScopeCount> holds_{};  // per strip, L and R

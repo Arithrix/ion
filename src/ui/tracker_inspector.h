@@ -19,7 +19,9 @@ class TrackerInspector {
   void toggle(Context& c);
   void toggleHolds(Context& c);
   void update(Context& c);
-  const TrackerHold& hold(int track, int row) const { return showHolds_ ? holds_[track][row] : empty_; }
+  const TrackerHold& hold(int track, int row) const {
+    return showHolds_ && track < static_cast<int>(holds_.size()) ? holds_[track][row] : empty_;
+  }
   const TrackerHold& source(int track, int row) const { return holds_[track][row]; }
   void jump(Context& c, int direction);
   ftxui::Element startBar(Context& c);
@@ -32,7 +34,7 @@ class TrackerInspector {
     bool cut = false, audio = false, first = false, global = false;
     bool event() const { return peak || cut || first; }
   };
-  std::array<std::array<Row, kMaxRows>, kTrackCount> activity_{};
+  std::vector<std::array<Row, kMaxRows>> activity_ = std::vector<std::array<Row, kMaxRows>>(kNewTracks);
   std::weak_ptr<const Song> version_;
   int order_ = -1, repeat_ = -1;
   std::optional<bool> visible_;

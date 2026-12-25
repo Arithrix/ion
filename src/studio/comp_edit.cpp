@@ -31,7 +31,7 @@ Placement placement(const Song& song, const PassSet& source, const json& fields)
   need(place.index >= 0, "Unknown comp pattern " + name);
   const auto& pattern = song.patterns[place.index];
   const int row = fields.contains("row") ? integer(fields.at("row"), "row", 0, pattern.rows - 1) : source.first;
-  const int track = fields.contains("track") ? integer(fields.at("track"), "track", 1, kTrackCount) - 1 : source.track;
+  const int track = fields.contains("track") ? integer(fields.at("track"), "track", 1, kMaxTracks) - 1 : source.track;
   auto first = std::find_if(song.order.begin(), song.order.end(), [&](auto& e) { return e.pattern == name; });
   need(first != song.order.end(), "Arrange this pattern before placing a comp");
   place.order = fields.contains("order")

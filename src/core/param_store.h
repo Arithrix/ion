@@ -21,7 +21,7 @@ class ParamStore {
   ParamStore() {
     for (int s = 0; s < kScopes; ++s)
       for (int i = 0; i < kMixerParamCount; ++i)
-        values_[index({static_cast<uint8_t>(s), static_cast<uint8_t>(i)})].store(
+        values_[index({static_cast<uint16_t>(s), static_cast<uint8_t>(i)})].store(
             mixerParams()[static_cast<std::size_t>(i)].def, std::memory_order_relaxed);
   }
 

@@ -61,7 +61,7 @@ class FmBrowse {
   std::size_t programs_ = ~std::size_t{0};
   std::string builtFilter_;
   int builtView_ = -1;
-  std::array<int, kTrackCount> rows_{};
+  std::array<int, kMaxTracks> rows_{};
 };
 
 }  // namespace ion::ui

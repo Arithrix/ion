@@ -131,7 +131,7 @@ int main(int argc, char** argv) {
     s.setVoice(track, bank[static_cast<std::size_t>(voice)], "rom1a");
     s.setChannel(track, channel);
   };
-  auto set = [&](int track, MixerParam p, float v) { s.setParam({static_cast<uint8_t>(track), p}, v); };
+  auto set = [&](int track, MixerParam p, float v) { s.setParam({static_cast<uint16_t>(track), p}, v); };
 
   // ROM1A order: 1 BRASS 1 … 4 STRINGS 1 … 11 E.PIANO 1 … 15 BASS 1.
   fm(0, 10, 0);  // E.PIANO 1 on ch 1
@@ -197,14 +197,14 @@ int main(int argc, char** argv) {
   // The bass a little darker (a macro, so "edited" shows in the browser and
   // save-as has something to bake) and tighter (the amp envelope's release).
   auto macro = [&](int track, int p, float v) {
-    s.setParam({static_cast<uint8_t>(track), static_cast<uint16_t>(kEngineParamBase + p)}, v);
+    s.setParam({static_cast<uint16_t>(track), static_cast<uint16_t>(kEngineParamBase + p)}, v);
   };
   macro(1, FmEngine::kBright, -6.0f);
   macro(1, FmEngine::kAmpRelease, 150.0f);  // the uniform amp envelope: a tighter bass
 
   // Mappings to try from the OXI: cc 74 on channel 1 is the piano's Bright
   // macro, cc 71 its amp release; cc 7 on channel 2 rides the bass fader (kept audible).
-  auto fmRef = [](int track, int p) { return ParamRef{static_cast<uint8_t>(track), static_cast<uint16_t>(kEngineParamBase + p)}; };
+  auto fmRef = [](int track, int p) { return ParamRef{static_cast<uint16_t>(track), static_cast<uint16_t>(kEngineParamBase + p)}; };
   s.addMapping(0, 74, fmRef(0, FmEngine::kBright));
   s.addMapping(0, 71, fmRef(0, FmEngine::kAmpRelease));
   s.addMapping(1, 7, {1, kFader}, 0.4f, 1.0f);

@@ -39,7 +39,7 @@ struct StudioRig {
     auto* p = new Probe;
     Command c;
     c.type = Command::Type::SetEngine;
-    c.track = static_cast<uint8_t>(tr);
+    c.track = static_cast<uint16_t>(tr);
     c.engine = p;
     REQUIRE(m->pushCommand(c));
     return p;

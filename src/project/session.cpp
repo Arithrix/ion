@@ -1,4 +1,5 @@
 #include "project/session.h"
+#include "project/track_layout.h"
 #include "library/drum_sounds.h"
 #include "project/document.h"
 #include "project/changes.h"
@@ -77,9 +78,11 @@ std::string nowIso() {
   return buf;
 }
 
-ParamRef mixerRef(int scope, int index) { return {static_cast<uint8_t>(scope), static_cast<uint8_t>(index)}; }
+// A new track listens on the MIDI channel of its number, while there are any.
+int freshChannel(int t) { return t < 16 ? t : -1; }
+ParamRef mixerRef(int scope, int index) { return {static_cast<uint16_t>(scope), static_cast<uint8_t>(index)}; }
 ParamRef engineRef(int track, int index) {
-  return {static_cast<uint8_t>(track), static_cast<uint16_t>(kEngineParamBase + index)};
+  return {static_cast<uint16_t>(track), static_cast<uint16_t>(kEngineParamBase + index)};
 }
 
 // Brings an older project file up to kProjectFormat. Each bump adds a step.
@@ -137,6 +140,8 @@ bool migrate(json& j, std::string& error) {
             std::to_string(kProjectFormat);
     return false;
   }
+  // 11 already had today's fields: only the number of tracks was fixed.
+  if (format == 11) j["format"] = kProjectFormat;
   if (format < 1) {
     error = "unknown project format " + std::to_string(format);
     return false;
@@ -172,7 +177,7 @@ std::unique_ptr<Engine> createEngine(EngineType type) {
 
 Session::Session(Module& module, Paths paths, Config& config)
     : module_(module), paths_(std::move(paths)), config_(config), loader_(std::make_unique<SampleLoader>()) {
-  for (int t = 0; t < kTrackCount; ++t) tracks_[static_cast<std::size_t>(t)].channel = t;
+  for (int t = 0; t < kMaxTracks; ++t) tracks_[static_cast<std::size_t>(t)].channel = freshChannel(t);
   inserts_[kDelayScope][0] = EffectType::Delay;
   inserts_[kReverbScope][0] = EffectType::Reverb;
   defaultValues();
@@ -190,13 +195,13 @@ Session::~Session() {
 }
 
 void Session::defaultValues() {
-  values_.fill(0.0f);
+  std::fill(values_.begin(), values_.end(), 0.0f);
   for (int s = 0; s < ParamStore::kScopes; ++s)
     for (int i = 0; i < kMixerParamCount; ++i)
       values_[static_cast<std::size_t>(ParamStore::index(mixerRef(s, i)))] = mixerParams()[static_cast<std::size_t>(i)].def;
-  for (int t = 0; t < kTrackCount; ++t)
+  for (int t = 0; t < kMaxTracks; ++t)
     for (int i = 0; i < kModParamCount; ++i)
-      values_[static_cast<std::size_t>(ParamStore::index({static_cast<uint8_t>(t), static_cast<uint16_t>(kModBase + i)}))] =
+      values_[static_cast<std::size_t>(ParamStore::index({static_cast<uint16_t>(t), static_cast<uint16_t>(kModBase + i)}))] =
           modParams()[static_cast<std::size_t>(i)].def;
   // The returns' own effects (the Module makes them at these defaults).
   for (int scope : {kDelayScope, kReverbScope}) {
@@ -244,17 +249,17 @@ void Session::installInsert(int scope, int slot, EffectType type) {
   stopMixPreview();
   editLabel(scopeLabel(scope) + " · insert " + std::to_string(slot + 1) + ": " + (type == EffectType::None ? "empty" : effectLabel(type)));
   if (insert(scope, slot) != type) detachControls(*this, scope, slot);
-  if (scope < kTrackCount) dropModTargets(scope, false, slot);
+  if (scope < kMaxTracks) dropModTargets(scope, false, slot);
   inserts_[static_cast<std::size_t>(scope)][static_cast<std::size_t>(slot)] = type;
   Command c;
   c.type = Command::Type::SetInsert;
-  c.scope = static_cast<uint8_t>(scope);
+  c.scope = static_cast<uint16_t>(scope);
   c.slot = slot;
   c.effect = createEffect(type).release();
   send(c);
   // The Module resets the slot to the effect's defaults, switched in.
   for (int i = 0; i < kInsertStride; ++i)
-    values_[static_cast<std::size_t>(ParamStore::index({static_cast<uint8_t>(scope), static_cast<uint16_t>(kInsertBase + slot * kInsertStride + i)}))] = 0;
+    values_[static_cast<std::size_t>(ParamStore::index({static_cast<uint16_t>(scope), static_cast<uint16_t>(kInsertBase + slot * kInsertStride + i)}))] = 0;
   values_[static_cast<std::size_t>(ParamStore::index(insertOnRef(scope, slot)))] = 1;
   const auto table = effectParams(type);
   for (std::size_t i = 0; i < table.size(); ++i)
@@ -270,7 +275,7 @@ void Session::moveInsert(int scope, int slot, int delta) {
   if (to < 0 || to >= kInsertSlots || insertFixed(scope, slot) || insertFixed(scope, to)) return;
   auto settings = [&](int sl) {
     std::array<float, kInsertStride> v{};
-    for (int i = 0; i < kInsertStride; ++i) v[static_cast<std::size_t>(i)] = param({static_cast<uint8_t>(scope), static_cast<uint16_t>(kInsertBase + sl * kInsertStride + i)});
+    for (int i = 0; i < kInsertStride; ++i) v[static_cast<std::size_t>(i)] = param({static_cast<uint16_t>(scope), static_cast<uint16_t>(kInsertBase + sl * kInsertStride + i)});
     return v;
   };
   const EffectType a = insert(scope, slot), b = insert(scope, to);
@@ -280,13 +285,13 @@ void Session::moveInsert(int scope, int slot, int delta) {
     installInsert(scope, sl, type);
     if (type == EffectType::None) return;
     for (int i = 0; i < kInsertStride; ++i) {
-      const ParamRef ref{static_cast<uint8_t>(scope), static_cast<uint16_t>(kInsertBase + sl * kInsertStride + i)};
+      const ParamRef ref{static_cast<uint16_t>(scope), static_cast<uint16_t>(kInsertBase + sl * kInsertStride + i)};
       if (paramInfo(ref) && param(ref) != v[static_cast<std::size_t>(i)]) setParam(ref, v[static_cast<std::size_t>(i)]);
     }
   };
   // Routes onto either slot follow their effect.
   std::array<int16_t, kModRoutes> targets{};
-  if (scope < kTrackCount) targets = tracks_[static_cast<std::size_t>(scope)].modTargets;
+  if (scope < kMaxTracks) targets = tracks_[static_cast<std::size_t>(scope)].modTargets;
   const auto mappings = cc_;
   auto moving = [=](ParamRef ref) {
     return ref.scope == scope && ref.isInsert() && (ref.slot() == slot || ref.slot() == to);
@@ -294,7 +299,7 @@ void Session::moveInsert(int scope, int slot, int delta) {
   if (learning_ && moving(*learning_)) cancelLearn();
   place(to, a, va);
   place(slot, b, vb);
-  if (scope < kTrackCount)
+  if (scope < kMaxTracks)
     for (int r = 0; r < kModRoutes; ++r) {
       const int16_t was = targets[static_cast<std::size_t>(r)];
       if (was < kInsertBase || was >= kInsertBase + kInsertSlots * kInsertStride) continue;
@@ -357,6 +362,7 @@ void Session::send(const Command& c) {
   if (c.type == Command::Type::SetEngine) delete c.engine;
   if (c.type == Command::Type::SetPrograms) delete c.programs;
   if (c.type == Command::Type::SetPlaitsBank) delete c.plaitsBank;
+  if (c.type == Command::Type::MidiRouting) delete c.midiRouting;
   if (c.type == Command::Type::SetSample || c.type == Command::Type::Preview) unpin(c.sample);
   message_ = "audio engine not responding: an edit was lost";
 }
@@ -382,7 +388,7 @@ void Session::auditionSound(std::unique_ptr<SoundPreview> sound) {
 }
 
 void Session::setEngine(int t, EngineType type) {
-  if (t < 0 || t >= kTrackCount) return;
+  if (t < 0 || t >= kMaxTracks) return;
   const auto was = track(t).engine;
   if (was != type && was != EngineType::None)
     bypassDeviceAutomation(scopeKey(t) + "." + engineKey(was) + ".");
@@ -395,7 +401,7 @@ void Session::installEngine(int t, EngineType type) {
   editLabel("Track " + std::to_string(t + 1) + " · " + (type == EngineType::None ? std::string("cleared") : std::string("engine ") + engineLabel(type)));
   Command c;
   c.type = Command::Type::SetEngine;
-  c.track = static_cast<uint8_t>(t);
+  c.track = static_cast<uint16_t>(t);
   c.engine = createEngine(type).release();
   if (!c.engine) type = EngineType::None;
   if (tr.engine != type) detachControls(*this, t);
@@ -409,7 +415,7 @@ void Session::installEngine(int t, EngineType type) {
   if (type == EngineType::Fm && tr.hasVoice) {
     Command v;
     v.type = Command::Type::LoadVoice;
-    v.track = static_cast<uint8_t>(t);
+    v.track = static_cast<uint16_t>(t);
     v.voice = tr.voice;
     send(v);
   }
@@ -449,7 +455,7 @@ void Session::setVoice(int t, const syx::Voice& voice, const std::string& source
   if (tr.engine == EngineType::Fm) {
     Command c;
     c.type = Command::Type::LoadVoice;
-    c.track = static_cast<uint8_t>(t);
+    c.track = static_cast<uint16_t>(t);
     c.voice = voice;
     send(c);
   }
@@ -457,12 +463,12 @@ void Session::setVoice(int t, const syx::Voice& voice, const std::string& source
 }
 
 void Session::setChannel(int t, int channel) {
-  channel = std::clamp(channel, 0, 15);
-  editLabel("Track " + std::to_string(t + 1) + " · channel " + std::to_string(channel + 1));
+  channel = std::clamp(channel, -1, 15);
+  editLabel("Track " + std::to_string(t + 1) + (channel < 0 ? " · no MIDI channel" : " · channel " + std::to_string(channel + 1)));
   tracks_[static_cast<std::size_t>(t)].channel = channel;
   Command c;
   c.type = Command::Type::SetChannel;
-  c.track = static_cast<uint8_t>(t);
+  c.track = static_cast<uint16_t>(t);
   c.value = static_cast<float>(channel);
   send(c);
   markDirty();
@@ -482,12 +488,12 @@ const ParamInfo* Session::paramInfo(ParamRef ref) const {
   }
   if (ref.isMod()) {
     const std::size_t i = ref.index - kModBase;
-    return ref.scope < kTrackCount && i < static_cast<std::size_t>(kModParamCount) ? &modParams()[i] : nullptr;
+    return ref.scope < kMaxTracks && i < static_cast<std::size_t>(kModParamCount) ? &modParams()[i] : nullptr;
   }
-  if (ref.index == kOutput && ref.scope >= kTrackCount) return nullptr;
+  if (ref.index == kOutput && ref.scope >= kMaxTracks) return nullptr;
   if (ref.index >= kLimitCeiling && ref.index < kMixerParamCount && ref.scope != kMasterScope) return nullptr;
   if (!ref.isEngine()) return ref.index < kMixerParamCount ? &mixerParams()[ref.index] : nullptr;
-  if (ref.scope >= kTrackCount) return nullptr;
+  if (ref.scope >= kMaxTracks) return nullptr;
   const auto table = engineParams(tracks_[ref.scope].engine);
   const std::size_t i = ref.index - kEngineParamBase;
   return i < table.size() ? &table[i] : nullptr;
@@ -512,7 +518,7 @@ std::string Session::paramLabel(ParamRef ref) const {
     s += std::string(effectLabel(inserts_[ref.scope][static_cast<std::size_t>(ref.slot())])) + " " +
          std::to_string(ref.slot() + 1) + " ";
   }
-  if (ref.isEngine() && ref.scope < kTrackCount) {
+  if (ref.isEngine() && ref.scope < kMaxTracks) {
     s += engineLabel(tracks_[ref.scope].engine);
     s += ' ';
   }
@@ -537,7 +543,7 @@ std::string Session::paramLabel(ParamRef ref) const {
 std::string Session::paramKey(ParamRef ref) const {
   const ParamInfo* pi = paramInfo(ref);
   if (!pi) return {};
-  const char* prefix = ref.isEngine() && ref.scope < kTrackCount ? engineKey(tracks_[ref.scope].engine) : "";
+  const char* prefix = ref.isEngine() && ref.scope < kMaxTracks ? engineKey(tracks_[ref.scope].engine) : "";
   return ion::paramKey(ref, *pi, prefix);
 }
 
@@ -555,19 +561,18 @@ std::optional<ParamRef> Session::parseParamKey(const std::string& key) const {
   } else if (key.rfind("track", 0) == 0) {
     const auto dot = key.find('.');
     if (dot == std::string::npos) return std::nullopt;
-    if (dot != 6 || key[5] < '1' || key[5] > '8') return std::nullopt;
-    scope = key[5] - '1';
-    if (scope < 0 || scope >= kTrackCount) return std::nullopt;
+    scope = trackNumber(std::string_view(key).substr(5, dot - 5)) - 1;
+    if (scope < 0 || scope >= trackCount()) return std::nullopt;
     rest = key.substr(dot + 1);
   } else {
     return std::nullopt;
   }
   for (int i = 0; i < kMixerParamCount; ++i)
     if (rest == mixerParams()[static_cast<std::size_t>(i)].key) return mixerRef(scope, i);
-  if (scope < kTrackCount)
+  if (scope < kMaxTracks)
     for (int i = 0; i < kModParamCount; ++i)
       if (rest == modParams()[static_cast<std::size_t>(i)].key)
-        return ParamRef{static_cast<uint8_t>(scope), static_cast<uint16_t>(kModBase + i)};
+        return ParamRef{static_cast<uint16_t>(scope), static_cast<uint16_t>(kModBase + i)};
   // "fx2.ratio", "fx1.on"
   if (rest.size() > 4 && rest.rfind("fx", 0) == 0 && rest[3] == '.' && rest[2] >= '1' && rest[2] < '1' + kInsertSlots) {
     const int slot = rest[2] - '1';
@@ -578,7 +583,7 @@ std::optional<ParamRef> Session::parseParamKey(const std::string& key) const {
       if (name == table[i].key) return insertParamRef(scope, slot, static_cast<int>(i));
     return std::nullopt;
   }
-  if (scope < kTrackCount) {
+  if (scope < kMaxTracks) {
     const EngineType type = tracks_[static_cast<std::size_t>(scope)].engine;
     const std::string prefix = std::string(engineKey(type)) + ".";
     if (rest.rfind(prefix, 0) == 0) {
@@ -831,7 +836,7 @@ fs::path Session::resolveSample(const std::string& stored) const {
 }
 
 void Session::setPadSample(int t, int pad, const std::string& path) {
-  if (t < 0 || t >= kTrackCount || pad < 0 || pad >= DrumEngine::kPads) return;
+  if (t < 0 || t >= kMaxTracks || pad < 0 || pad >= DrumEngine::kPads) return;
   TrackState& tr = tracks_[static_cast<std::size_t>(t)];
   if (tr.engine != EngineType::Drum && !(tr.engine == EngineType::Sampler && pad == 0)) return;
   if (!validUtf8(path)) {
@@ -871,7 +876,7 @@ void Session::sendSample(int t, int pad, const SampleLoader::Ptr& sample) {
   pin(sample);
   Command c;
   c.type = Command::Type::SetSample;
-  c.track = static_cast<uint8_t>(t);
+  c.track = static_cast<uint16_t>(t);
   c.slot = pad;
   c.sample = sample.get();
   send(c);
@@ -913,7 +918,7 @@ void Session::handleLoads() {
       }
       continue;
     }
-    for (int t = 0; t < kTrackCount; ++t)
+    for (int t = 0; t < trackCount(); ++t)
       for (int pad = 0; pad < DrumEngine::kPads; ++pad) {
         PadLoad& pl = padLoads_[static_cast<std::size_t>(t)][static_cast<std::size_t>(pad)];
         if (pl.tag != r.tag || !pl.loading) continue;
@@ -1161,7 +1166,7 @@ std::vector<std::string> Session::listKits() const {
 // ---- modulation (D-58) -------------------------------------------------------------------
 
 bool Session::modulatable(ParamRef ref) const {
-  if (ref.scope >= kTrackCount || ref.isMod()) return false;
+  if (ref.scope >= kMaxTracks || ref.isMod()) return false;
   const ParamInfo* pi = paramInfo(ref);
   return pi && pi->curve != Curve::Toggle && pi->curve != Curve::Choice;
 }
@@ -1169,7 +1174,7 @@ bool Session::modulatable(ParamRef ref) const {
 void Session::sendModTarget(int t, int route) {
   Command c;
   c.type = Command::Type::SetModTarget;
-  c.track = static_cast<uint8_t>(t);
+  c.track = static_cast<uint16_t>(t);
   c.slot = route;
   c.value = tracks_[static_cast<std::size_t>(t)].modTargets[static_cast<std::size_t>(route)];
   send(c);
@@ -1178,11 +1183,11 @@ void Session::sendModTarget(int t, int route) {
 std::optional<ParamRef> Session::modTarget(int t, int route) const {
   const int16_t i = tracks_[static_cast<std::size_t>(t)].modTargets[static_cast<std::size_t>(route)];
   if (i < 0) return std::nullopt;
-  return ParamRef{static_cast<uint8_t>(t), static_cast<uint16_t>(i)};
+  return ParamRef{static_cast<uint16_t>(t), static_cast<uint16_t>(i)};
 }
 
 void Session::setModTarget(int t, int route, std::optional<ParamRef> target) {
-  if (t < 0 || t >= kTrackCount || route < 0 || route >= kModRoutes) return;
+  if (t < 0 || t >= kMaxTracks || route < 0 || route >= kModRoutes) return;
   if (target && (target->scope != t || !modulatable(*target))) return;
   const int16_t index = target ? static_cast<int16_t>(target->index) : int16_t{-1};
   int16_t& slot = tracks_[static_cast<std::size_t>(t)].modTargets[static_cast<std::size_t>(route)];
@@ -1211,7 +1216,7 @@ void Session::dropModTargets(int t, bool engine, int insertSlot) {
   for (int r = 0; r < kModRoutes; ++r) {
     const int16_t i = tr.modTargets[static_cast<std::size_t>(r)];
     if (i < 0) continue;
-    const ParamRef ref{static_cast<uint8_t>(t), static_cast<uint16_t>(i)};
+    const ParamRef ref{static_cast<uint16_t>(t), static_cast<uint16_t>(i)};
     const bool gone = engine ? ref.isEngine() : (ref.isInsert() && ref.slot() == insertSlot);
     if (!gone) continue;
     tr.modTargets[static_cast<std::size_t>(r)] = -1;
@@ -1222,7 +1227,7 @@ void Session::dropModTargets(int t, bool engine, int insertSlot) {
 // ---- Plaits ------------------------------------------------------------------------------
 
 void Session::setPlaitsPatches(int t, std::vector<syx::Voice> patches) {
-  if (t < 0 || t >= kTrackCount) return;
+  if (t < 0 || t >= kMaxTracks) return;
   TrackState& tr = tracks_[static_cast<std::size_t>(t)];
   if (tr.engine != EngineType::Plaits) return;
   if (static_cast<int>(patches.size()) > kMaxPlaitsPatches) patches.resize(kMaxPlaitsPatches);
@@ -1239,7 +1244,7 @@ void Session::sendPlaitsBank(int t) {
   const TrackState& tr = tracks_[static_cast<std::size_t>(t)];
   Command c;
   c.type = Command::Type::SetPlaitsBank;
-  c.track = static_cast<uint8_t>(t);
+  c.track = static_cast<uint16_t>(t);
   if (!tr.plaitsPatches.empty()) {
     c.plaitsBank = new PlaitsBank();
     const std::size_t n = tr.plaitsPatches.size();
@@ -1363,16 +1368,19 @@ void Session::tick() {
       case Notification::Type::BankRetired:
         delete n->plaitsBank;
         break;
+      case Notification::Type::RoutingRetired:
+        delete n->midiRouting;
+        break;
       case Notification::Type::ProgramChanged:
         // The audio thread has already loaded it; keep the document in step.
-        if (n->program < programs_.size() && n->track < kTrackCount) {
+        if (n->program < programs_.size() && n->track < trackCount()) {
           TrackState& tr = tracks_[n->track];
           tr.hasVoice = true;
           tr.voice = programs_[n->program].voice;
           tr.voiceSource = programs_[n->program].source;
           linkLibrary(tr);
           loadedAt_[n->track] = std::chrono::steady_clock::now();
-          undoDoc_.tracks[n->track] = tr;  // playing, not an edit: not a step
+          if (n->track < undoDoc_.tracks.size()) undoDoc_.tracks[n->track] = tr;  // playing, not an edit: not a step
           markDirty();
           message_ = "program " + std::to_string(n->program + 1) + " → track " + std::to_string(n->track + 1) + ": " +
                      syx::name(tr.voice);
@@ -1399,7 +1407,7 @@ void Session::tick() {
   if (module_.caughtUp()) {
     const ParamStore& store = module_.params();
     for (std::size_t i = 0; i < values_.size(); ++i) {
-      const ParamRef ref{static_cast<uint8_t>(i / ParamStore::kPerScope),
+      const ParamRef ref{static_cast<uint16_t>(i / ParamStore::kPerScope),
                          static_cast<uint16_t>(i % ParamStore::kPerScope)};
       const float value = store.get(ref);
       if (value == lastStore_[i]) continue;
@@ -1459,8 +1467,8 @@ bool Session::autosaveIfNeeded(std::string* notice) {
 json Session::recJson() const {
   const RecSetup& r = rec_;
   json tracks = json::array();
-  for (int t = 0; t < kTrackCount; ++t)
-    if (r.tracks >> t & 1) tracks.push_back(t + 1);
+  for (int t = 0; t < trackCount(); ++t)
+    if (r.tracks[static_cast<std::size_t>(t)]) tracks.push_back(t + 1);
   const char* dest = r.dest == RecSetup::Dest::Sampler ? "sampler" : r.dest == RecSetup::Dest::Drum ? "drum" : r.dest == RecSetup::Dest::Clip ? "clip" : r.dest == RecSetup::Dest::SongClip ? "song clip" : "library";
   const char* slice = r.slice == SliceMode::Equal ? "equal" : r.slice == SliceMode::Transients ? "transients" : "chords";
   return {{"source", r.source == RecSource::Master ? "master" : r.source == RecSource::Input ? "input" : "tracks"}, {"tracks", tracks}, {"tap", r.tap == RecTap::Pre ? "pre" : "post"},
@@ -1474,14 +1482,14 @@ void Session::recFromJson(const json& j) {
   r.source = source == "tracks" ? RecSource::Tracks : source == "input" ? RecSource::Input : RecSource::Master;
   if (j.contains("tracks") && j["tracks"].is_array())
     for (const json& t : j["tracks"])
-      if (t.is_number_integer() && t.get<int>() >= 1 && t.get<int>() <= kTrackCount) r.tracks |= static_cast<uint8_t>(1 << (t.get<int>() - 1));
+      if (t.is_number_integer() && t.get<int>() >= 1 && t.get<int>() <= kMaxTracks) r.tracks.set(t.get<std::size_t>() - 1);
   r.tap = j.value("tap", std::string()) == "pre" ? RecTap::Pre : RecTap::Post;
   const int bars = j.value("bars", 4);
   r.bars = bars == 0 || bars == 1 || bars == 2 || bars == 4 || bars == 8 || bars == 16 ? bars : 4;
   r.synced = j.value("start", std::string("next bar")) != "now";
   const std::string dest = j.value("send_to", std::string());
   r.dest = dest == "sampler" ? RecSetup::Dest::Sampler : dest == "drum" ? RecSetup::Dest::Drum : dest == "clip" ? RecSetup::Dest::Clip : dest == "song clip" ? RecSetup::Dest::SongClip : RecSetup::Dest::Library;
-  r.destTrack = std::clamp(j.value("track", 1) - 1, 0, kTrackCount - 1);
+  r.destTrack = std::clamp(j.value("track", 1) - 1, 0, kMaxTracks - 1);
   r.firstPad = std::clamp(j.value("first_pad", 1) - 1, 0, DrumEngine::kPads - 1);
   const std::string slice = j.value("slice", std::string());
   r.slice = slice == "equal" ? SliceMode::Equal : slice == "transients" ? SliceMode::Transients : SliceMode::Chords;
@@ -1503,6 +1511,7 @@ void Session::reset() {
   stop();
   captureInput(false);
   song_ = std::make_shared<Song>();
+  syncTracks();
   syncMidiOutput();
   clips_.clear();
   timelineDirty_ = true;
@@ -1513,15 +1522,15 @@ void Session::reset() {
   takeAbandoned_ = take_ != nullptr;
   lastPasses_.reset();
   review_.reset();
-  for (int t = 0; t < kTrackCount; ++t) {
+  for (int t = 0; t < trackCount(); ++t) {
     if (tracks_[static_cast<std::size_t>(t)].engine != EngineType::None) {
       Command c;
       c.type = Command::Type::SetEngine;
-      c.track = static_cast<uint8_t>(t);
+      c.track = static_cast<uint16_t>(t);
       send(c);
     }
     tracks_[static_cast<std::size_t>(t)] = {};
-    setChannel(t, t);
+    setChannel(t, freshChannel(t));
     for (int r = 0; r < kModRoutes; ++r) sendModTarget(t, r);
   }
   for (int i = 0; i < kMaxCcMappings; ++i)
@@ -1530,7 +1539,7 @@ void Session::reset() {
     programs_.clear();
     sendPrograms();
   }
-  padLoads_ = {};
+  for (auto& track : padLoads_) track = {};
   for (int scope = 0; scope < kScopeCount; ++scope)
     for (int slot = 0; slot < kInsertSlots; ++slot)
       if (!insertFixed(scope, slot) && insert(scope, slot) != EffectType::None) installInsert(scope, slot, EffectType::None);
@@ -1538,7 +1547,7 @@ void Session::reset() {
   defaultValues();
   for (std::size_t i = 0; i < values_.size(); ++i) {
     if (values_[i] == before[i]) continue;
-    const ParamRef ref{static_cast<uint8_t>(i / ParamStore::kPerScope), static_cast<uint16_t>(i % ParamStore::kPerScope)};
+    const ParamRef ref{static_cast<uint16_t>(i / ParamStore::kPerScope), static_cast<uint16_t>(i % ParamStore::kPerScope)};
     if (!ref.isEngine()) setValue(ref, values_[i]);
   }
   // Every project has a glue compressor on the master (HANDOFF §7.4), set up
@@ -1549,6 +1558,81 @@ void Session::reset() {
   setParam(insertParamRef(kMasterScope, 0, Compressor::kAttack), 10);
   setParam(insertParamRef(kMasterScope, 0, Compressor::kRelease), 200);
   setParam(insertOnRef(kMasterScope, 0), 0);
+}
+
+// Back to what a new track is: no engine or inserts, every setting at its default.
+void Session::blankTrack(int t) {
+  TrackState& tr = tracks_[static_cast<std::size_t>(t)];
+  if (tr.engine != EngineType::None) installEngine(t, EngineType::None);
+  for (int slot = 0; slot < kInsertSlots; ++slot)
+    if (insert(t, slot) != EffectType::None) installInsert(t, slot, EffectType::None);
+  for (int r = 0; r < kModRoutes; ++r)
+    if (tr.modTargets[static_cast<std::size_t>(r)] >= 0) {
+      tr.modTargets[static_cast<std::size_t>(r)] = -1;
+      sendModTarget(t, r);
+    }
+  tr = {};
+  tr.channel = -1;
+  setChannel(t, freshChannel(t));
+  for (int i = 0; i < kMixerParamCount; ++i)
+    if (const float v = mixerParams()[static_cast<std::size_t>(i)].def; param(mixerRef(t, i)) != v) setValue(mixerRef(t, i), v);
+  for (int i = 0; i < kModParamCount; ++i) {
+    const ParamRef ref{static_cast<uint16_t>(t), static_cast<uint16_t>(kModBase + i)};
+    if (const float v = modParams()[static_cast<std::size_t>(i)].def; param(ref) != v) setValue(ref, v);
+  }
+  for (const auto& entry : ccMappings())
+    if (entry.mapping.target.scope == t) removeMapping(entry.slot);
+}
+
+int Session::addTracks(int count) {
+  const int first = trackCount();
+  if (count < 1 || first + count > kMaxTracks) return -1;
+  Song next = song();
+  next.names.resize(static_cast<std::size_t>(first + count));
+  std::string error;
+  const auto label = count == 1 ? "add track " + std::to_string(first + 1) : "add " + std::to_string(count) + " tracks";
+  return setSong(std::move(next), label, error) ? first : -1;
+}
+
+bool Session::arrangeTracks(const std::vector<int>& from, const std::string& label, std::string& error) {
+  if (take_ || review_) {
+    error = "Finish the current recording first";
+    return false;
+  }
+  commitEdit();
+  try {
+    if (!replaceContents(trackLayout(json::parse(toJson()), from).dump(), error)) return false;
+  } catch (const std::exception& e) {
+    error = e.what();
+    return false;
+  }
+  editLabel(label);
+  return true;
+}
+bool Session::removeTrack(int t, std::string& error) {
+  std::vector<int> from(static_cast<std::size_t>(trackCount()));
+  std::iota(from.begin(), from.end(), 0);
+  if (t < 0 || t >= trackCount() || trackCount() == 1) {
+    error = "A song needs at least one track";
+    return false;
+  }
+  from.erase(from.begin() + t);
+  return arrangeTracks(from, "remove track " + std::to_string(t + 1), error);
+}
+bool Session::moveTrack(int t, int to, std::string& error) {
+  if (t < 0 || t >= trackCount() || to < 0 || to >= trackCount() || t == to) return false;
+  std::vector<int> from(static_cast<std::size_t>(trackCount()));
+  std::iota(from.begin(), from.end(), 0);
+  from.erase(from.begin() + t);
+  from.insert(from.begin() + to, t);
+  return arrangeTracks(from, "track " + std::to_string(t + 1) + " → " + std::to_string(to + 1), error);
+}
+bool Session::duplicateTrack(int t, std::string& error) {
+  if (t < 0 || t >= trackCount() || trackCount() == kMaxTracks) return false;
+  std::vector<int> from(static_cast<std::size_t>(trackCount()));
+  std::iota(from.begin(), from.end(), 0);
+  from.insert(from.begin() + t + 1, t);
+  return arrangeTracks(from, "copy track " + std::to_string(t + 1), error);
 }
 
 void Session::newProject(const std::string& name) {
@@ -1674,7 +1758,7 @@ json Session::trackJson(int t) const {
   // Modulation: its settings, and each route's target by its key within the track ("sampler.cutoff", "fader").
   json jm, mp;
   for (int i = 0; i < kModParamCount; ++i)
-    mp[modParams()[static_cast<std::size_t>(i)].key] = param({static_cast<uint8_t>(t), static_cast<uint16_t>(kModBase + i)});
+    mp[modParams()[static_cast<std::size_t>(i)].key] = param({static_cast<uint16_t>(t), static_cast<uint16_t>(kModBase + i)});
   jm["params"] = mp;
   json routes = json::array();
   const std::string prefix = scopeKey(t) + ".";
@@ -1696,7 +1780,7 @@ std::string Session::toJson() const {
   j["saved_by"] = versionLine();
   j["saved_at"] = nowIso();
   json tracks = json::array();
-  for (int t = 0; t < kTrackCount; ++t) tracks.push_back(trackJson(t));
+  for (int t = 0; t < trackCount(); ++t) tracks.push_back(trackJson(t));
   j["tracks"] = tracks;
   for (int group = kFirstGroup; group < kScopeCount; ++group)
     j["groups"][scopeKey(group)] = {{"mixer", mixerJson(*this, group)}, {"inserts", insertsJson(group)}};
@@ -1739,7 +1823,7 @@ void Session::trackFromJson(int t, const json& jt) {
       tr.modTargets[static_cast<std::size_t>(r)] = -1;
       sendModTarget(t, r);
     }
-  setChannel(t, jt.value("channel", t + 1) - 1);
+  setChannel(t, jt.value("channel", freshChannel(t) + 1) - 1);
   if (jt.contains("mixer")) mixerFromJson(t, jt["mixer"]);
   if (jt.contains("inserts")) insertsFromJson(t, jt["inserts"]);
   const EngineType type = engineFromKey(jt.value("engine", std::string("none")).c_str());
@@ -1795,7 +1879,7 @@ void Session::modFromJson(int t, const json& jt) {
     for (int i = 0; i < kModParamCount; ++i) {
       const char* key = modParams()[static_cast<std::size_t>(i)].key;
       if (jm["params"].contains(key) && jm["params"][key].is_number())
-        setIfDifferent({static_cast<uint8_t>(t), static_cast<uint16_t>(kModBase + i)}, jm["params"][key].get<float>());
+        setIfDifferent({static_cast<uint16_t>(t), static_cast<uint16_t>(kModBase + i)}, jm["params"][key].get<float>());
     }
   if (jm.contains("routes") && jm["routes"].is_array())
     for (const json& jr : jm["routes"]) {
@@ -1826,13 +1910,14 @@ bool Session::fromJson(const std::string& text, std::string& error) {
     if (loadedMixes) mixes_ = std::move(loadedMixes);
     if (loadedSong) {
       song_ = std::move(loadedSong);
+      syncTracks();
       syncMidiOutput();
       syncClips();
     }
     if (j.contains("tracks") && j["tracks"].is_array()) {
       for (const json& jt : j["tracks"]) {
         const int t = jt.value("track", 0) - 1;
-        if (t >= 0 && t < kTrackCount) trackFromJson(t, jt);
+        if (t >= 0 && t < trackCount()) trackFromJson(t, jt);
       }
     }
     if (j.contains("master") && j["master"].is_object()) {
@@ -1939,11 +2024,13 @@ bool Session::changedOnDisk() const {
 namespace {
 json reviewDocument(std::string_view bytes) {
   auto data = parseDocument(bytes);
-  if (!data.is_object() || data.value("format", 0) != kProjectFormat || !data.contains("song"))
+  std::string error;
+  if (!data.is_object() || !data.contains("song") || !migrate(data, error))
     throw std::invalid_argument("Review requires a saved Studio project in the current format");
   validateProjectFields(data);
   data["song"] = writeSong(readSong(data.at("song")));
   if (data.contains("mixes")) data["mixes"] = writeMixes(readMixes(data.at("mixes")));
+  data["format"] = kProjectFormat;
   data.erase("saved_at");
   data.erase("saved_by");
   return data;
@@ -2089,7 +2176,7 @@ bool Session::replaceContents(const std::string& document, std::string& error) {
     if (tr.hasVoice && tr.libraryId == 0) linkLibrary(tr);
   for (std::size_t i = 0; i < values_.size(); ++i) {
     if (values_[i] == target[i]) continue;
-    const ParamRef ref{static_cast<uint8_t>(i / ParamStore::kPerScope), static_cast<uint16_t>(i % ParamStore::kPerScope)};
+    const ParamRef ref{static_cast<uint16_t>(i / ParamStore::kPerScope), static_cast<uint16_t>(i % ParamStore::kPerScope)};
     if (paramInfo(ref)) setValue(ref, target[i]);
     else values_[i] = target[i];
   }
@@ -2434,7 +2521,7 @@ bool Session::recover(const std::string& name, std::string& error, const std::st
   readFile(paths_.projectFile(name), diskText_);
   recoveryText_ = std::move(text);
   // Recovered changes are unsaved: keep the project marked dirty.
-  saved_ = Values{};
+  saved_ = Values(kValues);
   autosaved_ = values_;
   dirty_ = true;
   autosavedDirty_ = false;
@@ -2490,7 +2577,8 @@ Session::ProjectSummary Session::projectSummary(const std::string& name) const {
     if (j.contains("tracks") && j["tracks"].is_array())
       for (const json& jt : j["tracks"]) {
         const int t = jt.value("track", 0) - 1;
-        if (t < 0 || t >= kTrackCount) continue;
+        if (t < 0 || t >= kMaxTracks) continue;
+        if (t >= static_cast<int>(out.tracks.size())) out.tracks.resize(static_cast<std::size_t>(t) + 1);
         auto& tr = out.tracks[static_cast<std::size_t>(t)];
         tr.engine = engineFromKey(jt.value("engine", std::string("none")).c_str());
         if (tr.engine != EngineType::None && jt.contains(engineKey(tr.engine)))

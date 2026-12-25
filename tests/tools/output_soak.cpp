@@ -71,7 +71,7 @@ int main(int argc, char** argv) {
   song.swing = .25;
   song.midiOut.delayMs = 14;
   song.midiOut.clock = ClockSend::Transport;
-  for (int t = 0; t < kTrackCount; t++) {
+  for (int t = 0; t < kNewTracks; t++) {
     auto& send = song.midiOut.tracks[t];
     send.channel = static_cast<uint8_t>(t + 1);
     send.thru = true;
@@ -132,7 +132,7 @@ int main(int argc, char** argv) {
   while (next < finish) {
     std::this_thread::sleep_until(next);
     session.tick();
-    auto track = static_cast<uint8_t>(step % kTrackCount);
+    auto track = static_cast<uint8_t>(step % kNewTracks);
     const auto ch = static_cast<uint8_t>((step / 4) % 8);
     if (step % 4 == 0) session.sendMidi({static_cast<uint8_t>(0x90 | ch), 60, 1});
     if (step % 4 == 3) session.sendMidi({static_cast<uint8_t>(0x80 | ch), 60, 0});

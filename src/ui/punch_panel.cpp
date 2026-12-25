@@ -21,8 +21,8 @@ std::string inputName(const RecSetup& rec) {
   if (rec.source == RecSource::Master) return "Master";
   if (rec.source == RecSource::Input) return "PipeWire input";
   std::string tracks = rec.tap == RecTap::Pre ? "Pre FX" : "Post FX";
-  for (int i = 0; i < kTrackCount; ++i)
-    if ((rec.tracks >> i) & 1) tracks += " " + std::to_string(i + 1);
+  for (int i = 0; i < kMaxTracks; ++i)
+    if (rec.tracks[static_cast<std::size_t>(i)]) tracks += " " + std::to_string(i + 1);
   return tracks;
 }
 std::string clockText(int64_t frames) {
@@ -37,6 +37,7 @@ void PunchPanel::open(Context& c) {
   generation_ = c.session.projectGeneration();
   version_ = c.session.songVersion();
   grid_ = compileTiming(c.session.song());
+  tracks_ = c.session.trackCount();
   const int row = c.cursor.global(c.session);
   range_ = {row, grid_->count(), c.track, 1, false};
   cue_ = -1;
@@ -106,7 +107,7 @@ int PunchPanel::value(int field) const {
 std::pair<int, int> PunchPanel::bounds(int field) const {
   switch (field) {
     case Strip:
-      return {1, kTrackCount};
+      return {1, tracks_};
     case First:
       return {0, range_.end - 1};
     case End:

@@ -278,7 +278,7 @@ class ModScreen final : public Screen {
   std::vector<ParamRef> candidates(const Session& s, int t) const {
     std::vector<ParamRef> out;
     for (int i = 0; i < kModBase; ++i) {
-      const ParamRef ref{static_cast<uint8_t>(t), static_cast<uint16_t>(i)};
+      const ParamRef ref{static_cast<uint16_t>(t), static_cast<uint16_t>(i)};
       if (!s.modulatable(ref)) continue;
       if (!filter_.empty()) {
         std::string label = s.paramLabel(ref), f = filter_;
@@ -370,7 +370,7 @@ class ModScreen final : public Screen {
 }  // namespace
 
 float modulatedAt(Context& ctx, ParamRef ref) {
-  if (ref.scope >= kTrackCount) return -1;
+  if (ref.scope >= kMaxTracks) return -1;
   for (int r = 0; r < kModRoutes; ++r)
     if (ctx.session.modTarget(ref.scope, r) == ref) {
       const float v = ctx.module.status().modLive[ref.scope][static_cast<std::size_t>(r)].load(std::memory_order_relaxed);

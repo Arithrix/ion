@@ -39,7 +39,7 @@ constexpr std::array<StudioSetup, 6> setups{{
      "Drawbars, acid bass and close hats",
      {"pure_bars", "acid_tip", "arc", "air_organ", "wire", "bridge", "silver", "high_water"}},
 }};
-constexpr std::array<SetupRole, kTrackCount> roles{{
+constexpr std::array<SetupRole, kSetupRoles> roles{{
     {"Keys", 60, -6, 0, -96, -18},
     {"Bass", 36, -5, 0, -96, -96},
     {"Drums", 36, -6, 0, -96, -24},
@@ -57,7 +57,7 @@ void visitBalance(const Session& session, int track, const SetupSelection& selec
   if (!selection.balance) return;
   const auto& role = setupRole(track);
   auto set = [&](MixerParam param, float value) {
-    ParamRef ref{static_cast<uint8_t>(track), param};
+    ParamRef ref{static_cast<uint16_t>(track), param};
     float def = mixerParam(param).def;
     // Never change a manually set value, including a fader at silence.
     if (value == def || session.param(ref) != def) return;
@@ -96,15 +96,15 @@ const SynthSound* setupSound(int index, int track) {
 int setupKit(int index) {
   return kitIndex(setups.at(index).source[kSetupDrums]);
 }
-std::array<Occupied, kTrackCount> setupOccupancy(const Session& s) {
-  std::array<Occupied, kTrackCount> result{};
+std::array<Occupied, kMaxTracks> setupOccupancy(const Session& s) {
+  std::array<Occupied, kMaxTracks> result{};
   auto audio = [&](const auto& clips) {
     for (const auto& clip : clips) result.at(clip.track) = Occupied::Audio;
   };
   auto& song = s.song();
   audio(song.clips);
   for (const auto& pattern : song.patterns) audio(pattern.clips);
-  for (int t = 0; t < kTrackCount; ++t) {
+  for (int t = 0; t < s.trackCount(); ++t) {
     if (song.midiOut.tracks[t].channel) result[t] = Occupied::Output;
     if (s.track(t).engine != EngineType::None) result[t] = Occupied::Instrument;
   }
@@ -128,10 +128,10 @@ SetupSelection readSetup(const json& obj) {
   }
   if (obj.contains("tracks")) {
     const auto& tracks = obj["tracks"];
-    valid(tracks.is_array() && !tracks.empty() && tracks.size() <= kTrackCount, "Choose 1–8 setup tracks");
+    valid(tracks.is_array() && !tracks.empty() && tracks.size() <= kSetupRoles, "Choose 1–8 setup tracks");
     auto& mask = result.tracks.emplace();
     for (const auto& n : tracks) {
-      valid(n.is_number_integer() && n >= 1 && n <= kTrackCount, "Expected track 1–8");
+      valid(n.is_number_integer() && n >= 1 && n <= kSetupRoles, "Expected track 1–8");
       int t = n.get<int>() - 1;
       valid(!mask[t], "Duplicate setup track");
       mask.set(t);
@@ -142,7 +142,7 @@ SetupSelection readSetup(const json& obj) {
     valid(v.is_object(), "Expected variants object with track numbers as keys");
     for (auto it = v.begin(); it != v.end(); ++it) {
       const auto& k = it.key();
-      valid(k.size() == 1 && k[0] >= '1' && k[0] < '1' + kTrackCount, "Expected track 1–8 for setup variant");
+      valid(k.size() == 1 && k[0] >= '1' && k[0] < '1' + kSetupRoles, "Expected track 1–8 for setup variant");
       int t = k[0] - '1';
       valid(!result.tracks || (*result.tracks)[t], "Choose a variant on a selected setup track");
       result.variants[t] = readIndex(it.value());
@@ -152,7 +152,7 @@ SetupSelection readSetup(const json& obj) {
 }
 
 void Session::previewSetupBalance(int track, const SetupSelection& selection) {
-  valid(track >= 0 && track < kTrackCount && setupOccupancy(*this)[track] == Occupied::Free, "Choose a vacant track");
+  valid(track >= 0 && track < kSetupRoles && track < trackCount() && setupOccupancy(*this)[track] == Occupied::Free, "Choose a vacant track");
   if (!selection.balance) {
     stopMixPreview();
     return;
@@ -167,12 +167,13 @@ void Session::previewSetupBalance(int track, const SetupSelection& selection) {
 int Session::applySetup(const SetupSelection& selection) {
   const auto& setup = setups.at(selection.base);
   auto availability = setupOccupancy(*this);
-  std::bitset<kTrackCount> use;
-  std::array<const SynthSound*, kTrackCount> sounds{};
+  std::bitset<kSetupRoles> use;
+  std::array<const SynthSound*, kMaxTracks> sounds{};
   int kit = 0;
   Song labeled = song();
   // Resolve the entire selection and all IDs before touching the project.
-  for (int t = 0; t < kTrackCount; ++t) {
+  const int roomy = std::min(kSetupRoles, trackCount());
+  for (int t = 0; t < roomy; ++t) {
     if (selection.tracks && !(*selection.tracks)[t]) continue;
     if (availability[t] != Occupied::Free) {
       valid(!selection.tracks && !selection.variants[t],
@@ -192,7 +193,7 @@ int Session::applySetup(const SetupSelection& selection) {
   const auto label = "Studio setup · " + std::string(setup.name);
   if (!setSong(std::move(labeled), label, error)) throw std::invalid_argument(error);
   editLabel(label);
-  for (int t = 0; t < kTrackCount; ++t)
+  for (int t = 0; t < roomy; ++t)
     if (use[t]) {
       if (sounds[t])
         applySound(t, *sounds[t]);
@@ -212,7 +213,7 @@ json setupCatalog(std::string_view id) {
     json item = {
         {"id", setup.id}, {"name", setup.name}, {"description", setup.description}, {"edit", {{"setup", setup.id}}}};
     auto parts = json::array();
-    for (int t = 0; t < kTrackCount; ++t) {
+    for (int t = 0; t < kSetupRoles; ++t) {
       const auto& role = roles[t];
       const auto* sound = setupSound(i, t);
       json part = {{"track", t + 1}, {"role", role.name}, {sound ? "sound" : "kit", setup.source[t]}};

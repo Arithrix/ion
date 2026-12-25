@@ -133,7 +133,7 @@ TEST_CASE("studio sounds: shared user presets are complete, guarded, and never r
   auto bank = resolveSound(paths, saved.id);
   CHECK(bank.patches == saved.patches);
   CHECK_NOTHROW(prepareSound(bank, 3));
-  CHECK_THROWS(prepareSound(bank, 8));
+  CHECK_THROWS(prepareSound(bank, kMaxTracks));
   CHECK_THROWS(prepareSound(bank, 0, std::array{128}));
   std::string err;
   auto file = paths.presetFile("studio", "Bank");

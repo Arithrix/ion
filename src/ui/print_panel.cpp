@@ -22,7 +22,7 @@ const char* toggle(bool x) {
 }
 
 std::string scopeName(Context& c, int s) {
-  if (s < kTrackCount) return "T" + std::to_string(s + 1) + " · " + trackLabel(c, s);
+  if (s < c.session.trackCount()) return "T" + std::to_string(s + 1) + " · " + trackLabel(c, s);
   if (s == kMasterScope) return "Master";
   if (s == kDelayScope) return "Delay return";
   if (s == kReverbScope) return "Reverb return";
@@ -49,6 +49,7 @@ void PrintPanel::open(Context& c, int first, int end) {
   first_ = first;
   end_ = end;
   rows_ = c.session.song().totalRows();
+  tracks_ = c.session.trackCount();
   source_ = {c.track, PrintTap::Post, first, end};
   target_ = {};
   const int free = availablePrintTrack(c.session, c.track);
@@ -87,7 +88,7 @@ void PrintPanel::refresh(Context& c) {
 bool PrintPanel::enabled(int field) const {
   switch (field) {
     case Tap:
-      return source_.scope < kTrackCount;
+      return source_.scope < kMaxTracks;
     case Strip:
       return target_.kind != PrintTo::File;
     case Pad:
@@ -95,7 +96,7 @@ bool PrintPanel::enabled(int field) const {
     case Layer:
       return target_.kind == PrintTo::Clip;
     case Mute:
-      return target_.kind == PrintTo::Clip && source_.scope < kTrackCount && source_.scope != target_.track;
+      return target_.kind == PrintTo::Clip && source_.scope < kMaxTracks && source_.scope != target_.track;
     default:
       return true;
   }
@@ -104,7 +105,7 @@ bool PrintPanel::enabled(int field) const {
 PrintPanel::Bounds PrintPanel::bounds(int field) const {
   switch (field) {
     case Source:
-      return {double(source_.scope + 1), 1, kScopeCount};
+      return {double(scopeSlot(source_.scope, tracks_) + 1), 1, double(scopeSlots(tracks_))};
     case Tap:
       return {double(static_cast<int>(source_.tap)), 0, 2};
     case First:
@@ -118,7 +119,7 @@ PrintPanel::Bounds PrintPanel::bounds(int field) const {
     case Output:
       return {double(static_cast<int>(target_.kind)), 0, 3};
     case Strip:
-      return {double(target_.track + 1), 1, kTrackCount};
+      return {double(target_.track + 1), 1, double(tracks_)};
     case Pad:
       return {double(target_.pad + 1), 1, DrumEngine::kPads};
     case Layer:
@@ -136,7 +137,7 @@ void PrintPanel::set(Context& c, int field, double v) {
   int n = static_cast<int>(v);
   switch (field) {
     case Source:
-      source_.scope = n - 1;
+      source_.scope = scopeAt(n - 1, tracks_);
       break;
     case Tap:
       source_.tap = static_cast<PrintTap>(n);
@@ -325,7 +326,7 @@ bool PrintPanel::handle(Context& c, const Event& e) {
     set(c, field_, b.value + delta.direction * step);
   } else if (key('1') || key('2') || key('3') || key('4')) {
     if (key('4'))
-      set(c, Source, kMasterScope + 1);
+      set(c, Source, scopeSlot(kMasterScope, tracks_) + 1);
     else {
       if (!enabled(Tap)) set(c, Source, c.track + 1);
       set(c, Tap, key('1') ? 2 : key('2') ? 1 : 0);
@@ -456,7 +457,7 @@ Element PrintPanel::render(Context& c) {
   }
   auto info = [&](std::string s, Color ink = palette::text) { return text(" " + fit(s, width)) | color(ink); };
   const std::string duration = plan_ ? decimal(static_cast<double>(plan_->frames) / kSampleRate) + " s" : "";
-  const std::string origin = source_.scope < kTrackCount ? scopeKey(source_.scope) + " · " + taps[tap] : values[Source];
+  const std::string origin = source_.scope < kMaxTracks ? scopeKey(source_.scope) + " · " + taps[tap] : values[Source];
   Elements right = {info(small ? values[Source] : origin + "  →  " + values[Output], palette::accent) | bold,
                     info("Rows " + values[First] + " → " + values[End] + "   " + duration), waveform(c, width)};
   if (pair) {

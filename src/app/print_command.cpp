@@ -74,7 +74,7 @@ PrintRequest readPrintRequest(const std::vector<std::string>& args) {
       source.tail = std::stod(v, &used);
       require(used == v.size() && std::isfinite(source.tail), "Invalid tail");
     } else if (k == "--to-track")
-      target.track = parseInt(v, 1, kTrackCount) - 1;
+      target.track = parseInt(v, 1, kMaxTracks) - 1;
     else if (k == "--pad")
       target.pad = parseInt(v, 1, 16) - 1;
     else if (k == "--edit")

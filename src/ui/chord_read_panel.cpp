@@ -151,7 +151,7 @@ ChordReadPanel::Result ChordReadPanel::handle(Context& c, const Event& e) {
     source_.window = std::clamp(source_.window + (e == Event::ArrowLeft ? -1 : 1), 1, 64);
     refresh(c);
   } else if (key('[') || key(']')) {
-    source_.track = (source_.track + (key('[') ? kTrackCount - 1 : 1)) % kTrackCount;
+    source_.track = (source_.track + (key('[') ? c.session.trackCount() - 1 : 1)) % c.session.trackCount();
     refresh(c);
   } else if (key('-') || key('+') || key('=')) {
     source_.minimum = std::clamp(source_.minimum + (key('-') ? -1 : 1), 1, 12);

@@ -30,6 +30,7 @@ class PunchPanel {
   uint64_t generation_ = 0;
   std::weak_ptr<const Song> version_;
   std::unique_ptr<Timeline> grid_;
+  int tracks_ = kNewTracks;
   std::string notice_;
 };
 }  // namespace ion::ui

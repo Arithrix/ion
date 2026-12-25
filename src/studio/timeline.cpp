@@ -101,7 +101,7 @@ void emitNote(Timeline& t, const Note& n, int first, int pitch, int index = -1) 
 // or retrigger ends the old attack even when its explicit gate was longer.
 // These bounds are shared by live edit reconciliation and timeline queries.
 void endGates(Timeline& t) {
-  std::array<std::array<Trigger*, 128>, kTrackCount> held{};
+  std::array<std::array<Trigger*, 128>, kMaxTracks> held{};
   auto close = [](Trigger*& active, int64_t frame, ReleaseCause reason) {
     if (active && frame < active->until) {
       active->until = frame;
@@ -126,7 +126,7 @@ void endGates(Timeline& t) {
       if (key && key->frame == event.onset) key = nullptr;
     }
   }
-  std::array<uint32_t, kTrackCount * 128> size{}, offset{};
+  std::array<uint32_t, kMaxTracks * 128> size{}, offset{};
   auto key = [](const Trigger& e) { return e.track * 128 + e.note; };
   for (const auto& e : t.events)
     if (e.velocity && e.until > e.frame + 1) ++size[key(e)];
@@ -147,7 +147,7 @@ void endGates(Timeline& t) {
 }  // namespace
 
 void Timeline::overlayDraft(const Song& draft, int first, int track) {
-  if (first < 0 || first >= count() || track < 0 || track >= kTrackCount)
+  if (first < 0 || first >= count() || track < 0 || track >= kMaxTracks)
     throw std::invalid_argument("Invalid preview position");
   const int last = first + draft.totalRows();
   if (last > count()) {

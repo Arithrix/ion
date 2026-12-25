@@ -112,7 +112,7 @@ std::string Overdub::drain(Session& s, Module& m, CaptureTarget& target, bool fi
     // Up to 32 points a row. Note quantization never snaps gestures to
     // whole rows. New input in the same slice overwrites that slice only.
     const double at = std::floor((global ? e.row : local) * kGestureDivisions) / kGestureDivisions;
-    for (int t = 0; t < kTrackCount; ++t) {
+    for (int t = 0; t < s.trackCount(); ++t) {
       if ((!target.allChannels && t != target.track) || s.track(t).channel != ch) continue;
       const auto key = s.paramKey(expressionRef(t, input.param));
       auto& lanes = global ? edit().lanes : edit().patterns[index].lanes;
@@ -205,7 +205,7 @@ std::string Overdub::drain(Session& s, Module& m, CaptureTarget& target, bool fi
     }
     const auto& entry = song.order[order];
     int pitch = msg.data1 - entry.transpose;
-    for (int track = 0; track < kTrackCount; ++track) {
+    for (int track = 0; track < s.trackCount(); ++track) {
       if ((!target.allChannels && track != target.track) || s.track(track).channel != ch) continue;
       if (pitch < 0 || pitch > 127) {
         warning = "Note outside transposed range";

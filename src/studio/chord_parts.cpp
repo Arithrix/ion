@@ -112,15 +112,15 @@ std::string_view layoutLabel(std::string_view id) {
 }
 PartPlan presetParts(const Session& s, int track, std::string_view layout) {
   position(kPartLayouts, layout);
-  check(track >= 0 && track < kTrackCount, "Choose a primary track");
+  requireTrack(track, s.trackCount());
   const auto state = setupOccupancy(s);
   auto eligible = [&](int t) { return s.track(t).engine != EngineType::Drum && state[t] != Occupied::Audio; };
   // Prefer existing instruments and avoid adding a part to a dedicated
   // hardware output unless the user selected it or assigns it explicitly.
   if (!eligible(track)) {
     track = 0;
-    while (track < kTrackCount && (!eligible(track) || state[track] == Occupied::Output)) ++track;
-    check(track < kTrackCount, "Choose a pitched instrument for the draft");
+    while (track < s.trackCount() && (!eligible(track) || state[track] == Occupied::Output)) ++track;
+    check(track < s.trackCount(), "Choose a pitched instrument for the draft");
   }
   PartPlan plan;
   auto put = [&](int t, std::string pick, std::string style = "draft", int octave = 0, int accent = 0) {
@@ -128,7 +128,7 @@ PartPlan presetParts(const Session& s, int track, std::string_view layout) {
   };
   auto next = [&](int preferred, bool poly) {
     int best = -1, score = -1000;
-    for (int t = 0; t < kTrackCount; ++t) {
+    for (int t = 0; t < s.trackCount(); ++t) {
       if (plan.parts[t].pick != "off" || !eligible(t) || state[t] == Occupied::Output ||
           s.song().midiOut.tracks[t].channel)
         continue;
@@ -171,7 +171,7 @@ PartScore scoreParts(const Song& source, const PartPlan& plan) {
   check(plan.first >= 0 && plan.first < end && end <= static_cast<int>(h.draft.size()),
         "Choose a non-empty range of draft slots");
   PartScore score;
-  for (int t = 0; t < kTrackCount; ++t) {
+  for (int t = 0; t < kMaxTracks; ++t) {
     validate(plan.parts[t]);
     score.active[t] = plan.parts[t].pick != "off";
   }
@@ -196,12 +196,12 @@ PartScore scoreParts(const Song& source, const PartPlan& plan) {
     }
     score.slots.push_back({i, row, ch.rows, voices[i].name, {}});
     const auto hits = playChord(ch, voices[i]);
-    for (int t = 0; t < kTrackCount; ++t)
+    for (int t = 0; t < kMaxTracks; ++t)
       if (score.active[t]) appendPart(score, t, ch, voices[i], hits, plan.parts[t]);
     row += ch.rows;
     temp.patterns.back().rows += ch.rows;
   }
-  for (int t = 0; t < kTrackCount; ++t)
+  for (int t = 0; t < kMaxTracks; ++t)
     if (score.active[t] && !score.stats[t].notes)
       throw std::invalid_argument("No hits on track " + std::to_string(t + 1) + " · try Stack or other voices");
   normalizeSong(temp);

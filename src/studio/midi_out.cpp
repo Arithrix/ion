@@ -33,8 +33,8 @@ void addNotes(const Session& s, const Timeline& timeline, const Range& range, sm
     int64_t onset = -1;
     uint64_t tick = 0;
   };
-  std::array<std::array<Key, 128>, kTrackCount> keys{};
-  std::array<int, kTrackCount> notes{};
+  std::array<std::array<Key, 128>, kMaxTracks> keys{};
+  std::array<int, kMaxTracks> notes{};
   auto release = [&](int t, int note, uint64_t tick) {
     Key& key = keys[t][note];
     if (key.onset < 0) return;
@@ -79,7 +79,7 @@ void addNotes(const Session& s, const Timeline& timeline, const Range& range, sm
     emit(e, range.at(timeline.tickAt(e.frame)));
   }
   std::set<int> assigned;
-  for (int t = 0; t < kTrackCount; ++t)
+  for (int t = 0; t < s.trackCount(); ++t)
     if (notes[t]) {
       releaseTrack(t, range.length);
       const int ch = s.track(t).channel;
@@ -159,7 +159,7 @@ void addControls(const Session& s, const Timeline& time, const Range& range, smf
       if (!targets.contains(ParamStore::index(map.target))) continue;
       const auto* info = s.paramInfo(map.target);
       if (!info) continue;
-      const int t = map.target.scope < kTrackCount ? map.target.scope : 0;
+      const int t = map.target.scope < kMaxTracks ? map.target.scope : 0;
       const int channel = map.channel == kAnyChannel ? s.track(t).channel : map.channel;
       if (map.cc >= 120) {
         report.warn("Skipped channel mode CC assignments");
@@ -186,7 +186,7 @@ void addControls(const Session& s, const Timeline& time, const Range& range, smf
     }
 
   std::set<int> channels;
-  for (int t = 0; t < kTrackCount; ++t) {
+  for (int t = 0; t < s.trackCount(); ++t) {
     if (!range.includes(t)) continue;
     const auto channel = s.track(t).channel;
     for (int p = 0; p < kExpressionCount; ++p) {
@@ -242,7 +242,7 @@ smf::Sequence exportMidi(const Session& s, const MidiOutOptions& options, MidiRe
   auto time = s.timeline(song);
   const int end = options.end ? options.end : time->count();
   require(options.from >= 0 && options.from < end && end <= time->count(), "Invalid MIDI row range");
-  require(options.track >= -1 && options.track < kTrackCount, "Invalid MIDI track");
+  if (options.track != -1) requireTrack(options.track, song.trackCount());
   const auto first = time->rows[options.from].tick;
   Range range{options.from, end, options.track, first,
               static_cast<uint64_t>(std::llround((time->rows[end].tick - first) * Range::scale))};
@@ -258,7 +258,7 @@ smf::Sequence exportMidi(const Session& s, const MidiOutOptions& options, MidiRe
     if (range.includes(clip.track) && clip.row < range.end && clip.row + clip.length > range.from)
       report.warn("Audio clips are omitted from MIDI");
   out.meters.push_back({0, song.beatsPerBar, 4});
-  for (int t = 0; t < kTrackCount; ++t)
+  for (int t = 0; t < s.trackCount(); ++t)
     if (range.includes(t))
       out.tracks.push_back(song.names[t].empty() ? "Track " + std::to_string(t + 1) : song.names[t]);
   for (int i = range.from; i < range.end; i = time->rows[i].end) {

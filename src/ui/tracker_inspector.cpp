@@ -26,7 +26,7 @@ bool TrackerInspector::fresh(Context& c) const {
     return false;
   const auto& pattern = song.patterns.front();
   if (!pattern.notes.empty() || !pattern.clips.empty() || !pattern.lanes.empty()) return false;
-  for (int i = 0; i < kTrackCount; ++i) {
+  for (int i = 0; i < c.session.trackCount(); ++i) {
     if (c.session.track(i).engine != EngineType::None || song.midiOut.tracks[i].channel || !song.names[i].empty())
       return false;
   }
@@ -55,7 +55,8 @@ void TrackerInspector::update(Context& c) {
   order_ = c.cursor.order;
   repeat_ = c.cursor.repeat;
   const auto& p = pattern(c);
-  mapHolds(p, holds_);
+  mapHolds(p, next->trackCount(), holds_);
+  activity_.resize(static_cast<std::size_t>(next->trackCount()));
   for (auto& track : activity_) std::fill_n(track.begin(), p.rows, Row{});
   for (const auto& n : p.notes) {
     auto& row = activity_[n.track][n.row];
@@ -301,7 +302,7 @@ Element TrackerInspector::render(Context& c, std::span<const int> ids, int selec
     add(hbox({text(" Pattern activity") | color(palette::text), filler(),
               text(std::to_string(p.rows) + "r ") | color(palette::dim)}) |
         bgcolor(palette::surface));
-    for (int i = 0; i < kTrackCount; ++i) add(strip(c, i, w - 6));
+    for (int i = 0; i < c.session.trackCount(); ++i) add(strip(c, i, w - 6));
     add(hbox({c.button(badge("{ Prev", palette::value, false), Event::Character('{')), filler(),
               c.button(badge("} Next", palette::value, false), Event::Character('}'))}));
   }

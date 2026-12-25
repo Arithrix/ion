@@ -26,7 +26,7 @@ class RoutingPanel {
   void name(Context& c);
   bool open_ = false;
   int dest_ = 0;
-  std::bitset<kTrackCount> checked_{};
+  std::bitset<kMaxTracks> checked_{};
   uint64_t generation_ = 0;
 };
 }  // namespace ion::ui

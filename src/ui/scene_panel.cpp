@@ -25,7 +25,7 @@ void ScenePanel::open(Context& c) {
   const auto& s = c.session.song();
   info_ = inventory(s).at(pattern_).tracks;
   used_.reset();
-  for (int t = 0; t < kTrackCount; ++t) used_[t] = info_[t].used();
+  for (int t = 0; t < c.session.trackCount(); ++t) used_[t] = info_[t].used();
   if (used_.none()) {
     c.flash = "Add notes, audio or track automation to this pattern first";
     return;
@@ -61,8 +61,8 @@ void ScenePanel::preset(int index) {
   auto& items = edit_.plan.items;
   items.clear();
   std::vector<int> tracks;
-  for (int i = 0; i < kTrackCount; ++i) {
-    int t = (i + strip_) % kTrackCount;
+  for (int i = 0; i < kMaxTracks; ++i) {
+    int t = (i + strip_) % kMaxTracks;
     if (used_[t]) tracks.push_back(t);
   }
   auto add = [&](const char* label, PatternTracks keep) { items.push_back({label, keep, 1, {}}); };
@@ -97,7 +97,7 @@ void ScenePanel::remember(Context& c) {
   edit_.preset = 4;
 }
 void ScenePanel::toggle(Context& c, int row, int strip) {
-  if (!visible() || row < 0 || row >= static_cast<int>(edit_.plan.items.size()) || strip < 0 || strip >= kTrackCount)
+  if (!visible() || row < 0 || row >= static_cast<int>(edit_.plan.items.size()) || strip < 0 || strip >= c.session.trackCount())
     return;
   if (review_) {
     select(c, row);
@@ -211,7 +211,7 @@ bool ScenePanel::event(Context& c, const Event& e) {
   else if (e == Event::Home || e == Event::End)
     select(c, e == Event::Home ? 0 : size - 1);
   else if (e == Event::ArrowRight || e == Event::ArrowLeft)
-    strip_ = (strip_ + kTrackCount + (e == Event::ArrowRight ? 1 : -1)) % kTrackCount;
+    strip_ = (strip_ + c.session.trackCount() + (e == Event::ArrowRight ? 1 : -1)) % c.session.trackCount();
   else if (review_)
     c.flash = "Enter writes all sections · Esc returns to editing";
   else if (e == Event::CtrlZ || e == Event::CtrlY) {
@@ -328,8 +328,8 @@ Element ScenePanel::render(Context& c) {
   const int count = static_cast<int>(items.size()), duration = passes(plan) * p.rows;
   const int at = plan.after ? source_->startRow(plan.order + 1) : source_->startRow(plan.order, pass_);
   const int width = c.width - 4;
-  const int cell = std::clamp((width - 42) / kTrackCount, 3, 10);
-  const int label = std::clamp(width - 28 - cell * kTrackCount, 8, 38);
+  const int cell = std::clamp((width - 42) / c.session.trackCount(), 3, 10);
+  const int label = std::clamp(width - 28 - cell * c.session.trackCount(), 8, 38);
   auto field = [](const std::string& s, int w, Color ink) {
     return text(fit(s, w)) | size(WIDTH, EQUAL, w) | color(ink);
   };
@@ -344,7 +344,7 @@ Element ScenePanel::render(Context& c) {
                        button(plan.ripple ? "k Move cues + lanes" : "k Fixed cues + lanes", 'k', palette::text)});
   Elements heading = {field("  #  ", 5, palette::dim), field("Label", label, palette::dim),
                       field("×", 5, palette::dim)};
-  for (int i = 0; i < kTrackCount; ++i) {
+  for (int i = 0; i < c.session.trackCount(); ++i) {
     auto name = std::to_string(i + 1);
     if (cell > 5) name += " " + fit(trackLabel(c, i), cell - 4);
     auto title = field(" " + name, cell, strip_ == i ? palette::accent : palette::dim);
@@ -363,7 +363,7 @@ Element ScenePanel::render(Context& c) {
   // more width and use the same boundaries for the strip and density rows.
   std::vector<int> tracks;
   int focus = 0;
-  for (int t = 0; t < kTrackCount; ++t) {
+  for (int t = 0; t < c.session.trackCount(); ++t) {
     if (t == strip_) focus = static_cast<int>(tracks.size());
     if (used_[t]) tracks.push_back(t);
   }
@@ -421,7 +421,7 @@ Element ScenePanel::render(Context& c) {
                                   padded(i + 1),
                               5, running ? palette::green : ink),
                         field(scene.label, label, ink), field("×" + padded(scene.repeat), 5, palette::lilac)};
-      for (int t = 0; t < kTrackCount; ++t) {
+      for (int t = 0; t < c.session.trackCount(); ++t) {
         bool on = scene.tracks[t] && used_[t];
         const auto mark = !used_[t] ? " ·" : on ? " ◆" : " ○";
         auto tile = field(mark, cell,
@@ -440,7 +440,7 @@ Element ScenePanel::render(Context& c) {
       hit.open.reset();
       hit.at = [this, i, label, cell](Context& ctx, int x, int) {
         int offset = x - (10 + label);
-        if (offset < 0 || offset >= kTrackCount * cell)
+        if (offset < 0 || offset >= ctx.session.trackCount() * cell)
           select(ctx, i);
         else
           toggle(ctx, i, offset / cell);

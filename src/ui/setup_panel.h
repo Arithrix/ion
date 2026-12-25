@@ -27,7 +27,7 @@ class SetupPanel {
   int track_ = 0, chord_ = 0, pad_ = 0;
   uint64_t generation_ = 0;
   SetupSelection choice_;
-  std::array<Occupied, kTrackCount> occupied_{};
+  std::array<Occupied, kMaxTracks> occupied_{};
   std::vector<Voiced> chords_;
   std::future<int> job_;
   std::array<bool, kDrumKits.size()> ready_{};

@@ -50,13 +50,14 @@ BounceResult bounce(Module& module, Session& session, const BounceOptions& optio
   check(options.peak >= -24 && options.peak <= 0, "peak must be -24..0 dBTP");
   check(options.profile >= 0 && options.profile <= kMaxProfileColumns, "invalid master profile length");
   check(options.spectrum >= -1 && options.spectrum < kScopeCount, "invalid spectrum scope");
+  if (isTrack(options.spectrum)) requireTrack(options.spectrum, session.trackCount());
   check(session.waitForSamples(60000), "media load timeout");
   auto t = session.timeline(session.song());
   const int end = options.end ? options.end : t->count();
   check(options.from >= 0 && end > options.from && end <= t->count(), "invalid render row range");
   BounceResult result;
   result.warnings = t->warnings;
-  for (int tr = 0; tr < kTrackCount; ++tr)
+  for (int tr = 0; tr < session.trackCount(); ++tr)
     for (int pad = 0; pad < DrumEngine::kPads; ++pad)
       if (session.padStatus(tr, pad) == Session::PadStatus::Failed)
         result.warnings.push_back("Missing sample: " + session.padError(tr, pad));
@@ -138,21 +139,21 @@ BounceResult bounce(Module& module, Session& session, const BounceOptions& optio
   if (options.spectrum >= 0) spectrum = std::make_unique<SpectrumAnalysis>();
   std::unique_ptr<WaveWriter> mix;
   std::array<std::unique_ptr<WaveWriter>, kScopeCount> stems{};
-  std::array<std::unique_ptr<WaveWriter>, kTrackCount> sources{};
+  std::array<std::unique_ptr<WaveWriter>, kMaxTracks> sources{};
   auto routes = [](const std::vector<PlaybackLane>& lanes) {
     return std::any_of(lanes.begin(), lanes.end(), [](const auto& lane) { return lane.ref.index == kOutput; });
   };
   bool grouped = routes(t->lanes) || std::any_of(t->local.begin(), t->local.end(), routes);
-  for (uint8_t i = 0; i < kTrackCount; ++i) grouped |= session.param({i, kOutput}) != 0.f;
+  for (uint16_t i = 0; i < session.trackCount(); ++i) grouped |= session.param({i, kOutput}) != 0.f;
   const int channels = grouped ? kScopeCount : kFirstGroup;
   if (!options.analyze) {
     mix = std::make_unique<WaveWriter>(options.output, options.bits, result.frames);
     if (!options.stems.empty())
-      for (int i = 0; i < channels; ++i)
+      for (int i = 0; i < channels; i = nextScope(i, session.trackCount()))
         if (i != kMasterScope)
           stems[i] = std::make_unique<WaveWriter>(options.stems / (scopeKey(i) + ".wav"), 32, result.frames);
     if (!options.sources.empty())
-      for (int i = 0; i < kTrackCount; ++i)
+      for (int i = 0; i < session.trackCount(); ++i)
         sources[i] = std::make_unique<WaveWriter>(options.sources / (scopeKey(i) + ".wav"), 32, result.frames);
   }
   auto close = [](FILE* f) { std::fclose(f); };
@@ -219,16 +220,16 @@ BounceResult bounce(Module& module, Session& session, const BounceOptions& optio
         row.mean += static_cast<double>(db) * static_cast<double>(count);
         if (std::abs(db) >= .1f) row.active += static_cast<double>(count);
       }
-      for (int i = 0; i < kScopeCount; ++i)
+      for (int i = 0; i < kScopeCount; i = nextScope(i, session.trackCount()))
         if (i != kMasterScope && (i < channels || options.spectrum == i)) {
           module.copyStem(i, tap.data());
           levels[i].add(tap.data(), f, count, i);
           if (options.spectrum == i) spectrum->append(tap.data(), count);
-          if (i < kTrackCount && sources[i]) sources[i]->append(tap.data(), count);
+          if (i < kMaxTracks && sources[i]) sources[i]->append(tap.data(), count);
           if (stems[i]) {
             // Source files retain the whole track. Additive stems contain
             // only what reaches the master directly during a route change.
-            if (grouped && i < kTrackCount) module.copyMixStem(i, tap.data());
+            if (grouped && i < kMaxTracks) module.copyMixStem(i, tap.data());
             stems[i]->append(tap.data(), count);
           }
         }
@@ -246,13 +247,13 @@ BounceResult bounce(Module& module, Session& session, const BounceOptions& optio
       mix->append(src, n);
   }
   std::erase_if(result.dynamics, [&](const auto& r) {
-    return r.slot < 0 && r.cut <= 0 && session.param({static_cast<uint8_t>(r.scope), kDuckSource}) < .5f;
+    return r.slot < 0 && r.cut <= 0 && session.param({static_cast<uint16_t>(r.scope), kDuckSource}) < .5f;
   });
   for (auto& row : result.dynamics) {
     row.mean /= static_cast<double>(result.frames);
     row.active /= static_cast<double>(result.frames);
   }
-  for (int i = 0; i < channels; ++i)
+  for (int i = 0; i < channels; i = nextScope(i, session.trackCount()))
     if (i != kMasterScope) {
       const auto& level = levels[i];
       result.levels.push_back(

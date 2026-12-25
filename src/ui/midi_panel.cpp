@@ -72,7 +72,7 @@ void MidiPanel::listen(Context&, bool virtualOnly) {
 void MidiPanel::select(Context& c, int index, int field) {
   if (entering_) return;
   if (page_ == Page::Routing)
-    c.track = std::clamp(index, 0, kTrackCount - 1);
+    c.track = std::clamp(index, 0, c.session.trackCount() - 1);
   else if (page_ == Page::Controllers)
     slot_ = std::clamp(index, 0, kMidiOutSlots - 1);
   else if (page_ == Page::Devices)
@@ -277,7 +277,7 @@ bool MidiPanel::handle(Context& c, const Event& e) {
     c.track = e.character()[0] - '1';
   else if (e == Event::ArrowDown || e == Event::ArrowUp || e == Event::Home || e == Event::End) {
     int index = page_ == Page::Routing ? c.track : slot_;
-    int n = page_ == Page::Routing ? kTrackCount : kMidiOutSlots;
+    int n = page_ == Page::Routing ? c.session.trackCount() : kMidiOutSlots;
     select(c, e == Event::Home ? 0 : e == Event::End ? n - 1 : wrap(index + (e == Event::ArrowUp ? -1 : 1), n), field_);
   } else if (e == Event::Tab || e == Event::TabReverse)
     field_ = wrap(field_ + (e == Event::Tab ? 1 : -1), page_ == Page::Routing ? 5 : 2);
@@ -381,7 +381,7 @@ Element MidiPanel::routes(Context& c) {
     fields.push_back(header("Sent notes", 12));
   }
   rows.push_back(hbox(std::move(fields)));
-  for (int t = 0; t < kTrackCount; ++t) {
+  for (int t = 0; t < c.session.trackCount(); ++t) {
     const auto& track = c.session.track(t);
     const auto& send = settings.tracks[t];
     const int channel = send.channel;

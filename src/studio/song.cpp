@@ -19,14 +19,21 @@ bool label(const std::string& value, std::size_t max = 96) {
   return value.size() <= max &&
          std::none_of(value.begin(), value.end(), [](unsigned char c) { return c < 32 || c == 127; });
 }
-void validateClips(const std::vector<Clip>& list, int rows, int maxLength, std::size_t limit,
+// A track that isn't there: the likely slip is a missing "add tracks" step.
+void needTrack(int track, int count, const std::string& where) {
+  if (track >= count)
+    throw std::invalid_argument(where + ": there is no track " + std::to_string(track + 1) + " (the song has " +
+                                std::to_string(count) + "). Add tracks first");
+}
+void validateClips(const std::vector<Clip>& list, int tracks, int rows, int maxLength, std::size_t limit,
                    const std::string& where) {
   auto curve = [](FadeCurve f) { return f == FadeCurve::Linear || f == FadeCurve::Power || f == FadeCurve::Smooth; };
   check(list.size() <= limit, where + ": too many clips");
   for (const auto& c : list) {
+    needTrack(c.track, tracks, where);
     if (c.row >= rows && maxLength == kMaxSongRows)
       throw std::invalid_argument("Song clip starts beyond the end · move it first in D G");
-    check(c.track >= 0 && c.track < kTrackCount && label(c.file, 4096) && !c.file.empty() && c.row >= 0 &&
+    check(c.track >= 0 && c.track < kMaxTracks && label(c.file, 4096) && !c.file.empty() && c.row >= 0 &&
               c.row < rows && c.length > 0 && c.length <= maxLength && c.offset >= 0 && c.offset <= 86400 &&
               c.gain >= -96 && c.gain <= 24 && c.fadeIn >= 0 && c.fadeIn <= 60000 && c.fadeOut >= 0 &&
               c.fadeOut <= 60000 && c.pitch >= -36 && c.pitch <= 36 && c.span >= 0 && c.span <= 86400 &&
@@ -36,10 +43,12 @@ void validateClips(const std::vector<Clip>& list, int rows, int maxLength, std::
           where + ": invalid clip");
   }
 }
-void validateLanes(std::vector<Lane>& lanes, int rows, const std::string& where) {
+void validateLanes(std::vector<Lane>& lanes, int tracks, int rows, const std::string& where) {
   check(lanes.size() <= kMaxLanes, where + ": too many automation lanes");
   std::set<std::string> targets;
   for (auto& lane : lanes) {
+    if (const auto dot = lane.target.find('.'); lane.target.starts_with("track") && dot != lane.target.npos)
+      needTrack(trackNumber(std::string_view(lane.target).substr(5, dot - 5)) - 1, tracks, where);
     check(label(lane.target) && !lane.target.empty() && targets.insert(lane.target).second,
           where + ": invalid or duplicate lane " + lane.target);
     const auto max = expressionKey(lane.target) ? expressionCapacity(rows) : static_cast<std::size_t>(rows * 8 + 1);
@@ -53,6 +62,11 @@ void validateLanes(std::vector<Lane>& lanes, int rows, const std::string& where)
 }
 }  // namespace
 
+void requireTrack(int track, int count) {
+  if (track < 0 || track >= count)
+    throw std::invalid_argument("There is no track " + std::to_string(track + 1) + ": the song has " +
+                                std::to_string(count));
+}
 FadeCurve fadeCurve(const std::string& name) {
   if (name == "linear") return FadeCurve::Linear;
   if (name == "smooth") return FadeCurve::Smooth;
@@ -92,6 +106,8 @@ void normalizeSong(Song& s) {
   check(!s.patterns.empty() && s.patterns.size() <= kMaxPatterns, "song needs 1..256 patterns");
   check(!s.order.empty() && s.order.size() <= kMaxOrders, "song needs 1..1024 order entries");
   for (const auto& n : s.groupNames) check(label(n, 48), "invalid group name");
+  check(!s.names.empty() && s.names.size() <= kMaxTracks, "a song has 1 to 256 tracks");
+  for (int t = s.trackCount(); t < kMaxTracks; ++t) s.midiOut.tracks[static_cast<std::size_t>(t)] = {};
   for (const auto& n : s.names) check(label(n, 48), "invalid track name");
   std::set<std::string> ids;
   std::vector<int> hits;
@@ -100,10 +116,11 @@ void normalizeSong(Song& s) {
     const auto where = "pattern " + p.id;
     check(label(p.name), where + ": invalid name");
     check(p.rows >= 1 && p.rows <= kMaxRows, where + ": length must be 1..512 rows");
-    check(p.notes.size() <= static_cast<std::size_t>(p.rows * kTrackCount * kMaxPoly), where + ": too many notes");
+    check(p.notes.size() <= static_cast<std::size_t>(p.rows * kMaxTracks * kMaxPoly), where + ": too many notes");
     int hitCount = 0;
     for (const auto& n : p.notes) {
-      check(n.track >= 0 && n.track < kTrackCount && n.row >= 0 && n.row < p.rows && n.note >= -1 && n.note <= 127 &&
+      needTrack(n.track, s.trackCount(), where);
+      check(n.track >= 0 && n.track < kMaxTracks && n.row >= 0 && n.row < p.rows && n.note >= -1 && n.note <= 127 &&
                 n.velocity > 0 && n.velocity <= 127 && n.gate >= 0.001 && n.gate <= kMaxRows && n.delay >= 0 &&
                 n.delay < 1 && n.chance >= 0 && n.chance <= 100 && n.ratchet >= 1 && n.ratchet <= 16,
             where + ": invalid note at row " + std::to_string(n.row) +
@@ -121,8 +138,8 @@ void normalizeSong(Song& s) {
       check(!last || key(*last) != key(n), where + ": duplicate onset at row " + std::to_string(n.row));
       last = &n;
     }
-    validateLanes(p.lanes, p.rows, where);
-    validateClips(p.clips, p.rows, kMaxRows, kMaxClips, where);
+    validateLanes(p.lanes, s.trackCount(), p.rows, where);
+    validateClips(p.clips, s.trackCount(), p.rows, kMaxRows, kMaxClips, where);
   }
   int rows = 0;
   int64_t triggers = 0, clips = static_cast<int64_t>(s.clips.size());
@@ -137,8 +154,9 @@ void normalizeSong(Song& s) {
     clips += static_cast<int64_t>(s.patterns[i].clips.size()) * e.repeat;
     check(rows <= kMaxSongRows && triggers <= 1000000 && clips <= 32768, "expanded arrangement too large");
   }
-  validateLanes(s.lanes, rows, "song");
-  validateClips(s.clips, rows, kMaxSongRows, kMaxSongClips, "song");
+  validateLanes(s.lanes, s.trackCount(), rows, "song");
+  validateClips(s.clips, s.trackCount(), rows, kMaxSongRows, kMaxSongClips, "song");
+  for (const auto& cue : s.cues) needTrack(cue.track, s.trackCount(), "cue " + cue.id);
   normalizeCues(s.cues, rows);
   if (!s.harmony.pads.empty()) savePadPage(s.harmony, padPage(s.harmony));
   validateHarmony(s.harmony);
@@ -173,7 +191,7 @@ void expand(Pattern& p, const Chord& c, const Voiced& v, int track, int row, int
 
 std::vector<Pattern> expandDraft(const Harmony& h, int track, int first = 0) {
   validateHarmony(h);
-  check(track >= 0 && track < kTrackCount, "Invalid track");
+  check(track >= 0 && track < kMaxTracks, "Invalid track");
   check(first >= 0 && first < static_cast<int>(h.draft.size()), "Add a chord first");
   const auto voices = voiceDraft(h);
   std::vector<Pattern> result;
@@ -196,7 +214,7 @@ void writeDraft(Song& song, int pattern, int track, int row, bool replace, int t
   const auto& h = song.harmony;
   validateHarmony(h);
   check(!h.draft.empty(), "Add a chord first");
-  check(track >= 0 && track < kTrackCount && row >= 0, "Invalid destination");
+  check(track >= 0 && track < kMaxTracks && row >= 0, "Invalid destination");
   auto& p = song.patterns.at(pattern);
   int length = 0;
   for (const auto& c : h.draft) length += c.rows;

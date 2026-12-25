@@ -58,7 +58,7 @@ PlaybackOverview playbackOverview(const Song& song, const Timeline& t, int first
     ++x.cues;
     if (c.status == "open") ++x.tasks;
   }
-  std::array<int64_t, kTrackCount> held{};
+  std::array<int64_t, kMaxTracks> held{};
   // A small zoom window near the end can follow millions of triggers.
   // Seek by attack index as the audio thread would on a transport jump.
   Timeline::HeldAttacks active{};
@@ -70,7 +70,7 @@ PlaybackOverview playbackOverview(const Song& song, const Timeline& t, int first
   }
   auto it = t.events.begin() + static_cast<std::ptrdiff_t>(t.eventIndex(start));
   for (auto& x : bins) {
-    for (int i = 0; i < kTrackCount; ++i) x.tracks[i].held = held[i] > x.frame;
+    for (int i = 0; i < song.trackCount(); ++i) x.tracks[i].held = held[i] > x.frame;
     while (it != t.events.end() && it->frame < x.stop) {
       const auto& e = *it++;
       auto& lane = x.tracks[e.track];
@@ -103,7 +103,7 @@ PlaybackOverview playbackOverview(const Song& song, const Timeline& t, int first
 
   // Project a reusable local curve once per pattern row. This keeps a
   // repeated dense pressure lane from multiplying into millions of points.
-  using Counts = std::array<int, kTrackCount + 1>;
+  using Counts = std::array<int, kMaxTracks + 1>;
   std::vector<std::vector<Counts>> local(t.local.size());
   for (int row = first; row < end; ++row) {
     const auto& r = t.rows[row];
@@ -114,13 +114,13 @@ PlaybackOverview playbackOverview(const Song& song, const Timeline& t, int first
     if (density.empty()) {
       density.resize(r.end - r.first);
       for (const auto& lane : t.local[r.pattern]) {
-        auto channel = std::min<int>(lane.ref.scope, kTrackCount);
+        auto channel = std::min<int>(lane.ref.scope, kMaxTracks);
         for (const auto& point : lane.points)
           ++density[std::min(static_cast<int>(point.row), r.end - r.first - 1)][channel];
       }
     }
-    for (int i = 0; i < kTrackCount; ++i) x.tracks[i].patternPoints += density[r.row][i];
-    x.busPoints += density[r.row][kTrackCount];
+    for (int i = 0; i < song.trackCount(); ++i) x.tracks[i].patternPoints += density[r.row][i];
+    x.busPoints += density[r.row][kMaxTracks];
   }
   for (const auto& lane : t.lanes) {
     auto pointIt = std::lower_bound(lane.points.begin(), lane.points.end(), first,
@@ -129,7 +129,7 @@ PlaybackOverview playbackOverview(const Song& song, const Timeline& t, int first
       const int row = std::min(static_cast<int>(pointIt->row), t.count() - 1);
       if (row >= end) break;
       auto& x = bins[out.at(row)];
-      if (lane.ref.scope < kTrackCount)
+      if (lane.ref.scope < kMaxTracks)
         ++x.tracks[lane.ref.scope].songPoints;
       else
         ++x.busPoints;

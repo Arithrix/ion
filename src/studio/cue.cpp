@@ -38,7 +38,7 @@ void normalizeCues(std::vector<Cue>& cues, int rows) {
       throw std::invalid_argument(prefix + "status must be marker, open or done");
     if (cue.row < -1 || cue.row >= rows || (cue.end != 0 && (cue.row < 0 || cue.end <= cue.row || cue.end > rows)))
       throw std::invalid_argument(prefix + "outside arrangement. Move or unpin the cue, or enable ripple");
-    if (cue.track < -1 || cue.track >= kTrackCount) throw std::invalid_argument(prefix + "track must be 0..8");
+    if (cue.track < -1 || cue.track >= kMaxTracks) throw std::invalid_argument(prefix + "track must be 0..256, 0 for none");
     if (cue.replies.size() > kCueReplies) throw std::invalid_argument(prefix + "up to 16 replies");
     for (const auto& r : cue.replies)
       if (!printable(r.by, 32, true) || !printable(r.text, kCueText, true))

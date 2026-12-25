@@ -7,7 +7,7 @@ namespace ion {
 float StudioStrip::reduction() const {
   return duck_ < .99999f ? -20.f*std::log10(duck_) : 0;
 }
-void StudioStrip::process(const float* p,float* l,float* r,const float peaks[kTrackCount][kBlockSize]) noexcept {
+void StudioStrip::process(const float* p,float* l,float* r,const float peaks[kMaxTracks][kBlockSize]) noexcept {
   const float trim=faderGain(p[kTrim])*(p[kPolarity]>.5f ? -1.f:1.f);
   const float width=p[kWidth], mono=p[kBassMono];
   int key=static_cast<int>(p[kDuckSource])-1;
@@ -19,7 +19,7 @@ void StudioStrip::process(const float* p,float* l,float* r,const float peaks[kTr
   for (std::size_t i=0;i<kBlockSize;++i) {
     const float k=static_cast<float>(i+1)/static_cast<float>(kBlockSize);
     float target=1;
-    if (key>=0 && key<kTrackCount && peaks[key][i]>threshold)
+    if (key>=0 && key<kMaxTracks && peaks[key][i]>threshold)
       target=std::max(floor,threshold/peaks[key][i]);
     duck_+=(target-duck_)*(target<duck_?attack:release);
     float gain=std::lerp(trim_,trim,k)*duck_;

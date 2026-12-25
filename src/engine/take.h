@@ -1,9 +1,12 @@
 #pragma once
 
 #include <atomic>
+#include <bitset>
 #include <cstdint>
 #include <memory>
 #include <vector>
+
+#include "core/params.h"
 
 namespace ion {
 class StreamTake;
@@ -32,7 +35,7 @@ enum class RecTap : uint8_t { Post, Pre };
 struct Take {
   // ---- set before it's sent, never changed after ----
   RecSource source = RecSource::Master;
-  uint8_t tracks = 0;  // RecSource::Tracks: bit t = track t
+  std::bitset<kMaxTracks> tracks;  // RecSource::Tracks
   RecTap tap = RecTap::Post;
   bool synced = true;  // next tracker or MIDI downbeat, otherwise start immediately
   int bars = 4;        // 1-16; 0 = until stopped

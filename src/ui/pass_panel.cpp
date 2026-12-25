@@ -31,10 +31,10 @@ const char* sourceName(RecSource source) {
   }
   return "";
 }
-std::string tracks(uint8_t mask) {
+std::string tracks(const std::bitset<kMaxTracks>& mask) {
   std::string s;
-  for (int t = 0; t < kTrackCount; ++t)
-    if (mask & (1 << t)) {
+  for (int t = 0; t < kMaxTracks; ++t)
+    if (mask[static_cast<std::size_t>(t)]) {
       if (!s.empty()) s += " ";
       s += std::to_string(t + 1);
     }
@@ -348,7 +348,7 @@ void PassPanel::adjust(Context& c, int dir, bool coarse) {
       break;
     case 1:
       if (s.source != RecSource::Tracks) s.source = RecSource::Tracks;
-      c.track = wrap(c.track + dir, kTrackCount);
+      c.track = wrap(c.track + dir, c.session.trackCount());
       break;
     case 2:
       s.tap = s.tap == RecTap::Pre ? RecTap::Post : RecTap::Pre;
@@ -366,7 +366,7 @@ void PassPanel::adjust(Context& c, int dir, bool coarse) {
       lead_ = std::clamp(lead_ + dir, 0, 2);
       break;
     case 7:
-      track_ = wrap(track_ + dir, kTrackCount);
+      track_ = wrap(track_ + dir, c.session.trackCount());
       break;
   }
 }
@@ -375,7 +375,7 @@ void PassPanel::exact(Context& c) {
   const auto last = pattern(c).rows;
   if (field_ == 1) {
     setup.source = RecSource::Tracks;
-    setup.tracks ^= static_cast<uint8_t>(1 << c.track);
+    setup.tracks.flip(static_cast<std::size_t>(c.track));
   } else if (field_ == 3)
     promptNumber(
         c, "First row", start_, 0, end_ - 1, [this](Context&, double v) { start_ = static_cast<int>(v); }, true);

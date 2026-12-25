@@ -27,7 +27,7 @@ ChordSource chordSource(const Song& song, const json& fields) {
     source.transpose = entry.transpose;
   } else
     source.pattern = fields.at("pattern").get<std::string>();
-  source.track = integer(fields, "track", 1, kTrackCount) - 1;
+  source.track = integer(fields, "track", 1, kMaxTracks) - 1;
   if (fields.contains("from")) source.from = integer(fields, "from", 0, kMaxRows - 1);
   if (fields.contains("end")) source.end = integer(fields, "end", 1, kMaxRows);
   if (fields.contains("minimum")) source.minimum = integer(fields, "minimum", 1, 12);

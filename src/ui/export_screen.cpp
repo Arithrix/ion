@@ -116,8 +116,8 @@ class Export final : public Screen {
       c.cursor.follow = false;
       if (dynamics_) {
         const int scope = actionScope();
-        if (scope < kTrackCount) c.track = scope;
-      } else if (selected_ >= 3 && selected_ - 3 < kTrackCount)
+        if (scope < kMaxTracks) c.track = scope;
+      } else if (selected_ >= 3 && selected_ - 3 < c.session.trackCount())
         c.track = selected_ - 3;
       c.request = Context::Request::ShowTracker;
       c.flash = (where["tail"].get<bool>() ? "Tail after row "
@@ -159,7 +159,7 @@ class Export final : public Screen {
       } else {
         const auto& item = strips[i - 3];
         auto key = item.at("scope").get<std::string>();
-        name = i < 3 + kTrackCount        ? "T" + std::to_string(i - 2) + "  " + item.at("name").get<std::string>()
+        name = i < 3 + c.session.trackCount()        ? "T" + std::to_string(i - 2) + "  " + item.at("name").get<std::string>()
                : key.starts_with("group") ? "G" + key.substr(5) + "  " + item.at("name").get<std::string>()
                                           : key + " return";
         peak = number(item.at("sample_peak_dbfs"));
@@ -398,7 +398,7 @@ class Export final : public Screen {
     start_ = std::chrono::steady_clock::now();
     job_ = std::async(std::launch::async, runRenderer, std::move(args));
   }
-  void adjust(int d, bool coarse) {
+  void adjust(Context& c, int d, bool coarse) {
     switch (row_) {
       case 1:
         range_ = (range_ + d + 3) % 3;
@@ -419,7 +419,7 @@ class Export final : public Screen {
         target_ = std::clamp(target_ + d * (coarse ? 1. : .1), -60., 0.);
         break;
       case 8:
-        scope_ = (scope_ + d + kScopeCount) % kScopeCount;
+        scope_ = stepScope(scope_, d, c.session.trackCount());
         break;
       case 7:
         cap_ = std::clamp(cap_ + d * (coarse ? 1. : .1), -24., 0.);
@@ -582,9 +582,9 @@ class Export final : public Screen {
       if (!row_)
         prompt(c, "New WAV destination", path_, [this](Context&, const std::string& p) { path_ = p; }, true);
       else
-        adjust(1, false);
+        adjust(c, 1, false);
     } else if (auto delta = nudgeOf(e); delta.direction)
-      adjust(delta.direction, delta.coarse);
+      adjust(c, delta.direction, delta.coarse);
     else
       return false;
     return true;

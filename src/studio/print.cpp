@@ -50,7 +50,7 @@ PrintPlan layout(const Timeline& t, const PrintSource& source) {
   check(source.from >= 0 && source.end > source.from && source.end <= t.count(),
         "Choose an ordered range inside the song");
   check(source.scope >= 0 && source.scope < kScopeCount, "Choose a track, return, group or master");
-  check(!printTapKey(source.tap).empty() && (source.tap == PrintTap::Post || source.scope < kTrackCount),
+  check(!printTapKey(source.tap).empty() && (source.tap == PrintTap::Post || source.scope < kMaxTracks),
         "Instrument and dry taps need a track");
   check(source.tail >= 0 && source.tail <= 60, "Tail must be 0–60 seconds");
   PrintPlan p;
@@ -105,7 +105,7 @@ std::string printTargetKey(PrintTo target) {
   return {};
 }
 int availablePrintTrack(const Session& session, int source) {
-  for (int i = 0; i < kTrackCount; ++i)
+  for (int i = 0; i < session.trackCount(); ++i)
     if (i != source && empty(session, i)) return i;
   return -1;
 }
@@ -130,18 +130,19 @@ PrintPlan planPrint(const Session& s, const PrintSource& source, const PrintTarg
       plan.length = t->rowAt(plan.from + plan.available) - source.from;
     }
   }
+  if (isTrack(source.scope)) requireTrack(source.scope, s.trackCount());
   auto& warn = plan.warnings;
   auto kind = target.kind;
   check(!printTargetKey(kind).empty(), "Choose Clip, Sampler, Drum or File");
   check(!target.layer || kind == PrintTo::Clip, "Layer only applies to audio clips");
-  check(!target.muteSource || (kind == PrintTo::Clip && source.scope < kTrackCount && source.scope != target.track),
+  check(!target.muteSource || (kind == PrintTo::Clip && source.scope < kMaxTracks && source.scope != target.track),
         "Mute source needs a clip on another strip");
   check(kind == PrintTo::Drum || target.pad == 0, "Only drum strips have a pad selector");
-  if (source.scope < kTrackCount && s.song().midiOut.tracks[source.scope].channel)
+  if (source.scope < kMaxTracks && s.song().midiOut.tracks[source.scope].channel)
     warn.push_back("External MIDI instruments need a recorded audio return");
   if (kind == PrintTo::File) return plan;
   int t = target.track;
-  check(t >= 0 && t < kTrackCount, "Choose a destination track");
+  requireTrack(t, s.trackCount());
   const auto& strip = s.track(t);
   if (kind == PrintTo::Clip) {
     check(s.song().clips.size() < kMaxSongClips, "Song clip limit reached");
@@ -155,14 +156,14 @@ PrintPlan planPrint(const Session& s, const PrintSource& source, const PrintTarg
     } else
       warn.push_back("Clip plays alongside the original");
     if (source.scope == kMasterScope) warn.push_back("This clip passes through the master twice");
-    if (source.scope < kTrackCount && source.tap == PrintTap::Post)
+    if (source.scope < kMaxTracks && source.tap == PrintTap::Post)
       warn.push_back("Post excludes groups and shared returns");
   } else {
     check(target.pad >= 0 && target.pad < DrumEngine::kPads, "Choose pad 1–16");
     check(strip.engine == device(target) || empty(s, t), "Choose an empty strip or the matching instrument");
     check(strip.pads[target.pad].sample.empty(), "Destination already has a sample");
   }
-  if (s.param({static_cast<uint8_t>(t), kMute}) > .5f) warn.push_back("Destination is muted");
+  if (s.param({static_cast<uint16_t>(t), kMute}) > .5f) warn.push_back("Destination is muted");
   if (automates(s.song(), t, "")) warn.push_back("Destination has automation");
   return plan;
 }
@@ -180,7 +181,7 @@ ReferenceAudio makePrint(Module& module, Session& session, const PrintSource& so
   if (source.tap != PrintTap::Instrument) {
     const int start = source.preroll ? 0 : source.from;
     auto verify = [&](const Clip& c, int first) {
-      if (source.scope < kTrackCount && source.scope != c.track) return;
+      if (source.scope < kMaxTracks && source.scope != c.track) return;
       const double begin = first + c.row;
       if (begin < source.end && begin + c.length > start && !session.clipSample(c.file))
         throw std::runtime_error("Missing clip · " + c.file);
@@ -189,8 +190,8 @@ ReferenceAudio makePrint(Module& module, Session& session, const PrintSource& so
     for (int first = 0; first < source.end; first = t->rows[first].end)
       for (const auto& clip : session.song().patterns[t->rows[first].pattern].clips) verify(clip, first);
   }
-  for (int track = 0; track < kTrackCount; ++track) {
-    if (source.scope < kTrackCount && track != source.scope) continue;
+  for (int track = 0; track < session.trackCount(); ++track) {
+    if (source.scope < kMaxTracks && track != source.scope) continue;
     for (int i = 0; i < DrumEngine::kPads; ++i)
       if (session.padStatus(track, i) == Session::PadStatus::Failed)
         throw std::runtime_error("Missing sample · " + session.padError(track, i));
@@ -297,7 +298,7 @@ void placePrint(Session& s, const PrintSource& source, const PrintTarget& target
     std::string error;
     if (!s.setSong(std::move(song), "Print · " + scopeKey(source.scope) + " → " + scopeKey(target.track), error))
       throw std::runtime_error(error);
-    if (target.muteSource) s.setParam({static_cast<uint8_t>(source.scope), kMute}, 1.f);
+    if (target.muteSource) s.setParam({static_cast<uint16_t>(source.scope), kMute}, 1.f);
   } else {
     if (s.track(target.track).engine != device(target)) s.setEngine(target.track, device(target));
     s.setPadSample(target.track, target.pad, file);

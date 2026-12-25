@@ -1,6 +1,7 @@
 #pragma once
 #include <algorithm>
 #include <array>
+#include <vector>
 #include <cmath>
 #include <string>
 
@@ -19,13 +20,14 @@ struct TrackerHold {
     return out;
   }
 };
-using TrackerHolds = std::array<std::array<TrackerHold, kMaxRows>, kTrackCount>;
+using TrackerHolds = std::vector<std::array<TrackerHold, kMaxRows>>;  // one per track
 
-inline void mapHolds(const Pattern& pattern, TrackerHolds& result) {
+inline void mapHolds(const Pattern& pattern, int tracks, TrackerHolds& result) {
+  result.resize(static_cast<std::size_t>(tracks));
   for (auto& track : result) std::fill_n(track.begin(), pattern.rows, TrackerHold{});
   // In reverse onset order the first visible source is the most recent.
   // The next cut or onset bounds each pitch's lookahead to disjoint spans.
-  std::array<std::array<double, 128>, kTrackCount> next{};
+  std::vector<std::array<double, 128>> next(result.size());
   for (auto& strip : next) strip.fill(kMaxRows * 2.);
   for (int i = static_cast<int>(pattern.notes.size()) - 1; i >= 0; --i) {
     const auto& note = pattern.notes[i];

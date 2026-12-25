@@ -78,7 +78,7 @@ void configureTrack(Session& s, std::map<int, std::string>& labels, const json& 
   keys(track, {"track", "engine", "sound", "kit", "kit_mode", "reset_keys", "channel", "name", "samples", "fm_patch", "output"});
   require(track.contains("kit") || (!track.contains("kit_mode") && !track.contains("reset_keys")),
           "kit_mode and reset_keys require a kit");
-  const int i = integer(track, "track", 1, kTrackCount) - 1;
+  const int i = integer(track, "track", 1, kMaxTracks) - 1;
   if (track.contains("kit")) {
     require(!track.contains("sound") && !track.contains("fm_patch"), "A drum kit already supplies an instrument");
     require(!track.contains("engine") || track.at("engine") == "drum", "A kit needs the drum engine");
@@ -99,12 +99,12 @@ void configureTrack(Session& s, std::map<int, std::string>& labels, const json& 
     require(key == engineKey(type), "unknown engine: " + key);
     if (s.track(i).engine != type) s.setEngine(i, type);
   }
-  if (track.contains("channel")) s.setChannel(i, integer(track, "channel", 1, 16) - 1);
+  if (track.contains("channel")) s.setChannel(i, integer(track, "channel", 0, 16) - 1);
   if (track.contains("name")) labels[i] = track.at("name").get<std::string>();
   if (track.contains("output")) {
     int target = scopeIndex(track.at("output").get<std::string>());
     require(target == kMasterScope || isGroup(target), "output must be master or group1..group4");
-    s.setParam({static_cast<uint8_t>(i), kOutput},
+    s.setParam({static_cast<uint16_t>(i), kOutput},
                isGroup(target) ? static_cast<float>(target - kFirstGroup + 1) : 0.f);
   }
   if (track.contains("fm_patch")) {
@@ -277,7 +277,7 @@ void editPoint(json& dest, const json& op) {
 }
 
 void editRegion(json& song, json& pattern, const json& op, const std::string& action) {
-  const int track = integer(op, "track", 1, kTrackCount);
+  const int track = integer(op, "track", 1, kMaxTracks);
   const int first = integer(op, "from", 0, kMaxRows - 1);
   const int end = integer(op, "end", first + 1, kMaxRows);
   const int delta = op.contains("transpose") ? integer(op, "transpose", -127, 127) : 0;
@@ -332,7 +332,7 @@ void editRegion(json& song, json& pattern, const json& op, const std::string& ac
   auto& patterns = song.at("patterns");
   auto to = std::find_if(patterns.begin(), patterns.end(), [&](const auto& p) { return p.at("id") == id; });
   require(to != patterns.end(), "unknown destination pattern");
-  const int tr = op.contains("to_track") ? integer(op, "to_track", 1, kTrackCount) : track;
+  const int tr = op.contains("to_track") ? integer(op, "to_track", 1, kMaxTracks) : track;
   const int at = integer(op, "row", 0, kMaxRows - 1);
   int stop = at + end - first;
   require(stop <= (to->contains("rows") ? integer(*to, "rows", 1, kMaxRows) : 64), "range exceeds destination pattern");
@@ -520,7 +520,7 @@ void editClip(const Session& s, json& song, json& dest, const json& op) {
     keys(op, {"op", "pattern", "action", "index", "row", "track", "to_pattern", "to_scope"});
     const auto to = op.value("to_pattern", op.value("pattern", std::string{}));
     require(!op.contains("to_pattern") || !to.empty(), "Use a valid destination pattern ID");
-    const auto track = op.contains("track") ? integer(op, "track", 1, kTrackCount) - 1 : p.clips[index].track;
+    const auto track = op.contains("track") ? integer(op, "track", 1, kMaxTracks) - 1 : p.clips[index].track;
     const double row = op.at("row").get<double>();
     if (op.contains("to_scope")) {
       require(!absolute && !op.contains("to_pattern") && op.at("to_scope") == "song",
@@ -581,7 +581,7 @@ void editNote(json& song, json& pattern, const json& op) {
     const auto& match = op.at("match");
     keys(match, {"row", "track", "note", "delay"});
     int row = integer(match, "row", 0, kMaxRows - 1);
-    int track = integer(match, "track", 1, kTrackCount);
+    int track = integer(match, "track", 1, kMaxTracks);
     int pitch = integer(match, "note", -1, 127);
     if (match.contains("delay"))
       require(match["delay"].is_number() && match["delay"] >= 0 && match["delay"] < 1, "Expected delay in [0,1)");
@@ -630,7 +630,7 @@ void editNote(json& song, json& pattern, const json& op) {
 }
 
 void editCell(const json& song, json& pattern, const json& op) {
-  const int track = integer(op, "track", 1, kTrackCount);
+  const int track = integer(op, "track", 1, kMaxTracks);
   const int row = integer(op, "row", 0, kMaxRows - 1);
   auto& notes = pattern["notes"];
   if (notes.is_null()) notes = json::array();
@@ -824,11 +824,11 @@ ScenePlan sceneEdit(const json& op) {
     }
     if (item.contains("tracks")) {
       const auto& list = item.at("tracks");
-      require(list.is_array() && list.size() <= kTrackCount, "Supply an array of 0..8 tracks");
+      require(list.is_array() && list.size() <= kMaxTracks, "Supply an array of track numbers");
       scene.tracks.reset();
       for (const auto& tr : list) {
-        require(tr.is_number_integer() && tr.get<double>() >= 1 && tr.get<double>() <= kTrackCount,
-                "Choose tracks 1..8");
+        require(tr.is_number_integer() && tr.get<double>() >= 1 && tr.get<double>() <= kMaxTracks,
+                "Choose tracks 1..256");
         int track = tr.get<int>() - 1;
         require(!scene.tracks.test(track), "Duplicate scene track");
         scene.tracks.set(track);
@@ -862,9 +862,9 @@ PlacePattern placement(const json& op) {
       keys(op, {"op", "action", "pattern", "index", "as", "occurrence", "tracks", "fit"});
       spec.action = PlacePattern::Layers;
       const auto& tracks = op.at("tracks");
-      require(tracks.is_array() && !tracks.empty() && tracks.size() <= kTrackCount, "Choose one or more tracks");
+      require(tracks.is_array() && !tracks.empty() && tracks.size() <= kMaxTracks, "Choose one or more tracks");
       for (const auto& n : tracks) {
-        require(n.is_number_integer() && n >= 1 && n <= kTrackCount, "Expected track in 1..8");
+        require(n.is_number_integer() && n >= 1 && n <= kMaxTracks, "Expected track in 1..256");
         const int t = n.get<int>() - 1;
         require(!spec.tracks[t], "Duplicate layer track");
         spec.tracks.set(t);
@@ -898,6 +898,11 @@ class Work {
     }
     return song_;
   }
+  int tracks() const {
+    if (haveSong_) return song_.trackCount();
+    const auto it = json_.find("track_names");
+    return it != json_.end() && it->is_array() ? static_cast<int>(it->size()) : kMaxTracks;
+  }
   void set(Song next) {
     normalizeSong(next);
     song_ = std::move(next);
@@ -917,7 +922,7 @@ void placeDraft(Work& work, const json& dest, bool insert) {
     keys(dest, {"op", "after_order", "track", "ripple"});
     const int at = integer(dest, "after_order", 0, static_cast<int>(next.order.size()) - 1);
     const Song before = next;
-    const int added = insertDraft(next, at, integer(dest, "track", 1, kTrackCount) - 1);
+    const int added = insertDraft(next, at, integer(dest, "track", 1, kMaxTracks) - 1);
     if (dest.value("ripple", false)) followSections(before, next, {SectionEdit::Insert, at + 1, added});
     work.set(std::move(next));
     return;
@@ -933,7 +938,7 @@ void placeDraft(Work& work, const json& dest, bool insert) {
     index = next.index(dest.at("pattern").get<std::string>());
   require(index >= 0, "unknown write_draft pattern");
   const Song before = next;
-  writeDraft(next, index, integer(dest, "track", 1, kTrackCount) - 1, integer(dest, "row", 0, kMaxRows - 1),
+  writeDraft(next, index, integer(dest, "track", 1, kMaxTracks) - 1, integer(dest, "row", 0, kMaxRows - 1),
              dest.value("replace", false), transpose);
   if (dest.value("ripple", false)) followSections(before, next);
   work.set(std::move(next));
@@ -941,9 +946,60 @@ void placeDraft(Work& work, const json& dest, bool insert) {
 
 void documentOperation(const Session& s, json& song, const json& op);
 
+// A track number past the song's last one, wherever an operation names it.
+void needTracks(const json& at, int count, int depth = 0) {
+  if (at.is_array()) {
+    for (const auto& item : at)
+      if (item.is_structured()) needTracks(item, count, depth + 1);
+    return;
+  }
+  auto see = [&](const json& n) {
+    if (n.is_number_integer() && n.get<double>() > count && n.get<double>() <= kMaxTracks)
+      throw std::invalid_argument("There is no track " + n.dump() + ": the song has " + std::to_string(count) +
+                                  R"(. Add it in the same edit with "tracks":[{"track":)" + n.dump() + "}]");
+  };
+  for (const auto& [key, value] : at.items()) {
+    if (key == "track" || key == "to_track" || key == "last_track")
+      see(value);
+    else if (key == "tracks" && value.is_array())
+      for (const auto& n : value) see(n);
+    else if (value.is_structured() && depth < 4)
+      needTracks(value, count, depth + 1);
+  }
+}
+
+// Whole tracks: added, taken out, moved or copied with everything on them.
+void trackEdit(Session& s, const json& op) {
+  require(op.is_object() && op.contains("action") && op.at("action").is_string(),
+          "needs an action: add, remove, move or duplicate");
+  const auto action = op.at("action").get<std::string>();
+  std::string error;
+  if (action == "add") {
+    keys(op, {"action", "count"});
+    const int count = op.contains("count") ? integer(op, "count", 1, kMaxTracks) : 1;
+    require(s.addTracks(count) >= 0, "a song has at most " + std::to_string(kMaxTracks) + " tracks");
+    return;
+  }
+  const int track = integer(op, "track", 1, s.trackCount()) - 1;
+  bool ok = false;
+  if (action == "remove") {
+    keys(op, {"action", "track"});
+    ok = s.removeTrack(track, error);
+  } else if (action == "move") {
+    keys(op, {"action", "track", "to"});
+    ok = s.moveTrack(track, integer(op, "to", 1, s.trackCount()) - 1, error);
+  } else if (action == "duplicate") {
+    keys(op, {"action", "track"});
+    ok = s.duplicateTrack(track, error);
+  } else
+    throw std::invalid_argument("unknown action " + action + " (add, remove, move, duplicate)");
+  require(ok, error.empty() ? "could not " + action + " track " + std::to_string(track + 1) : error);
+}
+
 void operation(const Session& s, Work& work, const json& op) {
   require(op.is_object() && op.contains("op") && op.at("op").is_string(), "each operation needs an \"op\" name");
   const auto action = op.at("op").get<std::string>();
+  needTracks(op, work.tracks());
   if (action == "write_draft" || action == "insert_draft") return placeDraft(work, op, action == "insert_draft");
   if (action == "chart") {
     auto doc = work.song();
@@ -1286,9 +1342,20 @@ void mixOperation(Session& s, const json& entry) {
 }  // namespace
 
 void applyEdit(Session& s, const json& edit) {
-  keys(edit, {"label", "revision", "setup", "tracks", "inserts", "swap_inserts", "params", "routes", "cc", "song", "ops", "write_draft",
+  keys(edit, {"label", "revision", "track_edits", "setup", "tracks", "inserts", "swap_inserts", "params", "routes", "cc", "song", "ops", "write_draft",
               "insert_draft", "mixes", "relink"});
   if (edit.contains("revision")) require(edit["revision"] == s.revision(), "revision conflict; read the project again");
+  if (edit.contains("track_edits")) {
+    const auto& list = edit.at("track_edits");
+    require(list.is_array() && list.size() <= 64, "expected up to 64 track_edits");
+    for (std::size_t i = 0; i < list.size(); ++i) {
+      try {
+        trackEdit(s, list[i]);
+      } catch (const std::exception& e) {
+        throw std::invalid_argument("track_edits[" + std::to_string(i) + "]: " + plain(e.what()));
+      }
+    }
+  }
   if (edit.contains("setup")) s.applySetup(readSetup(edit.at("setup")));
   if (edit.contains("relink")) s.relinkMedia(readMediaLinks(edit.at("relink")));
   if (edit.contains("swap_inserts")) {
@@ -1330,7 +1397,19 @@ void applyEdit(Session& s, const json& edit) {
   // Device changes can disarm inherited automation. Build the song after
   // those changes so explicit replacement lanes in this batch take priority.
   std::map<int, std::string> labels;
-  each("tracks", kTrackCount, [&](const json& entry) { configureTrack(s, labels, entry); });
+  // Naming a track past the last one adds the tracks up to it.
+  {
+    int wanted = 0;
+    if (edit.contains("tracks") && edit.at("tracks").is_array())
+      for (const auto& entry : edit.at("tracks"))
+        if (entry.is_object() && entry.contains("track") && entry.at("track").is_number_integer())
+          wanted = std::max(wanted, static_cast<int>(std::min<int64_t>(kMaxTracks, entry.at("track").get<int64_t>())));
+    if (edit.contains("song") && edit.at("song").is_object() && edit.at("song").contains("track_names") &&
+        edit.at("song").at("track_names").is_array())
+      wanted = std::max(wanted, static_cast<int>(std::min<std::size_t>(kMaxTracks, edit.at("song").at("track_names").size())));
+    if (wanted > s.trackCount()) s.addTracks(wanted - s.trackCount());
+  }
+  each("tracks", kMaxTracks, [&](const json& entry) { configureTrack(s, labels, entry); });
   each("inserts", kScopeCount * kInsertSlots, [&](const json& entry) { insert(s, entry); });
   Work work(s.song());
   if (edit.contains("song")) {
@@ -1339,9 +1418,9 @@ void applyEdit(Session& s, const json& edit) {
   }
   for (const auto& [i, label] : labels) work.doc().at("track_names").at(i) = label;
   each("ops", 16384, [&](const json& entry) { operation(s, work, entry); });
-  each("routes", kTrackCount * kModRoutes, [&](const json& entry) {
+  each("routes", kMaxTracks * kModRoutes, [&](const json& entry) {
     keys(entry, {"track", "route", "target"});
-    int tr = integer(entry, "track", 1, kTrackCount) - 1;
+    int tr = integer(entry, "track", 1, kMaxTracks) - 1;
     int route = integer(entry, "route", 1, kModRoutes) - 1;
     std::optional<ParamRef> target;
     if (!entry.at("target").is_null()) {
@@ -1420,7 +1499,7 @@ json describeSession(const Session& s) {
   auto warnings = t->warnings;
   if (!s.historyWarning().empty()) warnings.push_back(s.historyWarning());
   json tracks = json::array(), patterns = json::array(), chords = json::array();
-  std::array<int, kTrackCount> notes{};
+  std::array<int, kMaxTracks> notes{};
   PlaybackKeys held;
   for (const auto& e : t->events) held.visit(*t, e);
   const auto& peak = held.peak;
@@ -1429,7 +1508,7 @@ json describeSession(const Session& s) {
   for (std::size_t i = 0; i < song.patterns.size(); ++i) {
     const auto& p = song.patterns[i];
     auto active = json::array();
-    for (int tr = 0; tr < kTrackCount; ++tr)
+    for (int tr = 0; tr < s.trackCount(); ++tr)
       if (bank[i].tracks[tr].used()) active.push_back(tr + 1);
     patterns.push_back({{"id", p.id},
                         {"name", p.name},
@@ -1445,7 +1524,7 @@ json describeSession(const Session& s) {
   }
   auto groups = json::array();
   for (int g = 0; g < kGroupCount; ++g) {
-    const auto scope = static_cast<uint8_t>(g + kFirstGroup);
+    const auto scope = static_cast<uint16_t>(g + kFirstGroup);
     groups.push_back({{"scope", scopeKey(scope)},
                       {"name", song.groupNames[g]},
                       {"tracks", json::array()},
@@ -1453,9 +1532,9 @@ json describeSession(const Session& s) {
                       {"mute", s.param({scope, kMute}) > .5f},
                       {"solo", s.param({scope, kSolo}) > .5f}});
   }
-  for (int i = 0; i < kTrackCount; ++i) {
+  for (int i = 0; i < s.trackCount(); ++i) {
     const auto& tr = s.track(i);
-    const auto route = static_cast<int>(s.param({static_cast<uint8_t>(i), kOutput}));
+    const auto route = static_cast<int>(s.param({static_cast<uint16_t>(i), kOutput}));
     if (route) groups[route - 1]["tracks"].push_back(i + 1);
     tracks.push_back({{"track", i + 1},
                       {"name", song.names[i]},
@@ -1576,7 +1655,7 @@ json describeSession(const Session& s) {
           {"recovery", s.hasRecovery(s.name())},
           {"bpm", song.bpm},
           {"note_chase", chaseName(song.chase)},
-          {"midi_out", writeMidiRouting(song.midiOut)},
+          {"midi_out", writeMidiRouting(song.midiOut, song.trackCount())},
           {"song_clips", song.clips.size()},
           {"rows", t->count()},
           {"frames", t->duration()},

@@ -42,7 +42,7 @@ struct ExpressionRig {
     auto* p = new ExpressionProbe;
     Command c;
     c.type = Command::Type::SetEngine;
-    c.track = static_cast<uint8_t>(t);
+    c.track = static_cast<uint16_t>(t);
     c.engine = p;
     REQUIRE(m->pushCommand(c));
     return p;

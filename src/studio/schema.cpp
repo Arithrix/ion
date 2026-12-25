@@ -63,7 +63,7 @@ json object(json properties, json required = json::array()) {
 const json flag = {{"type", "boolean"}};
 const json number = {{"type", "number"}};
 const json nullableTarget = anyOf({string(96, 1), {{"type", "null"}}});
-const json track = integer(1, kTrackCount);
+const json track = integer(1, kMaxTracks);
 const json row = integer(0, kMaxRows - 1);
 const json id = string(32, 1);
 const json curve = choices({"hold", "linear", "smooth"});
@@ -75,7 +75,7 @@ const json cueFields = {{"id", cueId},
                         {"detail", string(kCueText)},
                         {"owner", string(48)},
                         {"status", cueStatus},
-                        {"track", integer(0, kTrackCount)},
+                        {"track", integer(0, kMaxTracks)},
                         {"row", integer(-1, kMaxSongRows - 1)},
                         {"end", integer(0, kMaxSongRows)}};
 const json pitchDelta = integer(-127, 127);
@@ -107,10 +107,16 @@ json effectPresetIds() {
   }
   return result;
 }
+// Every scope name, without listing 256 tracks one by one.
 json scopes() {
-  json result = json::array();
-  for (int i = 0; i < kScopeCount; ++i) result.push_back(scopeKey(i));
+  json result = {"track1 to track" + std::to_string(kMaxTracks)};
+  for (int i = kMasterScope; i < kScopeCount; ++i) result.push_back(scopeKey(i));
   return result;
+}
+json scopeName() {
+  std::string names;
+  for (int i = kMasterScope; i < kScopeCount; ++i) names += "|" + scopeKey(i);
+  return {{"type", "string"}, {"pattern", "^(track[1-9][0-9]{0,2}" + names + ")$"}};
 }
 
 void songSchemas(json& defs) {
@@ -242,7 +248,7 @@ void songSchemas(json& defs) {
   defs["pattern"] = object({{"id", id},
                             {"name", string(96)},
                             {"rows", rowLength},
-                            {"notes", array(ref("note"), kTrackCount * kMaxRows * kMaxPoly)},
+                            {"notes", array(ref("note"), kMaxTracks * kMaxRows * kMaxPoly)},
                             {"clips", array(ref("clip"), kMaxClips)},
                             {"automation", array(ref("lane"), kMaxLanes)}},
                            {"id"});
@@ -262,7 +268,7 @@ void songSchemas(json& defs) {
                               {"cc", array(anyOf({integer(0, 0), integer(2, 63), integer(65, 119)}), kMidiOutSlots)}});
   defs["midiRouting"] =
       object({{"clock", choices({"off", "pulse", "transport"})}, {"delay_ms", integer(0, 200)}, {"audition", flag}});
-  for (int i = 0; i < kTrackCount; i++) defs["midiRouting"]["properties"][scopeKey(i)] = ref("midiRoute");
+  for (int i = 0; i < kNewTracks; i++) defs["midiRouting"]["properties"][scopeKey(i)] = ref("midiRoute");
   auto cue = cueFields;
   cue["replies"] = array(object({{"by", string(32, 1)}, {"text", string(kCueText, 1)}}, {"by", "text"}), kCueReplies);
   defs["cue"] = object(cue, {"id", "title"});
@@ -275,7 +281,7 @@ void songSchemas(json& defs) {
                          {"seed", integer(INT32_MIN, INT32_MAX)},
                          {"note_chase", choices({"pitched", "all", "off"})},
                          {"midi_out", ref("midiRouting")},
-                         {"track_names", array(string(48), kTrackCount, kTrackCount)},
+                         {"track_names", array(string(48), kMaxTracks, 1)},
                          {"group_names", array(string(48), kGroupCount, kGroupCount)},
                          {"patterns", array(ref("pattern"), kMaxPatterns, 1)},
                          {"order", array(ref("order"), kMaxOrders, 1)},
@@ -316,7 +322,7 @@ json operations() {
                        {"op", "pattern"}));
   for (std::string name : {"notes", "clips"}) {
     auto items =
-        name == "notes" ? array(ref("note"), kTrackCount * kMaxRows * kMaxPoly) : array(ref("clip"), kMaxClips);
+        name == "notes" ? array(ref("note"), kMaxTracks * kMaxRows * kMaxPoly) : array(ref("clip"), kMaxClips);
     ops.push_back(object({{"op", constant(name)}, {"pattern", id}, {"items", items}, {"replace", flag}},
                          {"op", "pattern", "items"}));
   }
@@ -329,7 +335,7 @@ json operations() {
     json properties = {{"op", constant("note")},
                        {"action", constant(action)},
                        {"pattern", id},
-                       {"index", integer(0, kMaxRows * kMaxPoly * kTrackCount - 1)},
+                       {"index", integer(0, kMaxRows * kMaxPoly * kMaxTracks - 1)},
                        {"match", ref("noteMatch")}};
     json required = {"op", "action", "pattern"};
     if (action != "remove") properties["changes"] = ref("notePatch");
@@ -565,7 +571,7 @@ json operations() {
     part["dependencies"]["step"] = {{"required", {"play"}}, {"properties", {{"play", {{"not", choices({"draft", "stack"})}}}}}};
     auto op = object({{"op", constant("parts")}, {"order", integer(0, kMaxOrders - 1)},
                       {"after_order", integer(0, kMaxOrders - 1)}, {"start", {{"type","boolean"},{"const",true}}},
-                      {"row", row}, {"parts", array(part, kTrackCount, 1)},
+                      {"row", row}, {"parts", array(part, kMaxTracks, 1)},
                       {"replace", flag}, {"ripple", flag}, {"first", integer(0, kMaxDraftSlots - 1)},
                       {"end", integer(1, kMaxDraftSlots)}}, {"op", "parts"});
     op["if"] = {{"anyOf", {{{"required", {"after_order"}}}, {{"required", {"start"}}}}}};
@@ -694,7 +700,7 @@ json operations() {
       if (action != "insert") props["occurrence"] = integer(0, 63);
       if (action == "layers") {
         props["tracks"] = {
-            {"type", "array"}, {"items", track}, {"minItems", 1}, {"maxItems", kTrackCount}, {"uniqueItems", true}};
+            {"type", "array"}, {"items", track}, {"minItems", 1}, {"maxItems", kMaxTracks}, {"uniqueItems", true}};
         props["fit"] = flag;
         required.push_back("as");
         required.push_back("tracks");
@@ -704,7 +710,7 @@ json operations() {
     ops.push_back(object(props, required));
   }
   {
-    auto selected = array(track, kTrackCount, 0);
+    auto selected = array(track, kMaxTracks, 0);
     selected["uniqueItems"] = true;
     auto item = object({{"label", string(96)}, {"tracks", selected}, {"repeat", integer(1, 64)}, {"as", id}});
     auto op = object({{"op", constant("scenes")}, {"order", integer(0, kMaxOrders - 1)}, {"occurrence", integer(0, 63)},
@@ -789,7 +795,7 @@ void editSchema(json& defs) {
                            {"output", choices({"master", "group1", "group2", "group3", "group4"})},
                            {"engine", choices(engines())},
                            {"name", string(48)},
-                           {"channel", integer(1, 16)},
+                           {"channel", integer(0, 16)},
                            {"samples", array(sample, 16)},
                            {"fm_patch", patch}},
                           {"track"});
@@ -808,7 +814,7 @@ void editSchema(json& defs) {
   trackEdit["dependencies"]["reset_keys"] = json::array({"kit"});
   trackEdit["if"] = {{"required", {"reset_keys"}}, {"properties", {{"reset_keys", {{"const", true}}}}}};
   trackEdit["then"] = {{"properties", {{"kit_mode", constant("kit")}}}};
-  auto insert = object({{"scope", choices(scopes())},
+  auto insert = object({{"scope", scopeName()},
                         {"slot", integer(1, kInsertSlots)},
                         {"type", choices(effects())},
                         {"on", flag},
@@ -821,7 +827,7 @@ void editSchema(json& defs) {
     pairs.push_back({{"properties", {{"type", constant(it.key())}, {"preset", choices(it.value())}}}});
   insert["dependencies"] = {{"amount", json::array({"preset"})}, {"preset", anyOf(std::move(pairs))}};
   const auto swap =
-      object({{"scope", choices(scopes())}, {"a", integer(1, kInsertSlots)}, {"b", integer(1, kInsertSlots)}},
+      object({{"scope", scopeName()}, {"a", integer(1, kInsertSlots)}, {"b", integer(1, kInsertSlots)}},
              {"scope", "a", "b"});
   const auto route = object({{"track", track}, {"route", integer(1, kModRoutes)}, {"target", nullableTarget}},
                             {"track", "route", "target"});
@@ -838,7 +844,7 @@ void editSchema(json& defs) {
                             {"action", "name"});
   const auto recall = object({{"action", constant("recall")},
                               {"name", mixName},
-                              {"scope", choices(scopes())},
+                              {"scope", scopeName()},
                               {"part", choices(mixParts())},
                               {"amount", unit},
                               {"allow_partial", flag}},
@@ -851,8 +857,8 @@ void editSchema(json& defs) {
   for (const auto& setup : studioSetups()) setupIds.push_back(setup.id);
   auto setupId = choices(std::move(setupIds));
   auto setupVariants = json::object();
-  for (int t = 1; t <= kTrackCount; ++t) setupVariants[std::to_string(t)] = setupId;
-  auto setupTracks = array(track, kTrackCount, 1);
+  for (int t = 1; t <= kSetupRoles; ++t) setupVariants[std::to_string(t)] = setupId;
+  auto setupTracks = array(integer(1, kSetupRoles), kSetupRoles, 1);
   setupTracks["uniqueItems"] = true;
   auto selection = object({{"id", setupId}, {"tracks", setupTracks}, {"balance", flag},
                            {"variants", object(std::move(setupVariants))}}, {"id"});
@@ -861,19 +867,24 @@ void editSchema(json& defs) {
        {"relink",
         array(object({{"from", string(4096, 1)},
                       {"file", string(4096, 1)},
-                      {"uses", integer(1, kMaxPatterns * kMaxClips + kMaxSongClips + kTrackCount * DrumEngine::kPads)}},
+                      {"uses", integer(1, kMaxPatterns * kMaxClips + kMaxSongClips + kMaxTracks * DrumEngine::kPads)}},
                      {"from", "file", "uses"}),
               kMaxMediaLinks, 1)},
        {"song", ref("songPatch")},
        {"setup", anyOf({setupId, selection})},
-       {"tracks", array(trackEdit, kTrackCount)},
+       {"track_edits",
+        array(anyOf({object({{"action", constant("add")}, {"count", track}}, {"action"}),
+                     object({{"action", choices({"remove", "duplicate"})}, {"track", track}}, {"action", "track"}),
+                     object({{"action", constant("move")}, {"track", track}, {"to", track}}, {"action", "track", "to"})}),
+              64)},
+       {"tracks", array(trackEdit, kMaxTracks)},
        {"inserts", array(insert, kScopeCount * kInsertSlots)},
        {"swap_inserts", array(swap, kScopeCount * kInsertSlots)},
        {"mixes", array(ref("mixAction"), 64)},
-       {"routes", array(route, kTrackCount * kModRoutes)},
+       {"routes", array(route, kMaxTracks * kModRoutes)},
        {"cc", array(control, kMaxCcMappings)},
        {"params", {{"type", "object"}, {"additionalProperties", number}}},
-       {"ops", array(ref("op"), 4096)},
+       {"ops", array(ref("op"), 16384)},
        {"write_draft",
         anyOf({object({{"pattern", id}, {"track", track}, {"row", row}, {"replace", flag}, {"ripple", flag}},
                       {"pattern", "track", "row"}),
@@ -902,7 +913,7 @@ void projectSchema(json& defs) {
       {{"params", params},
        {"routes", array(object({{"route", integer(1, kModRoutes)}, {"target", string(96, 1)}}, {"route", "target"}),
                         kModRoutes)}});
-  auto trackProps = json{{"track", track}, {"channel", integer(1, 16)},   {"mixer", params}, {"inserts", inserts},
+  auto trackProps = json{{"track", track}, {"channel", integer(0, 16)},   {"mixer", params}, {"inserts", inserts},
                          {"mod", mod},     {"engine", choices(engines())}};
   auto patch = object({{"name", string(8192)}, {"voice", voice}}, {"voice"});
   for (auto engine : kEngines) {
@@ -919,7 +930,7 @@ void projectSchema(json& defs) {
   }
   patch["properties"]["source"] = string(8192);
   auto rec = object({{"source", choices({"tracks", "master", "input"})},
-                     {"tracks", array(track, kTrackCount)},
+                     {"tracks", array(track, kMaxTracks)},
                      {"tap", choices({"pre", "post"})},
                      {"bars", choices({0, 1, 2, 4, 8, 16})},
                      {"start", choices({"next bar", "now"})},
@@ -943,7 +954,7 @@ void projectSchema(json& defs) {
       object({{"format", {{"const", kProjectFormat}}},
               {"saved_by", string(8192)},
               {"saved_at", string(8192)},
-              {"tracks", array(object(trackProps, {"track"}), kTrackCount)},
+              {"tracks", array(object(trackProps, {"track"}), kMaxTracks)},
               {"master", strip},
               {"groups", object({{"group1", strip}, {"group2", strip}, {"group3", strip}, {"group4", strip}})},
               {"returns", object({{"reverb", strip}, {"delay", strip}})},
@@ -990,7 +1001,8 @@ json capabilities() {
         {"match", "basename"},
         {"review", "Ctrl+B then l"},
         {"use_count_required", true}}},
-      {"tracks", kTrackCount},
+      {"tracks",
+       {{"max", kMaxTracks}, {"new_song", kNewTracks}, {"field", "track_edits"}, {"actions", {"add", "remove", "move", "duplicate"}}}},
       {"midi_out",
        {{"slots_per_track", kMidiOutSlots},
         {"clock_ppqn", 24},
@@ -1126,7 +1138,7 @@ json capabilities() {
 
 json parameterSpec(const ParamInfo& pi) {
   static constexpr std::string_view units[]{"",       "dB", "Hz",        "pan",   "fraction", "semitones",
-                                            "offset", "ms", "MIDI note", "cents", "ratio"};
+                                            "offset", "ms", "MIDI note", "cents", "ratio", "track number"};
   static constexpr std::string_view curves[]{"linear", "log", "fader", "toggle", "choice"};
   json field = {{"label", pi.label},
                 {"min", pi.min},

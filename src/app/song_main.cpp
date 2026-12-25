@@ -136,13 +136,13 @@ ion-song restore NAME ID --revision TOKEN [--part project|song|harmony|pattern] 
 ion-song fork-version NAME ID NEW_NAME
 ion-song import NAME PROJECT.json|- [--collect] [--dry-run]
 ion-song midi-import NAME IN.mid [--append] [--revision TOKEN] [--cc] [--empty] [--no-expression]
-                     [--channel 1..16] [--track 1..8] [--grid N] [--rows N] [--dry-run]
-ion-song midi-export NAME OUT.mid [--track 1..8] [--from ROW] [--end ROW] [--cc] [--no-expression] [--revision TOKEN]
+                     [--channel 1..16] [--track N] [--grid N] [--rows N] [--dry-run]
+ion-song midi-export NAME OUT.mid [--track N] [--from ROW] [--end ROW] [--cc] [--no-expression] [--revision TOKEN]
 ion-song stretch NAME (--order N | --song) --clip N [--rows COUNT] [--pitch SEMITONES] [--source window|visible]
                  [--quality fast|fine] [--formants] [--revision TOKEN] [--dry-run]
 ion-song fork NAME NEW_NAME
 ion-song collect NAME [--revision TOKEN]
-ion-song brief NAME [--cue ID] [--at SONG_ROW] [--rows 1..64] [--track 1..8] [--linked] [--midi]
+ion-song brief NAME [--cue ID] [--at SONG_ROW] [--rows 1..64] [--track N] [--linked] [--midi]
 ion-song inspect|show|song|validate NAME
 ion-song inspect NAME [--proposal ID | --version ID]
 ion-song read NAME [--pattern ID | --track N] [--path /song/order] [--keys] [--offset N] [--limit N]
@@ -150,14 +150,14 @@ ion-song read NAME [--pattern ID | --track N] [--path /song/order] [--keys] [--o
 ion-song mixes NAME [MIX]
 ion-song media NAME [--missing | --file STORED_PATH] [--candidates [--root DIR ...]]
                [--offset N] [--limit N] [--revision TOKEN] [--edit EDIT.json|- | --proposal ID | --version ID]
-ion-song doctor NAME [--level error|warning|info] [--code CODE] [--pattern ID] [--track 1..8]
+ion-song doctor NAME [--level error|warning|info] [--code CODE] [--pattern ID] [--track N]
                 [--offset N] [--limit N] [--revision TOKEN] [--edit EDIT.json|- | --proposal ID | --version ID]
 ion-song takes NAME [--file recordings/TAKE.wav [--pattern ID] [--row N] [--track N]
                     [--order N] [--repeat N]] [--revision TOKEN]
-ion-song timeline NAME [--track 1..8] [--revision TOKEN] [--edit EDIT.json|- | --proposal ID]
+ion-song timeline NAME [--track N] [--revision TOKEN] [--edit EDIT.json|- | --proposal ID]
                   [--from ROW] [--end ROW] [--kind all|section|note|cut|clip] [--limit N] [--offset N]
-ion-song timeline NAME --overview COLUMNS [--track 1..8] [--from ROW --end ROW] [--revision TOKEN]
-ion-song timeline NAME --at ROW [--track 1..8] [--param KEY ...] [--revision TOKEN] [--edit EDIT.json|- | --proposal ID]
+ion-song timeline NAME --overview COLUMNS [--track N] [--from ROW --end ROW] [--revision TOKEN]
+ion-song timeline NAME --at ROW [--track N] [--param KEY ...] [--revision TOKEN] [--edit EDIT.json|- | --proposal ID]
 ion-song params NAME [KEY_PREFIX]
 ion-song compare NAME REFERENCE [--from ROW] [--bars 1..16] [--offset SECONDS] [--revision TOKEN]
                  [--mix NAME] [--pattern ID] [--edit EDIT.json|- | --proposal ID | --version ID]
@@ -281,7 +281,7 @@ json cueCommand(Session& s, const std::vector<std::string>& args) {
       else if (key == "--end")
         filter.end = n;
       else if (key == "--track") {
-        require(n >= 1 && n <= kTrackCount, "Use track 1..8");
+        require(n >= 1 && n <= kMaxTracks, "Use track 1..256");
         filter.track = n - 1;
       } else if (key == "--limit")
         limit = n;
@@ -520,7 +520,7 @@ json doctorCommand(Session& session, const std::vector<std::string>& args) {
       require(value.find_first_not_of("0123456789") == std::string::npos, "Expected integer for " + option);
       int n = std::stoi(value);
       if (option == "--track") {
-        require(n >= 1 && n <= kTrackCount, "Choose a track in 1..8");
+        require(n >= 1 && n <= kMaxTracks, "Choose a track in 1..256");
         filter.track = n - 1;
       } else if (option == "--limit")
         filter.limit = n;
@@ -640,7 +640,7 @@ json timelineCommand(Session& session, const std::vector<std::string>& args) {
         require(n >= 1 && n <= 256, "Choose 1..256 columns");
         q.overview = n;
       } else if (option == "--track") {
-        require(n >= 1 && n <= kTrackCount, "Choose a track in 1..8");
+        require(n >= 1 && n <= kMaxTracks, "Choose a track in 1..256");
         q.track = n - 1;
       } else if (option == "--limit")
         q.limit = n;
@@ -841,7 +841,7 @@ json midiExchange(Session& session, const std::vector<std::string>& args, bool d
       require(n >= 1 && n <= 16, "channel must be 1..16");
       in.channel = n - 1;
     } else if (key == "--track") {
-      require(n >= 1 && n <= 8, "track must be 1..8");
+      require(n >= 1 && n <= kMaxTracks, "track must be 1..256");
       in.track = out.track = n - 1;
     } else if (key == "--grid" && reading) {
       require(n > 0, "grid must be positive");
@@ -1257,7 +1257,7 @@ json run(std::vector<std::string> args) {
     };
     json levels = json::array();
     for (const auto& ch : result.levels) {
-      auto label = ch.scope < kTrackCount ? s.song().names[ch.scope] : scopeLabel(ch.scope);
+      auto label = ch.scope < kMaxTracks ? s.song().names[ch.scope] : scopeLabel(ch.scope);
       if (isGroup(ch.scope) && !s.song().groupNames[ch.scope - kFirstGroup].empty())
         label = s.song().groupNames[ch.scope - kFirstGroup];
       levels.push_back({{"scope", scopeKey(ch.scope)},

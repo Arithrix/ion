@@ -823,7 +823,7 @@ TEST_CASE("session: eight drum kits load with no audio thread and nothing is los
   Rig r;
   r.session.newProject("eight kits");
   const fs::path smp = r.write("x.wav", 0.5f);
-  for (int t = 0; t < kTrackCount; ++t) {
+  for (int t = 0; t < kNewTracks; ++t) {
     r.session.setEngine(t, EngineType::Drum);
     for (int pad = 0; pad < DrumEngine::kPads; ++pad) {
       r.session.setPadSample(t, pad, smp.string());
@@ -842,7 +842,7 @@ TEST_CASE("session: eight drum kits load with no audio thread and nothing is los
   REQUIRE(r2.session.load("eight kits", error));  // the module isn't processing yet
   CHECK(r2.session.takeMessage().empty());        // no "an edit was lost"
   r2.settle();
-  for (int t = 0; t < kTrackCount; ++t) {
+  for (int t = 0; t < kNewTracks; ++t) {
     CHECK(r2.module->params().get(engineParamRef(t, DrumEngine::param(15, DrumEngine::kTune))) == 0.0f);  // 15 % 5
     CHECK(r2.module->params().get(engineParamRef(t, DrumEngine::param(14, DrumEngine::kTune))) == 4.0f);
     CHECK(r2.module->params().get(engineParamRef(t, DrumEngine::param(3, DrumEngine::kDecay))) == 100.0f + static_cast<float>(t));

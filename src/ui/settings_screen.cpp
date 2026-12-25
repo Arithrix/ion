@@ -233,7 +233,7 @@ class SettingsScreen final : public Screen {
     // ---- track ↔ channel ----
     {
       Section t{"Track ↔ channel", {}, "two tracks can share a channel to layer sounds"};
-      for (int i = 0; i < kTrackCount; ++i) {
+      for (int i = 0; i < ctx.session.trackCount(); ++i) {
         const TrackState& tr = s.track(i);
         std::string engine = tr.engine == EngineType::None ? "empty" : engineLabel(tr.engine);
         t.fields.push_back({"track " + std::to_string(i + 1), "ch " + std::to_string(tr.channel + 1) + "   " + engine,

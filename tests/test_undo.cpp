@@ -51,8 +51,8 @@ syx::Voice voiceNamed(const char* name, uint8_t algorithm) {
   return v;
 }
 
-constexpr ParamRef fader(int t) { return {static_cast<uint8_t>(t), static_cast<uint16_t>(kFader)}; }
-constexpr ParamRef mute(int t) { return {static_cast<uint8_t>(t), static_cast<uint16_t>(kMute)}; }
+constexpr ParamRef fader(int t) { return {static_cast<uint16_t>(t), static_cast<uint16_t>(kFader)}; }
+constexpr ParamRef mute(int t) { return {static_cast<uint16_t>(t), static_cast<uint16_t>(kMute)}; }
 
 }  // namespace
 

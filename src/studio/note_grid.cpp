@@ -21,7 +21,7 @@ bool validLane(const GridAxis& axis, int lane) {
 void place(Pattern& p, const GridAxis& axis, const GridBlock& block, int track, int row, int top,
            std::span<const int> removed) {
   check(!block.notes.empty(), "No attacks selected");
-  check(track >= 0 && track < kTrackCount && validLane(axis, top), "Pitch outside this grid");
+  check(track >= 0 && track < kMaxTracks && validLane(axis, top), "Pitch outside this grid");
   check(row >= 0 && row < p.rows && block.rows >= 1 && block.rows <= p.rows - row, "Move would cross pattern edge");
   std::vector<Note> out;
   out.reserve(p.notes.size() + block.notes.size() - removed.size());
@@ -71,7 +71,7 @@ int GridAxis::nearest(int key) const {
 
 GridAxis gridAxis(const Pattern& p, int track, int transpose, const Harmony& h, GridLayout mode,
                   std::span<const int> padKeys, int fallback) {
-  check(track >= 0 && track < kTrackCount && transpose >= -48 && transpose <= 48, "Invalid grid source");
+  check(track >= 0 && track < kMaxTracks && transpose >= -48 && transpose <= 48, "Invalid grid source");
   GridAxis axis{};
   axis.mode = mode;
   axis.index.fill(-1);
@@ -109,7 +109,7 @@ GridAxis gridAxis(const Pattern& p, int track, int transpose, const Harmony& h, 
 }
 
 std::vector<int> gridIndices(const Pattern& p, const GridAxis& axis, GridBox box) {
-  check(box.first >= 0 && box.first < box.end && box.end <= p.rows && box.track >= 0 && box.track < kTrackCount,
+  check(box.first >= 0 && box.first < box.end && box.end <= p.rows && box.track >= 0 && box.track < kMaxTracks,
         "Selection outside this pattern");
   check(validLane(axis, box.top) && box.top <= box.bottom && validLane(axis, box.bottom), "Invalid pitch range");
   check(box.voice == -1 || (box.voice >= 0 && box.top == box.bottom && box.end == box.first + 1),

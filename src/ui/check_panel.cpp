@@ -36,7 +36,7 @@ std::string address(const CheckLocation& at, bool compact = false) {
   const double row = at.row >= 0 ? at.row : at.absolute;
   if (row >= 0) join((compact ? "·" : "row ") + decimal(row, 2));
   if (!compact) {
-    if (at.scope >= kTrackCount) join(scopeKey(at.scope));
+    if (at.scope >= kMaxTracks) join(scopeKey(at.scope));
     if (at.order >= 0) join("order " + std::to_string(at.order + 1) + "." + std::to_string(at.repeat + 1));
     if (at.pad >= 0) join("pad " + std::to_string(at.pad + 1));
     if (at.clip >= 0) join("clip " + std::to_string(at.clip + 1));
@@ -212,7 +212,7 @@ Element CheckPanel::render(Context& c) {
   heading.push_back(toggle("Tab  " + std::string(levels[through_]), palette::lilac, Event::Tab, true));
   heading.push_back(text(" "));
   Elements strips{text(" "), toggle("0  All", palette::value, Event::Character('0'), track_ < 0)};
-  for (int i = 0; i < kTrackCount; ++i) {
+  for (int i = 0; i < c.session.trackCount(); ++i) {
     const auto count = report_.attacks[i] + report_.clips[i];
     auto col = count ? palette::green : palette::dim;
     strips.push_back(text(" "));

@@ -1008,7 +1008,7 @@ TEST_CASE("studio spectrum: graph clicks probe levels, drags edit a band, global
   CHECK(rig.session.param({1,kB1Freq})>original);
   CHECK(rig.session.param({1,kB1Gain})>0);
   CHECK(rig.session.param({1,kB1Q})>1);
-  CHECK(view({"z","8","Tab","e"}).find("Delay return") != std::string::npos);
+  CHECK(view({"z","8","Tab","Tab","e"}).find("Delay return") != std::string::npos);
   CHECK(rig.session.param({kDelayScope,kB1On})==0);
   CHECK(view({"z","0","]","Up","U"}).find("Bell 2") != std::string::npos);
   CHECK(view({"z","Escape"}).find("BUS")!=std::string::npos);
@@ -1539,7 +1539,7 @@ TEST_CASE("ui tracker: written gate marks track fractional holds, cuts, same-key
            {5,0,-1},{6,0,67,90,5,0,100,3},{6,1,67,90,.8,.3},{6,2,67,90,4,0,0}};
   normalizeSong(song);
   ui::TrackerHolds held{};
-  ui::mapHolds(p,held);
+  ui::mapHolds(p,kNewTracks,held);
   CHECK(held[0][0].voices==0);
   CHECK(held[0][1].voices==2);
   CHECK(held[0][1].ending==1);
@@ -1554,7 +1554,7 @@ TEST_CASE("ui tracker: written gate marks track fractional holds, cuts, same-key
   CHECK(held[1][8].voices==0);
   CHECK(held[2][7].voices==0);
   p.notes.clear();
-  ui::mapHolds(p,held);
+  ui::mapHolds(p,kNewTracks,held);
   CHECK(held[0][1].head==-1);
   CHECK(held[1][7].mark().empty());
 }

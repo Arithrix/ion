@@ -46,11 +46,11 @@ json cueDetails(const Cue& c) {
 
 json strips(const Session& s, const Pattern& p, const Span& span) {
   const auto& song = s.song();
-  std::array<int, kTrackCount> count{};
+  std::array<int, kMaxTracks> count{};
   for (const auto& n : p.notes)
     if (n.row >= span.first && n.row < span.stop && n.note >= 0) ++count[n.track];
   auto tracks = json::array();
-  for (int i = 0; i < kTrackCount; ++i) {
+  for (int i = 0; i < s.trackCount(); ++i) {
     const auto& inst = s.track(i);
     auto param = [&](MixerParam key) { return s.param({static_cast<uint8_t>(i), key}); };
     const auto route = static_cast<int>(param(kOutput));
@@ -150,7 +150,7 @@ json briefReport(const Session& session, const json& options) {
   const int track = options.value("track", cue ? cue->track + 1 : 0) - 1;
   const int rows = options.value("rows", std::min(64, song.rowsPerBeat * song.beatsPerBar));
   require(start >= 0 && start < total, "Choose an absolute row in the arrangement");
-  require(!options.contains("track") || (track >= 0 && track < kTrackCount), "Choose a track 1..8");
+  if (options.contains("track")) requireTrack(track, song.trackCount());
   require(rows >= 1 && rows <= 64, "Choose a page size of 1..64 rows");
   if (cue && cue->row >= 0) {
     require(start >= cue->row && (!cue->end || start < cue->end), "Start inside the cue or omit --cue");

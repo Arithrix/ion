@@ -50,7 +50,7 @@ void ControlPicker::open(Context& c, const std::string& current) {
     row.local = local.contains(row.key);
     row.song = song.contains(row.key);
     row.search = row.key + " " + row.label + " " + groups[row.group];
-    if (ref.scope < kTrackCount) row.search += " " + trackLabel(c, ref.scope);
+    if (ref.scope < kMaxTracks) row.search += " " + trackLabel(c, ref.scope);
     if (row.local) row.search += " pattern";
     if (row.song) row.search += " song";
     for (const auto& entry : mappings)
@@ -120,9 +120,9 @@ std::string ControlPicker::handle(Context& c, const Event& e) {
   else if (e == Event::End)
     selection_ = count - 1;
   else if (e == Event::ArrowLeft || e == Event::ArrowRight) {
-    scope_ += e == Event::ArrowRight ? 1 : -1;
-    if (scope_ >= kScopeCount) scope_ = -1;
-    if (scope_ < -1) scope_ = kScopeCount - 1;
+    const int tracks = c.session.trackCount(), places = scopeSlots(tracks) + 1;
+    const int slot = (scope_ < 0 ? 0 : scopeSlot(scope_, tracks) + 1) + (e == Event::ArrowRight ? 1 : places - 1);
+    scope_ = slot % places ? scopeAt(slot % places - 1, tracks) : -1;
     filter();
   } else if (e == Event::Tab || e == Event::TabReverse) {
     group_ = (group_ + Pages + (e == Event::Tab ? 1 : -1)) % Pages;
@@ -206,7 +206,7 @@ Element ControlPicker::render(Context& c) {
   if (count && selection_ < count) {
     const auto& row = rows_[filtered_[selection_]];
     detail = row.key;
-    if (row.ref.scope < kTrackCount) detail += "  ·  " + trackLabel(c, row.ref.scope);
+    if (row.ref.scope < kMaxTracks) detail += "  ·  " + trackLabel(c, row.ref.scope);
     if (const auto* pi = c.session.paramInfo(row.ref)) {
       info = std::string(groups[row.group]) + "   " + formatValue(*pi, pi->min) + " … " + formatValue(*pi, pi->max);
       if (pi->curve == Curve::Toggle || pi->curve == Curve::Choice)

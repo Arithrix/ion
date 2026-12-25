@@ -2,7 +2,7 @@
 
 // Every parameter the UI, the CC map and project files can address.
 //
-// A parameter is identified by a ParamRef: a scope (track 0-7 or the master)
+// A parameter is identified by a ParamRef: a scope (a track or the master)
 // and an index into that scope's table. Mixer parameters are the same for every
 // track; engine parameters come from the engine's own table and are numbered
 // from kEngineParamBase. Each parameter also has a stable text key
@@ -16,17 +16,32 @@
 
 namespace ion {
 
-inline constexpr int kTrackCount = 8;
-// Scopes: the eight tracks, the master, and the two send-bus returns.
-inline constexpr uint8_t kMasterScope = kTrackCount;  // 8
-inline constexpr uint8_t kDelayScope = 9;             // send A's return
-inline constexpr uint8_t kReverbScope = 10;           // send B's return
-inline constexpr int kFirstGroup = 11;  // preserve track, return and master indices
+// A song has as many tracks as it needs (Song::trackCount(), 8 in a new one).
+// This is only the room set aside for them: what a computer can play in time
+// runs out first.
+inline constexpr int kMaxTracks = 256;
+inline constexpr int kNewTracks = 8;
+// Scopes: the tracks, the master, the two send-bus returns, the groups.
+inline constexpr uint16_t kMasterScope = kMaxTracks;
+inline constexpr uint16_t kDelayScope = kMasterScope + 1;   // send A's return
+inline constexpr uint16_t kReverbScope = kMasterScope + 2;  // send B's return
+inline constexpr int kFirstGroup = kMasterScope + 3;
 inline constexpr int kGroupCount = 4;
 inline constexpr int kScopeCount = kFirstGroup + kGroupCount;
+// Walks the scopes in use: a song's tracks, then the master, returns and groups.
+inline constexpr int nextScope(int scope, int tracks) { return ++scope == tracks ? kMasterScope : scope; }
+// The same walk as positions 0..scopeSlots-1, for lists and cycling.
+inline constexpr int scopeSlots(int tracks) { return tracks + kScopeCount - kMasterScope; }
+inline constexpr int scopeAt(int slot, int tracks) { return slot < tracks ? slot : slot - tracks + kMasterScope; }
+inline constexpr int scopeSlot(int scope, int tracks) { return scope < kMaxTracks ? scope : scope - kMasterScope + tracks; }
+inline constexpr int stepScope(int scope, int by, int tracks) {
+  const int n = scopeSlots(tracks);
+  return scopeAt(((scopeSlot(scope, tracks) + by) % n + n) % n, tracks);
+}
+inline constexpr bool isTrack(int scope) { return scope >= 0 && scope < kMaxTracks; }
 inline constexpr bool isGroup(int scope) { return scope >= kFirstGroup && scope < kScopeCount; }
 inline constexpr bool isReturn(int scope) { return scope == kDelayScope || scope == kReverbScope; }
-inline constexpr bool canSolo(int scope) { return (scope >= 0 && scope < kTrackCount) || isGroup(scope); }
+inline constexpr bool canSolo(int scope) { return (scope >= 0 && scope < kMaxTracks) || isGroup(scope); }
 
 enum class Curve : uint8_t {
   Linear,  // value = min + n * (max - min)
@@ -43,6 +58,7 @@ enum class Unit : uint8_t {
   Note,    // a MIDI note: "C1" (60 = C3, as on the OXI)
   Cents,   // "+12 ct"
   Ratio,   // "3.0:1"
+  Track,   // a track's number: "track 12"
 };
 
 struct ParamInfo {
@@ -116,7 +132,7 @@ const char* modSourceName(int source);
 bool modSourceBipolar(int source);
 
 struct ParamRef {
-  uint8_t scope = 0;   // track 0-7, kMasterScope, kDelayScope, kReverbScope
+  uint16_t scope = 0;  // a track (0 = track 1), kMasterScope, kDelayScope, kReverbScope or a group
   uint16_t index = 0;  // MixerParam, an insert parameter, or kEngineParamBase + engine param
   bool operator==(const ParamRef&) const = default;
   bool isEngine() const { return index >= kEngineParamBase && index < kModBase; }
@@ -130,32 +146,42 @@ struct ParamRef {
 
 // Insert slot `slot`'s on switch, and its effect's parameter `index`.
 constexpr ParamRef insertOnRef(int scope, int slot) {
-  return {static_cast<uint8_t>(scope), static_cast<uint16_t>(kInsertBase + slot * kInsertStride)};
+  return {static_cast<uint16_t>(scope), static_cast<uint16_t>(kInsertBase + slot * kInsertStride)};
 }
 constexpr ParamRef insertParamRef(int scope, int slot, int index) {
-  return {static_cast<uint8_t>(scope), static_cast<uint16_t>(kInsertBase + slot * kInsertStride + 1 + index)};
+  return {static_cast<uint16_t>(scope), static_cast<uint16_t>(kInsertBase + slot * kInsertStride + 1 + index)};
 }
 // The on/bypass switch every slot has.
 const ParamInfo& insertOnInfo();
 // "Track 3", "Master", "Delay return"; "track3", "master", "delay" in keys.
+// "12" → 12; 0 for anything that isn't a track's number.
+constexpr int trackNumber(std::string_view digits) {
+  int n = 0;
+  if (digits.empty() || digits.size() > 3 || digits[0] == '0') return 0;
+  for (char c : digits) {
+    if (c < '0' || c > '9') return 0;
+    n = n * 10 + (c - '0');
+  }
+  return n <= kMaxTracks ? n : 0;
+}
 std::string scopeLabel(int scope);
 std::string scopeKey(int scope);
 
 // Modulation parameters of track t.
 constexpr ParamRef midiOutputRef(int track,int slot) {
-  return {static_cast<uint8_t>(track),static_cast<uint16_t>(kMidiOutBase+slot)};
+  return {static_cast<uint16_t>(track),static_cast<uint16_t>(kMidiOutBase+slot)};
 }
 constexpr ParamRef expressionRef(int track, int p) {
-  return {static_cast<uint8_t>(track), static_cast<uint16_t>(kExpressionBase + p)};
+  return {static_cast<uint16_t>(track), static_cast<uint16_t>(kExpressionBase + p)};
 }
 constexpr ParamRef lfoRef(int track, int lfo, int p) {
-  return {static_cast<uint8_t>(track), static_cast<uint16_t>(kModBase + lfo * kLfoParamCount + p)};
+  return {static_cast<uint16_t>(track), static_cast<uint16_t>(kModBase + lfo * kLfoParamCount + p)};
 }
 constexpr ParamRef modEnvRef(int track, int env, int p) {
-  return {static_cast<uint8_t>(track), static_cast<uint16_t>(kModBase + kLfos * kLfoParamCount + env * kModEnvParamCount + p)};
+  return {static_cast<uint16_t>(track), static_cast<uint16_t>(kModBase + kLfos * kLfoParamCount + env * kModEnvParamCount + p)};
 }
 constexpr ParamRef routeRef(int track, int route, int p) {
-  return {static_cast<uint8_t>(track),
+  return {static_cast<uint16_t>(track),
           static_cast<uint16_t>(kModBase + kLfos * kLfoParamCount + kModEnvs * kModEnvParamCount + route * kRouteParamCount + p)};
 }
 // The modulation table (indices are ParamRef::index − kModBase): "lfo1.rate", "env2.decay", "mod3.depth".
@@ -165,7 +191,7 @@ double lfoDivisionBeats(int division);
 
 // Engine parameter `index` (into the engine's table) of track t.
 constexpr ParamRef engineParamRef(int track, int index) {
-  return {static_cast<uint8_t>(track), static_cast<uint16_t>(kEngineParamBase + index)};
+  return {static_cast<uint16_t>(track), static_cast<uint16_t>(kEngineParamBase + index)};
 }
 
 std::span<const ParamInfo> mixerParams();

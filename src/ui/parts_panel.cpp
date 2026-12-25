@@ -88,7 +88,7 @@ bool PartsPanel::open(Context& c, int slot) {
       plan_ = presetParts(s, main_, "single");
     }
     if (plan_.parts[main_].pick == "off") {
-      for (int t = 0; t < kTrackCount; ++t)
+      for (int t = 0; t < c.session.trackCount(); ++t)
         if (plan_.parts[t].pick == "all" || plan_.parts[t].pick == "upper") {
           main_ = track_ = t;
           break;
@@ -217,7 +217,7 @@ std::string PartsPanel::warning(Context& c) const {
   if (!score_) return {};
   auto vacant = setupOccupancy(c.session);
   int missing = 0;
-  for (int t = 0; t < kTrackCount; ++t)
+  for (int t = 0; t < c.session.trackCount(); ++t)
     if (score_->active[t]) {
       const auto label = "T" + std::to_string(t + 1) + " ";
       if (vacant[t] == Occupied::Free) {
@@ -229,7 +229,7 @@ std::string PartsPanel::warning(Context& c) const {
       if (c.session.track(t).engine == EngineType::Drum) return label + "Drum track · choose a pitched part";
       auto message = polyphony(c.session, t).warning(score_->stats[t].peak);
       if (!message.empty()) return label + message;
-      if (c.session.param({static_cast<uint8_t>(t), kMute}) > .5f) return label + "Track muted · check Mixer";
+      if (c.session.param({static_cast<uint16_t>(t), kMute}) > .5f) return label + "Track muted · check Mixer";
     }
   if (missing > 1) return std::to_string(missing) + " sounds missing · F4 loads them · s hears one part";
   if (missing) return "One temporary sound · Enter asks before loading · F4 loads it now";
@@ -248,7 +248,7 @@ void PartsPanel::hear(Context& c, Listen which) {
       notice_ = "Choose voices for this track first";
       return;
     }
-    for (int t = 0; t < kTrackCount; ++t)
+    for (int t = 0; t < c.session.trackCount(); ++t)
       if (t != track_) preview.parts[t] = {};
   } else if (which == Listen::Original) {
     preview.parts = {};
@@ -263,7 +263,7 @@ void PartsPanel::hear(Context& c, Listen which) {
   const auto& score = alternative ? *alternative : *score_;
   int freeTrack = -1;
   auto state = setupOccupancy(c.session);
-  for (int t = 0; t < kTrackCount; ++t)
+  for (int t = 0; t < c.session.trackCount(); ++t)
     if (score.active[t] && state[t] == Occupied::Free) {
       if (freeTrack != -1) {
         notice_ = "F4 adds missing instruments · s hears one part";
@@ -295,7 +295,7 @@ void PartsPanel::fitTracks(Context& c) {
   stop(c);
   auto state = setupOccupancy(c.session);
   int n = 0;
-  for (int t = 0; t < kTrackCount; ++t)
+  for (int t = 0; t < c.session.trackCount(); ++t)
     if (score_->active[t]) {
       if (state[t] == Occupied::Free) {
         c.session.applySound(t, suggestion(plan_.parts[t], score_->stats[t]));
@@ -310,7 +310,7 @@ bool PartsPanel::commit(Context& c) {
   if (!score_ || !write_) return false;
   int missing = 0;
   auto state = setupOccupancy(c.session);
-  for (int t = 0; t < kTrackCount; ++t)
+  for (int t = 0; t < c.session.trackCount(); ++t)
     if (score_->active[t] && state[t] == Occupied::Free) ++missing;
   if (!confirm_ && (missing || write_->uses > 1 || write_->replaced)) {
     confirm_ = true;
@@ -323,7 +323,7 @@ bool PartsPanel::commit(Context& c) {
     notice_ = error;
     return false;
   }
-  for (int t = 0; t < kTrackCount; ++t)
+  for (int t = 0; t < c.session.trackCount(); ++t)
     if (score_->active[t] && state[t] == Occupied::Free)
       c.session.applySound(t, suggestion(plan_.parts[t], score_->stats[t]));
   c.cursor.order = write_->order;
@@ -333,7 +333,7 @@ bool PartsPanel::commit(Context& c) {
   if (score_->active[track_])
     c.track = track_;
   else
-    for (int t = 0; t < kTrackCount; ++t)
+    for (int t = 0; t < c.session.trackCount(); ++t)
       if (score_->active[t]) {
         c.track = t;
         break;
@@ -377,7 +377,7 @@ PartsPanel::Action PartsPanel::handle(Context& c, const Event& e) {
     } else if (e.is_character() && e.character().size() == 1 && e.character()[0] >= '1' && e.character()[0] <= '7')
       usePreset(c, e.character()[0] - '1');
     else if (e == Event::ArrowUp || e == Event::ArrowDown)
-      track_ = wrap(track_ + (e == Event::ArrowDown ? 1 : -1), kTrackCount);
+      track_ = wrap(track_ + (e == Event::ArrowDown ? 1 : -1), c.session.trackCount());
     else if (e == Event::Tab || e == Event::TabReverse)
       field_ = wrap(field_ + (e == Event::Tab ? 1 : -1), static_cast<int>(columns.size()));
     else if (e == Event::ArrowLeft || e == Event::ArrowRight || key('+') || key('-'))
@@ -560,7 +560,7 @@ Element PartsPanel::chord(Context& c, int index, int width) {
 Element PartsPanel::render(Context& c) {
   int width = c.width - 2;
   const auto occupancy = setupOccupancy(c.session);
-  for (int t = 0; t < kTrackCount; ++t) vacant_[t] = occupancy[t] == Occupied::Free;
+  for (int t = 0; t < c.session.trackCount(); ++t) vacant_[t] = occupancy[t] == Occupied::Free;
   int slot = displaySlot(c);
   const auto& p = plan_.parts[track_];
   auto button = [&](char key, std::string label, Color ink, bool on = false) {
@@ -593,9 +593,9 @@ Element PartsPanel::render(Context& c) {
   if (width >= 105) labels.push_back(cell("Notes", 12));
   if (width >= 73) labels.push_back(cell("Keys", 7));
   Elements tracks = {hbox(labels)};
-  for (int i = 0; i < kTrackCount; ++i) {
+  for (int i = 0; i < c.session.trackCount(); ++i) {
     tracks.push_back(strip(c, i, width));
-    if (c.height >= 33 && i + 1 < kTrackCount) tracks.push_back(filler());
+    if (c.height >= 33 && i + 1 < c.session.trackCount()) tracks.push_back(filler());
   }
   tracks.push_back(filler());
   std::string title = "Slots " + std::to_string(plan_.first + 1) + "–" + std::to_string(end());
@@ -670,7 +670,7 @@ Element PartsPanel::render(Context& c) {
   if (confirm_ && write_ && score_) {
     int added = 0;
     auto state = setupOccupancy(c.session);
-    for (int i = 0; i < kTrackCount; ++i)
+    for (int i = 0; i < c.session.trackCount(); ++i)
       if (score_->active[i] && state[i] == Occupied::Free) ++added;
     message = "Write?";
     if (write_->replaced) message += " Replace " + std::to_string(write_->replaced) + " notes";

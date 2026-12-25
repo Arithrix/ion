@@ -223,13 +223,18 @@ struct Merge {
     }
     if (base->is_array() && local->is_array() && incoming->is_array()) {
       if (path.ends_with(".notes")) return notes(path, *base, *local, *incoming);
-      auto out = json::array();
-      if ((path == "song.track_names" || path == "song.group_names") && base->size() == local->size() &&
-          local->size() == incoming->size()) {
+      auto out = json::array(), added = json::array();
+      // One side may have added tracks; both or a removal is for a person to settle.
+      const auto most = std::max(local->size(), incoming->size());
+      if ((path == "song.track_names" || path == "song.group_names") && base->size() <= local->size() &&
+          base->size() <= incoming->size() && (base->size() == local->size() || base->size() == incoming->size())) {
+        const auto& longer = local->size() == most ? *local : *incoming;
+        for (std::size_t i = base->size(); i < most; ++i) added.push_back(longer.at(i));
         for (std::size_t i = 0; i < base->size(); ++i) {
           auto value = visit(path + "[" + std::to_string(i + 1) + "]", &base->at(i), &local->at(i), &incoming->at(i));
           if (value) out.push_back(std::move(*value));
         }
+        for (auto& name : added) out.push_back(std::move(name));
         return out;
       }
       if (auto key = keyFor(path); !key.empty()) {

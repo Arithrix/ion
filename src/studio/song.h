@@ -16,7 +16,7 @@ inline constexpr int kMaxPatterns = 256;
 inline constexpr int kMaxRows = 512;
 inline constexpr int kMaxOrders = 1024;
 inline constexpr int kMaxSongRows = 131072;
-inline constexpr int kMaxLanes = 64;
+inline constexpr int kMaxLanes = 256;
 inline constexpr int kMaxPoly = 16;
 inline constexpr int kMaxClips = 128;
 inline constexpr int kMaxSongClips = 1024;
@@ -92,7 +92,7 @@ struct Song {
   int rowsPerBeat = 4, beatsPerBar = 4;
   double swing = 0;  // extra duration of even rows, in rows
   int seed = 1;
-  std::array<std::string, kTrackCount> names{};
+  std::vector<std::string> names = std::vector<std::string>(kNewTracks);  // one per track
   std::array<std::string, kGroupCount> groupNames{};
   std::vector<Pattern> patterns{Pattern{}};
   std::vector<Order> order{Order{}};
@@ -103,6 +103,7 @@ struct Song {
   std::vector<Cue> cues{};
   std::vector<Clip> clips{};  // absolute song rows, never repeated by pattern links
 
+  int trackCount() const { return static_cast<int>(names.size()); }
   int index(const std::string& id) const;
   int totalRows() const;
   int startRow(int orderIndex, int repeat = 0) const;
@@ -115,7 +116,9 @@ struct Song {
 void normalizeSong(Song& song);
 Song readSong(const nlohmann::json& j);
 nlohmann::json writeSong(const Song& song);
-nlohmann::json writeMidiRouting(MidiRouting routing);
+// Throws when the song has no such track (counted from 0).
+void requireTrack(int track, int count);
+nlohmann::json writeMidiRouting(MidiRouting routing, int tracks);
 float laneValue(const std::vector<Point>& points, double row, float fallback);
 void putPoint(Lane& lane, Point point);
 // The preview and tracker share a single expansion path, including voice

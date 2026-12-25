@@ -58,7 +58,7 @@ struct Rig {
   explicit Rig(int track = 0, float level = 0.5f) {
     Command c;
     c.type = Command::Type::SetEngine;
-    c.track = static_cast<uint8_t>(track);
+    c.track = static_cast<uint16_t>(track);
     c.engine = new ClickEngine(level);
     module->pushCommand(c);
   }

@@ -234,7 +234,7 @@ class Automation final : public Screen {
       auto chosen = picker_.handle(c, e);
       if (!chosen.empty()) {
         key_ = std::move(chosen);
-        if (auto ref = target(c); ref && ref->scope < kTrackCount) c.track = ref->scope;
+        if (auto ref = target(c); ref && ref->scope < kMaxTracks) c.track = ref->scope;
         move(c, at_);
       }
       return true;

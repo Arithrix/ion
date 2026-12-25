@@ -185,7 +185,7 @@ class Sequencer {
   // Clips cut off by a stop, seek, loop or edit fade out over this many frames
   // instead of clicking, and one entered in the middle fades in.
   static constexpr int kDeclick = 96;
-  std::array<std::array<float, kDeclick>, kTrackCount> tailLeft_{}, tailRight_{}, cutLeft_{}, cutRight_{};
+  std::array<std::array<float, kDeclick>, kMaxTracks> tailLeft_{}, tailRight_{}, cutLeft_{}, cutRight_{};
   int tail_ = kDeclick;     // frames of the fade out already played
   int entering_ = kDeclick; // frames of the fade in already played
   int64_t entered_ = 0;     // clips that began before here are entered midway
@@ -204,7 +204,7 @@ class Sequencer {
   std::size_t event_ = 0;
   bool pendingChase_ = false;
   Timeline::HeldAttacks prior_{};
-  std::array<std::array<int64_t, 128>, kTrackCount> held_{};
+  std::array<std::array<int64_t, 128>, kMaxTracks> held_{};
   std::array<float, ParamStore::kScopes * ParamStore::kPerScope> automated_{};
   std::array<ParamRef, 2 * kMaxLanes + 1> active_{};
   int activeCount_ = 0;

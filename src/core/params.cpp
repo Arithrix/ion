@@ -9,7 +9,6 @@
 namespace ion {
 namespace {
 
-const char* const kDuckSources[] = {"off","track 1","track 2","track 3","track 4","track 5","track 6","track 7","track 8"};
 const char* const kOutputs[] = {"Master","Group 1","Group 2","Group 3","Group 4"};
 static_assert(std::size(kOutputs) == kGroupCount + 1);
 const char* const kSlopes[] = {"12 dB", "24 dB"};
@@ -53,7 +52,7 @@ const std::array<ParamInfo, kMixerParamCount> kMixer = {{
     {"bass.mono", "Mono bass", 0, 1, 0, Curve::Toggle, Unit::None, 1, 1},
     {"bass.hz", "Bass split", 30, 500, 120, Curve::Log, Unit::Hz, .01f, .1f},
     {"invert", "Invert polarity", 0, 1, 0, Curve::Toggle, Unit::None, 1, 1},
-    {"duck.source", "Sidechain", 0, 8, 0, Curve::Choice, Unit::None, 1, 1,kDuckSources},
+    {"duck.source", "Sidechain", 0, kMaxTracks, 0, Curve::Choice, Unit::Track, 1, 8, nullptr, nullptr, "off"},
     {"duck.threshold", "Threshold", -60, 0, -24, Curve::Linear, Unit::Db, .5f, 3},
     {"duck.depth", "Max duck", 0, 36, 6, Curve::Linear, Unit::Db, .25f, 3},
     {"duck.attack", "Attack", .1f, 200, 3, Curve::Log, Unit::Ms, .01f, .1f},
@@ -205,6 +204,7 @@ std::string formatValue(const ParamInfo& info, float v) {
   char buf[32];
   if (info.maxLabel && v >= info.max) return info.maxLabel;
   if (info.minLabel && v <= info.min) return info.minLabel;
+  if (info.unit == Unit::Track && v >= .5f) return "track " + std::to_string(std::lround(v));
   if (info.unit == Unit::Note) return noteName(static_cast<int>(std::lround(v)));
   if (info.unit == Unit::Cents) {
     const long n = std::lround(v);
@@ -256,6 +256,7 @@ std::string formatValue(const ParamInfo& info, float v) {
     case Unit::Semitones:
       std::snprintf(buf, sizeof buf, "%+.0f st", static_cast<double>(v));
       break;
+    case Unit::Track: break;  // above
     case Unit::Ms:
       if (v >= 1000.0f) std::snprintf(buf, sizeof buf, "%.2f s", static_cast<double>(v / 1000.0f));
       else if (v >= 100.0f) std::snprintf(buf, sizeof buf, "%.0f ms", static_cast<double>(v));

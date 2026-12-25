@@ -37,16 +37,16 @@ float ControlPosition::get(ParamRef ref, nlohmann::json* report) const {
 }
 
 bool ControlPosition::on(int scope, MixerParam param) const {
-  return get({static_cast<uint8_t>(scope), static_cast<uint16_t>(param)}) >= .5f;
+  return get({static_cast<uint16_t>(scope), static_cast<uint16_t>(param)}) >= .5f;
 }
 
 void ControlPosition::route(GroupRouting& routing, GroupRouting::Controls& values) const {
-  for (uint8_t scope = 0; scope < kScopeCount; ++scope) {
+  for (uint16_t scope = 0; scope < kScopeCount; ++scope) {
     if (!canSolo(scope)) continue;
     values[scope][kSolo] = get({scope, kSolo});
     values[scope][kMute] = get({scope, kMute});
-    if (scope < kTrackCount) values[scope][kOutput] = get({scope, kOutput});
+    if (scope < kMaxTracks) values[scope][kOutput] = get({scope, kOutput});
   }
-  routing.prepare(values);
+  routing.prepare(values, session.trackCount());
 }
 }  // namespace ion

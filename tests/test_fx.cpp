@@ -401,7 +401,7 @@ struct Rig {
   void insert(int scope, int slot, EffectType type) {
     Command c;
     c.type = Command::Type::SetInsert;
-    c.scope = static_cast<uint8_t>(scope);
+    c.scope = static_cast<uint16_t>(scope);
     c.slot = slot;
     c.effect = createEffect(type).release();
     m.pushCommand(c);

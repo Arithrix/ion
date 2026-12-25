@@ -96,7 +96,7 @@ TEST_CASE("studio doctor: transposition, deterministic chance, mute automation a
   r.song.lanes = {{"group1.mute", {{0, 1}, {4, 0}}}, {"track4.mute", {{4, 1}}}, {"track3.solo", {{8, 1}}}};
   r.publish();
   auto report = checkProject(r.s);
-  CHECK(report.attacks == std::array<int, kTrackCount>{0, 0, 12, 3, 3});
+  CHECK(report.attacks == std::array<int, kMaxTracks>{0, 0, 12, 3, 3});
   CHECK(get(report, "transpose_range").count == 3);
   CHECK(get(report, "chance_silent").count == 3);
   CHECK(get(report, "no_instrument").count == 12);

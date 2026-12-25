@@ -131,7 +131,7 @@ json state(const Session& s, const Timeline& t, const TimelineQuery& q, int64_t 
   }
   for (const auto* lanes : {&t.lanes, &t.local[here.pattern]}) {
     for (const auto& lane : *lanes)
-      if (q.track < 0 || lane.ref.scope == q.track || lane.ref.scope >= kTrackCount) field(lane.ref);
+      if (q.track < 0 || lane.ref.scope == q.track || lane.ref.scope >= kMaxTracks) field(lane.ref);
   }
   GroupRouting routing;
   GroupRouting::Controls values{};
@@ -145,7 +145,7 @@ json state(const Session& s, const Timeline& t, const TimelineQuery& q, int64_t 
                       {"solo", v.on(scope, kSolo)},
                       {"in_mix", routing.audible(g)}});
   }
-  std::array<std::vector<int>, kTrackCount> pitches;
+  std::array<std::vector<int>, kMaxTracks> pitches;
   json clips = json::array(), notes = json::array(), tracks = json::array();
   for (const auto& e : t.events) {
     if (e.frame > frame) break;
@@ -157,7 +157,7 @@ json state(const Session& s, const Timeline& t, const TimelineQuery& q, int64_t 
     if (c.start > frame) break;
     if (c.end > frame && (q.track < 0 || c.track == q.track)) clips.push_back(clipItem(song, t, c, frame));
   }
-  for (int tr = 0; tr < kTrackCount; ++tr) {
+  for (int tr = 0; tr < song.trackCount(); ++tr) {
     if (q.track >= 0 && q.track != tr) continue;
     const auto& strip = s.track(tr);
     auto& held = pitches[tr];
@@ -290,7 +290,7 @@ json summarize(const Song& song, const Timeline& t, const TimelineQuery& q) {
   edges.push_back(map.end);
   frames.push_back(map.columns.back().stop);
   json tracks = json::array();
-  for (int i = 0; i < kTrackCount; ++i) {
+  for (int i = 0; i < song.trackCount(); ++i) {
     if (q.track >= 0 && i != q.track) continue;
     json counts = json::array();
     std::string notes, audio, points;
@@ -333,7 +333,7 @@ json summarize(const Song& song, const Timeline& t, const TimelineQuery& q) {
 }  // namespace
 json queryTimeline(const Session& s, const TimelineQuery& q) {
   auto t = s.timeline(s.song());
-  require(q.track >= -1 && q.track < kTrackCount, "Choose a track in 1..8");
+  if (q.track != -1) requireTrack(q.track, s.trackCount());
   require(q.params.size() <= 128, "Query at most 128 controls");
   json report;
   if (q.overview)

@@ -294,7 +294,7 @@ int main(int argc, char** argv) {
 
   // Quick start: a bank given to an empty project puts a voice on track 1.
   bool emptyProject = true;
-  for (int t = 0; t < ion::kTrackCount; ++t) emptyProject &= session.track(t).engine == ion::EngineType::None;
+  for (int t = 0; t < session.trackCount(); ++t) emptyProject &= session.track(t).engine == ion::EngineType::None;
   if (!bank.empty() && emptyProject) {
     session.setEngine(0, ion::EngineType::Fm);
     const int v = std::clamp(args.voice - 1, 0, static_cast<int>(bank.size()) - 1);
@@ -309,7 +309,7 @@ int main(int argc, char** argv) {
     session.tick();
     const bool piano = args.snapshotScreen == "piano", help = args.snapshotScreen == "help";
     std::fputs(ion::ui::snapshot(session, *module, screenFromName(args.snapshotScreen), args.snapshotWidth,
-                                 args.snapshotHeight, piano, help, std::clamp(args.snapshotTrack, 1, ion::kTrackCount) - 1)
+                                 args.snapshotHeight, piano, help, std::clamp(args.snapshotTrack, 1, ion::kMaxTracks) - 1)
                    .c_str(),
                stdout);
     return 0;

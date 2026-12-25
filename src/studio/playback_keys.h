@@ -9,8 +9,8 @@ namespace ion {
 // Match the sequencer's pitch ownership. A retrigger supersedes the old
 // release for that pitch and a cut releases the strip's sequenced notes.
 struct PlaybackKeys {
-  std::array<std::array<int64_t, 128>, kTrackCount> gates{};
-  std::array<int, kTrackCount> active{}, peak{}, peakRow{};
+  std::array<std::array<int64_t, 128>, kMaxTracks> gates{};
+  std::array<int, kMaxTracks> active{}, peak{}, peakRow{};
 
   PlaybackKeys() {
     for (auto& strip : gates) strip.fill(-1);

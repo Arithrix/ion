@@ -78,7 +78,7 @@ std::vector<MediaAsset> projectMedia(const Session& s) {
     }
     return row;
   };
-  for (int track = 0; track < kTrackCount; ++track) {
+  for (int track = 0; track < s.trackCount(); ++track) {
     const auto& t = s.track(track);
     const bool sampler = t.engine == EngineType::Sampler;
     if (t.engine != EngineType::Drum && !sampler) continue;
@@ -124,7 +124,7 @@ std::vector<MediaLink> readMediaLinks(const json& edits) {
         "each relink needs exactly from, file and uses");
     const auto& uses = item.at("uses");
     require(uses.is_number_integer() && uses.get<double>() >= 1 &&
-                uses.get<double>() <= kMaxPatterns * kMaxClips + kMaxSongClips + kTrackCount * DrumEngine::kPads,
+                uses.get<double>() <= kMaxPatterns * kMaxClips + kMaxSongClips + kMaxTracks * DrumEngine::kPads,
             "invalid relink use count");
     links.push_back({item.at("from").get<std::string>(), item.at("file").get<std::string>(), uses.get<int>()});
   }
@@ -185,7 +185,7 @@ void Session::relinkMedia(std::span<const MediaLink> links) {
 
 int Session::retryUnavailableMedia() {
   int count = 0;
-  for (int t = 0; t < kTrackCount; ++t) {
+  for (int t = 0; t < trackCount(); ++t) {
     const auto kind = track(t).engine;
     const int n = kind == EngineType::Drum ? DrumEngine::kPads : kind == EngineType::Sampler ? 1 : 0;
     for (int pad = 0; pad < n; ++pad)

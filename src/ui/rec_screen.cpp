@@ -129,12 +129,12 @@ class RecScreen final : public Screen {
     const Row row = rows[static_cast<std::size_t>(row_)];
     if (e == Event::Return && row == Row::Tracks) {
       if (!editable(st, row, ctx)) return true;
-      s.recSetup().tracks ^= static_cast<uint8_t>(1 << trackCursor_);
+      s.recSetup().tracks.flip(static_cast<std::size_t>(trackCursor_));
       return true;
     }
     if (const Nudge nd = nudgeOf(e); nd.direction) {
       if (row == Row::Tracks) {
-        trackCursor_ = std::clamp(trackCursor_ + nd.direction, 0, kTrackCount - 1);
+        trackCursor_ = std::clamp(trackCursor_ + nd.direction, 0, ctx.session.trackCount() - 1);
         return true;
       }
       if (editable(st, row, ctx)) change(s, row, nd.direction);
@@ -211,7 +211,7 @@ class RecScreen final : public Screen {
       }
       case Row::Start: r.synced = !r.synced; break;
       case Row::Dest: r.dest = static_cast<Dst>(cycle(static_cast<int>(r.dest), 5)); break;
-      case Row::DestTrack: r.destTrack = cycle(r.destTrack, kTrackCount); break;
+      case Row::DestTrack: r.destTrack = cycle(r.destTrack, s.trackCount()); break;
       case Row::FirstPad: r.firstPad = std::clamp(r.firstPad + dir, 0, DrumEngine::kPads - 1); break;
       case Row::Slice: {
         const int i = cycle(sliceIndex(r), 5);
@@ -298,8 +298,8 @@ class RecScreen final : public Screen {
                           (row == Row::Source || row == Row::Tracks || row == Row::Tap || row == Row::Length || row == Row::Start);
       if (row == Row::Tracks) {
         Elements cells = {text(fit(rowLabel(row), labelW)) | size(WIDTH, EQUAL, labelW) | color(on ? palette::accent : palette::text), text(" ")};
-        for (int t = 0; t < kTrackCount; ++t) {
-          const bool in = s.recSetup().tracks >> t & 1;
+        for (int t = 0; t < ctx.session.trackCount(); ++t) {
+          const bool in = s.recSetup().tracks[static_cast<std::size_t>(t)];
           const bool cursor = on && t == trackCursor_;
           Element c = text(std::to_string(t + 1));
           if (in) c = c | bold | color(palette::bg) | bgcolor(locked ? palette::dim : palette::record);

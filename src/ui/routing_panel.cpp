@@ -8,7 +8,7 @@ namespace ion::ui {
 namespace {
 using namespace ftxui;
 ParamRef output(int track) {
-  return {static_cast<uint8_t>(track), kOutput};
+  return {static_cast<uint16_t>(track), kOutput};
 }
 int assigned(Context& c, int track) {
   return static_cast<int>(c.session.param(output(track)));
@@ -36,7 +36,7 @@ void RoutingPanel::enter(Context& c) {
   pick(c, c.track);
 }
 void RoutingPanel::pick(Context& c, int track) {
-  c.track = around(track, kTrackCount);
+  c.track = around(track, c.session.trackCount());
   dest_ = assigned(c, c.track);
 }
 void RoutingPanel::sync(Context& c) {
@@ -46,7 +46,7 @@ void RoutingPanel::apply(Context& c) {
   auto tracks = checked_;
   if (tracks.none()) tracks.set(c.track);
   int changed = 0;
-  for (int t = 0; t < kTrackCount; ++t) {
+  for (int t = 0; t < c.session.trackCount(); ++t) {
     if (!tracks.test(t) || assigned(c, t) == dest_) continue;
     c.session.setParam(output(t), static_cast<float>(dest_));
     ++changed;
@@ -139,7 +139,7 @@ Element RoutingPanel::render(Context& c) {
   }
   matrix.push_back(hbox(std::move(columns)));
   std::array<std::string, kGroupCount> members;
-  for (int t = 0; t < kTrackCount; ++t) {
+  for (int t = 0; t < c.session.trackCount(); ++t) {
     int route = assigned(c, t);
     if (route) {
       auto& list = members[route - 1];
@@ -147,8 +147,8 @@ Element RoutingPanel::render(Context& c) {
       list += std::to_string(t + 1);
     }
     const bool current = c.track == t;
-    const bool muted = s.param({static_cast<uint8_t>(t), kMute}) >= .5f;
-    const bool solo = s.param({static_cast<uint8_t>(t), kSolo}) >= .5f;
+    const bool muted = s.param({static_cast<uint16_t>(t), kMute}) >= .5f;
+    const bool solo = s.param({static_cast<uint16_t>(t), kSolo}) >= .5f;
     const auto shortName = s.song().names[t].empty() ? std::string(engineLabel(s.track(t).engine)) : s.song().names[t];
     const std::string line = std::string(checked_[t] ? "✓ "
                                          : current   ? "› "
@@ -188,7 +188,7 @@ Element RoutingPanel::render(Context& c) {
   Elements groups;
   const int nameWidth = std::clamp(c.width / 5, 11, 28);
   for (int i = 0; i < kGroupCount; ++i) {
-    const auto scope = static_cast<uint8_t>(kFirstGroup + i);
+    const auto scope = static_cast<uint16_t>(kFirstGroup + i);
     bool mute = s.param({scope, kMute}) >= .5f, solo = s.param({scope, kSolo}) >= .5f;
     const float peak =
         std::max(c.module.status().groups[i].peakLeft.load(), c.module.status().groups[i].peakRight.load());

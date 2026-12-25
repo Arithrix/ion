@@ -31,7 +31,7 @@ class PartsPanel {
   int main_ = 0, track_ = 0, field_ = 0, preset_ = 1, slot_ = 0, voice_ = 0, start_ = 0;
   bool picking_ = false, confirm_ = false, guest_ = false;
   std::bitset<kMaxPlayVoices> mask_;
-  std::bitset<kTrackCount> vacant_;
+  std::bitset<kMaxTracks> vacant_;
   Listen listening_ = Listen::Parts;
   void rebuild(Context& c);
   void revise(Context& c, PartPlan plan, int preset = -1);

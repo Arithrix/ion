@@ -45,9 +45,9 @@ void SetupPanel::open(Context& c) {
     choice_.tracks.emplace();
     generation_ = c.session.projectGeneration();
     occupied_ = setupOccupancy(c.session);
-    for (int t = 0; t < kTrackCount; ++t) choice_.tracks->set(t, free(t));
+    for (int t = 0; t < c.session.trackCount(); ++t) choice_.tracks->set(t, free(t));
     track_ = c.track;
-    for (int t = 0; !free(track_) && t < kTrackCount; ++t)
+    for (int t = 0; !free(track_) && t < c.session.trackCount(); ++t)
       if (free(t)) track_ = t;
     pad_ = chord_ = 0;
     chords_ = voiceDraft(c.session.song().harmony);
@@ -149,7 +149,7 @@ void SetupPanel::audition(Context& c, Mode mode) {
   c.session.previewSetupBalance(track_, choice_);
   c.session.auditionSound(std::move(sound));
   listening_ = true;
-  if (c.session.param({static_cast<uint8_t>(track_), kMute}) > .5f) status_ = "Track muted · check Mixer";
+  if (c.session.param({static_cast<uint16_t>(track_), kMute}) > .5f) status_ = "Track muted · check Mixer";
 }
 void SetupPanel::commit(Context& c, bool chords) {
   if (!choice_.tracks->any()) {
@@ -160,7 +160,7 @@ void SetupPanel::commit(Context& c, bool chords) {
   stop(c);
   auto selected = choice_;
   int first = -1;
-  for (int t = 0; t < kTrackCount; ++t) {
+  for (int t = 0; t < c.session.trackCount(); ++t) {
     if (!(*selected.tracks)[t])
       selected.variants[t].reset();
     else if (first < 0)
@@ -200,7 +200,7 @@ bool SetupPanel::handle(Context& c, const Event& e) {
     else if (e == Event::ArrowLeft || e == Event::ArrowRight || e == Event::Tab || e == Event::TabReverse)
       choose(c, wrap(choice_.base + (e == Event::ArrowLeft || e == Event::TabReverse ? -1 : 1), count()));
     else if (e == Event::ArrowUp || e == Event::ArrowDown)
-      select(c, wrap(track_ + (e == Event::ArrowUp ? -1 : 1), kTrackCount));
+      select(c, wrap(track_ + (e == Event::ArrowUp ? -1 : 1), c.session.trackCount()));
     else if (e.is_character() && e.character().size() == 1 && e.character()[0] >= '1' && e.character()[0] <= '8')
       select(c, e.character()[0] - '1');
     else if (key(' ') || key('c') || key('l'))
@@ -223,7 +223,7 @@ bool SetupPanel::handle(Context& c, const Event& e) {
       else
         status_ = "Studio keeps tracks already in use";
     } else if (key('a')) {
-      for (int t = 0; t < kTrackCount; ++t) choice_.tracks->set(t, free(t));
+      for (int t = 0; t < c.session.trackCount(); ++t) choice_.tracks->set(t, free(t));
     } else if (key('s')) {
       if (free(track_)) {
         choice_.tracks->reset();
@@ -310,7 +310,7 @@ Element SetupPanel::row(Context& c, int t, int w) {
   if (w >= 40)
     main.push_back(labelCell(vacant ? (sound ? std::to_string(sound->voices()) + " v" : "16 pads") : "kept", 8, ink));
   if (w >= 62) {
-    float fader = c.session.param({static_cast<uint8_t>(t), kFader});
+    float fader = c.session.param({static_cast<uint16_t>(t), kFader});
     if (choice_.balance && use && fader == mixerParam(kFader).def) fader = role.level;
     main.push_back(labelCell(volume(fader), 8, ink));
   }
@@ -343,9 +343,9 @@ Element SetupPanel::render(Context& c) {
   if (c.height >= 23) names.push_back(button('a', "a All free", palette::value));
   if (c.height >= 27) names.push_back(button('0', "0 Unpin", palette::lilac));
   Elements table;
-  for (int i = 0; i < kTrackCount; ++i) {
+  for (int i = 0; i < c.session.trackCount(); ++i) {
     table.push_back(row(c, i, c.width - left - 2));
-    if (tall && i + 1 < kTrackCount) table.push_back(filler());
+    if (tall && i + 1 < c.session.trackCount()) table.push_back(filler());
   }
   table.push_back(filler());
   std::string label = " " + std::string(current.name) + " · " + std::string(current.description);
@@ -394,7 +394,7 @@ Element SetupPanel::render(Context& c) {
     if (!choice_.balance) note = "Keep current mixer settings on all strips";
     if (!locked && choice_.balance && (*choice_.tracks)[track_]) {
       auto gain = [&](MixerParam p, float proposed) {
-        auto value = c.session.param({static_cast<uint8_t>(track_), p});
+        auto value = c.session.param({static_cast<uint16_t>(track_), p});
         return value == mixerParam(p).def ? proposed : value;
       };
       auto send = [](float db) { return db <= kFaderMinDb ? std::string("off") : volume(db); };

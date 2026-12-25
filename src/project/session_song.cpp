@@ -70,6 +70,7 @@ bool Session::setSong(Song next, const std::string& label, std::string& error) {
                        old.lanes != next.lanes || old.clips != next.clips || old.midiOut != next.midiOut;
   editLabel(label);
   song_ = std::make_shared<Song>(std::move(next));
+  syncTracks();
   syncMidiOutput();
   markDirty();
   if (rebuild) {
@@ -79,11 +80,22 @@ bool Session::setSong(Song next, const std::string& label, std::string& error) {
   return true;
 }
 
+void Session::syncTracks() {
+  const int count = trackCount();
+  for (int t = count; t < sentTracks_; ++t) blankTrack(t);
+  if (count == sentTracks_) return;
+  Command c;
+  c.type = Command::Type::SetTracks;
+  c.slot = count;
+  send(c);
+  sentTracks_ = count;
+}
+
 void Session::syncMidiOutput() {
   if (sentMidiRouting_ == song_->midiOut) return;
   Command c;
   c.type = Command::Type::MidiRouting;
-  c.midiRouting = song_->midiOut;
+  c.midiRouting = new MidiRouting(song_->midiOut);
   send(c);
   sentMidiRouting_ = song_->midiOut;
 }
@@ -199,19 +211,19 @@ void Session::stop() {
   send(c);
 }
 void Session::trackMidi(int t, const MidiMessage& msg) {
-  if (t < 0 || t >= kTrackCount) return;
+  if (t < 0 || t >= kMaxTracks) return;
   Command c;
   c.type = Command::Type::TrackMidi;
-  c.track = static_cast<uint8_t>(t);
+  c.track = static_cast<uint16_t>(t);
   c.midi = msg;
   send(c);
 }
 void Session::setChordPads(uint32_t token, int t, const ChordPads& pads) {
-  if (t < 0 || t >= kTrackCount || !token || token != captureToken_) return;
+  if (t < 0 || t >= kMaxTracks || !token || token != captureToken_) return;
   Command c;
   c.type = Command::Type::SetChordPads;
   c.token = token;
-  c.track = static_cast<uint8_t>(t);
+  c.track = static_cast<uint16_t>(t);
   c.slot = track(t).channel;
   std::construct_at(&c.pads, pads);
   send(c);

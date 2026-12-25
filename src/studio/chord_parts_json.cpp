@@ -55,10 +55,10 @@ PartPlan readParts(const json& op) {
   }
   range(op, plan);
   auto& parts = op.at("parts");
-  check(parts.is_array() && !parts.empty() && parts.size() <= kTrackCount, "Provide 1..8 parts");
+  check(parts.is_array() && !parts.empty() && parts.size() <= kMaxTracks, "Provide 1..256 parts");
   for (auto& row : parts) {
     fields(row, {"track", "pick", "play", "octave", "accent", "step", "voices"});
-    int t = integer(row.at("track"), 1, kTrackCount, "track") - 1;
+    int t = integer(row.at("track"), 1, kMaxTracks, "track") - 1;
     auto& p = plan.parts[t];
     check(p.pick == "off", "Assign each track only once");
     p.pick = row.at("pick").get<std::string>();
@@ -94,7 +94,7 @@ json writeParts(const PartPlan& plan) {
   if (plan.first) op["first"] = plan.first;
   if (plan.end >= 0) op["end"] = plan.end;
   if (plan.ripple) op["ripple"] = true;
-  for (int t = 0; t < kTrackCount; ++t) {
+  for (int t = 0; t < kMaxTracks; ++t) {
     const auto& p = plan.parts[t];
     if (p.pick == "off") continue;
     json row = {{"track", t + 1}, {"pick", p.pick}};
@@ -110,7 +110,7 @@ json writeParts(const PartPlan& plan) {
 json partReport(const Session& s, const json& obj) {
   fields(obj, {"layout", "track", "order", "row", "replace", "first", "end", "ripple", "start"});
   const auto layout = obj.value("layout", std::string("split"));
-  auto plan = presetParts(s, take(obj, "track", 1, kTrackCount, 1) - 1, layout);
+  auto plan = presetParts(s, take(obj, "track", 1, kMaxTracks, 1) - 1, layout);
   range(obj, plan);
   plan.order = take(obj, "order", 0, kMaxOrders - 1, 0);
   if (obj.contains("start")) {
@@ -137,7 +137,7 @@ json partReport(const Session& s, const json& obj) {
                  {"replaced", next.replaced},
                  {"parts", json::array()},
                  {"warnings", json::array()}};
-  for (int t = 0; t < kTrackCount; ++t)
+  for (int t = 0; t < s.trackCount(); ++t)
     if (score.active[t]) {
       const auto& p = score.stats[t];
       const auto caps = polyphony(s, t);

@@ -57,12 +57,12 @@ TEST_CASE("studio setups: the complete catalog loads playable devices, round tri
     REQUIRE(s.waitForSamples(10000));
     rig.process(10);
     CHECK(s.undoSteps() == 1);
-    for (int t = 0; t < kTrackCount; ++t) {
+    for (int t = 0; t < kNewTracks; ++t) {
       auto& part = detail.at("parts").at(t);
       CAPTURE(t);
       CHECK(s.song().names[t] == setupRole(t).name);
       CHECK(s.track(t).channel == t);
-      CHECK(s.param({static_cast<uint8_t>(t), kFader}) == setupRole(t).level);
+      CHECK(s.param({static_cast<uint16_t>(t), kFader}) == setupRole(t).level);
       CHECK(part.at("engine") == engineKey(s.track(t).engine));
       if (auto sound = setupSound(base, t)) {
         CHECK(sameSound(s, t, *sound));
@@ -76,7 +76,7 @@ TEST_CASE("studio setups: the complete catalog loads playable devices, round tri
         CHECK(s.padStatus(t, 0) == Session::PadStatus::Ready);
       }
     }
-    for (int t = 0; t < kTrackCount; ++t) s.trackMidi(t, {0x90, static_cast<uint8_t>(setupRole(t).auditionNote), 95});
+    for (int t = 0; t < kNewTracks; ++t) s.trackMidi(t, {0x90, static_cast<uint8_t>(setupRole(t).auditionNote), 95});
     CHECK(rig.process(85) > .01);
     s.panic();
     rig.process(10);
@@ -84,10 +84,10 @@ TEST_CASE("studio setups: the complete catalog loads playable devices, round tri
     CHECK_FALSE(s.song().harmony.draft.size());
     CHECK(s.undo().find("Studio setup") != std::string::npos);
     rig.process(3);
-    for (int t = 0; t < kTrackCount; ++t) {
+    for (int t = 0; t < kNewTracks; ++t) {
       CHECK(s.track(t).engine == EngineType::None);
       CHECK(s.song().names[t].empty());
-      CHECK(s.param({static_cast<uint8_t>(t), kFader}) == 0);
+      CHECK(s.param({static_cast<uint16_t>(t), kFader}) == 0);
     }
     CHECK_FALSE(s.canUndo());
     s.redo();

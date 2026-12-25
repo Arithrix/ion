@@ -194,7 +194,7 @@ class DrumScreen final : public Screen {
 
   void trackHits(Context& ctx) {
     const auto now = Clock::now();
-    for (std::size_t t = 0; t < kTrackCount; ++t)
+    for (std::size_t t = 0; t < static_cast<std::size_t>(ctx.session.trackCount()); ++t)
       for (std::size_t p = 0; p < 16; ++p) {
         const uint32_t h = ctx.module.status().padHits[t][p].load(std::memory_order_relaxed);
         if (h != lastHits_[t][p]) {
@@ -419,8 +419,8 @@ class DrumScreen final : public Screen {
 
   int pane_ = 0;
   int row_ = 0;
-  std::array<std::array<uint32_t, 16>, kTrackCount> lastHits_{};
-  std::array<std::array<Clock::time_point, 16>, kTrackCount> hitAt_{};
+  std::array<std::array<uint32_t, 16>, kMaxTracks> lastHits_{};
+  std::array<std::array<Clock::time_point, 16>, kMaxTracks> hitAt_{};
 };
 
 }  // namespace

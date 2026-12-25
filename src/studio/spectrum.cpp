@@ -14,7 +14,7 @@ uint64_t SpectrumTap::listen(int scope, SpectrumPoint point) {
   if (scope < 0 || scope >= kScopeCount || point > SpectrumPoint::Output)
     throw std::invalid_argument("Unknown spectrum source");
   stop();
-  uint64_t id = (++generation_ << 8) | static_cast<uint64_t>(1 + scope * 3 + static_cast<int>(point));
+  uint64_t id = (++generation_ << 16) | static_cast<uint64_t>(1 + scope * 3 + static_cast<int>(point));
   request_.store(id, std::memory_order_release);
   return id;
 }
@@ -26,7 +26,7 @@ void SpectrumTap::stop() noexcept {
 SpectrumTap::Request SpectrumTap::request() const noexcept {
   const auto id = request_.load(std::memory_order_acquire);
   if (!id) return {};
-  const auto key = static_cast<int>(id & 255) - 1;
+  const auto key = static_cast<int>(id & 0xffff) - 1;
   return {id, key / 3, static_cast<SpectrumPoint>(key % 3)};
 }
 void SpectrumTap::capture(Request request, const float* left, const float* right, const float* params) noexcept {

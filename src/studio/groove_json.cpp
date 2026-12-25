@@ -38,8 +38,8 @@ int patternIndex(const Song& song, const json& obj, int fallback = -1) {
 GrooveRange rangeOf(const Pattern& p, const json& obj) {
   GrooveRange r;
   expect(obj.contains("track"), "Choose a track");
-  r.track = integer(obj, "track", 1, kTrackCount, 1) - 1;
-  r.lastTrack = integer(obj, "last_track", r.track + 1, kTrackCount, r.track + 1) - 1;
+  r.track = integer(obj, "track", 1, kMaxTracks, 1) - 1;
+  r.lastTrack = integer(obj, "last_track", r.track + 1, kMaxTracks, r.track + 1) - 1;
   r.from = integer(obj, "from", 0, p.rows - 1, 0);
   r.end = integer(obj, "end", r.from + 1, p.rows, p.rows);
   if (obj.contains("pitches")) {
