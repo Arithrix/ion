@@ -9,6 +9,7 @@ client. Each command runs in an isolated process, without a MIDI/audio device.
 from __future__ import annotations
 
 import argparse
+import base64
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 import json
@@ -20,6 +21,7 @@ import selectors
 import signal
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 
@@ -32,6 +34,8 @@ HERE = Path(__file__).resolve().parent
 INSTRUCTIONS = (
     "Use ion_workspace to see the local workspace. Start with ion_brief for a task or one pass "
     "of a pattern, or ion_inspect for the whole project. "
+    "To build a song, read ion://guide/songs first, search ion_samples, ion_sounds and ion_patches, "
+    "then ion_listen after each round of edits. "
     "For an empty workspace use ion_check with revision 'new', then ion_new. "
     "Use ion_schema for the exact edit, operation and song shapes. Track numbers start at 1. "
     "Pattern rows, order and other indices start at 0. Follow linked pattern uses and active "
@@ -100,7 +104,7 @@ def shape(fields, required=()):
 
 BOOL = {"type": "boolean"}
 OBJECT = {"type": "object"}
-PROJECT = text("Exact Studio project name", 64, minLength=1, pattern=r"^[A-Za-z0-9._ -]+$")
+PROJECT = text("Exact ion project name", 64, minLength=1, pattern=r"^[A-Za-z0-9._ -]+$")
 REVISION = text("Latest revision returned by ion_inspect", 16, pattern=r"^[0-9a-f]{16}$")
 PROPOSAL = text("ID from ion_propose or ion_proposals", 16, pattern=r"^[0-9a-f]{16}$")
 VERSION_ID = text("Version ID from ion_history", 34, pattern=r"^[ak][0-9a-f]{16}-[0-9a-f]{16}$")
@@ -132,7 +136,7 @@ def tool(name, description, fields, required=(), writes=False, direct=False):
     }
 
 
-tool("ion_workspace", "List Studio projects, tool access, instrument IDs in capabilities.engines and sequencer limits. Start here.", {})
+tool("ion_workspace", "List ion projects, tool access, instrument IDs in capabilities.engines and sequencer limits. Start here.", {})
 tool("ion_schema", "Read the authoritative edit, song or project schema. Narrow to one operation, top-level field "
      "or definition. Returns all referenced definitions. Index lists available entry points.",
      {"kind": choice("edit", "song", "project"), "operation": text(maximum=48), "field": text(maximum=48),
@@ -293,11 +297,46 @@ tool("ion_media", "List existing audio and SysEx files in the project and any ex
      {"project": PROJECT, "indexed": BOOL, "query": text("Words, #tag, -exclude, mono, key:Eb, bpm:100..130 or len:..2", 512),
       "category": text(maximum=32), "starred": BOOL,
       "sort": {"enum": ["name", "shortest", "longest", "recent", "tempo", "folder"]}, **PAGE}, ("project",))
+tool("ion_samples", "Search the player's sample library by name, kind and sound. Returns one line per file, with "
+     "paths relative to folder. Put folder/file in an edit's file fields. like finds what sounds most like one file. "
+     "A loop follows the song's tempo with the loop operation.",
+     {"query": text("Words plus terms such as is:dark -is:long key:Am fits:Am bpm:118..126 loop one-shot genre:house", 512),
+      "category": text("kick, snare, clap, hat, cymbal, tom, percussion, drums, loop, bass, synth, pad, keys, guitar, vocal, fx", 32),
+      "like": text("Absolute path of an indexed file", 4096, minLength=1), "starred": BOOL,
+      "sort": {"enum": ["name", "shortest", "longest", "recent", "tempo", "folder"]},
+      "offset": OFFSET, "limit": integer(1, 200)})
+tool("ion_scan_samples", "Bring the index of the player's sample folders up to date and listen to what's new. "
+     "The first time takes a minute or two for thousands of files.", {}, writes=True)
+tool("ion_patches", "Search the player's DX7 voices by name, bank, kind and how C3 sounds. Put the dx7: number in "
+     "tracks[].sound. like orders them by likeness to one voice.",
+     {"query": text("Words plus is:dark, bright, short, sustained, soft, noisy, low, high. A leading - excludes", 256),
+      "category": text(maximum=32), "like": text("dx7:NUMBER", 24, minLength=1), "starred": BOOL,
+      "offset": OFFSET, "limit": integer(1, 200)})
+tool("ion_listen", "Hear the song: loudness and brightness of each section and who plays in it, each track's level, "
+     "space and what covers it, the frequency balance beside records, and what stands out. picture adds a "
+     "spectrogram with a lane per track. Do this after every round of changes.",
+     {"project": PROJECT, "edit": EDIT, "from": integer(0, 131071), "end": integer(1, 131072), "picture": BOOL,
+      "roles": {"type": "object", "maxProperties": 256, "additionalProperties": text(maximum=16),
+                "description": "Track number to role, where the name doesn't say: kick, bass, lead, pad..."}}, ("project",))
+tool("ion_balance", "Set every sounding track's fader to a usual level for its role (kick, bass, chords...), with "
+     "headroom on the master. A starting mix, not a finished one. Try dry_run first.",
+     {"project": PROJECT, "dry_run": BOOL, "from": integer(0, 131071), "end": integer(1, 131072),
+      "roles": {"type": "object", "maxProperties": 256, "additionalProperties": text(maximum=16)}},
+     ("project",), writes=True, direct=True)
+tool("ion_render", "Render the song to exports/NAME.wav, or the stems too. target sets the loudness in LUFS.",
+     {"project": PROJECT, "stems": BOOL, "target": number(-60, 0), "peak": number(-12, 0), "bits": {"enum": [16, 24, 32]},
+      "from": integer(0, 131071), "end": integer(1, 131072)}, ("project",), writes=True)
+tool("ion_live", "Ask an open ion where the player is, or play, stop or show a passage for them.",
+     {"project": PROJECT, "action": choice("state", "play", "stop", "show"), "row": integer(0, 131071),
+      "end": integer(1, 131072), "track": TRACK, "loop": BOOL}, ("project",), writes=True)
+tool("ion_fork", "Copy a project under a new name.", {"project": PROJECT, "name": PROJECT}, ("project", "name"), writes=True)
+tool("ion_collect", "Copy every sample the project uses into its folder, so it can be moved or archived.",
+     {"project": PROJECT, "revision": REVISION}, ("project",), writes=True, direct=True)
 tool("ion_check", "Run a complete edit as a dry run. Use revision 'new' for a new project. "
      "With for_proposal, allow an outstanding recovery file, without overwriting it.",
      {**BATCH, "revision": text("Current revision or new", 16, pattern=r"^(new|[0-9a-f]{16})$"),
       "for_proposal": BOOL}, ("project", "revision", "edit"))
-tool("ion_new", "Create a new Studio project from a single edit. Never replaces a project. Check first with "
+tool("ion_new", "Create a new ion project from a single edit. Never replaces a project. Check first with "
      "ion_check and revision 'new'.", {"project": PROJECT, "edit": EDIT}, ("project",), writes=True)
 tool("ion_propose", "Leave a named edit in the player's Ctrl+P inbox. Preserves the saved project and autosave. "
      "The owner can listen, compare and accept in one undo step.",
@@ -415,7 +454,7 @@ class Settings:
 def project_name(name):
     validate(name, PROJECT, "project")
     require(name == name.strip() and name not in (".", "..") and not name.startswith("--"),
-            "Use a Studio project name without leading/trailing spaces or a leading '--'")
+            "Use a ion project name without leading/trailing spaces or a leading '--'")
     return name
 
 
@@ -428,12 +467,16 @@ class Bridge:
             self.tools.pop("ion_checkpoint")
             self.tools.pop("ion_print")
             self.tools.pop("ion_restore")
+            for name in ("ion_balance", "ion_render", "ion_fork", "ion_collect"):
+                self.tools.pop(name)
         if settings.mode == "read":
             self.tools.pop("ion_new")
             self.tools.pop("ion_propose")
+            self.tools.pop("ion_scan_samples")
+            self.tools.pop("ion_live")
         self.resources = {}
         doc_roots = (HERE.parent / "docs", HERE.parent / "share" / "doc" / "ion" / "docs")
-        for name in ("AGENTS", "CHORDS", "WORKFLOW", "AUDIO"):
+        for name in ("SONGS", "AGENTS", "CHORDS", "WORKFLOW", "AUDIO"):
             for root in doc_roots:
                 path = root / f"{name}.md"
                 if path.is_file():
@@ -766,6 +809,50 @@ class Bridge:
             require(not any(field in args for field in ("query", "category", "starred", "sort")),
                     "Search by metadata requires indexed=true")
             return self.media(args, cancel)
+        if name in ("ion_samples", "ion_scan_samples"):
+            require(self.settings.roots, "No sample folders. Add them under Browse in ion, or start with --media-root")
+            if name == "ion_scan_samples":
+                return run("scan-samples", *(str(path) for path in self.settings.roots))
+            if "like" in args:
+                self.check_media(project or self.settings.project or "library", {"file": args["like"]})
+            roots = [part for path in self.settings.roots for part in ("--root", str(path))]
+            return run("samples", "--lines", *roots, *options("query", "category", "like", "starred", "sort", "offset", "limit"))
+        if name == "ion_patches":
+            return run("patches", *options("query", "category", "like", "starred", "offset", "limit"))
+        if name in ("ion_listen", "ion_balance"):
+            flags = options("from", "end", "dry_run")
+            for track, role in args.get("roles", {}).items():
+                flags.extend(("--role", f"{track}={role}"))
+            if name == "ion_balance":
+                return run("balance", project, *flags)
+            if "edit" in args:
+                flags.extend(("--edit", "-"))
+            if not args.get("picture"):
+                return run("listen", project, *flags, edit=args.get("edit"))
+            with tempfile.TemporaryDirectory(prefix="ion-listen-") as folder:
+                file = Path(folder) / "mix.png"
+                result = run("listen", project, *flags, "--picture", str(file), edit=args.get("edit"))
+                result["picture"] = Picture(file.read_bytes())
+                return result
+        if name == "ion_render":
+            exports = self.settings.projects.parent / "exports"
+            exports.mkdir(parents=True, exist_ok=True)
+            path = exports / f"{project}.wav"
+            count = 2
+            while path.exists():
+                path, count = exports / f"{project} {count}.wav", count + 1
+            if args.get("stems"):
+                require(not path.with_suffix("").exists(), "Move the older stems folder first")
+            stems = ["--stems", str(path.with_suffix(""))] if args.get("stems") else []
+            return run("render", project, str(path), *stems, *options("target", "peak", "bits", "from", "end"))
+        if name == "ion_live":
+            action = args.get("action", "state")
+            return run("live", project, *([] if action == "state" else [action]), *options("row", "end", "track", "loop"))
+        if name == "ion_fork":
+            self.directory(args["name"])
+            return run("fork", project, args["name"])
+        if name == "ion_collect":
+            return run("collect", project, *options("revision"))
         if name in ("ion_check", "ion_new", "ion_propose", "ion_apply"):
             edit = dict(args.get("edit", {}))
             revision = args.get("revision", "new")
@@ -783,7 +870,7 @@ class Bridge:
             if dry:
                 command.append("--dry-run")
             return run(*command, edit=edit)
-        raise ValueError("Unknown Studio operation")
+        raise ValueError("Unknown operation")
 
 
 class ProtocolError(Exception):
@@ -796,13 +883,18 @@ def valid_id(value):
     return type(value) in (int, str)
 
 
-def result_for_tool(data, version, error=False):
+class Picture(bytes):
+    """A PNG that goes back beside the text."""
+
+
+def result_for_tool(data, error=False):
     if not isinstance(data, dict):
         data = {"items": data}
-    response = {"content": [{"type": "text", "text": encoded(data)}], "isError": error}
-    if version in ("2025-11-25", "2025-06-18"):
-        response["structuredContent"] = data
-    return response
+    pictures = [data.pop(key) for key in [k for k, v in data.items() if isinstance(v, Picture)]]
+    # Text only: clients that also get structuredContent hand the model everything twice.
+    content = [{"type": "text", "text": encoded(data)}]
+    content += [{"type": "image", "mimeType": "image/png", "data": base64.b64encode(p).decode()} for p in pictures]
+    return {"content": content, "isError": error}
 
 
 class Server:
@@ -836,19 +928,19 @@ class Server:
                 return
             try:
                 data = self.bridge.call(name, args, cancelled)
-                result = result_for_tool(data, self.version)
+                result = result_for_tool(data)
             except Cancelled:
                 return
             except (ValueError, OSError, OverflowError, UnicodeError, TypeError, RecursionError, KeyError) as exc:
-                result = result_for_tool({"error": str(exc)}, self.version, error=True)
+                result = result_for_tool({"error": str(exc)}, error=True)
             if not cancelled.is_set():
                 self.respond(request_id, result)
         except (BrokenPipeError, ConnectionError):
             return
         except Exception as exc:
-            print(f"Studio tool failed ({type(exc).__name__})", file=sys.stderr)
+            print(f"ion tool failed ({type(exc).__name__})", file=sys.stderr)
             if not cancelled.is_set():
-                self.respond(request_id, code=-32603, message="Studio tool failed")
+                self.respond(request_id, code=-32603, message="ion tool failed")
         finally:
             with self.state:
                 self.running.pop(request_id, None)
@@ -867,7 +959,7 @@ class Server:
             return {"protocolVersion": self.version,
                     "capabilities": {"tools": {"listChanged": False},
                                      "resources": {"subscribe": False, "listChanged": False}},
-                    "serverInfo": {"name": "ion", "version": "2.0.0-studio"},
+                    "serverInfo": {"name": "ion", "version": "2.0.0"},
                     "instructions": INSTRUCTIONS + f" Current access mode is {self.bridge.settings.mode}."}
         if not self.ready:
             raise ProtocolError(-32002, "Initialize and send notifications/initialized first")
@@ -963,7 +1055,8 @@ def main():
     parser.add_argument("--project", help="Limit the visible projects to this name")
     parser.add_argument("--workspace", type=Path, help="Set ION_HOME for this server")
     parser.add_argument("--media-root", action="append", type=Path, default=[], help="Additional readable media directory")
-    parser.add_argument("--sound-library", action="store_true", help="Allow reading and applying saved Studio sounds")
+    parser.add_argument("--project-media-only", action="store_true", help="Leave out the sample folders set up in ion")
+    parser.add_argument("--sound-library", action="store_true", help="Allow reading and applying saved sounds")
     parser.add_argument("--timeout", type=float, default=180., help="Seconds allowed per command")
     args = parser.parse_args()
     if not math.isfinite(args.timeout) or args.timeout <= 0:
@@ -978,6 +1071,15 @@ def main():
     roots = [p.expanduser().resolve() for p in args.media_root]
     if not all(p.is_dir() for p in roots):
         parser.error("Media roots must be existing directories")
+    if not args.project_media_only:  # the folders the player chose under Browse
+        try:
+            known = subprocess.run([str(program), "--compact", "samples", "--roots"], capture_output=True, timeout=30, check=True)
+            for folder in decode(known.stdout)["roots"]:
+                path = Path(folder).resolve()
+                if path.is_dir() and path not in roots:
+                    roots.append(path)
+        except (OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:
+            print(f"ion-mcp: sample folders unavailable: {exc}", file=sys.stderr)
     if args.project is not None:
         try:
             project_name(args.project)

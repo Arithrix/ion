@@ -71,14 +71,12 @@ class Client:
         assert len(set(t["name"] for t in tools)) == len(tools)
         return {t["name"]: t for t in tools}
 
-    def call(self, name, *, error=False, **args):
+    def call(self, name, /, *, error=False, **args):
         result = self.request("tools/call", {"name": "ion_" + name, "arguments": args})
         assert result["isError"] == error, (name, result)
         data = json.loads(result["content"][0]["text"])
-        if self.version in (VERSION, "2025-06-18"):
-            assert result["structuredContent"] == data
-        else:
-            assert "structuredContent" not in result
+        assert "structuredContent" not in result  # the same thing twice
+        self.pictures = [c for c in result["content"][1:] if c["type"] == "image"]
         if error:
             assert isinstance(data["error"], str) and data["error"]
         return data
@@ -557,11 +555,37 @@ def exercise(argv, root):
         c.post("notifications/cancelled", {"requestId": rid}, notify=True)
         assert c.call("inspect", project="Other")["revision"] == other["revision"]
         print("Ping, cancellation and continued use passed")
+    with Client(argv, root, "--media-root", media) as c:
+        tools = c.initialize()
+        assert tools["ion_listen"]["annotations"]["readOnlyHint"] and tools["ion_balance"]["annotations"]["destructiveHint"]
+        found = c.call("samples", query="calib")
+        assert found["total"] == 1 and found["files"][0].startswith("calibration.wav") and Path(found["folder"]) == media
+        assert c.call("scan_samples")["unchanged"] == 1
+        c.call("samples", like=str(unrelated), error=True)  # outside the folders
+        assert c.call("patches", query="is:dark") ["total"] == 0  # an empty library
+        c.call("patches", query="is:purple", error=True)
+        beat = {"tracks": [{"track": 1, "name": "Kick", "kit": "sub"}],
+                "ops": [{"op": "steps", "pattern": "01", "track": 1, "line": "x...*16", "hit": 36}]}
+        c.call("new", project="Heard", edit=beat)
+        heard = c.call("listen", project="Heard", picture=True, end=32)
+        assert heard["tracks"][0]["role"] == "kick" and "picture" not in heard
+        assert c.pictures[0]["mimeType"] == "image/png" and c.pictures[0]["data"].startswith("iVBOR")
+        dry = c.call("balance", project="Heard", dry_run=True, roles={"1": "perc"})
+        assert not dry["written"] and dry["faders"][0]["role"] == "perc"
+        assert c.call("balance", project="Heard")["written"]
+        first, second = (c.call("render", project="Heard", end=16) for _ in range(2))
+        assert first["files"] != second["files"] and (root / "exports" / "Heard 2.wav").is_file()
+        assert c.call("live", project="Heard") == {"project": "Heard", "open": False}
+        c.call("fork", project="Heard", name="Heard again")
+        assert "Heard again" in c.call("workspace")["projects"]
+        assert c.call("collect", project="Heard again")["written"]
+        print("Samples, voices, listening, balance, render and copies passed")
     with Client(argv, root, "--project", project, "--mode", "review") as c:
         tools = c.initialize("2025-06-18")
         assert c.version == "2025-06-18"
         assert "ion_apply" not in tools and "ion_new" in tools and "ion_propose" in tools
         assert "ion_restore" not in tools and "ion_checkpoint" not in tools and "ion_print" not in tools
+        assert "ion_balance" not in tools and "ion_fork" not in tools and "ion_listen" in tools and "ion_live" in tools
         assert c.call("history", project=project, kind="named")["total"] == 1
         c.request("tools/call", {"name": "ion_restore"}, -32602)
         c.request("tools/call", {"name": "ion_apply"}, -32602)
@@ -576,7 +600,7 @@ def exercise(argv, root):
         assert all(name not in tools for name in ("ion_new", "ion_propose", "ion_apply", "ion_checkpoint", "ion_restore", "ion_print"))
         assert c.call("history", project=project, id=saved_id)["changed"]
         assert "annotations" not in tools["ion_workspace"]
-        assert set(c.call("workspace")["projects"]) == {project, "Other"}
+        assert set(c.call("workspace")["projects"]) == {project, "Other", "Heard", "Heard again"}
         assert c.call("inspect", project=project)["revision"] == changed["revision"]
     with Client(argv, root) as c:
         c.initialize("2010-01-01")

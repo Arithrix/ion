@@ -91,6 +91,7 @@ ion-song schema [edit|song|project]
 ion-song catalog mixer|mod|ENGINE|EFFECT
 ion-song sounds [--query WORDS] [--engine ENGINE] [--family NAME] [--min-voices N] [--factory] [--limit N] [--offset N]
 ion-song sounds --id SOUND_ID
+ion-song samples --roots   (the folders set up in ion)
 ion-song patches [--query "WORDS is:dark -is:short"] [--category NAME] [--like dx7:ID] [--starred] [--limit N] [--offset N]
 ion-song save-sound NAME LABEL --track N [--revision TOKEN]
 ion-song setups [--id ID]
@@ -1034,8 +1035,9 @@ json run(std::vector<std::string> args) {
   // ION_SONG_FULL=1: edits always answer with the whole project description.
   const char* wanted = std::getenv("ION_SONG_FULL");
   bool dry = false, full = wanted && std::string_view(wanted) == "1";
-  while (args.size() > 1 && (args.back() == "--dry-run" || (args.back() == "--full" && command != "read-chords"))) {
-    (args.back() == "--full" ? full : dry) = true;
+  if (args.size() > 2) dry = std::erase(args, "--dry-run") > 0;
+  if (args.back() == "--full" && command != "read-chords") {
+    full = true;
     args.pop_back();
   }
   require(args.size() >= 2, "expected a project name; see ion-song --help");

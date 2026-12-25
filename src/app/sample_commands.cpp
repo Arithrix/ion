@@ -188,6 +188,12 @@ json entry(const SampleEntry& e, const fs::path& project, uint16_t soundBits) {
 json sampleCommand(const Paths& paths, const std::vector<std::string>& args) {
   if (args.at(0) == "scan-samples") return scan(paths, args);
   if (args[0] == "tag-sample") return tag(paths, args);
+  if (args.size() == 2 && args[1] == "--roots") {  // the folders set up in ion
+    std::vector<std::string> warnings;
+    auto roots = json::array();
+    for (const auto& root : Config::load(paths.configFile, warnings).sampleRoots) roots.push_back(expandHome(root).string());
+    return {{"roots", roots}};
+  }
   SampleFilter filter;
   std::size_t offset = 0, limit = 64;
   fs::path project;
