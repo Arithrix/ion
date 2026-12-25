@@ -114,11 +114,69 @@ void Session::syncClips() {
     c.loading = true;
     loader_->request(resolveSample(file), c.tag);
   }
+  syncCopies();
+}
+
+void Session::syncCopies() {
+  if (documentOnly_) return;
+  ++copyUse_;
+  const auto want = [&](const Clip& c, double bpm) {
+    if (c.mode != ClipMode::Stretch) return;
+    const auto source = clipSample(c.file);
+    if (!source) return;  // comes back here once it has loaded
+    const auto copy = stretchCopy(c, bpm, *source);
+    if (!copy || !canStretch()) return;
+    auto& made = copies_[copy->name];
+    made.used = copyUse_;
+    if (made.progress) return;
+    made.progress = std::make_shared<StretchProgress>();
+    if (!stretcher_) stretcher_ = std::make_unique<Stretcher>();
+    stretcher_->request(*copy, source, made.progress);
+  };
+  const auto& song = *song_;
+  std::vector<bool> ordered(song.patterns.size());
+  int row = 0;
+  std::vector<std::pair<int, double>> tempos;  // from which row
+  for (const auto& entry : song.order) {
+    const int p = song.index(entry.pattern);
+    if (p < 0) continue;
+    const double bpm = entry.bpm > 0 ? entry.bpm : song.bpm;
+    ordered[static_cast<std::size_t>(p)] = true;
+    for (const auto& c : song.patterns[static_cast<std::size_t>(p)].clips) want(c, bpm);
+    tempos.emplace_back(row, bpm);
+    row += song.patterns[static_cast<std::size_t>(p)].rows * entry.repeat;
+  }
+  for (std::size_t p = 0; p < song.patterns.size(); ++p)
+    if (!ordered[p])
+      for (const auto& c : song.patterns[p].clips) want(c, song.bpm);
+  for (const auto& c : song.clips) {
+    double bpm = song.bpm;
+    for (const auto& [from, tempo] : tempos)
+      if (from <= c.row) bpm = tempo;
+    want(c, bpm);
+  }
+  // Drop what's no longer needed, keeping a few finished ones for undo and a tempo tried twice.
+  constexpr std::size_t kSpare = 24;
+  std::vector<std::pair<uint64_t, std::string>> spare;
+  std::erase_if(copies_, [&](auto& entry) {
+    auto& c = entry.second;
+    if (c.used == copyUse_) return false;
+    if (c.sample) {
+      spare.emplace_back(c.used, entry.first);
+      return false;
+    }
+    c.progress->cancel = true;
+    return true;
+  });
+  std::sort(spare.begin(), spare.end());
+  for (std::size_t i = 0; i + kSpare < spare.size(); ++i) copies_.erase(spare[i].second);
 }
 
 SampleLoader::Ptr Session::clipSample(const std::string& file) const {
   auto it = clips_.find(file);
-  return it != clips_.end() ? it->second.sample : nullptr;
+  if (it != clips_.end()) return it->second.sample;
+  const auto copy = copies_.find(file);
+  return copy != copies_.end() ? copy->second.sample : nullptr;
 }
 
 std::string Session::clipError(const std::string& file) const {

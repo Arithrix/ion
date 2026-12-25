@@ -194,6 +194,23 @@ std::string_view sampleSortName(SampleOrder order) {
 std::string sampleKey(const std::string& text) {
   return sharp(pitch(text, true));
 }
+int keyShift(const std::string& from, const std::string& to) {
+  static constexpr int tones[] = {9, 11, 0, 2, 4, 5, 7};
+  const auto root = [](const std::string& key) { return tones[key[0] - 'A'] + (key.size() > 1 && key[1] == '#'); };
+  const bool a = from.ends_with('m'), b = to.ends_with('m');
+  int shift = root(to) - root(from);
+  if (a && !b) shift -= 3;  // Am belongs with C
+  if (b && !a) shift += 3;
+  return ((shift + 5) % 12 + 12) % 12 - 5;
+}
+std::optional<LoopLength> loopLength(double seconds, double bpm) {
+  if (!(seconds > 0) || !(bpm > 0)) return {};
+  const double beats = seconds * bpm / 60, whole = std::round(beats);
+  if (whole >= 1 && std::abs(beats - whole) <= std::max(0.06, 0.01 * whole)) return LoopLength{whole, 0};
+  // Whole bars of four, then a tail.
+  if (const double bars = std::floor(beats / 4) * 4; bars >= 4) return LoopLength{bars, bars * 60 / bpm};
+  return LoopLength{std::max(0.25, beats), 0};
+}
 std::span<const std::string_view> sampleSoundWords() {
   return soundNames;
 }

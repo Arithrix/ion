@@ -42,7 +42,9 @@ struct Lane {
   bool enabled = true;
   bool operator==(const Lane&) const = default;
 };
-enum class ClipMode { Once, Loop, Fit };
+// Stretch loops the source at the song's tempo and its own pitch: `beats` says
+// how many beats the source lasts.
+enum class ClipMode { Once, Loop, Fit, Stretch };
 enum class FadeCurve { Linear, Power, Smooth };
 inline const char* fadeName(FadeCurve curve) {
   return curve == FadeCurve::Power ? "power" : curve == FadeCurve::Smooth ? "smooth" : "linear";
@@ -57,6 +59,7 @@ struct Clip {
   bool reverse = false;
   ClipMode mode = ClipMode::Once;
   double span = 0;  // seconds of source after offset, 0 = all remaining
+  double beats = 0;  // Stretch only
   // Hidden rows retain the original region's source and speed across edits.
   double trimIn = 0, trimOut = 0;
   // A split inherits its parent's envelope until a fade is edited.

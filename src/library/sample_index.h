@@ -57,6 +57,8 @@ ScanReport scanSamples(const Paths& paths, std::span<const std::filesystem::path
 int listenSamples(const Paths& paths, std::span<const std::filesystem::path> roots, ScanProgress& progress);
 // No database is created by a read. Optional roots constrain visible paths.
 std::vector<SampleEntry> indexedSamples(const Paths& paths, std::span<const std::filesystem::path> roots = {});
+// One file, from the index when it's there, or as far as its name tells.
+SampleEntry sampleAbout(const Paths& paths, const std::filesystem::path& file);
 void labelSample(const Paths& paths, const std::filesystem::path& file, std::optional<bool> star,
                  const std::optional<std::string>& tags = {});
 // A cached row can become stale between opening the index and loading.
@@ -73,6 +75,15 @@ std::span<const std::string_view> sampleSoundWords();
 // Orders `hits` by how alike they sound to `target`, the closest first, leaving
 // out `target` and files not listened to.
 std::vector<int> alikeSamples(std::span<const SampleEntry> entries, const SampleEntry& target, std::vector<int> hits);
+// Semitones, −6…6, that take a sample in `from` to `to`, letting a minor key
+// meet its relative major. Both as sampleKey gives them.
+int keyShift(const std::string& from, const std::string& to);
+// How a loop repeats: its beats, and the seconds of source they take (0 when
+// that's all of it; a loop can end in a tail). None without a tempo.
+struct LoopLength {
+  double beats = 0, seconds = 0;
+};
+std::optional<LoopLength> loopLength(double seconds, double bpm);
 // "Bb" and "A#" are one key. Empty when the text isn't a key.
 std::string sampleKey(const std::string& text);
 enum class SampleOrder { Name, Shortest, Longest, Recent, Tempo, Folder };

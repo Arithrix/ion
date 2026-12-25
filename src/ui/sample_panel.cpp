@@ -311,12 +311,21 @@ bool SamplePanel::apply(Context& c, bool confirm) {
     auto& p = copy.patterns.at(pattern_);
     const int pos = global ? absolute_ : row_;
     const int length = (global ? copy.totalRows() : p.rows) - pos;
-    (global ? copy.clips : p.clips)
-        .push_back({stored.front(), track_, static_cast<double>(pos), static_cast<double>(length)});
+    Clip placed{stored.front(), track_, static_cast<double>(pos), static_cast<double>(length)};
+    const auto about = std::find_if(rows_.begin(), rows_.end(), [&](const auto& r) { return r.path == files.front(); });
+    if (about->loop && about->bpm)
+      if (const auto loop = loopLength(about->info.seconds, about->bpm)) {
+        placed.mode = ClipMode::Stretch;  // in time with the song
+        placed.beats = loop->beats;
+        placed.span = loop->seconds;
+        if (global) placed.length = std::min(placed.length, loop->beats * copy.rowsPerBeat);
+      }
+    const bool timed = placed.mode == ClipMode::Stretch;
+    (global ? copy.clips : p.clips).push_back(std::move(placed));
     if (!change(c, std::move(copy), global ? "Insert sample into song" : "Insert sample as clip")) return true;
     c.cursor.songClips = global;
     c.cursor.seek(s, absolute_);
-    c.flash = "Placed " + files.front().filename().string() + " · Ctrl+Z undoes";
+    c.flash = "Placed " + files.front().filename().string() + (timed ? " · follows the tempo" : "") + " · Ctrl+Z undoes";
     jump = Jump::Clips;
   } else {
     const auto kind = target_ == Target::Sampler ? EngineType::Sampler : EngineType::Drum;

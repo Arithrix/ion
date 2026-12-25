@@ -39,8 +39,10 @@ void validateClips(const std::vector<Clip>& list, int tracks, int rows, int maxL
               c.fadeOut <= 60000 && c.pitch >= -36 && c.pitch <= 36 && c.span >= 0 && c.span <= 86400 &&
               c.trimIn >= 0 && c.trimIn <= maxLength && c.trimOut >= 0 && c.trimOut <= maxLength && c.carryIn >= 0 &&
               c.carryIn <= c.trimIn && c.carryOut >= 0 && c.carryOut <= c.trimOut && curve(c.inCurve) &&
-              curve(c.outCurve) && (c.mode == ClipMode::Once || c.mode == ClipMode::Loop || c.mode == ClipMode::Fit),
+              curve(c.outCurve) && c.mode >= ClipMode::Once && c.mode <= ClipMode::Stretch,
           where + ": invalid clip");
+    check(c.beats >= 0 && c.beats <= 4096 && (c.mode != ClipMode::Stretch || c.beats >= 0.25),
+          where + ": a stretch clip needs beats, how long its source lasts");
   }
 }
 void validateLanes(std::vector<Lane>& lanes, int tracks, int rows, const std::string& where) {

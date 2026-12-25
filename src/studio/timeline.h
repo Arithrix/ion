@@ -105,6 +105,15 @@ struct Timeline {
 std::optional<AudioRegion> clipRegion(const Timeline& timeline, int first, const Clip& clip,
                                       std::shared_ptr<const Sample> sample,
                                       std::vector<ClockRegion>* clockRegions = nullptr);
+// What a Stretch clip plays at `bpm`: a copy of its source, remade to last its
+// beats exactly. None when the source is within 0.1% of that already, or can't
+// be stretched that far; it then plays at a slightly different speed.
+struct StretchCopy {
+  std::string name;  // asked of ClipLookup
+  int64_t first = 0, samples = 0, frames = 0;
+  double pitch = 0;
+};
+std::optional<StretchCopy> stretchCopy(const Clip& clip, double bpm, const Sample& source);
 using TargetLookup = std::function<std::optional<std::pair<ParamRef, const ParamInfo*>>(const std::string&)>;
 using ClipLookup = std::function<std::shared_ptr<const Sample>(const std::string&)>;
 std::unique_ptr<Timeline> compileTimeline(const Song& song, const TargetLookup& target = {},

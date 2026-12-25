@@ -100,7 +100,7 @@ json clipItem(const Song& song, const Timeline& t, const AudioRegion& c, int64_t
   item["track"] = c.track + 1;
   item["index"] = c.index;
   item["file"] = source.file;
-  item["mode"] = c.fit ? "fit" : c.loop ? "loop" : "once";
+  item["mode"] = source.mode == ClipMode::Stretch ? "stretch" : c.fit ? "fit" : c.loop ? "loop" : "once";
   item["reverse"] = c.reverse;
   item["speed"] = c.speed;
   const auto f = static_cast<double>(std::max(from, c.start));

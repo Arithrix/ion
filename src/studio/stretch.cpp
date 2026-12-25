@@ -142,10 +142,11 @@ StretchPlan planStretch(const Session& s, int order, int index, StretchSettings 
   const auto& source = clips[index];
   const auto sample = s.clipSample(source.file);
   require(bool(sample), "Source not ready or missing");
+  require(source.mode != ClipMode::Stretch, "This clip already follows the tempo");
   if (settings.rows == 0) settings.rows = std::min(source.length, rows - source.row);
   require(settings.rows > 0 && settings.rows + source.row <= rows + 1e-9, "Length must fit in the selected timeline");
   require(settings.pitch >= -24 && settings.pitch <= 24, "Choose pitch in -24…24 semitones");
-  auto grid = compileTimeline(isolatedClip(song, order, source), {}, [&](const std::string&) { return sample; });
+  auto grid = compileTimeline(isolatedClip(song, order, source), {}, [&](const std::string& file) { return file == source.file ? sample : nullptr; });
   require(!grid->regions.empty(), "No audio in this source window");
   auto region = grid->regions.front();
   region.gain = 1;
@@ -212,10 +213,11 @@ StretchAudio stretchAudio(const StretchPlan& plan, StretchProgress& progress) {
         rb.study(instance.get(), input, count, final);
       else {
         rb.process(instance.get(), input, count, final);
-        while (rb.available(instance.get()) > 0) {
+        // Asking for more than there is works, but Rubber Band prints a warning over the screen.
+        for (int ready; (ready = rb.available(instance.get())) > 0;) {
           checkCancel(progress);
           float* output[2] = {scratch[0].data(), scratch[1].data()};
-          const auto got = rb.retrieve(instance.get(), output, blockSize);
+          const auto got = rb.retrieve(instance.get(), output, std::min<unsigned>(blockSize, static_cast<unsigned>(ready)));
           require(got > 0 && got <= blockSize, "Could not retrieve stretched audio");
           append(output, got);
         }
@@ -278,5 +280,58 @@ void applyStretch(Session& session, const StretchPlan& plan, StretchFile& file) 
   file.publish();
   std::string error;
   if (!session.setSong(std::move(song), "Stretch clip", error)) throw std::runtime_error(error);
+}
+
+Stretcher::~Stretcher() {
+  {
+    std::lock_guard lock(mutex_);
+    stop_ = true;
+    for (auto& p : running_) p->cancel = true;
+  }
+  wake_.notify_all();
+  for (auto& t : threads_) t.join();
+}
+
+void Stretcher::request(const StretchCopy& copy, std::shared_ptr<const Sample> source,
+                        std::shared_ptr<StretchProgress> progress) {
+  std::lock_guard lock(mutex_);
+  jobs_.push_back({copy, std::move(source), std::move(progress)});
+  const std::size_t most = std::clamp(std::thread::hardware_concurrency() / 2, 1u, 6u);
+  if (threads_.size() < std::min(most, jobs_.size() + running_.size())) threads_.emplace_back([this] { run(); });
+  wake_.notify_one();
+}
+
+std::vector<Stretcher::Result> Stretcher::poll() {
+  std::lock_guard lock(mutex_);
+  return std::exchange(done_, {});
+}
+
+void Stretcher::run() {
+  std::unique_lock lock(mutex_);
+  for (;;) {
+    wake_.wait(lock, [&] { return stop_ || !jobs_.empty(); });
+    if (stop_) return;
+    const Job job = std::move(jobs_.front());
+    jobs_.pop_front();
+    if (job.progress->cancel) continue;
+    running_.push_back(job.progress);
+    lock.unlock();
+    Result result{job.copy.name, nullptr, {}};
+    try {
+      StretchPlan plan;
+      plan.settings.pitch = job.copy.pitch;
+      plan.settings.fine = library().version != nullptr;
+      plan.region.sample = job.source;
+      plan.region.first = job.copy.first;
+      plan.inputFrames = job.copy.samples;
+      plan.outputFrames = job.copy.frames;
+      result.sample = stretchAudio(plan, *job.progress).sample;
+    } catch (const std::exception& error) {
+      result.error = error.what();
+    }
+    lock.lock();
+    std::erase(running_, job.progress);
+    if (!job.progress->cancel) done_.push_back(std::move(result));
+  }
 }
 }  // namespace ion

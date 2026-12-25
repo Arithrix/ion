@@ -893,11 +893,19 @@ void Session::unpin(const Sample* sample) {
 }
 
 void Session::handleLoads() {
+  if (stretcher_)
+    for (auto& r : stretcher_->poll())
+      if (const auto it = copies_.find(r.name); it != copies_.end()) {
+        it->second.sample = std::move(r.sample);
+        it->second.error = std::move(r.error);
+        timelineDirty_ = true;
+      }
   for (SampleLoader::Result& r : loader_->poll()) {
     auto clip = std::find_if(clips_.begin(), clips_.end(), [&](const auto& it) { return it.second.tag == r.tag; });
     if (clip != clips_.end()) {
       clip->second = {r.tag, false, r.sample, r.error};
       timelineDirty_ = true;
+      syncCopies();
       continue;
     }
     if (r.preview) {
@@ -956,6 +964,7 @@ std::string Session::padName(int t, int pad) const {
 int Session::samplesLoading() const {
   int n = 0;
   for (const auto& [file, c] : clips_) n += c.loading;
+  for (const auto& [name, c] : copies_) n += !c.sample && c.error.empty();
   for (const auto& track : padLoads_)
     for (const PadLoad& pl : track) n += pl.loading;
   return n;
@@ -1514,6 +1523,8 @@ void Session::reset() {
   syncTracks();
   syncMidiOutput();
   clips_.clear();
+  for (auto& [name, copy] : copies_) copy.progress->cancel = true;
+  copies_.clear();
   timelineDirty_ = true;
   cancelLearn();
   rec_ = {};

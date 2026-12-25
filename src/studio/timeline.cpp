@@ -249,6 +249,19 @@ std::unique_ptr<Timeline> compileTimeline(const Song& song, const TargetLookup& 
     }
     return out;
   };
+  // The clip and the audio it plays: a Stretch clip loops its remade copy, once that's ready.
+  auto audible = [&](const Clip& c, double bpm) {
+    std::pair<Clip, std::shared_ptr<const Sample>> out{c, clip ? clip(c.file) : nullptr};
+    if (c.mode != ClipMode::Stretch || !out.second) return out;
+    if (const auto copy = stretchCopy(c, bpm, *out.second))
+      if (auto remade = clip(copy->name)) {
+        out.second = std::move(remade);
+        out.first.mode = ClipMode::Loop;
+        out.first.offset = out.first.span = 0;
+        out.first.pitch = 0;
+      }
+    return out;
+  };
   t.lanes = lanes(song.lanes);
   for (const auto& p : song.patterns) t.local.push_back(lanes(p.lanes));
   for (int first = 0; first < global; first = t.rows[first].end) {
@@ -266,8 +279,7 @@ std::unique_ptr<Timeline> compileTimeline(const Song& song, const TargetLookup& 
       emitNote(t, n, first, pitch, static_cast<int>(index));
     }
     for (std::size_t index = 0; index < p.clips.size(); ++index) {
-      const auto& c = p.clips[index];
-      auto sample = clip ? clip(c.file) : nullptr;
+      auto [c, sample] = audible(p.clips[index], row.bpm);
       if (!sample) {
         warn("Unavailable clip: " + c.file);
         continue;
@@ -280,8 +292,7 @@ std::unique_ptr<Timeline> compileTimeline(const Song& song, const TargetLookup& 
     }
   }
   for (std::size_t i = 0; i < song.clips.size(); ++i) {
-    const auto& c = song.clips[i];
-    auto sample = clip ? clip(c.file) : nullptr;
+    auto [c, sample] = audible(song.clips[i], t.rows[std::clamp(static_cast<int>(song.clips[i].row), 0, global - 1)].bpm);
     if (!sample) {
       warn("Unavailable clip: " + c.file);
       continue;

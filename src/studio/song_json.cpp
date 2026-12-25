@@ -110,14 +110,17 @@ void clipFields(Fields& a, Clip& c) {
   curve("fade_out_curve", c.outCurve);
   a.field("pitch", c.pitch);
   a.field("reverse", c.reverse);
-  std::string mode = c.mode == ClipMode::Fit ? "fit" : c.mode == ClipMode::Loop ? "loop" : "once";
+  std::string mode = c.mode == ClipMode::Fit ? "fit" : c.mode == ClipMode::Loop ? "loop" : c.mode == ClipMode::Stretch ? "stretch" : "once";
   if (a.read_ || c.mode != ClipMode::Once) a.field("mode", mode);
   if (mode == "fit")
     c.mode = ClipMode::Fit;
   else if (mode == "loop")
     c.mode = ClipMode::Loop;
+  else if (mode == "stretch")
+    c.mode = ClipMode::Stretch;
   else if (mode != "once")
-    a.fail("mode must be once, loop or fit");
+    a.fail("mode must be once, loop, fit or stretch");
+  if (a.read_ || c.beats != 0) a.field("beats", c.beats);
   if (a.read_ || c.span != 0) a.field("span", c.span);
   if (a.read_ || c.trimIn != 0) a.field("trim_in", c.trimIn);
   if (a.read_ || c.trimOut != 0) a.field("trim_out", c.trimOut);

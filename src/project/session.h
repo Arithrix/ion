@@ -29,6 +29,7 @@
 #include "project/paths.h"
 #include "studio/mix.h"
 #include "studio/comp.h"
+#include "studio/stretch.h"
 
 namespace ion {
 struct Proposal;
@@ -548,6 +549,17 @@ class Session {
     std::string error;
   };
   std::map<std::string, PadLoad> clips_;
+  // Sources remade for a tempo (Stretch clips), by StretchCopy::name.
+  struct Copy {
+    std::shared_ptr<StretchProgress> progress;
+    SampleLoader::Ptr sample;
+    std::string error;
+    uint64_t used = 0;
+  };
+  std::map<std::string, Copy> copies_;
+  uint64_t copyUse_ = 0;
+  void syncCopies();
+  std::unique_ptr<Stretcher> stretcher_;
   std::vector<std::array<PadLoad, DrumEngine::kPads>> padLoads_ = std::vector<std::array<PadLoad, DrumEngine::kPads>>(kMaxTracks);
   std::vector<SampleLoader::Ptr> pinned_;
   uint64_t nextTag_ = 1;

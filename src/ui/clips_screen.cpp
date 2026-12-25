@@ -4,6 +4,7 @@
 #include <filesystem>
 #include <optional>
 
+#include "library/sample_index.h"
 #include "studio/check.h"
 #include "studio/clip_edit.h"
 #include "ui/clip_waveform.h"
@@ -15,24 +16,25 @@ namespace ion::ui {
 namespace {
 using namespace ftxui;
 
-enum Field { Strip, Start, Length, Mode, Offset, Span, Gain, Pitch, Reverse, FadeIn, FadeOut, InCurve, OutCurve };
+enum Field { Strip, Start, Length, Mode, Beats, Offset, Span, Gain, Pitch, Reverse, FadeIn, FadeOut, InCurve, OutCurve };
 struct FieldSpec {
   const char* name;
   double min, max, step, coarse;
 };
 constexpr FieldSpec fields[] = {
-    {"Strip", 1, 8, 1, 1},           {"Start row", 0, 511.999, 1, 4},  {"Rows", .001, 512, 1, 4},
-    {"Playback", 0, 2, 1, 1},        {"Offset s", 0, 86400, .001, .1}, {"Source s", 0, 86400, .001, .1},
+    {"Track", 1, kMaxTracks, 1, 1},           {"Start row", 0, 511.999, 1, 4},  {"Rows", .001, 512, 1, 4},
+    {"Playback", 0, 3, 1, 1},        {"Beats", .25, 4096, 1, 4},        {"Offset s", 0, 86400, .001, .1}, {"Source s", 0, 86400, .001, .1},
     {"Gain dB", -96, 24, .5, 3},     {"Pitch st", -36, 36, 1, 12},     {"Reverse", 0, 1, 1, 1},
     {"Fade in ms", 0, 60000, 1, 20}, {"Fade out ms", 0, 60000, 1, 20}, {"In curve", 0, 2, 1, 1},
     {"Out curve", 0, 2, 1, 1}};
 constexpr int fieldCount = static_cast<int>(std::size(fields));
-constexpr const char* modes[] = {"Once", "Loop", "Fit · varispeed"};
+constexpr const char* modes[] = {"Once", "Loop", "Fit · varispeed", "Loop · in time"};
 double valueOf(const Clip& clip, int field) {
   const double values[] = {double(clip.track + 1),
                            clip.row,
                            clip.length,
                            double(clip.mode),
+                           clip.beats,
                            clip.offset,
                            clip.span,
                            clip.gain,
@@ -50,6 +52,7 @@ std::string describe(const Clip& a, int field) {
   if (field == Mode) return modes[static_cast<int>(a.mode)];
   if (field == Pitch && a.mode == ClipMode::Fit) return "Auto";
   if (field == Span && a.span == 0) return "To end";
+  if (field == Beats && a.mode != ClipMode::Stretch) return "—";
   auto val = decimal(valueOf(a, field), 4);
   if ((field == FadeIn && a.carryIn > 0) || (field == FadeOut && a.carryOut > 0)) val += " · linked";
   return val;
@@ -88,6 +91,7 @@ class Clips final : public Screen {
   }
   static FieldSpec specification(Context& c, int field) {
     auto spec = fields[field];
+    if (field == Strip) spec.max = c.session.trackCount();
     if (field == Start) spec.max = lane(c).rows - .001;
     if (field == Length && c.cursor.songClips) spec.max = kMaxSongRows;
     return spec;
@@ -172,6 +176,23 @@ class Clips final : public Screen {
         break;
       case Mode:
         a.mode = static_cast<ClipMode>(static_cast<int>(v));
+        if (a.mode == ClipMode::Stretch && a.beats <= 0) {
+          // As many beats as its name or the index says, or as fits this song best.
+          const auto about = sampleAbout(c.session.paths(), c.session.resolveSample(a.file));
+          const auto sample = c.session.clipSample(a.file);
+          const double seconds = a.span > 0 ? a.span : (sample ? sample->seconds() : about.info.seconds) - a.offset;
+          const auto loop = loopLength(seconds, about.bpm);
+          a.beats = loop ? loop->beats : std::clamp(4 * std::exp2(std::round(std::log2(std::max(seconds, .01) * s.bpm / 240))), 1., 4096.);
+          if (loop && loop->seconds > 0 && a.span <= 0) a.span = loop->seconds;
+          c.flash = "Follows the tempo · lasts " + decimal(a.beats, 2) + " beats" + (loop ? "" : ", a guess · Beats changes it");
+        }
+        break;
+      case Beats:
+        if (a.mode != ClipMode::Stretch) {
+          c.flash = "Beats is for Loop · in time · f changes the playback";
+          return;
+        }
+        a.beats = v;
         break;
       case Offset:
         a.offset = v;
@@ -492,7 +513,7 @@ class Clips final : public Screen {
     } else if (key('r'))
       set(c, Reverse, !clip(c).reverse);
     else if (key('f'))
-      set(c, Mode, (static_cast<int>(clip(c).mode) + 1) % 3);
+      set(c, Mode, (static_cast<int>(clip(c).mode) + 1) % 4);
     else if (e == Event::CtrlX)
       edit(c, 'X');
     else if (e == Event::Delete)
@@ -510,7 +531,7 @@ class Clips final : public Screen {
         if (field_ == Reverse)
           set(c, Reverse, !a.reverse);
         else if (field_ == Mode || field_ == InCurve || field_ == OutCurve)
-          set(c, field_, (static_cast<int>(valueOf(a, field_)) + 1) % 3);
+          set(c, field_, (static_cast<int>(valueOf(a, field_)) + 1) % (field_ == Mode ? 4 : 3));
         else
           promptNumber(
               c, spec.name, valueOf(a, field_), spec.min, spec.max,

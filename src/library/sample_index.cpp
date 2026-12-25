@@ -4,6 +4,7 @@
 #include <sys/stat.h>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <fstream>
 #include <limits>
@@ -320,6 +321,16 @@ std::vector<SampleEntry> indexedSamples(const Paths& paths, std::span<const fs::
     describeSample(item);
   }
   return entries;
+}
+
+SampleEntry sampleAbout(const Paths& paths, const fs::path& file) {
+  const std::array only{file};
+  if (auto entries = indexedSamples(paths, only); entries.size() == 1 && entries[0].path == file) return entries[0];
+  SampleEntry entry;
+  entry.path = file;
+  entry.info = probeAudioFile(file);
+  describeSample(entry);
+  return entry;
 }
 
 void labelSample(const Paths& paths, const fs::path& path, std::optional<bool> star,

@@ -100,6 +100,11 @@ double pulseAtRow(const Timeline& t, int first, double row) {
   return r.tick + 24. * local / t.rowsPerBeat;
 }
 
+double bpmAt(const Timeline& t, int first, double row) {
+  if (first < 0) first = static_cast<int>(std::clamp<double>(row, 0, t.count() - 1));
+  return t.rows[first].bpm;
+}
+
 inline void interpolate(const float* l, const float* r, const AudioRegion& c, const ClipKernel* kernel, double position,
                         float& a, float& b) noexcept {
   const auto x = static_cast<int64_t>(position);
@@ -134,6 +139,26 @@ inline void interpolate(const float* l, const float* r, const AudioRegion& c, co
 }
 }  // namespace
 
+std::optional<StretchCopy> stretchCopy(const Clip& c, double bpm, const Sample& source) {
+  if (c.mode != ClipMode::Stretch || c.beats <= 0 || bpm <= 0) return {};
+  StretchCopy copy;
+  copy.first = std::llround(c.offset * kSampleRate);
+  if (copy.first < 0 || copy.first >= source.frames) return {};
+  copy.samples = source.frames - copy.first;
+  if (c.span > 0) copy.samples = std::min(copy.samples, static_cast<int64_t>(std::llround(c.span * kSampleRate)));
+  copy.frames = std::llround(c.beats * 60 / bpm * kSampleRate);
+  copy.pitch = c.pitch;
+  constexpr int64_t kMost = 300LL * kSampleRate;
+  if (copy.samples < 480 || copy.frames < 480 || copy.samples > kMost || copy.frames > kMost ||
+      copy.samples > copy.frames * 16 || copy.frames > copy.samples * 16)
+    return {};
+  const double ratio = static_cast<double>(copy.samples) / static_cast<double>(copy.frames);
+  if (std::abs(ratio - 1) < 0.001 && c.pitch == 0) return {};
+  copy.name = "stretch\x1f" + c.file + "\x1f" + std::to_string(copy.first) + "\x1f" + std::to_string(copy.samples) + "\x1f" +
+              std::to_string(copy.frames) + "\x1f" + std::to_string(copy.pitch);
+  return copy;
+}
+
 std::optional<AudioRegion> clipRegion(const Timeline& t, int first, const Clip& c, std::shared_ptr<const Sample> sample,
                                       std::vector<ClockRegion>* clockRegions) {
   if (!sample || sample->frames < 1 || first < -1 || first >= t.count() || !t.count()) return {};
@@ -147,9 +172,13 @@ std::optional<AudioRegion> clipRegion(const Timeline& t, int first, const Clip& 
   const auto origin = atRow(t, first, c.row - c.trimIn);
   auto limit = atRow(t, first, c.row + c.length + c.trimOut);
   if (crop <= start || limit <= origin) return {};
-  const bool loop = c.mode == ClipMode::Loop;
+  // Without its remade copy, a Stretch clip follows the tempo by changing speed.
+  const bool stretch = c.mode == ClipMode::Stretch && c.beats > 0;
+  const bool loop = c.mode == ClipMode::Loop || stretch;
   const bool fit = c.mode == ClipMode::Fit;
   const double speed = fit ? static_cast<double>(span) / static_cast<double>(limit - origin)
+                       : stretch
+                           ? static_cast<double>(span) / (c.beats * 60 / bpmAt(t, first, c.row) * kSampleRate)
                            : std::exp2(static_cast<double>(c.pitch) / 12.);
   if (!loop && !fit) {
     const auto available = static_cast<int64_t>(std::ceil(static_cast<double>(span) / speed));

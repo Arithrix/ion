@@ -106,7 +106,7 @@ void StretchPanel::listen(Context& c, bool processed, bool loop) {
   auto sample = processed ? ready_.sample : plan_->region.sample;
   const auto& clip = processed ? plan_->after : plan_->before;
   auto temp = isolatedClip(c.session.song(), songClip_ ? -1 : c.cursor.order, clip);
-  auto timeline = compileTimeline(temp, {}, [&](const std::string&) { return sample; });
+  auto timeline = compileTimeline(temp, {}, [&](const std::string& file) { return file == clip.file ? sample : nullptr; });
   if (timeline->regions.empty()) return;
   PlayRequest play;
   play.mode = loop ? LoopMode::Range : LoopMode::Once;

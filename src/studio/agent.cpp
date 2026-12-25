@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <fstream>
 #include <map>
 #include <nlohmann/json.hpp>
@@ -9,6 +10,7 @@
 #include <stdexcept>
 #include <string_view>
 
+#include "library/sample_index.h"
 #include "project/media.h"
 #include "project/session.h"
 #include "studio/arrange.h"
@@ -473,6 +475,63 @@ void curveOperation(const Session& s, json& song, const json& op) {
 
 // Decode only the affected pattern here. Later operations in this batch can
 // still finish an unrelated order edit or replace notes on another pattern.
+void editClip(const Session& s, json& song, json& dest, const json& op);
+
+// An audio loop that follows the song: its beats come from what's known of the file.
+void placeLoop(const Session& s, json& song, json& dest, const json& op) {
+  keys(op, {"op", "pattern", "scope", "track", "file", "row", "length", "beats", "bpm", "pitch", "key", "gain", "offset", "replace"});
+  const bool absolute = &song == &dest;
+  const auto file = op.at("file").get<std::string>();
+  const auto path = s.resolveSample(file);
+  std::error_code ec;
+  require(std::filesystem::is_regular_file(path, ec), "There is no file " + file);
+  const auto about = sampleAbout(s.paths(), path);
+  require(about.status() == "ready", "Can't play " + file);
+  const double offset = op.value("offset", 0.0), seconds = about.info.seconds - offset;
+  require(seconds > 0, "offset is past the end of the file");
+  LoopLength loop;
+  if (op.contains("beats"))
+    loop.beats = op.at("beats").get<double>();
+  else {
+    const double bpm = op.value("bpm", static_cast<double>(about.bpm));
+    const auto found = loopLength(seconds, bpm);
+    char choices[128];
+    std::snprintf(choices, sizeof choices, "4 beats is %.1f bpm, 8 is %.1f, 16 is %.1f, 32 is %.1f", 240 / seconds, 480 / seconds,
+                  960 / seconds, 1920 / seconds);
+    require(found.has_value(), "The tempo of " + path.filename().string() + " isn't known. Give beats or bpm: " + choices);
+    loop = *found;
+  }
+  double pitch = op.value("pitch", 0.0);
+  if (op.contains("key")) {
+    require(!op.contains("pitch"), "Give key or pitch");
+    const auto to = sampleKey(op.at("key").get<std::string>());
+    require(!to.empty(), "key expects a key such as Eb or F#m");
+    require(!about.key.empty(), "The key of " + path.filename().string() + " isn't known. Give pitch");
+    pitch = keyShift(about.key, to);
+  }
+  const double perBeat = song.value("rows_per_beat", 4), row = op.value("row", 0.0);
+  const double length = op.contains("length") ? op.at("length").get<double>()
+                        : absolute            ? loop.beats * perBeat
+                                              : dest.value("rows", 64) - row;
+  require(length > 0, "row is past the end of the pattern");
+  auto& list = dest["clips"];
+  if (list.is_null()) list = json::array();
+  require(list.is_array(), "clips must be an array");
+  const int track = op.at("track").get<int>();
+  if (op.value("replace", false))
+    for (auto it = list.begin(); it != list.end();)
+      it = it->at("track") == track && it->at("row").get<double>() < row + length &&
+                   it->at("row").get<double>() + it->at("length").get<double>() > row
+               ? list.erase(it)
+               : it + 1;
+  json clip = {{"file", file}, {"track", track}, {"row", row}, {"length", length}, {"mode", "stretch"}, {"beats", loop.beats}};
+  if (loop.seconds > 0) clip["span"] = loop.seconds;
+  if (offset > 0) clip["offset"] = offset;
+  if (pitch != 0) clip["pitch"] = pitch;
+  if (op.contains("gain")) clip["gain"] = op.at("gain");
+  list.push_back(std::move(clip));
+}
+
 void editClip(const Session& s, json& song, json& dest, const json& op) {
   const bool absolute = &song == &dest;
   const auto mode = op.at("action").get<std::string>();
@@ -1253,6 +1312,11 @@ void documentOperation(const Session& s, json& song, const json& op) {
     editPoint(*dest, op);
     return;
   }
+  if (action == "loop") {
+    require(dest != &song || (op.contains("scope") && op.at("scope") == "song"), "Choose a pattern, or scope song");
+    placeLoop(s, song, *dest, op);
+    return;
+  }
   if ((action == "clips" || action == "clip") && dest == &song) {
     require(op.contains("scope") && op.at("scope") == "song", "Choose pattern or scope song for audio clips");
     if (action == "clip") {
@@ -1301,7 +1365,7 @@ void documentOperation(const Session& s, json& song, const json& op) {
     throw std::invalid_argument(
         "unknown operation: " + action +
         " (note, notes, cell, steps, pattern, order, sections, scenes, place_pattern, copy, transform, erase, clip, clips, "
-        "comp, point, lane, curve, groove, chart, parts, slot, favorite, idea, lead, tone, chord_pad, play_chords, "
+        "loop, comp, point, lane, curve, groove, chart, parts, slot, favorite, idea, lead, tone, chord_pad, play_chords, "
         "read_chords, write_draft, insert_draft, cue)");
 }
 void mixOperation(Session& s, const json& entry) {

@@ -1,9 +1,14 @@
 #pragma once
 
 #include <atomic>
+#include <condition_variable>
+#include <deque>
 #include <filesystem>
 #include <memory>
+#include <mutex>
 #include <string>
+#include <thread>
+#include <vector>
 
 #include "studio/timeline.h"
 
@@ -61,4 +66,36 @@ class StretchFile {
   std::string name_;
 };
 void applyStretch(Session& session, const StretchPlan& plan, StretchFile& file);
+
+// Makes the copies Stretch clips play, on a few threads of its own.
+class Stretcher {
+ public:
+  struct Result {
+    std::string name;
+    std::shared_ptr<const Sample> sample;  // null on error
+    std::string error;
+  };
+  Stretcher() = default;
+  ~Stretcher();
+  Stretcher(const Stretcher&) = delete;
+  Stretcher& operator=(const Stretcher&) = delete;
+  // Setting `progress->cancel` drops it; nothing is reported then.
+  void request(const StretchCopy& copy, std::shared_ptr<const Sample> source, std::shared_ptr<StretchProgress> progress);
+  std::vector<Result> poll();
+
+ private:
+  struct Job {
+    StretchCopy copy;
+    std::shared_ptr<const Sample> source;
+    std::shared_ptr<StretchProgress> progress;
+  };
+  void run();
+  std::mutex mutex_;
+  std::condition_variable wake_;
+  std::deque<Job> jobs_;
+  std::vector<std::shared_ptr<StretchProgress>> running_;
+  std::vector<Result> done_;
+  std::vector<std::thread> threads_;
+  bool stop_ = false;
+};
 }  // namespace ion

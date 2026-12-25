@@ -6,18 +6,18 @@
 │⠿⠿⢿⣿⣿⣿⣿⣿⣿⣟⣛⣛⡟⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠉⠋⠉⠉⠉⠉⠉⠉⠉⠙⠿⠿⠿⠿⠿⠿⠿⠿⠿⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠉⠉⠋⠉⠉⠉⠉⠉⠉⠹⠿⠿│
 │ 0   Row 5   1 → 5 · 4 r                                         Q ¼ row   32 │
 ╰──────────────────────────────────────────────────────────────────────────────╯
-╭ Clips · 1   01 ──────────────────────╮╭ Clip 1 · 1/13 ───────────────────────╮
-│›01 T6  chords_124bpm_4…         0+64 ││Strip         6                       │
+╭ Clips · 1   01 ──────────────────────╮╭ Clip 1 · 1/14 ───────────────────────╮
+│›01 T6  chords_124bpm_4…         0+64 ││Track         6                       │
 │                                      ││Start row     0                       │
 │                                      ││Rows          64                      │
 │                                      ││Playback      Once                    │
+│                                      ││Beats         —                       │
 │                                      ││Offset s      0                       │
 │                                      ││Source s      To end                  │
 │                                      ││Gain dB       0                       │
 │                                      ││Pitch st      0                       │
-│                                      ││Reverse       No                      │
-│ 7.74 s · 2 ch · 48k                  ││Fade in ms    3                       │
-│ [ previous  ·  ] next                ││Fade out ms   5                       │
+│ 7.74 s · 2 ch · 48k                  ││Reverse       No                      │
+│ [ previous  ·  ] next                ││Fade in ms    3                       │
 ╰──────────────────────────────────────╯╰──────────────────────────────────────╯
  t keep range   x erase range   y copy   V paste   z clear mark
  midi MIDI off  ·  last: nothing yet

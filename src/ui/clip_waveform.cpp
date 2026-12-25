@@ -95,7 +95,7 @@ void ClipWaveform::load(Context& c, const Clip& clip) {
     }
   }
   grid_ = compileTimeline(isolatedClip(song, songClip_ ? -1 : c.cursor.order, clip_), {},
-                          [this](const std::string&) { return sample_; });
+                          [this](const std::string& file) { return file == clip_.file ? sample_ : nullptr; });
   if (const auto* a = region()) sourcePeak_ = peak(a->first, a->first + a->samples);
   if (reset) focus(whole ? c.cursor.global(c.session) : c.cursor.row);
 }
@@ -247,10 +247,13 @@ Element ClipWaveform::pane(Context& c, int height) {
   const int graphHeight = std::max(1, height - 3);
   const auto* source = region();
   std::string name = std::filesystem::path(clip_.file).filename().string();
-  std::string summary = clip_.mode == ClipMode::Fit ? "Fit" : clip_.mode == ClipMode::Loop ? "Loop" : "Once";
+  std::string summary = clip_.mode == ClipMode::Fit ? "Fit" : clip_.mode == ClipMode::Loop ? "Loop" : clip_.mode == ClipMode::Stretch ? "In time" : "Once";
   if (clip_.reverse) summary += " ←";
   if (source) {
-    summary += " · " + decimal(source->speed, 3) + "×";
+    if (clip_.mode == ClipMode::Stretch)
+      summary += " · " + decimal(clip_.beats, 2) + " beats";
+    else
+      summary += " · " + decimal(source->speed, 3) + "×";
     if (source->fit) summary += " · " + decimal(12 * std::log2(source->speed), 1) + " st";
     if (c.width >= 90) summary += " · " + decimal(static_cast<double>(source->end - source->start) / 48000., 3) + " s";
   }

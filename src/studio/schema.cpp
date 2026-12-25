@@ -223,7 +223,8 @@ void songSchemas(json& defs) {
                          {"fade_out", real(0, 60000)},
                          {"fade_in_curve", choices({"linear", "smooth", "power"})},
                          {"fade_out_curve", choices({"linear", "smooth", "power"})},
-                         {"mode", choices({"once", "loop", "fit"})},
+                         {"mode", choices({"once", "loop", "fit", "stretch"})},
+                         {"beats", real(0, 4096)},
                          {"span", real(0, 86400)},
                          {"trim_in", real(0, kMaxRows)},
                          {"trim_out", real(0, kMaxRows)},
@@ -233,7 +234,8 @@ void songSchemas(json& defs) {
                         {"file", "row", "length", "track"});
   defs["clip"]["description"] =
       "Offset and source span in seconds. Zero span means all remaining audio. Fit selects a playback rate "
-      "automatically. "
+      "automatically. Stretch loops the source at the song's tempo without changing its pitch and needs beats, how long "
+      "the source lasts. The loop operation fills that in. "
       "Gain in dB, pitch in semitones, fades in milliseconds. Row, length, trims and fade carry use tracker rows.";
   defs["clipPatch"] = defs["clip"];
   defs["clipPatch"].erase("required");
@@ -331,6 +333,24 @@ json operations() {
                         {"items", array(ref("songClip"), kMaxSongClips)},
                         {"replace", flag}},
                        {"op", "scope", "items"}));
+  ops.push_back(object({{"op", constant("loop")},
+                        {"pattern", id},
+                        {"scope", constant("song")},
+                        {"track", track},
+                        {"file", string(4096, 1)},
+                        {"row", real(0, kMaxSongRows)},
+                        {"length", {{"type", "number"}, {"exclusiveMinimum", 0}, {"maximum", kMaxSongRows}}},
+                        {"beats", real(0.25, 4096)},
+                        {"bpm", real(20, 400)},
+                        {"pitch", real(-36, 36)},
+                        {"key", string(8, 1)},
+                        {"gain", real(-96, 24)},
+                        {"offset", real(0, 86400)},
+                        {"replace", flag}},
+                       {"op", "track", "file"}));
+  ops.back()["description"] =
+      "Place an audio loop that follows the song's tempo. Its tempo comes from beats, bpm, its name or the sample index. "
+      "key transposes it from its own key to this one, by at most 6 semitones. Length is in rows and defaults to the rest of the pattern.";
   for (std::string action : {"update", "remove", "copy"}) {
     json properties = {{"op", constant("note")},
                        {"action", constant(action)},
@@ -1133,7 +1153,7 @@ json capabilities() {
       {"operations",
        {"pattern", "notes",         "note",        "cell",        "clips", "clip",  "comp",     "erase",    "transform",
         "copy",    "order",         "sections",    "lane",        "point", "curve", "slot",     "favorite", "idea",
-        "tone",    "place_pattern", "read_chords", "play_chords", "lead",  "cue",   "chord_pad", "groove", "steps", "parts", "chart", "scenes"}}};
+        "tone",    "place_pattern", "read_chords", "play_chords", "lead",  "cue",   "chord_pad", "groove", "steps", "parts", "chart", "scenes", "loop"}}};
 }
 
 json parameterSpec(const ParamInfo& pi) {

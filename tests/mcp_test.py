@@ -369,7 +369,7 @@ def exercise(argv, root):
         indexed = c.call("media", project=project, indexed=True)
         assert indexed["total"] == 1 and indexed["items"][0]["file"] == str(audio)
         hit = c.call("media", project=project, indexed=True, query="stereo #dry len:..1", starred=True)
-        assert hit["items"][0]["bpm_hint"] == 123 and hit["items"][0]["key_hint"] == "Abm"
+        assert hit["items"][0]["bpm_hint"] == 123 and hit["items"][0]["key_hint"] == "G#m"
         assert c.call("media", project=project, indexed=True, query="other.wav")["total"] == 0
         c.call("media", project=project, query="#dry", error=True)
         swapped = media / "swapped.wav"

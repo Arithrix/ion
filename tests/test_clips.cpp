@@ -325,7 +325,7 @@ TEST_CASE("studio clip console: copy, paste, mode, reverse and source editing") 
   CHECK(a.length == 1);
   CHECK(a.trimIn == 1);
   CHECK(a.row == 6);
-  r.keys({"f", "Down", "Down", "Down", "Down", "Down", "Right"});
+  r.keys({"f", "Down", "Down", "Down", "Down", "Down", "Down", "Right"});
   CHECK(r.clips()[0].mode == ClipMode::Fit);
   CHECK(r.clips()[0].span == doctest::Approx(.001));
   CHECK(frame.find("AUDIO CLIPS") != std::string::npos);
