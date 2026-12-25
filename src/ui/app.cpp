@@ -1191,7 +1191,10 @@ class App {
     importProgress_.cancel = false;
     const Paths paths = s.paths();
     import_ = std::async(std::launch::async, [this, paths, path] {
-      return FmLibrary::import(paths.libraryFile(), path, paths.importLog(), &importProgress_);
+      auto report = FmLibrary::import(paths.libraryFile(), path, paths.importLog(), &importProgress_);
+      // Then hear the new voices, leaving most of the processor to the music.
+      if (report.added) FmLibrary::listen(paths.libraryFile(), std::max(1, static_cast<int>(std::thread::hardware_concurrency()) / 4), &importProgress_);
+      return report;
     });
     ctx_.importTotal = 1;  // "running" until the worker has counted the files
     importing_ = path;

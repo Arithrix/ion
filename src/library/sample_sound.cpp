@@ -1,6 +1,7 @@
 #include "library/sample_sound.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdio>
 #include <sstream>
@@ -18,27 +19,37 @@ float decibels(double x) {
 }
 
 // The normalized square difference (McLeod): 1 at a lag where the signal repeats.
-// Gives the lag in samples and how well it repeats there.
+// Gives the lag in samples and how well it repeats there. The window is a multiple of 16.
 std::pair<double, double> period(const float* x, int window, int shortest, int longest) {
   std::vector<double> nsdf(static_cast<std::size_t>(longest) + 2);
+  double here = 0, there = 0;  // the energy of the window, and of the one a lag later
+  for (int i = 0; i < window; ++i) here += static_cast<double>(x[i]) * x[i];
+  there = here;
   for (int lag = 1; lag <= longest + 1; ++lag) {
-    double product = 0, energy = 0;
-    for (int i = 0; i < window; ++i) {
-      product += x[i] * x[i + lag];
-      energy += x[i] * x[i] + x[i + lag] * x[i + lag];
-    }
+    there += static_cast<double>(x[window + lag - 1]) * x[window + lag - 1] - static_cast<double>(x[lag - 1]) * x[lag - 1];
+    float lanes[16] = {};  // sums the compiler can do side by side
+    for (int i = 0; i + 16 <= window; i += 16)
+      for (int k = 0; k < 16; ++k) lanes[k] += x[i + k] * x[i + k + lag];
+    double product = 0;
+    for (float v : lanes) product += v;
+    const double energy = here + std::max(0.0, there);
     nsdf[lag] = energy > 1e-12 ? 2 * product / energy : 0;
   }
   int from = 1;
   while (from < longest && nsdf[from] > 0) ++from;  // past the peak at lag 0
+  // The peaks between the lags: a bright sound's are narrower than a step.
+  std::vector<std::pair<double, double>> peaks;
   double best = 0;
-  for (int lag = std::max(from, shortest); lag <= longest; ++lag) best = std::max(best, nsdf[lag]);
-  if (best <= 0.3) return {0, 0};
   for (int lag = std::max(from, shortest); lag <= longest; ++lag) {
-    if (nsdf[lag] < 0.9 * best || nsdf[lag] < nsdf[lag - 1] || nsdf[lag] < nsdf[lag + 1]) continue;
     const double a = nsdf[lag - 1], b = nsdf[lag], c = nsdf[lag + 1], bend = a - 2 * b + c;
-    return {lag + (bend < 0 ? std::clamp(0.5 * (a - c) / bend, -0.5, 0.5) : 0), b};
+    if (b < a || b < c) continue;
+    const double at = bend < 0 ? std::clamp(0.5 * (a - c) / bend, -0.5, 0.5) : 0;
+    peaks.emplace_back(lag + at, std::min(1.0, b - 0.25 * (a - c) * at));
+    best = std::max(best, peaks.back().second);
   }
+  if (best <= 0.3) return {0, 0};
+  for (const auto& p : peaks)
+    if (p.second >= 0.9 * best) return p;
   return {0, 0};
 }
 
@@ -130,13 +141,18 @@ SampleSound listenTo(const Sample& sample) {
 
   // The spectrum's average over the part that sounds.
   constexpr std::size_t kSize = 4096;
+  static const auto hann = [] {
+    std::array<float, kSize> w;
+    for (std::size_t i = 0; i < kSize; ++i)
+      w[i] = 0.5f - 0.5f * static_cast<float>(std::cos(2 * std::numbers::pi * (static_cast<double>(i) + 0.5) / kSize));
+    return w;
+  }();
   std::vector<std::complex<float>> frame(kSize);
   std::vector<double> power(kSize / 2 + 1);
   const std::size_t hop = std::max<std::size_t>(kSize / 2, (total - first) / 160);
   for (std::size_t at = first; at < total; at += hop) {
     for (std::size_t i = 0; i < kSize; ++i) {
-      const float w = 0.5f - 0.5f * static_cast<float>(std::cos(2 * std::numbers::pi * (static_cast<double>(i) + 0.5) / kSize));
-      frame[i] = at + i < total ? mono[at + i] * w : 0.f;
+      frame[i] = at + i < total ? mono[at + i] * hann[i] : 0.f;
     }
     dsp::fft(frame);
     for (std::size_t k = 1; k < power.size(); ++k) power[k] += std::norm(frame[k]);

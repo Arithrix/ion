@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <charconv>
 #include <cmath>
 #include <fstream>
 #include <nlohmann/json.hpp>
@@ -11,6 +12,7 @@
 #include "engine/fm/fm_engine.h"
 #include "engine/plaits/plaits_engine.h"
 #include "project/document.h"
+#include "library/fm_library.h"
 #include "project/session.h"
 
 namespace ion {
@@ -155,6 +157,19 @@ std::vector<SynthSound> soundLibrary(const Paths& paths, int* badFiles) {
 }
 SynthSound resolveSound(const Paths& paths, const std::string& id) {
   if (id.starts_with("user:")) return local(paths, id.substr(5));
+  if (id.starts_with("dx7:")) {
+    int64_t number = 0;
+    const auto* end = id.data() + id.size();
+    const auto [last, bad] = std::from_chars(id.data() + 4, end, number);
+    std::string error;
+    const auto library = bad == std::errc{} && last == end ? FmLibrary::open(paths.libraryFile(), error) : nullptr;
+    require(error.empty(), error);
+    const auto* patch = library ? library->find(number) : nullptr;
+    require(patch, "There is no DX7 voice " + id + " · use ion-song patches");
+    auto sound = makeSound(EngineType::Fm, id, patch->name.empty() ? id : patch->name, "DX7", "From " + patch->source);
+    sound.voice = patch->voice;
+    return sound;
+  }
   for (const auto& sound : factorySounds())
     if (sound.id == id) return sound;
   throw std::invalid_argument("Unknown sound " + id + " · use ion-song sounds");

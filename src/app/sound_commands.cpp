@@ -6,6 +6,7 @@
 #include <set>
 #include <stdexcept>
 
+#include "library/fm_library.h"
 #include "project/session.h"
 #include "studio/sounds.h"
 
@@ -79,6 +80,69 @@ json soundCatalog(const Paths& paths, const std::vector<std::string>& args) {
   json next = offset + limit < count ? json(offset + limit) : json(nullptr);
   return {{"items", items},       {"total", count},       {"offset", offset},         {"next", next},
           {"families", families}, {"invalid_files", bad}, {"field", "tracks[].sound"}};
+}
+
+json patchCatalog(const Paths& paths, const std::vector<std::string>& args) {
+  std::string query, category, like;
+  int offset = 0, limit = 40;
+  bool starred = false;
+  for (std::size_t i = 1; i < args.size(); ++i) {
+    const auto& flag = args[i];
+    if (flag == "--starred") {
+      starred = true;
+      continue;
+    }
+    require(i + 1 < args.size(), "Missing value for " + flag);
+    const auto& value = args[++i];
+    if (flag == "--query")
+      query = value;
+    else if (flag == "--category")
+      category = value;
+    else if (flag == "--like")
+      like = value.starts_with("dx7:") ? value.substr(4) : value;
+    else if (flag == "--offset")
+      offset = number(value, 0, 10000000);
+    else if (flag == "--limit")
+      limit = number(value, 1, 200);
+    else
+      throw std::invalid_argument("Unknown patches option " + flag);
+  }
+  const auto known = fmCategories();
+  std::string names;
+  for (const char* c : known) names += (names.empty() ? "" : ", ") + std::string(c);
+  require(category.empty() || std::find(known.begin(), known.end(), category) != known.end(), "Choose a category: " + names);
+  std::string words;
+  for (const char* w : fmSoundWords()) words += (words.empty() ? "" : ", ") + std::string(w);
+  for (std::size_t at = 0; (at = query.find("is:", at)) != std::string::npos; at += 3) {
+    const auto word = query.substr(at + 3, query.find_first_of(" ,", at) - at - 3);
+    const auto all = fmSoundWords();
+    require(std::find(all.begin(), all.end(), word) != all.end(), "is: takes one of " + words);
+  }
+  std::string error;
+  auto library = FmLibrary::open(paths.libraryFile(), error);
+  require(library != nullptr, error);
+  if (library->unheard()) {  // the first time after an import
+    FmLibrary::listen(paths.libraryFile());
+    require(library->reload(error), error);
+  }
+  auto hits = library->filter(query, category, starred);
+  if (!like.empty()) {
+    const int id = number(like, 1, 2147483647);
+    require(library->find(id), "There is no DX7 voice " + like);
+    hits = library->alike(id, std::move(hits));
+  }
+  auto items = json::array();
+  const auto total = static_cast<int>(hits.size()), end = std::min(total, offset + limit);
+  for (int i = offset; i < end; ++i) {
+    const auto& p = library->patches()[static_cast<std::size_t>(hits[static_cast<std::size_t>(i)])];
+    items.push_back("dx7:" + std::to_string(p.id) + " | " + p.name + " | " + p.category + " | " + fmSoundText(p) + " | " + p.source +
+                    (p.favourite ? " | starred" : ""));
+  }
+  return {{"total", total},
+          {"next", end < total ? json(end) : json(nullptr)},
+          {"columns", "sound | name | category | how C3 sounds | bank"},
+          {"items", std::move(items)},
+          {"field", "tracks[].sound"}};
 }
 
 json storeSound(const Session& session, const std::vector<std::string>& args) {

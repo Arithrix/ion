@@ -156,6 +156,7 @@ add_library(ion_engine STATIC
   src/core/version.cpp
   src/dsp/biquad.cpp
   src/library/fm_library.cpp
+  src/library/fm_sound.cpp
   src/library/recording.cpp
   src/library/sample_loader.cpp
   src/library/sample_index.cpp

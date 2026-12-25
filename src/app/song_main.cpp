@@ -91,6 +91,7 @@ ion-song schema [edit|song|project]
 ion-song catalog mixer|mod|ENGINE|EFFECT
 ion-song sounds [--query WORDS] [--engine ENGINE] [--family NAME] [--min-voices N] [--factory] [--limit N] [--offset N]
 ion-song sounds --id SOUND_ID
+ion-song patches [--query "WORDS is:dark -is:short"] [--category NAME] [--like dx7:ID] [--starred] [--limit N] [--offset N]
 ion-song save-sound NAME LABEL --track N [--revision TOKEN]
 ion-song setups [--id ID]
 ion-song kits [--id ID]
@@ -936,6 +937,7 @@ json run(std::vector<std::string> args) {
   auto paths = Paths::defaults();
   const auto command = args.at(0);
   if (command == "sounds") return soundCatalog(paths, args);
+  if (command == "patches") return patchCatalog(paths, args);
   if (command == "setups") {
     if (args.size() == 1) return setupCatalog();
     require(args.size() == 3 && args[1] == "--id" && !args[2].empty(), "Use setups or setups --id ID");

@@ -21,16 +21,30 @@ inline void fft(std::vector<std::complex<float>>& x) {
     j ^= bit;
     if (i < j) std::swap(x[i], x[j]);
   }
+  // The turns of the whole circle; shorter stages take every so many of them.
+  static thread_local std::vector<std::complex<float>> turns;
+  if (turns.size() != n / 2) {
+    turns.resize(n / 2);
+    for (std::size_t k = 0; k < n / 2; ++k) {
+      const double a = -2.0 * std::numbers::pi * static_cast<double>(k) / static_cast<double>(n);
+      turns[k] = {static_cast<float>(std::cos(a)), static_cast<float>(std::sin(a))};
+    }
+  }
+  // Plain floats: compilers pass std::complex around through memory.
+  float* const data = reinterpret_cast<float*>(x.data());
+  const float* const turn = reinterpret_cast<const float*>(turns.data());
   for (std::size_t len = 2; len <= n; len <<= 1) {
-    const double a = -2.0 * std::numbers::pi / static_cast<double>(len);
-    const std::complex<float> w(static_cast<float>(std::cos(a)), static_cast<float>(std::sin(a)));
+    const std::size_t half = len / 2, step = n / len;
     for (std::size_t i = 0; i < n; i += len) {
-      std::complex<float> wk(1.0f, 0.0f);
-      for (std::size_t k = 0; k < len / 2; ++k) {
-        const std::complex<float> u = x[i + k], v = x[i + k + len / 2] * wk;
-        x[i + k] = u + v;
-        x[i + k + len / 2] = u - v;
-        wk *= w;
+      float *a = data + 2 * i, *b = a + len;
+      for (std::size_t k = 0; k < half; ++k) {
+        const float wr = turn[2 * k * step], wi = turn[2 * k * step + 1];
+        const float ar = a[2 * k], ai = a[2 * k + 1], br = b[2 * k], bi = b[2 * k + 1];
+        const float vr = br * wr - bi * wi, vi = br * wi + bi * wr;
+        a[2 * k] = ar + vr;
+        a[2 * k + 1] = ai + vi;
+        b[2 * k] = ar - vr;
+        b[2 * k + 1] = ai - vi;
       }
     }
   }

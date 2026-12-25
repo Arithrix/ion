@@ -823,7 +823,7 @@ void editSchema(json& defs) {
   for (const auto& sound : factorySounds())
     presets.push_back({{"properties", {{"sound", constant(sound.id)}, {"engine", constant(engineKey(sound.engine))}}}});
   presets.push_back({{"properties",
-                      {{"sound", {{"type", "string"}, {"pattern", "^user:[A-Za-z0-9_. -]{1,64}$"}}},
+                      {{"sound", {{"type", "string"}, {"pattern", "^(user:[A-Za-z0-9_. -]{1,64}|dx7:[0-9]{1,12})$"}}},
                        {"engine", choices({"plaits", "fm", "acid", "chip"})}}}});
   trackEdit["dependencies"]["sound"] = {
       {"anyOf", std::move(presets)}, {"not", {{"anyOf", {{{"required", {"samples"}}}, {{"required", {"fm_patch"}}}}}}}};

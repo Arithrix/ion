@@ -24,6 +24,7 @@
 */
 #include <arm_math.h>
 #include <limits.h>
+#include <mutex>
 #include <cstdlib>
 #include <stdint.h>
 #include <unistd.h>
@@ -48,15 +49,20 @@ Dexed::Dexed(uint8_t maxnotes, uint32_t rate)
    , compressor{nullptr}
 #endif // !defined(TEENSYDUINO)
    {
-  Exp2::init();
-  Tanh::init();
-  Sin::init();
+  // ion: these tables are shared, and other instances may be playing from them.
+  // The rate is the same for every instance.
+  static std::once_flag tables;
+  std::call_once(tables, [rate] {
+    Exp2::init();
+    Tanh::init();
+    Sin::init();
 
-  Freqlut::init(samplerate);
-  Lfo::init(samplerate);
-  PitchEnv::init(samplerate);
-  Env::init_sr(samplerate);
-  Porta::init_sr(samplerate);
+    Freqlut::init(rate);
+    Lfo::init(rate);
+    PitchEnv::init(rate);
+    Env::init_sr(rate);
+    Porta::init_sr(rate);
+  });
   fx.init(samplerate);
 
   currentNote = 0;
