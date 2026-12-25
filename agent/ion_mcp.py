@@ -173,7 +173,8 @@ tool("ion_parameters", "List actual parameter paths, current values, ranges and 
      "prefix. To see a device before assigning it, provide catalog instead of project. "
      "Use presets=true with an effect catalog for factory settings and insert preset IDs.",
      {"project": PROJECT, "catalog": text("Engine or effect ID, mixer or mod", 64), "presets": BOOL,
-      "prefix": text(maximum=256), **PAGE})
+      "prefix": text(maximum=256),
+      "short": {**BOOL, "description": "One line for each control, its value then its range or choices. Much smaller."}, **PAGE})
 tool("ion_setups", "Choose starting instruments, drum kit and initial balance for unused tracks. "
      "Use the returned edit with ion_check, ion_new or ion_propose. Set id for exact controls and voice counts. "
      "The setup leaves existing instruments, recorded audio and MIDI outputs alone.",
@@ -700,9 +701,13 @@ class Bridge:
             prefix = args.get("prefix", "")
             if project:
                 require(not args.get("presets"), "Use presets with an effect catalog")
-                params = run("params", project, prefix)
+                params = run("params", project, prefix, *(["--short"] if args.get("short") else []))
             else:
-                params = run("effect-presets" if args.get("presets") else "catalog", args["catalog"])
+                params = run("effect-presets" if args.get("presets") else "catalog", args["catalog"],
+                             *(["--short"] if args.get("short") and not args.get("presets") else []))
+            if args.get("short") and not args.get("presets"):
+                items = [f"{key}: {value}" for key, value in params.items() if key.startswith(prefix)]
+                return {"source": project or args.get("catalog"), **page(items, args)}
             items = [{"key": key, **value} for key, value in params.items() if key.startswith(prefix)]
             return {"source": project or args.get("catalog"), **page(items, args)}
         if name == "ion_harmony":

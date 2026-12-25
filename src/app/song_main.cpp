@@ -88,7 +88,7 @@ using namespace ion;
 constexpr auto usage = R"(ion · agent interface
 ion-song list | harmony | capabilities
 ion-song schema [edit|song|project]
-ion-song catalog mixer|mod|ENGINE|EFFECT
+ion-song catalog mixer|mod|ENGINE|EFFECT [--short]
 ion-song sounds [--query WORDS] [--engine ENGINE] [--family NAME] [--min-voices N] [--factory] [--limit N] [--offset N]
 ion-song sounds --id SOUND_ID
 ion-song multisamples [--query WORDS]   (folders with a file per note)
@@ -162,7 +162,7 @@ ion-song timeline NAME [--track N] [--revision TOKEN] [--edit EDIT.json|- | --pr
                   [--from ROW] [--end ROW] [--kind all|section|note|cut|clip] [--limit N] [--offset N]
 ion-song timeline NAME --overview COLUMNS [--track N] [--from ROW --end ROW] [--revision TOKEN]
 ion-song timeline NAME --at ROW [--track N] [--param KEY ...] [--revision TOKEN] [--edit EDIT.json|- | --proposal ID]
-ion-song params NAME [KEY_PREFIX]
+ion-song params NAME [KEY_PREFIX] [--short]   (one line each: value, then range or choices)
 ion-song compare NAME REFERENCE [--from ROW] [--bars 1..16] [--offset SECONDS] [--revision TOKEN]
                  [--mix NAME] [--pattern ID] [--edit EDIT.json|- | --proposal ID | --version ID]
 ion-song listen NAME [--picture FILE.png] [--from ROW --end ROW] [--role TRACK=ROLE ...] [--edit EDIT.json|-]
@@ -939,8 +939,35 @@ json liveCommand(const Paths& paths, const std::vector<std::string>& args) {
   return *reply;
 }
 
+// One line for each control: its value, then what it can be.
+json shortSpecs(const json& full) {
+  auto number = [](const json& v) {
+    char text[32];
+    std::snprintf(text, sizeof text, "%.5g", v.get<double>());
+    return std::string(text);
+  };
+  json out = json::object();
+  for (const auto& [key, field] : full.items()) {
+    auto line = number(field.contains("value") ? field.at("value") : field.at("default")) + " · ";
+    if (field.contains("choices")) {
+      int i = 0;
+      for (const auto& choice : field.at("choices")) line += (i ? " " : "") + std::to_string(i) + "=" + choice.get<std::string>(), ++i;
+    } else if (field.at("curve") == "toggle")
+      line += "0 or 1";
+    else
+      line += number(field.at("min")) + ".." + number(field.at("max")) + (field.at("unit") == "" ? "" : " " + field.at("unit").get<std::string>());
+    out[key] = std::move(line);
+  }
+  return out;
+}
+
 json run(std::vector<std::string> args) {
   auto paths = Paths::defaults();
+  if (args.at(0) == "params" || args.at(0) == "catalog")
+    if (auto flag = std::find(args.begin(), args.end(), "--short"); flag != args.end()) {
+      args.erase(flag);
+      return shortSpecs(run(args));
+    }
   const auto command = args.at(0);
   if (command == "sounds") return soundCatalog(paths, args);
   if (command == "patches") return patchCatalog(paths, args);

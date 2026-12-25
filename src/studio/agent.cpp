@@ -77,7 +77,34 @@ int scopeIndex(const std::string& name) {
 }
 ParamRef resolve(const Session& s, const std::string& key) {
   auto ref = findControl(s, key);
-  require(ref.has_value(), "unknown parameter: " + key);
+  if (!ref) {
+    // Offer the closest names on the same strip.
+    std::vector<std::pair<int, std::string>> near;
+    const auto scope = key.substr(0, key.find('.') + 1);
+    for (auto option : controlCatalog(s)) {
+      auto name = s.paramKey(option);
+      if (!scope.empty() && !name.starts_with(scope)) continue;
+      std::vector<int> row(name.size() + 1);
+      for (std::size_t i = 0; i < row.size(); ++i) row[i] = static_cast<int>(i);
+      for (std::size_t j = 1; j <= key.size(); ++j) {
+        int corner = row[0];
+        row[0] = static_cast<int>(j);
+        for (std::size_t i = 1; i <= name.size(); ++i) {
+          const int above = row[i];
+          const bool same = std::tolower(static_cast<unsigned char>(name[i - 1])) == std::tolower(static_cast<unsigned char>(key[j - 1]));
+          row[i] = std::min({above + 1, row[i - 1] + 1, corner + !same});
+          corner = above;
+        }
+      }
+      // "comp.threshold" is a likely way to write "fx1.threshold".
+      const auto last = key.substr(key.rfind('.') + 1);
+      near.emplace_back(row.back() - (last.size() > 2 && name.ends_with("." + last) ? 4 : 0), std::move(name));
+    }
+    std::stable_sort(near.begin(), near.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+    std::string offer;
+    for (std::size_t i = 0; i < std::min<std::size_t>(4, near.size()); ++i) offer += (i ? ", " : ". Did you mean ") + near[i].second;
+    throw std::invalid_argument("unknown parameter: " + key + (offer.empty() ? "" : offer + "?"));
+  }
   return *ref;
 }
 void configureTrack(Session& s, std::map<int, std::string>& labels, const json& track) {
