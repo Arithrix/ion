@@ -274,7 +274,7 @@ void songSchemas(json& defs) {
                               {"cc", array(anyOf({integer(0, 0), integer(2, 63), integer(65, 119)}), kMidiOutSlots)}});
   defs["midiRouting"] =
       object({{"clock", choices({"off", "pulse", "transport"})}, {"delay_ms", integer(0, 200)}, {"audition", flag}});
-  for (int i = 0; i < kNewTracks; i++) defs["midiRouting"]["properties"][scopeKey(i)] = ref("midiRoute");
+  defs["midiRouting"]["patternProperties"]["^track([1-9][0-9]?|1[0-9][0-9]|2[0-4][0-9]|25[0-6])$"] = ref("midiRoute");
   auto cue = cueFields;
   cue["replies"] = array(object({{"by", string(32, 1)}, {"text", string(kCueText, 1)}}, {"by", "text"}), kCueReplies);
   defs["cue"] = object(cue, {"id", "title"});
@@ -714,6 +714,10 @@ json operations() {
     }
   }
   ops.push_back(object({{"op", constant("order")},
+                        {"action", constant("set")},
+                        {"items", array(anyOf({id, ref("order")}), kMaxOrders, 1)}},
+                       {"op", "action", "items"}));
+  ops.push_back(object({{"op", constant("order")},
                         {"action", constant("isolate")},
                         {"index", integer(0, kMaxOrders - 1)},
                         {"occurrence", integer(0, 63)}},
@@ -807,6 +811,8 @@ json mixParts() {
   return names;
 }
 void editSchema(json& defs) {
+  // A number, yes or no for a switch, or the name of a choice.
+  const json setting = {{"type", {"number", "boolean", "string"}}};
   const auto patch = object({{"file", string(4096, 1)}, {"number", integer(1, 65536)}}, {"file"});
   auto drumIds = json::array(), kitIds = json::array();
   for (int k = 0; k < static_cast<int>(kDrumKits.size()); ++k) {
@@ -840,12 +846,12 @@ void editSchema(json& defs) {
       {"properties", {{"engine", constant("drum")}}},
       {"not", {{"anyOf", {{{"required", {"sound"}}}, {{"required", {"fm_patch"}}}}}}}};
   // As in "inserts", where the track is the scope and slots count up from 1.
-  trackEdit["properties"]["params"] = {{"type", "object"}, {"additionalProperties", number}};
+  trackEdit["properties"]["params"] = {{"type", "object"}, {"additionalProperties", setting}};
   trackEdit["properties"]["inserts"] = array(object({{"slot", integer(1, kInsertSlots)},
                                                      {"type", choices(effects())},
                                                      {"on", flag},
                                                      {"preset", string(64, 1)},
-                                                     {"params", {{"type", "object"}, {"additionalProperties", number}}},
+                                                     {"params", {{"type", "object"}, {"additionalProperties", setting}}},
                                                      {"amount", unit}},
                                                     {"type"}),
                                              kInsertSlots);
@@ -858,7 +864,7 @@ void editSchema(json& defs) {
                         {"type", choices(effects())},
                         {"on", flag},
                         {"preset", string(64, 1)},
-                        {"params", {{"type", "object"}, {"additionalProperties", number}}},
+                        {"params", {{"type", "object"}, {"additionalProperties", setting}}},
                         {"amount", unit}},
                        {"scope", "slot", "type"});
   const auto ids = effectPresetIds();
@@ -923,7 +929,7 @@ void editSchema(json& defs) {
        {"mixes", array(ref("mixAction"), 64)},
        {"routes", array(route, kMaxTracks * kModRoutes)},
        {"cc", array(control, kMaxCcMappings)},
-       {"params", {{"type", "object"}, {"additionalProperties", number}}},
+       {"params", {{"type", "object"}, {"additionalProperties", setting}}},
        {"ops", array(ref("op"), 16384)},
        {"write_draft",
         anyOf({object({{"pattern", id}, {"track", track}, {"row", row}, {"replace", flag}, {"ripple", flag}},
@@ -1023,6 +1029,105 @@ json schema(const std::string& kind) {
   out["$schema"] = "http://json-schema.org/draft-07/schema#";
   out["title"] = "ion " + kind;
   out["definitions"] = std::move(defs);
+  return out;
+}
+
+namespace {
+std::string rangeText(const json& v) {
+  auto end = [](const json& n) {
+    if (n.is_number_integer() || std::floor(n.get<double>()) == n.get<double>()) return std::to_string(n.get<int64_t>());
+    char text[32];
+    std::snprintf(text, sizeof text, "%g", n.get<double>());
+    return std::string(text);
+  };
+  const auto lo = v.contains("minimum") ? v.at("minimum") : v.value("exclusiveMinimum", json());
+  const auto hi = v.contains("maximum") ? v.at("maximum") : v.value("exclusiveMaximum", json());
+  if (lo.is_null() && hi.is_null()) return "number";
+  if (lo == hi) return end(lo);
+  return (lo.is_null() ? "" : end(lo)) + ".." + (hi.is_null() ? "" : end(hi));
+}
+std::string fieldsText(const json& shape, const std::string& skip = {});
+std::string shapeText(const json& v) {
+  auto plain = [](const json& x) { return x.is_string() ? x.get<std::string>() : x.dump(); };
+  if (v.is_boolean()) return "any";
+  if (v.contains("const")) return plain(v.at("const"));
+  if (v.contains("enum")) {
+    std::string out;
+    for (const auto& x : v.at("enum")) out += (out.empty() ? "" : "|") + plain(x);
+    return out;
+  }
+  if (v.contains("$ref")) {
+    const auto ref = v.at("$ref").get<std::string>();
+    return ref.substr(ref.rfind('/') + 1);
+  }
+  for (const char* choice : {"anyOf", "oneOf"})
+    if (v.contains(choice)) {
+      std::vector<std::string> seen;
+      for (const auto& x : v.at(choice))
+        if (auto text = shapeText(x); std::find(seen.begin(), seen.end(), text) == seen.end()) seen.push_back(std::move(text));
+      std::string out;
+      for (const auto& x : seen) out += (out.empty() ? "" : "|") + x;
+      return out;
+    }
+  const auto type = v.value("type", json("any"));
+  if (type == "integer" || type == "number") return rangeText(v);
+  if (type == "string") return "text";
+  if (type == "boolean") return "yes/no";
+  if (type == "array") return "[" + (v.contains("items") && v.at("items").is_object() ? shapeText(v.at("items")) : "any") + "]";
+  if (type == "object") return v.contains("properties") ? "{" + fieldsText(v) + "}" : "{name: value}";
+  return type.is_string() ? type.get<std::string>() : "any";
+}
+std::string fieldsText(const json& shape, const std::string& skip) {
+  std::string out;
+  const auto required = shape.value("required", json::array());
+  auto needed = [&](const std::string& key) { return std::find(required.begin(), required.end(), key) != required.end(); };
+  for (const bool first : {true, false})
+    for (const auto& [key, value] : shape.at("properties").items())
+      if (key != skip && needed(key) == first) out += (out.empty() ? "" : ", ") + key + (first ? ": " : "?: ") + shapeText(value);
+  if (shape.contains("patternProperties"))
+    for (const auto& [key, value] : shape.at("patternProperties").items())
+      out += (out.empty() ? "" : ", ") + std::string(key.starts_with("^track") ? "trackN" : key) + "?: " + shapeText(value);
+  return out;
+}
+}  // namespace
+
+// The same shapes on one line each, for reading rather than checking.
+json schemaLines(const std::string& kind) {
+  const auto full = schema(kind);
+  json out = {{"reads", "name: needed, name?: may be left out, a..b: from a to b, a|b: one of these, [x]: a list of x"}};
+  for (const auto& [name, shape] : full.at("definitions").items()) {
+    if (name == "op") {
+      json ops = json::object();
+      for (const auto& op : shape.at("oneOf")) {
+        const auto id = op.at("properties").at("op").at("const").get<std::string>();
+        auto text = fieldsText(op, "op");
+        auto& lines = ops[id];
+        // Curves that differ only in their wave share a line.
+        const auto at = text.find("wave: ");
+        if (at != std::string::npos) {
+          const auto stop = std::min(text.find(", ", at), text.size());
+          bool joined = false;
+          for (auto& line : lines) {
+            auto old = line.get<std::string>();
+            const auto from = old.find("wave: ");
+            if (from == std::string::npos) continue;
+            const auto end = std::min(old.find(", ", from), old.size());
+            if (old.substr(0, from) != text.substr(0, at) || old.substr(end) != text.substr(stop)) continue;
+            old.insert(end, "|" + text.substr(at + 6, stop - at - 6));
+            line = old;
+            joined = true;
+            break;
+          }
+          if (joined) continue;
+        }
+        lines.push_back(std::move(text));
+      }
+      out["ops"] = std::move(ops);
+    } else if (shape.contains("properties"))
+      out["shapes"][name] = fieldsText(shape);
+    else
+      out["shapes"][name] = shapeText(shape);
+  }
   return out;
 }
 

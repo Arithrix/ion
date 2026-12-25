@@ -91,9 +91,9 @@ namespace {
 using namespace ion;
 constexpr auto usage = R"(ion · agent interface
 ion-song list | harmony | capabilities
-ion-song schema [edit|song|project]
+ion-song schema [edit|song|project] [--short]
 ion-song catalog mixer|mod|ENGINE|EFFECT [--short]
-ion-song sounds [--query WORDS] [--engine ENGINE] [--family NAME] [--min-voices N] [--factory] [--limit N] [--offset N]
+ion-song sounds [--short] [--query WORDS] [--engine ENGINE] [--family NAME] [--min-voices N] [--factory] [--limit N] [--offset N]
 ion-song sounds --id SOUND_ID
 ion-song multisamples [--query WORDS]   (folders with a file per note)
 ion-song samples --roots   (the folders set up in ion)
@@ -101,7 +101,7 @@ ion-song patches [--query "WORDS is:dark -is:short"] [--category NAME] [--like d
 ion-song save-sound NAME LABEL --track N [--revision TOKEN]
 ion-song setups [--id ID]
 ion-song kits [--id ID]
-ion-song effect-presets EFFECT
+ion-song effect-presets [EFFECT]   (every effect and its presets, or one with all its values)
 ion-song scan-samples DIR|FILE... [--refresh]
 ion-song samples [--query TEXT] [--category TYPE] [--sort name|shortest|longest|recent|tempo|folder]
                  [--starred] [--status ready|missing|invalid|long|any] [--current]
@@ -170,11 +170,12 @@ ion-song params NAME [KEY_PREFIX] [--short]   (one line each: value, then range 
 ion-song compare NAME REFERENCE [--from ROW] [--bars 1..16] [--offset SECONDS] [--revision TOKEN]
                  [--mix NAME] [--pattern ID] [--edit EDIT.json|- | --proposal ID | --version ID]
 ion-song listen NAME [--picture FILE.png] [--from ROW --end ROW] [--role TRACK=ROLE ...] [--edit EDIT.json|-]
-ion-song balance NAME [--role TRACK=ROLE ...] [--from ROW --end ROW] [--dry-run]
+ion-song balance NAME [--role TRACK=ROLE ...] [--loud LUFS] [--from ROW --end ROW] [--dry-run]
+                 (faders, and the pads of your own kits; --loud -14 also brings the whole mix up)
 ion-song freeze NAME TRACK...|--all    play recordings of heavy tracks until they change; unfreeze NAME TRACK...|--all
 ion-song analyze NAME [--revision TOKEN] [--from ROW] [--end ROW] [--tail SECONDS] [--target LUFS] [--peak DBTP]
                  [--mix MIX] [--edit EDIT.json|-] [--spectrum SCOPE] [--profile 1..256]
-ion-song print NAME --source track1..track8|group1..group4|delay|reverb|master [--tap post|dry|instrument]
+ion-song print NAME --source trackN|group1..group4|delay|reverb|master [--tap post|dry|instrument]
                [--from ROW --end ROW] [--tail SECONDS] [--preroll] [--target clip|sampler|drum|file]
                [--to-track N] [--pad N] [--layer] [--mute-source] [--revision TOKEN]
                [--edit EDIT.json|- | --proposal ID | --version ID] [--dry-run]
@@ -1062,8 +1063,19 @@ json run(std::vector<std::string> args) {
   }
   if (command == "samples" || command == "multisamples" || command == "scan-samples" || command == "tag-sample") return sampleCommand(paths, args);
   if (command == "capabilities" && args.size() == 1) return capabilities();
+  if (command == "schema" && args.size() > 1 && std::erase(args, "--short")) return schemaLines(args.size() == 1 ? "edit" : args.at(1));
   if (command == "schema" && args.size() <= 2) return schema(args.size() == 1 ? "edit" : args[1]);
   if (command == "catalog" && args.size() == 2) return descriptor(args[1]);
+  if ((command == "effect-presets" || command == "effects") && args.size() == 1) {
+    json all = json::object();
+    for (int i = 1; i < kEffectTypes; ++i) {
+      const auto type = static_cast<EffectType>(i);
+      const auto presets = effectCatalog(type);
+      for (const auto& [id, preset] : presets.items())
+        if (id != "default") all[effectKey(type)][id] = preset.value("description", "");
+    }
+    return all;
+  }
   if (command == "effect-presets" && args.size() == 2) {
     const auto type = effectFromKey(args[1].c_str());
     if (type == EffectType::None || args[1] != effectKey(type))
@@ -1541,6 +1553,7 @@ json run(std::vector<std::string> args) {
 
 int main(int argc, char** argv) {
   if (argc == 4 && std::string_view(argv[1]) == "--comparison-worker") return ion::listenWorker(argv[2], argv[3]);
+  if (argc > 2 && std::string_view(argv[1]) == "--compact" && std::string_view(argv[2]) == "--help") --argc, ++argv;
   if (argc < 2 || std::string_view(argv[1]) == "--help" || std::string_view(argv[1]) == "-h") {
     std::cout << usage;
     return argc < 2 ? 2 : 0;

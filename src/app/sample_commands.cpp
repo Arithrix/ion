@@ -5,13 +5,13 @@
 #include <cmath>
 #include <cstdio>
 #include <filesystem>
+#include <iterator>
 #include <map>
 #include <nlohmann/json.hpp>
 #include <set>
 #include <sstream>
 #include <stdexcept>
 
-#include "core/params.h"
 #include "core/params.h"
 #include "library/multisample.h"
 #include "library/sample_index.h"
@@ -273,6 +273,24 @@ json sampleCommand(const Paths& paths, const std::vector<std::string>& args) {
   }
   auto entries = indexedSamples(paths, roots);
   auto matches = findSamples(entries, filter);
+  // Nothing has every word: say how many would match without each of them.
+  json without;
+  if (matches.empty()) {
+    std::istringstream in(filter.query);
+    const std::vector<std::string> terms{std::istream_iterator<std::string>(in), {}};
+    auto fewer = filter;
+    for (std::size_t skip = 0; terms.size() > 1 && terms.size() <= 12 && skip < terms.size(); ++skip) {
+      fewer.query.clear();
+      for (std::size_t i = 0; i < terms.size(); ++i)
+        if (i != skip) fewer.query += terms[i] + " ";
+      if (const auto n = findSamples(entries, fewer).size()) without[terms[skip]] = n;
+    }
+    if (!filter.category.empty()) {
+      fewer = filter;
+      fewer.category.clear();
+      if (const auto n = findSamples(entries, fewer).size()) without["the category"] = n;
+    }
+  }
   if (!like.empty()) {
     like = fs::absolute(like).lexically_normal();
     const auto target = std::find_if(entries.begin(), entries.end(), [&](const auto& e) { return e.path == like; });
@@ -293,6 +311,11 @@ json sampleCommand(const Paths& paths, const std::vector<std::string>& args) {
         root = root.parent_path();
     }
     for (std::size_t i = offset; i < last; ++i) items.push_back(lineOf(entries[matches[i]], root, words[matches[i]]));
+    if (matches.empty()) {
+      json nothing = {{"total", 0}};
+      if (!without.empty()) nothing["matches_without"] = std::move(without);
+      return nothing;
+    }
     return {{"total", matches.size()},
             {"next", last < matches.size() ? json(last) : json(nullptr)},
             {"folder", root.string()},

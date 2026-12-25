@@ -10,10 +10,12 @@
 
 #include "dsp/fft.h"
 #include "engine/drum/drum_engine.h"
+#include "library/drum_sounds.h"
 #include "library/sample_index.h"
 #include "project/paths.h"
 #include "project/session.h"
 #include "studio/bounce.h"
+#include "studio/meter.h"
 #include "studio/timeline.h"
 #include "studio/timing.h"
 
@@ -185,14 +187,21 @@ std::string roleFromWords(std::string text) {
       {"bells", "pluck"}, {"arp", "arp"},      {"pad", "pad"},       {"pads", "pad"},     {"strings", "strings"}, {"fx", "fx"},
       {"riser", "fx"},    {"impact", "fx"},    {"sweep", "fx"},      {"noise", "texture"}, {"texture", "texture"}, {"atmos", "texture"},
       {"atmo", "texture"}, {"ambience", "texture"}, {"vinyl", "texture"}, {"rain", "texture"}, {"drone", "texture"}, {"guitar", "keys"}};
+  std::string found;
   std::size_t at = 0;
   while (at < text.size()) {
     const auto end = std::min(text.find(' ', at), text.size());
     const auto word = std::string_view(text).substr(at, end - at);
     for (const auto& [w, role] : words)
-      if (w == word) return std::string(role);
+      if (w == word) {
+        if (found.empty()) found = role;
+        // An organ bass is a bass, and a bass drum a kick.
+        else if (role == "bass" && (found == "keys" || found == "lead" || found == "pluck" || found == "pad")) found = role;
+        else if (word == "drum" && found == "bass") found = "kick";
+      }
     at = end + 1;
   }
+  if (!found.empty()) return found;
   // "filterpad", "alphasub"
   for (at = 0; at < text.size();) {
     const auto end = std::min(text.find(' ', at), text.size());
@@ -292,6 +301,8 @@ ListenReport describeMix(const Session& s, const Listener& heard, const BounceRe
   const auto* master = heard.scope(kMasterScope);
   if (!master) throw std::runtime_error("Nothing was heard");
   const auto windows = master->loud.size();
+  // Tracks are measured before the master, so take what its trim adds back out.
+  const float raised = s.param({static_cast<uint16_t>(kMasterScope), kTrim});
   const int64_t firstFrame = timeline->frameAt(mix.from);
   const auto windowAt = [&](int64_t frame) {
     return static_cast<std::size_t>(std::clamp<int64_t>((frame - firstFrame) / Listener::kHop, 0, static_cast<int64_t>(windows)));
@@ -335,7 +346,7 @@ ListenReport describeMix(const Session& s, const Listener& heard, const BounceRe
       for (std::size_t w = 0; w < scope->loud.size() && w < windows; ++w)
         if (scope->loud[w] > floor) ++on, own += scope->loud[w], whole += master->loud[w];
       row.plays = static_cast<float>(on) / static_cast<float>(windows);
-      row.beside = whole > 0 ? power(own / whole) : 0;
+      row.beside = whole > 0 ? power(own / whole) + raised : 0;
       tracks.push_back(t);
     }
     out.tracks.push_back(std::move(row));
@@ -406,14 +417,23 @@ ListenReport describeMix(const Session& s, const Listener& heard, const BounceRe
 
   // Sections, as the order has them.
   int row = 0;
-  for (const auto& entry : song.order) {
+  for (std::size_t at = 0; at < song.order.size();) {
+    const auto& entry = song.order[at];
     const int p = song.index(entry.pattern);
-    if (p < 0) continue;
+    if (p < 0) {
+      ++at;
+      continue;
+    }
     const auto& pattern = song.patterns[static_cast<std::size_t>(p)];
     ListenSection section;
     section.name = !entry.label.empty() ? entry.label : !pattern.name.empty() ? pattern.name : pattern.id;
     section.row = row;
-    section.rows = pattern.rows * entry.repeat;
+    // A labelled section goes on until the next label.
+    do {
+      if (const int q = song.index(song.order[at].pattern); q >= 0)
+        section.rows += song.patterns[static_cast<std::size_t>(q)].rows * song.order[at].repeat;
+      ++at;
+    } while (!entry.label.empty() && at < song.order.size() && song.order[at].label.empty());
     row += section.rows;
     if (row <= mix.from || section.row >= mix.end) continue;
     const auto a = timeline->frameAt(std::max(section.row, mix.from)), b = timeline->frameAt(std::min(row, mix.end));
@@ -433,7 +453,7 @@ ListenReport describeMix(const Session& s, const Listener& heard, const BounceRe
     for (int t : tracks) {
       const auto* scope = heard.scope(t);
       const double own = average(scope->loud, std::min(from, scope->loud.size()), std::min(end, scope->loud.size()));
-      if (own > 1e-7) section.tracks.emplace_back(t, power(own / std::max(whole, 1e-12)));
+      if (own > 1e-7) section.tracks.emplace_back(t, power(own / std::max(whole, 1e-12)) + raised);
     }
     std::sort(section.tracks.begin(), section.tracks.end(), [](const auto& x, const auto& y) { return x.second > y.second; });
     out.sections.push_back(std::move(section));
@@ -507,6 +527,63 @@ ListenReport describeMix(const Session& s, const Listener& heard, const BounceRe
         notes.push_back("Silence for " + number(static_cast<double>(quiet) * Listener::kHop / kRate, 1) + " s at row " +
                         std::to_string(static_cast<int>(timeline->rowAt(firstFrame + frame))));
       quiet = 0;
+    }
+  }
+  return out;
+}
+
+std::vector<PadLevel> balancePads(const Session& s) {
+  std::vector<PadLevel> out;
+  for (int t = 0; t < s.trackCount(); ++t) {
+    const auto& track = s.track(t);
+    if (track.engine != EngineType::Drum) continue;
+    struct Heard {
+      PadLevel pad;
+      float loud, role;
+    };
+    std::vector<Heard> pads;
+    float kick = -120, own = 0;
+    for (int p = 0; p < DrumEngine::kPads; ++p) {
+      const auto sample = s.padSample(t, p);
+      if (track.pads[p].sample.empty() || !sample || sample->peak <= 0) continue;
+      const auto path = std::filesystem::path(track.pads[p].sample);
+      const bool builtin = builtinDrum(track.pads[p].sample).has_value();
+      auto role = roleFromWords(s.padName(t, p));
+      if (role.empty() && !builtin) role = roleFromWords(path.stem().string());
+      if (role.empty() && !builtin) {
+        const auto about = sampleAbout(s.paths(), s.resolveSample(track.pads[p].sample)).category;
+        role = about == "percussion" || about == "tom" ? "perc" : about == "cymbal" ? "hat" : about;
+      }
+      const auto* known = findRole(role);
+      ProgrammeMeter meter;
+      const float* l = sample->channel(0);
+      const float* r = sample->channel(sample->channels - 1);
+      const auto length = std::min<int64_t>(sample->frames, 2 * kRate);
+      for (int64_t i = 0; i < length; ++i) meter.push(l[i], r[i]);
+      for (int i = 0; i < kRate / 2; ++i) meter.push(0, 0);
+      const float level = s.param(engineParamRef(t, DrumEngine::param(p, DrumEngine::kLevel)));
+      if (level <= kFaderMinDb) continue;
+      // Kits that come with ion are already balanced.
+      if (!builtin) ++own;
+      const float loud = meter.maxMomentary() + level;
+      if (role == "kick") kick = std::max(kick, loud);
+      pads.push_back({{t, p, level, level}, loud, known ? known->level : -8});
+    }
+    if (own == 0 || pads.size() < 2) continue;
+    // Without a kick, keep the kit about as loud as it was.
+    if (kick <= -100) {
+      kick = 0;
+      for (const auto& h : pads) kick += (h.loud - h.role) / static_cast<float>(pads.size());
+    }
+    // Turn pads down rather than up past where a sample was made to play.
+    float over = 0;
+    for (auto& h : pads) {
+      h.pad.to = h.pad.from + kick + h.role - h.loud;
+      over = std::max(over, h.pad.to - 6);
+    }
+    for (auto& h : pads) {
+      h.pad.to = std::clamp(std::round((h.pad.to - over) * 2) / 2, kFaderMinDb + 1, 6.f);
+      if (std::abs(h.pad.to - h.pad.from) >= 1) out.push_back(h.pad);
     }
   }
   return out;

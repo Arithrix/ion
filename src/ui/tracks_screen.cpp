@@ -48,9 +48,14 @@ class TracksScreen final : public Screen {
                    color(palette::dim));
     int used = 0, still = 0;
     Elements trackRows;
+    std::array<int, kMaxTracks> clips{};
+    for (const auto& pattern : s.song().patterns)
+      for (const auto& clip : pattern.clips) ++clips[static_cast<std::size_t>(clip.track)];
+    for (const auto& clip : s.song().clips) ++clips[static_cast<std::size_t>(clip.track)];
     for (int t = 0; t < ctx.session.trackCount(); ++t) {
       const TrackState& tr = s.track(t);
-      if (tr.engine != EngineType::None) ++used;
+      const int audio = tr.engine == EngineType::None ? clips[static_cast<std::size_t>(t)] : 0;
+      if (tr.engine != EngineType::None || audio) ++used;
       const uint32_t notes = st.trackNotes[static_cast<std::size_t>(t)].load(std::memory_order_relaxed);
       if (notes != lastNotes_[static_cast<std::size_t>(t)]) {
         lastNotes_[static_cast<std::size_t>(t)] = notes;
@@ -59,7 +64,9 @@ class TracksScreen final : public Screen {
       const bool active = now - lastActivity_[static_cast<std::size_t>(t)] < std::chrono::milliseconds(150);
       const bool sel = t == ctx.track;
       const bool inverse = sel && listFocused;
-      const bool empty = tr.engine == EngineType::None;
+      const bool empty = tr.engine == EngineType::None && !audio;
+      const auto& name = s.song().names[static_cast<std::size_t>(t)];
+      const auto sound = audio ? std::to_string(audio) + (audio == 1 ? " clip" : " clips") : trackSoundName(s, t);
       const Color fg = inverse ? palette::bg : (empty ? palette::faint : palette::text);
       const Color dimFg = inverse ? palette::bg : palette::dim;
 
@@ -84,11 +91,12 @@ class TracksScreen final : public Screen {
       Elements cells = {
           text(head) | bold | color(fg),
           text(compact ? std::string(ch) : std::string(ch) + " ") | color(dimFg),
-          text(empty ? "—" : instrumentOption(tr.engine).name) | size(WIDTH, EQUAL, instrumentWidth) | bold |
+          text(empty ? "—" : audio ? "Audio" : instrumentOption(tr.engine).name) | size(WIDTH, EQUAL, instrumentWidth) | bold |
               color(inverse ? palette::bg : engineColor(tr.engine)),
           hbox({text(frozen == Session::Freeze::Off ? "" : "❄ ") |
                     color(inverse ? palette::bg : frozen == Session::Freeze::On ? palette::value : palette::faint),
-                text(trackSoundName(s, t)) | color(fg)}) | flex,
+                text(name.empty() ? "" : name + "  ") | bold | color(fg),
+                text(sound) | color(name.empty() ? fg : dimFg)}) | flex,
           text(" "),
           levelBar(reading, meterWidth, inverse),
       };
@@ -365,6 +373,7 @@ class TracksScreen final : public Screen {
     out.push_back(text(foot) | color(palette::dim));
 
     std::string title = "Track " + std::to_string(t + 1);
+    if (const auto& name = s.song().names[static_cast<std::size_t>(t)]; !name.empty()) title += " · " + name;
     if (tr.engine != EngineType::None) title += std::string(" · ") + instrumentOption(tr.engine).name;
     const Color border = ctx.piano ? palette::value : (focused ? palette::accent : palette::border);
     return pane(title, vbox(out), border);

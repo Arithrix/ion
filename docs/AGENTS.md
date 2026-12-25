@@ -389,7 +389,7 @@ To save the instrument from a particular revision use `ion-song save-sound Works
 }
 ```
 
-Installing a new processor starts from its defaults. On an existing processor, `amount` blends the stored values toward the factory settings, from 0 to 1, default 1. Choices switch at 0.5. An explicit `params` assignment runs afterward. The preset preserves existing sidechain routing and bypass. Specify `on` separately when needed. Use `"preset":"default"` to restore controls. For return slot 1, match the installed type and supply a preset without `on`. Its wet/dry mix stays fixed.
+Installing a new processor starts from its defaults. On an existing processor, `amount` blends the stored values toward the factory settings, from 0 to 1, default 1. Choices switch at 0.5. An explicit `params` assignment runs afterward. The preset preserves existing sidechain routing and bypass, except that an effect nobody has used yet, such as the master's compressor, switches on. Specify `on` separately when needed. Use `"preset":"default"` to restore controls. For return slot 1, match the installed type and supply a preset without `on`. Its wet/dry mix stays fixed.
 
 ## Find dynamics problems
 

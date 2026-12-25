@@ -88,7 +88,7 @@ PrintRequest readPrintRequest(const std::vector<std::string>& args) {
     else
       throw std::invalid_argument("Unknown print option " + k);
   }
-  require(source.scope >= 0, "Choose --source track1..track8, group1..group4, delay, reverb or master");
+  require(source.scope >= 0, "Choose --source trackN, group1..group4, delay, reverb or master");
   if (!seen.contains("--target") && target.track >= 0) target.kind = PrintTo::Clip;
   require(target.kind != PrintTo::File || target.track < 0, "File only does not take a destination track");
   require(!seen.contains("--pad") || target.kind == PrintTo::Drum, "Use --pad with --target drum");

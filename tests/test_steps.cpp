@@ -155,6 +155,22 @@ TEST_CASE("studio steps: bad tokens never silently shorten or spill a line") {
   CHECK_THROWS(expandSteps({}, cap, 512));
 }
 
+TEST_CASE("studio steps: accents and ghost notes read back as they were written") {
+  Pattern p;
+  p.rows = 8;
+  StepLine l;
+  l.hit = 38;
+  l.text = "o.X.xo.X";
+  l.mode = StepMode::Hit;
+  const auto made = applySteps(p, {}, l);
+  REQUIRE(made.notes.size() == 5);
+  CHECK(made.notes[0].velocity == 56);
+  CHECK(made.notes[1].velocity == 116);
+  CHECK(made.notes[2].velocity == 96);
+  p.notes = made.notes;
+  CHECK(readSteps(p, 0, 0, 8, 4, 38, false).text == "o.X. | xo.X");
+}
+
 TEST_CASE("studio steps: selective replacement keeps cuts and other pitches") {
   Pattern p;
   p.notes = {{0, 0, 36}, {0, 0, 38}, {0, 3, 36}, {1, 0, -1}, {2, 0, 36}};

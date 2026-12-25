@@ -7,6 +7,7 @@ class Session;
 struct ParamInfo;
 nlohmann::json parameterSpec(const ParamInfo& pi);
 nlohmann::json schema(const std::string& kind);
+nlohmann::json schemaLines(const std::string& kind);  // the same, brief enough to read whole
 nlohmann::json descriptor(const std::string& name);
 nlohmann::json capabilities();
 // Used on an isolated background session. Write only after the entire edit

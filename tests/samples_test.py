@@ -67,6 +67,10 @@ def run(build, root):
         assert rest["next"] is None and rest["items"][0]["file"] == str(two)
         meta = call("samples", "--query", "bpm:94..99 stereo len:1 key:F#min")["items"]
         assert len(meta) == 1 and meta[0]["file"] == str(voice) and meta[0]["rate"] == 44100
+        assert call("samples", "--query", "bpm:94-99 stereo")["items"] == meta
+        assert call("samples", "--query", "is:one-shot")["total"] == call("samples", "--query", "is:oneshot")["total"]
+        nothing = call("samples", "--lines", "--query", "kick nosuchword")
+        assert nothing["total"] == 0 and nothing["matches_without"]["nosuchword"] > 0, nothing
         assert call("samples", "--project", "Crate")["total"] == 0
         assert call("samples", "--status", "invalid")["items"][0]["file"] == str(bad)
         assert call("scan-samples", files)["unchanged"] == 4

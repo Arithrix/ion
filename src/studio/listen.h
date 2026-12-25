@@ -100,6 +100,12 @@ ListenReport describeMix(const Session& session, const Listener& listener, const
                          const std::map<int, std::string>& roles);
 // Faders that set the tracks at their roles' levels beside each other, the
 // loudest where `anchor` LUFS puts a kick.
+// Inside a kit of the user's own samples: the level each pad's part suggests, beside its kick.
+struct PadLevel {
+  int track = 0, pad = 0;
+  float from = 0, to = 0;
+};
+std::vector<PadLevel> balancePads(const Session& session);
 std::map<int, float> balanceFaders(const Session& session, const ListenReport& report);
 
 void drawMix(const std::filesystem::path& file, const Session& session, const Listener& listener, const ListenReport& report);

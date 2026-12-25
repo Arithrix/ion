@@ -28,12 +28,16 @@ json soundCatalog(const Paths& paths, const std::vector<std::string>& args) {
   std::set<std::string> seen;
   std::string id, query, engine, family;
   int offset = 0, limit = 50, voices = 1;
-  bool factory = false;
+  bool factory = false, brief = false;
   for (std::size_t i = 1; i < args.size(); ++i) {
     const auto& flag = args[i];
     require(seen.emplace(flag).second, "Repeated " + flag);
     if (flag == "--factory") {
       factory = true;
+      continue;
+    }
+    if (flag == "--short") {
+      brief = true;
       continue;
     }
     require(i + 1 < args.size() && !args[i + 1].empty(), "Missing value for " + flag);
@@ -67,17 +71,27 @@ json soundCatalog(const Paths& paths, const std::vector<std::string>& args) {
   std::vector<SynthSound> all;
   if (!factory) all = soundLibrary(paths, &bad);
   auto rows = factory ? factorySounds() : std::span<const SynthSound>(all);
+  if (brief && !seen.contains("--limit")) limit = 1000;
   auto items = json::array();
+  json lines = json::object();
   std::set<std::string> families;
   for (auto& row : rows) {
     families.insert(row.family);
     if ((!engine.empty() && engine != engineKey(row.engine)) || (!family.empty() && row.family != family) ||
         row.voices() < voices || !matchesSound(row, query))
       continue;
+    if (brief) {
+      if (count >= offset && count < offset + limit)
+        lines[row.family].push_back(row.id + " | " + engineKey(row.engine) + ", " +
+                                    (row.voices() == 1 ? "mono" : std::to_string(row.voices()) + " voices") + " | " + row.description);
+      ++count;
+      continue;
+    }
     if (count++ >= offset && static_cast<int>(items.size()) < limit) items.push_back(describeSound(row));
   }
   require(family.empty() || families.contains(family), "Unknown family · see sounds for names");
   json next = offset + limit < count ? json(offset + limit) : json(nullptr);
+  if (brief) return {{"sounds", lines}, {"total", count}, {"next", next}, {"field", "tracks[].sound"}};
   return {{"items", items},       {"total", count},       {"offset", offset},         {"next", next},
           {"families", families}, {"invalid_files", bad}, {"field", "tracks[].sound"}};
 }

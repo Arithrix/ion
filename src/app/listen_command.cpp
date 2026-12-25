@@ -3,8 +3,10 @@
 #include <cmath>
 #include <filesystem>
 #include <nlohmann/json.hpp>
+#include <optional>
 #include <stdexcept>
 
+#include "engine/drum/drum_engine.h"
 #include "project/session.h"
 #include "studio/bounce.h"
 #include "studio/listen.h"
@@ -130,6 +132,7 @@ json listenCommand(Module& module, Session& s, const std::vector<std::string>& a
   options.tail = 2;
   std::map<int, std::string> roles;
   std::string picture;
+  std::optional<double> loud;
   for (std::size_t i = 0; i < args.size(); ++i) {
     const auto& key = args[i];
     require(i + 1 < args.size(), "missing value after " + key);
@@ -140,7 +143,10 @@ json listenCommand(Module& module, Session& s, const std::vector<std::string>& a
       options.end = whole(value, key);
     else if (key == "--picture" && !balance)
       picture = std::filesystem::absolute(expandHome(value)).string();
-    else if (key == "--role") {
+    else if (key == "--loud" && balance) {
+      loud = std::strtod(value.c_str(), nullptr);
+      require(*loud >= -40 && *loud <= -6, "--loud takes a loudness from -40 to -6 LUFS; -14 is about as loud as streaming plays");
+    } else if (key == "--role") {
       const auto eq = value.find('=');
       const auto known = listenRoles();
       std::string names;
@@ -159,6 +165,17 @@ json listenCommand(Module& module, Session& s, const std::vector<std::string>& a
     return describe(s, heard, picture);
   }
 
+  auto params = json::object();
+  auto kits = json::array();
+  const auto pads = balancePads(s);
+  for (const auto& p : pads) {
+    const auto ref = engineParamRef(p.track, DrumEngine::param(p.pad, DrumEngine::kLevel));
+    s.setParam(ref, p.to);
+    params[s.paramKey(ref)] = round1(p.to);
+    kits.push_back({{"track", p.track + 1}, {"pad", s.padName(p.track, p.pad)}, {"from", round1(p.from)}, {"to", round1(p.to)}});
+  }
+  if (!pads.empty()) heard = hear(module, s, options, roles);
+
   std::map<int, float> before;
   for (const auto& t : heard.report.tracks) before[t.track] = t.fader;
   auto faders = balanceFaders(s, heard.report);
@@ -169,7 +186,8 @@ json listenCommand(Module& module, Session& s, const std::vector<std::string>& a
   set();
   // Hear it once more, and bring the loudest peak near −6 dB, before the master's limiter.
   heard = hear(module, s, options, roles);
-  const double peak = 20 * std::log10(std::max(1e-5, static_cast<double>(heard.mix.truePeak))) + heard.mix.reduction;
+  const ParamRef trim{static_cast<uint16_t>(kMasterScope), kTrim};
+  const double peak = 20 * std::log10(std::max(1e-5, static_cast<double>(heard.mix.truePeak))) + heard.mix.reduction - s.param(trim);
   if (peak > -3 || peak < -9) {
     float top = kFaderMinDb;
     for (const auto& [t, value] : faders) top = std::max(top, value);
@@ -177,8 +195,25 @@ json listenCommand(Module& module, Session& s, const std::vector<std::string>& a
     for (auto& [t, value] : faders) value = std::max(value + move, kFaderMinDb + 1);
     set();
   }
+  if (loud) {
+    // The master's trim brings the finished mix up; its limiter keeps the peaks in.
+    const auto up = [&](double by) {
+      s.setParam(trim, std::clamp(static_cast<float>(std::round((s.param(trim) + by) * 2) / 2), -24.f, 24.f));
+    };
+    const ParamRef ceiling{static_cast<uint16_t>(kMasterScope), kLimitCeiling};
+    if (s.param(ceiling) > -1) {
+      s.setParam(ceiling, -1);
+      params["master.limit.ceiling"] = -1;
+    }
+    for (int pass = 0; pass < 3; ++pass) {
+      heard = hear(module, s, options, roles);
+      const double away = *loud - heard.mix.integrated;
+      if (heard.mix.integrated < -70 || std::abs(away) < 0.7 || pass == 2) break;
+      up(pass ? away * 1.5 : away);  // the limiter takes some of it back
+    }
+    params["master.trim"] = round1(s.param(trim));
+  }
   auto changes = json::array();
-  auto params = json::object();
   for (const auto& t : heard.report.tracks) {
     const auto it = faders.find(t.track);
     if (it == faders.end()) continue;
@@ -187,6 +222,12 @@ json listenCommand(Module& module, Session& s, const std::vector<std::string>& a
   }
   std::string error;
   if (!dry && !s.save(error)) throw std::runtime_error(error);
-  return {{"project", s.name()}, {"revision", s.revision()}, {"written", !dry}, {"faders", std::move(changes)}, {"params", std::move(params)}};
+  json out = {{"project", s.name()}, {"revision", s.revision()}, {"written", !dry}, {"faders", std::move(changes)}, {"params", std::move(params)}};
+  if (loud) {
+    out["lufs"] = round1(heard.mix.integrated);
+    out["limiter_db"] = round1(heard.mix.reduction);
+  }
+  if (!kits.empty()) out["pads"] = std::move(kits);
+  return out;
 }
 }  // namespace ion

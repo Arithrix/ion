@@ -124,6 +124,7 @@ struct Reader {
     auto key = token.substr(0, end);
     check(!key.empty(), "Missing pitch");
     if (key == "X") n.velocity = std::min(127, n.velocity + 20);
+    if (key == "o") n.velocity = std::max(1, n.velocity - 40);  // a ghost note
     if (end != std::string_view::npos) modifiers(n, token.substr(end));
     if (key.starts_with('@')) {
       key.remove_prefix(1);
@@ -150,7 +151,7 @@ struct Reader {
     }
     if (key == "!")
       n.note = -1;
-    else if (key != "x" && key != "X")
+    else if (key != "x" && key != "X" && key != "o")
       n.note = stepPitch(key);
     add(n);
   }
@@ -189,7 +190,7 @@ struct Reader {
     const int count = times == std::string_view::npos ? 1 : integer(token.substr(times + 1), 1, kMaxRows, "Repeat");
     token = token.substr(0, times);
     check(!token.empty(), "Missing repeated token");
-    const bool rhythm = token.find_first_not_of(".xX!-") == std::string_view::npos;
+    const bool rhythm = token.find_first_not_of(".xXo!-") == std::string_view::npos;
     for (int i = 0; i < count; ++i) {
       if (rhythm) {
         for (size_t j = 0; j < token.size(); ++j) step(token.substr(j, 1));
@@ -239,8 +240,10 @@ std::string decimal(double x) {
   return {buffer.data(), result.ptr};
 }
 std::string symbol(const Note& n, int hit, bool midi) {
-  std::string word = n.note == -1 ? "!" : n.note == hit ? "x" : midi ? std::to_string(n.note) : noteName(n.note);
-  if (n.velocity != 96) word += ":v" + std::to_string(n.velocity);
+  const bool struck = n.note >= 0 && n.note == hit;
+  const std::string mark = n.velocity == 116 ? "X" : n.velocity == 56 ? "o" : "x";
+  std::string word = n.note == -1 ? "!" : struck ? mark : midi ? std::to_string(n.note) : noteName(n.note);
+  if (n.velocity != 96 && !(struck && mark != "x")) word += ":v" + std::to_string(n.velocity);
   if (n.gate != .9) word += ":g" + decimal(n.gate);
   if (n.delay != 0) word += ":d" + decimal(n.delay);
   if (n.chance != 100) word += ":p" + std::to_string(n.chance);
@@ -326,7 +329,7 @@ StepLine readSteps(const Pattern& pattern, int track, int from, int end, int bea
   bool compact = false;
   for (int i = from; i < end; ++i) {
     const auto& s = steps[i - from];
-    bool rhythm = s.empty() || s == "x" || s == "!";
+    bool rhythm = s.empty() || s == "x" || s == "X" || s == "o" || s == "!";
     if (i > from) {
       if (i % beat == 0)
         line.text += " | ";

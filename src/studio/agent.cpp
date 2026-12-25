@@ -107,6 +107,28 @@ ParamRef resolve(const Session& s, const std::string& key) {
   }
   return *ref;
 }
+// A setting is a number, yes or no for a switch, or a choice by its name.
+float settingOf(const std::string& key, const ParamInfo& info, const json& value) {
+  auto text = [](float v) {
+    char out[32];
+    std::snprintf(out, sizeof out, "%.6g", static_cast<double>(v));
+    return std::string(out);
+  };
+  if (info.curve == Curve::Toggle && value.is_boolean()) return value.get<bool>() ? 1.f : 0.f;
+  const bool named = info.curve == Curve::Choice && info.choices;
+  std::string known;
+  if (named)
+    for (int i = 0; i <= static_cast<int>(info.max); ++i) {
+      const std::string name = info.choices[i];
+      auto same = [](char a, char b) { return std::tolower(static_cast<unsigned char>(a)) == std::tolower(static_cast<unsigned char>(b)); };
+      if (value.is_string() && std::ranges::equal(value.get<std::string>(), name, same)) return static_cast<float>(i);
+      known += (known.empty() ? "" : ", ") + std::to_string(i) + "=" + name;
+    }
+  if (value.is_number())
+    if (const float v = value.get<float>(); std::isfinite(v) && clampValue(info, v) == v) return v;
+  throw std::invalid_argument(key + " can't be " + value.dump() + ". It takes " +
+                              (named ? known : info.curve == Curve::Toggle ? "0 or 1" : text(info.min) + " to " + text(info.max)));
+}
 void configureTrack(Session& s, std::map<int, std::string>& labels, const json& track) {
   keys(track, {"track", "engine", "sound", "kit", "kit_mode", "reset_keys", "channel", "name", "samples", "multisample", "fm_patch", "output", "inserts", "params"});
   require(track.contains("kit") || (!track.contains("kit_mode") && !track.contains("reset_keys")),
@@ -221,9 +243,17 @@ void insert(Session& s, const json& obj) {
   const double amount = obj.value("amount", 1.);
   require((!obj.contains("amount") || obj.at("amount").is_number()) && amount >= 0 && amount <= 1,
           "preset amount must be from 0 to 1");
+  // The master's compressor waits switched off with nothing set: asking for a sound means hearing it.
+  // An effect the user bypassed stays so.
+  bool unused = s.insert(scope, slot) == type && s.param(insertOnRef(scope, slot)) < .5f;
+  for (std::size_t i = 0; unused && i < effectParams(type).size(); ++i)
+    unused = s.param(insertParamRef(scope, slot, static_cast<int>(i))) == effectParams(type)[i].def;
   if (s.insert(scope, slot) != type) s.setInsert(scope, slot, type);
   if (preset) s.recallEffectPreset(scope, slot, *preset, static_cast<float>(amount));
-  if (obj.contains("on")) s.setParam(insertOnRef(scope, slot), obj.at("on").get<bool>() ? 1.f : 0.f);
+  if (obj.contains("on"))
+    s.setParam(insertOnRef(scope, slot), obj.at("on").get<bool>() ? 1.f : 0.f);
+  else if (preset && unused)
+    s.setParam(insertOnRef(scope, slot), 1.f);
 }
 void configureCc(Session& s, const json& entry) {
   keys(entry, {"channel", "cc", "target", "lo", "hi"});
@@ -437,6 +467,7 @@ Song layout(const json& song, bool points) {
   return readSong(j);
 }
 
+float settingOf(const std::string& key, const ParamInfo& info, const json& value);
 void curveOperation(const Session& s, json& song, const json& op) {
   auto doc = readSong(song);
   auto from = op.at("from").get<double>(), through = op.at("through").get<double>();
@@ -456,14 +487,9 @@ void curveOperation(const Session& s, json& song, const json& op) {
     spec.wave = waveByKey(op.at("wave").get<std::string>());
     const auto& detail = waveDetail(spec.wave);
     for (auto tag : {"a", "b"}) {
-      const auto& val = op.at(tag);
-      require(val.is_number() && val.get<double>() >= info->min && val.get<double>() <= info->max &&
-                  ((info->curve != Curve::Choice && info->curve != Curve::Toggle) ||
-                   std::trunc(val.get<double>()) == val.get<double>()),
-              "Invalid endpoint for " + ref.target);
+      const float value = settingOf(ref.target + " " + tag, *info, op.at(tag));
+      (tag[0] == 'a' ? spec.a : spec.b) = value;
     }
-    spec.a = op.at("a").get<float>();
-    spec.b = op.at("b").get<float>();
     if (op.contains("cycles")) spec.cycles = integer(op, "cycles", 1, detail.repeats ? 128 : 1);
     if (op.contains("split")) {
       require(detail.split && op.at("split").is_number(), "split needs a triangle, swell, pump or pulse");
@@ -1136,7 +1162,12 @@ int namedKey(const Session& s, int track, const std::string& word) {
   look([&](int pad) {
     if (!builtinDrum(s.track(track).pads[pad].sample)) {
       const auto own = plainWord(s.padName(track, pad));
-      return own.find(want) != std::string::npos;
+      const auto has = [&](std::string_view part) { return own.find(part) != std::string::npos; };
+      if (has(want)) return want != "hat" || !(has("ohat") || has("open"));
+      // chat_01 is a closed hat and ohat_01 an open one.
+      if (piece == "hat") return has("hat") && !has("ohat") && !has("open");
+      if (piece == "open") return has("ohat") || has("openhat");
+      return piece != want && has(piece);
     }
     return isPiece(pad);
   });
@@ -1341,6 +1372,35 @@ void documentOperation(const Session& s, json& song, const json& op) {
     auto next = readSong(song);
     isolateRepeat(next, integer(op, "index", 0, kMaxOrders - 1), integer(op, "occurrence", 0, 63));
     song = writeSong(next);
+    return;
+  }
+  if (action == "order" && op.at("action") == "set") {
+    // The whole arrangement at once.
+    keys(op, {"op", "action", "items"});
+    const auto& items = op.at("items");
+    require(items.is_array() && !items.empty() && items.size() <= kMaxOrders, "items lists the sections in the order they play");
+    auto order = json::array();
+    std::set<std::string> used;
+    for (const auto& item : items) {
+      order.push_back(item.is_string() ? json{{"pattern", item}} : item);
+      require(order.back().is_object() && order.back().contains("pattern") && order.back().at("pattern").is_string(),
+              "each section needs its pattern");
+      used.insert(order.back().at("pattern").get<std::string>());
+    }
+    auto& patterns = song.at("patterns");
+    for (const auto& id : used)
+      require(std::any_of(patterns.begin(), patterns.end(), [&](const auto& p) { return p.at("id") == id; }), "unknown pattern: " + id);
+    song["order"] = std::move(order);
+    // The blank pattern every project starts with goes once nothing plays it.
+    const auto untouched = [](const auto& p) {
+      const auto name = p.value("name", std::string{});
+      return name.empty() || name == "Pattern " + p.at("id").template get<std::string>();
+    };
+    std::erase_if(patterns.get_ref<json::array_t&>(), [&](const auto& p) {
+      const auto none = [&](const char* list) { return !p.contains(list) || p.at(list).empty(); };
+      return !used.contains(p.at("id").template get<std::string>()) && untouched(p) && none("notes") &&
+             none("clips") && none("automation");
+    });
     return;
   }
   if ((action == "order" || action == "pattern") && op.contains("ripple")) {
@@ -1709,14 +1769,17 @@ void applyEdit(Session& s, const json& given) {
   if (edit.contains("params")) {
     const auto& params = edit["params"];
     require(params.is_object(), "params must be an object");
-    for (auto it = params.begin(); it != params.end(); ++it) {
-      auto ref = resolve(s, it.key());
-      const auto& pi = *s.paramInfo(ref);
-      require(it->is_number(), it.key() + " must be a number");
-      const float value = it->get<float>();
-      require(std::isfinite(value) && clampValue(pi, value) == value, it.key() + " outside range or invalid choice");
-      s.setParam(ref, value);
-    }
+    // As above: say everything that's wrong at once.
+    std::string failures;
+    int failed = 0;
+    for (const auto& [key, value] : params.items()) try {
+        const auto ref = resolve(s, key);
+        s.setParam(ref, settingOf(key, *s.paramInfo(ref), value));
+      } catch (const std::invalid_argument& e) {
+        if (++failed <= 8) failures += (failures.empty() ? "" : "\n") + std::string(e.what());
+      }
+    if (failed > 8) failures += "\n… and " + std::to_string(failed - 8) + " more";
+    if (failed) throw std::invalid_argument(failures);
   }
   if (edit.contains("mixes")) {
     const auto& mixes = edit.at("mixes");

@@ -20,6 +20,16 @@ std::string lower(std::string str) {
   for (char& c : str) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
   return str;
 }
+
+// "perc", "hats" and "vox" are what people type.
+sv categoryNamed(sv name) {
+  const sv usual = name == "vox" || name == "vocals" ? "vocal" : name == "perc" ? "percussion" : name == "ambience" || name == "noise" ? "texture" : name;
+  for (const auto c : categories)
+    if (usual == c || (usual.size() > 1 && usual.back() == 's' && usual.substr(0, usual.size() - 1) == c)) return c;
+  std::string all;
+  for (const auto c : categories) all += (all.empty() ? "" : ", ") + std::string(c);
+  throw std::invalid_argument("Unknown category " + std::string(name) + ". Choose " + all);
+}
 constexpr sv soundNames[] = {"dark", "bright", "short", "long",  "punchy", "soft",
                              "noisy", "tonal", "sub",   "busy", "sparse"};
 bool includes(std::span<const sv> items, sv name) {
@@ -173,8 +183,7 @@ bool label(sv term, SampleEntry* e) {
     return true;
   }
   if (term.starts_with("cat:")) {
-    const auto c = term.substr(4);
-    if (!includes(categories, c)) throw std::invalid_argument("unknown sample category");
+    const auto c = categoryNamed(term.substr(4));
     if (e) e->category = c;
     return true;
   }
@@ -407,6 +416,7 @@ Term parseTerm(std::string word) {
   Term t;
   t.exclude = word.size() > 1 && word.front() == '-';
   if (t.exclude) word.erase(0, 1);
+  if (word.starts_with("is:loop") || word.starts_with("is:one")) word.erase(0, 3);  // "loop" and "one-shot" are words of their own
   const auto split = word.find(':');
   auto field = word.substr(0, split);
   t.value = word.substr(split == std::string::npos ? 0 : split + 1);
@@ -459,7 +469,9 @@ Term parseTerm(std::string word) {
     else if (field == "bpm" || field == "len" || field == "rate") {
       t.kind = field == "bpm" ? Term::Tempo : field == "rate" ? Term::Rate : Term::Length;
       const sv v = t.value;
-      const auto sep = v.find("..");
+      // 120..126, and 120-126 as people write it.
+      const bool dots = v.find("..") != sv::npos;
+      const auto sep = dots ? v.find("..") : v.find('-', 1);
       auto parse = [&](sv token) {
         double n;
         if (!number(token, n) || n < 0) throw std::invalid_argument("expected a number or range for " + field);
@@ -469,7 +481,7 @@ Term parseTerm(std::string word) {
         t.lo = t.hi = parse(v);
       else {
         t.lo = sep == 0 ? 0 : parse(v.substr(0, sep));
-        t.hi = sep + 2 == v.size() ? 1e12 : parse(v.substr(sep + 2));
+        t.hi = sep + (dots ? 2 : 1) == v.size() ? 1e12 : parse(v.substr(sep + (dots ? 2 : 1)));
       }
       if (t.lo > t.hi) throw std::invalid_argument("range ends before it begins");
     } else
@@ -490,8 +502,7 @@ std::vector<int> findSamples(std::span<const SampleEntry> entries, const SampleF
                              std::span<const int> ordering) {
   constexpr sv states[] = {"any", "ready", "invalid", "long", "missing"};
   if (!includes(states, filter.status)) throw std::invalid_argument("unknown sample status");
-  if (!filter.category.empty() && !includes(categories, filter.category))
-    throw std::invalid_argument("unknown sample category");
+  const std::string category(filter.category.empty() ? sv{} : categoryNamed(filter.category));
   if (filter.query.size() > 512) throw std::invalid_argument("search is limited to 512 bytes");
   std::vector<Term> terms;
   std::istringstream query(lower(filter.query));
@@ -515,7 +526,7 @@ std::vector<int> findSamples(std::span<const SampleEntry> entries, const SampleF
     const auto& row = entries[i];
     if (!statusTerm && filter.status != "any" && row.status() != filter.status) continue;
     if (filter.starred && !row.starred) continue;
-    if (!filter.category.empty() && filter.category != row.category) continue;
+    if (!category.empty() && category != row.category) continue;
     if (std::all_of(terms.begin(), terms.end(), [&](const auto& term) { return term.matches(row, words.empty() ? 0 : words[i]) != term.exclude; }))
       hits.push_back(static_cast<int>(i));
   }

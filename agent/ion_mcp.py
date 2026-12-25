@@ -138,9 +138,10 @@ def tool(name, description, fields, required=(), writes=False, direct=False):
 
 tool("ion_workspace", "List ion projects, tool access, instrument IDs in capabilities.engines and sequencer limits. Start here.", {})
 tool("ion_schema", "Read the authoritative edit, song or project schema. Narrow to one operation, top-level field "
-     "or definition. Returns all referenced definitions. Index lists available entry points.",
+     "or definition. Returns all referenced definitions. Index lists available entry points. short gives every operation "
+     "and shape on a line of its own: read that first.",
      {"kind": choice("edit", "song", "project"), "operation": text(maximum=48), "field": text(maximum=48),
-      "definition": text(maximum=48), "index": BOOL})
+      "definition": text(maximum=48), "index": BOOL, "short": BOOL})
 tool("ion_brief", "Compact starting context for one passage, default one bar. Supply cue ID or at (absolute row). "
      "Returns draft, task, track, clip and lane data plus editable steps before transpose. Unless linked is true, "
      "protect other pattern uses. Start ops with target.prepare and add just the changed target.lines. "
@@ -172,7 +173,7 @@ tool("ion_read", "Page through saved project data. Use path as a JSON Pointer, o
 tool("ion_parameters", "List actual parameter paths, current values, ranges and units by project and optional "
      "prefix. To see a device before assigning it, provide catalog instead of project. "
      "Use presets=true with an effect catalog for factory settings and insert preset IDs.",
-     {"project": PROJECT, "catalog": text("Engine or effect ID, mixer or mod", 64), "presets": BOOL,
+     {"project": PROJECT, "catalog": text("Engine or effect ID, mixer or mod, or effects for every effect and its presets", 64), "presets": BOOL,
       "prefix": text(maximum=256),
       "short": {**BOOL, "description": "One line for each control, its value then its range or choices. Much smaller."}, **PAGE})
 tool("ion_setups", "Choose starting instruments, drum kit and initial balance for unused tracks. "
@@ -182,12 +183,13 @@ tool("ion_setups", "Choose starting instruments, drum kit and initial balance fo
 tool("ion_kits", "List built-in drum kits. Use id for the 16 pads, trigger notes, choke groups and individual drum "
      "IDs. Assign tracks[].kit to create a drum instrument, or samples[].drum for one pad. No external files.",
      {"id": text(maximum=32, minLength=1)})
-tool("ion_sounds", "Find synth sounds for tracks[].sound by family, text, minimum polyphony or engine. "
+tool("ion_sounds", "Find synth sounds for tracks[].sound by family, text, minimum polyphony or engine. short lists "
+     "every sound on a line of its own: the quickest way to see what there is. "
      "Use id alone for native parameter values. Personal sounds require --sound-library on the server. "
      "For Sampler or Drum Sampler, use tracks[].engine = sampler or drum with samples from ion_media.",
      {"id": text(maximum=69, minLength=1), "query": text(maximum=256, minLength=1),
       "family": text(maximum=64, minLength=1), "engine": choice("fm", "plaits", "chip", "acid"),
-      "min_voices": integer(1, 16), "offset": OFFSET, "limit": integer(1, 100)})
+      "min_voices": integer(1, 16), "short": BOOL, "offset": OFFSET, "limit": integer(1, 100)})
 tool("ion_harmony", "List scales, voicings, intervals and chord qualities. Supply a single chord symbol for details "
      "or a group of held MIDI notes for identification.",
      {"symbol": text("One symbol with optional alterations or slash bass", 128), "notes": array(integer(0, 127), 128, 1),
@@ -322,8 +324,9 @@ tool("ion_listen", "Hear the song: loudness and brightness of each section and w
       "roles": {"type": "object", "maxProperties": 256, "additionalProperties": text(maximum=16),
                 "description": "Track number to role, where the name doesn't say: kick, bass, lead, pad..."}}, ("project",))
 tool("ion_balance", "Set every sounding track's fader to a usual level for its role (kick, bass, chords...), with "
-     "headroom on the master. A starting mix, not a finished one. Try dry_run first.",
-     {"project": PROJECT, "dry_run": BOOL, "from": integer(0, 131071), "end": integer(1, 131072),
+     "headroom on the master, and level the pads inside kits of the user's own samples. loud (LUFS, -14 is about "
+     "streaming level) also brings the whole mix up into the master's limiter. A starting mix, not a finished one.",
+     {"project": PROJECT, "dry_run": BOOL, "loud": {"type": "number", "minimum": -40, "maximum": -6}, "from": integer(0, 131071), "end": integer(1, 131072),
       "roles": {"type": "object", "maxProperties": 256, "additionalProperties": text(maximum=16)}},
      ("project",), writes=True, direct=True)
 tool("ion_freeze", "Let heavy tracks play a recording of their instrument and clips, so the computer can carry more. Effects, "
@@ -673,6 +676,8 @@ class Bridge:
                     "extra_media_roots": len(self.settings.roots), "personal_sounds": self.settings.personal_sounds,
                     "capabilities": run("capabilities")}
         if name == "ion_schema":
+            if args.get("short"):
+                return run("schema", args.get("kind", "edit"), "--short")
             return sub_schema(run("schema", args.get("kind", "edit")), args)
         if name == "ion_inspect":
             return run("inspect", project, *options("proposal", "version"))
@@ -697,7 +702,7 @@ class Bridge:
         if name == "ion_kits":
             return run("kits", *options("id"))
         if name == "ion_sounds":
-            flags = options("id", "query", "family", "engine", "min_voices", "offset", "limit")
+            flags = options("id", "query", "family", "engine", "min_voices", "short", "offset", "limit")
             if not self.settings.personal_sounds:
                 flags.append("--factory")
             return run("sounds", *flags)
@@ -707,6 +712,8 @@ class Bridge:
             if project:
                 require(not args.get("presets"), "Use presets with an effect catalog")
                 params = run("params", project, prefix, *(["--short"] if args.get("short") else []))
+            elif args["catalog"] == "effects":
+                return run("effects")
             else:
                 params = run("effect-presets" if args.get("presets") else "catalog", args["catalog"],
                              *(["--short"] if args.get("short") and not args.get("presets") else []))
@@ -844,7 +851,7 @@ class Bridge:
             which = [str(track) for track in args.get("tracks", [])] or ["--all"]
             return run("unfreeze" if args.get("thaw") else "freeze", project, *which)
         if name in ("ion_listen", "ion_balance"):
-            flags = options("from", "end", "dry_run")
+            flags = options("from", "end", "loud", "dry_run")
             for track, role in args.get("roles", {}).items():
                 flags.extend(("--role", f"{track}={role}"))
             if name == "ion_balance":
