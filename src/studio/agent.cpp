@@ -245,9 +245,7 @@ void insert(Session& s, const json& obj) {
           "preset amount must be from 0 to 1");
   // The master's compressor waits switched off with nothing set: asking for a sound means hearing it.
   // An effect the user bypassed stays so.
-  bool unused = s.insert(scope, slot) == type && s.param(insertOnRef(scope, slot)) < .5f;
-  for (std::size_t i = 0; unused && i < effectParams(type).size(); ++i)
-    unused = s.param(insertParamRef(scope, slot, static_cast<int>(i))) == effectParams(type)[i].def;
+  const bool unused = s.insert(scope, slot) == type && s.insertUnused(scope, slot);
   if (s.insert(scope, slot) != type) s.setInsert(scope, slot, type);
   if (preset) s.recallEffectPreset(scope, slot, *preset, static_cast<float>(amount));
   if (obj.contains("on"))

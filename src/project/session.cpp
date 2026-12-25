@@ -40,6 +40,26 @@
 #include "engine/sampler/sampler_engine.h"
 
 namespace ion {
+namespace {
+// How a new project's master compressor waits, switched off.
+constexpr std::pair<int, float> kMasterCompressor[] = {
+    {Compressor::kThreshold, -12.f}, {Compressor::kRatio, 2.f}, {Compressor::kAttack, 10.f}, {Compressor::kRelease, 200.f}};
+}  // namespace
+
+bool Session::insertUnused(int scope, int slot) const {
+  const auto type = insert(scope, slot);
+  if (type == EffectType::None || param(insertOnRef(scope, slot)) >= 0.5f) return false;
+  const auto params = effectParams(type);
+  for (std::size_t i = 0; i < params.size(); ++i) {
+    float start = params[i].def;
+    if (scope == kMasterScope && slot == 0 && type == EffectType::Compressor)
+      for (const auto& [index, value] : kMasterCompressor)
+        if (index == static_cast<int>(i)) start = value;
+    if (param(insertParamRef(scope, slot, static_cast<int>(i))) != start) return false;
+  }
+  return true;
+}
+
 namespace fs = std::filesystem;
 using nlohmann::json;
 
@@ -1634,10 +1654,7 @@ void Session::reset() {
   // Every project has a glue compressor on the master (HANDOFF §7.4), set up
   // gently and switched out, so a project sounds the same until it's turned on.
   installInsert(kMasterScope, 0, EffectType::Compressor);
-  setParam(insertParamRef(kMasterScope, 0, Compressor::kThreshold), -12);
-  setParam(insertParamRef(kMasterScope, 0, Compressor::kRatio), 2);
-  setParam(insertParamRef(kMasterScope, 0, Compressor::kAttack), 10);
-  setParam(insertParamRef(kMasterScope, 0, Compressor::kRelease), 200);
+  for (const auto& [param, value] : kMasterCompressor) setParam(insertParamRef(kMasterScope, 0, param), value);
   setParam(insertOnRef(kMasterScope, 0), 0);
 }
 

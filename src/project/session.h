@@ -392,6 +392,7 @@ class Session {
   // return's slot 0 is its own delay or reverb and can't be changed.
   EffectType insert(int scope, int slot) const;
   bool insertFixed(int scope, int slot) const;
+  bool insertUnused(int scope, int slot) const;  // off, with every setting as it came
   // A new effect of `type` in the slot (None empties it), at its defaults and switched in.
   void setInsert(int scope, int slot, EffectType type);
   // Swaps a slot with its neighbour (delta ±1), settings and all.
