@@ -89,7 +89,7 @@ struct Context {
   bool narrow() const { return width < 80; }
 
   // Requests from screens to the app.
-  enum class Request { None, ShowHome, ChooseEngine, ShowTracker, ShowArrange, ShowClips, ShowPunch, ShowChords, ShowAutomation, ShowMixer, ShowInstrument, ShowFx, Prompt, Audition, Import };
+  enum class Request { None, ShowHome, ChooseEngine, ChooseSound, ShowTracker, ShowArrange, ShowClips, ShowPunch, ShowChords, ShowAutomation, ShowMixer, ShowInstrument, ShowFx, Prompt, Audition, Import };
   Request request = Request::None;
   // Setups can highlight a different strip. Keep the actual track selection
   // untouched while the player looks through the instrument list.
@@ -266,6 +266,5 @@ std::unique_ptr<Screen> makeModScreen();       // Mod (O): modulation
 float modulatedAt(Context& ctx, ParamRef ref);
 std::unique_ptr<Screen> makeSettingsScreen();
 std::unique_ptr<Screen> makeLibraryScreen();
-std::unique_ptr<Screen> makePlaceholderScreen(std::string title, std::string message);
 
 }  // namespace ion::ui

@@ -559,7 +559,7 @@ class Tracker final : public Screen {
     } else if (e == Event::Return) {
       edit(c, !entry_);
     } else if (key('e'))
-      c.request = Context::Request::ChooseEngine;
+      c.request = Context::Request::ChooseSound;
     else if (e == Event::ArrowUp)
       move(c, -1);
     else if (e == Event::ArrowDown)

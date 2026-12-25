@@ -1,22 +1,22 @@
- ion Edit› Seq Audio Auto Rec ↶ ↷               ●  no audio
- TRACKER   ■ 001.01.00  120 bpm              01 › 01 000/64
- ○ EDIT ○ MIDI J one Q grid Y Expr·pa Follo  Oct 3  Ste Sing
-╭ Pattern 01 · 64 rows ────────────────────────────────────╮
-│                                                          │
-│ ╭ Instrument for track 8 ──────────────────────────────╮ │
-│ │ › f  FM            6-operator DX7 synth              │ │
-│ │   d  Drum Sampler  16 pads for one-shots and kits    │ │
-│ │   s  Sampler       Play a sample across the keys     │ │
-│ │   p  Plaits        24 synthesis models               │ │
-│ │   a  Acid          303-style bass                    │ │
-│ │   c  Chip          Lo-fi wave synth                  │ │
-│ │   0  Empty         Remove the instrument           ● │ │
-│ ├──────────────────────────────────────────────────────┤ │
-│ │ Letter or ↑↓ to select · Enter opens this track only │ │
-│ ╰──────────────────────────────────────────────────────╯ │
-│                                                          │
-│ 011 │  ·   ·     │  ·   ·     │  ·   ·     │  ·   ·      │
-╰──────────────────────────────────────────────────────────╯
- Note C-3  Vel 96  Gate 0.9  Delay 0  Chance 100  Roll 1
+ ion Sound› Track Instr Mod Fx MIDI ↶ ↷         ●  no audio
+ SOUNDS   Track 8 Empty          Original  l Live  a Follow
+ / Search                 Tab All  ↔ Any  v Fit  f ★  0 All
+╭ 3 / 81 of 98 ───────────╮╭ Instrument ───────────────────╮
+│  Sampler           Keys ││ Felt Tines             ☆ Star │
+│  Drum Sampler   16 pads ││ felt_tines                    │
+│  Felt Tines   FM   16 v ││ FM · Felt Tines · Keys        │
+│  Reed Room    FM   16 v ││Soft keys with a bright edge on│
+│  Pure Bars    FM   16 v ││harder hits                    │
+│  Night Glass  PLTS 8 v  ││                               │
+│  Saw Felt     PLTS 8 v  ││                               │
+│  Paper Pulse  CHIP 8 v  ││                               │
+│  Quiet Choir  FM   16 v ││                               │
+│  Air Organ    FM   16 v ││                               │
+│  Amber Halo   PLTS 8 v  ││                               │
+│  Drift Ice    PLTS 8 v  ││                               │
+│                         ││                               │
+│                         ││ z C3  y Vel 86       0 active │
+╰─────────────────────────╯╰───────────────────────────────╯
+ / also searches your DX7 voices · try “warm pad” or “bass…
  midi MIDI off · nothing yet
- ↑↓  Instrument   ⏎  Open   Esc  Cancel
+ ^K  Find   ↑↓  Sound   Spc  Hear   l  Live keys

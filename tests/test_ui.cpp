@@ -637,10 +637,10 @@ TEST_CASE("mouse: tabs, rows, double-click, wheel and drag do what their keys do
   CHECK(s.param({2, kFader}) == before);
   (void)dragged;
 
-  // Double-click on an empty track opens the engine picker; a click outside closes it.
+  // Double-click on an empty track opens the list of sounds.
   const auto row8 = cellOf(tracks, " 8  08");
   const std::string picker = ui::snapshot(s, *r.module, ui::ScreenId::Tracks, 130, 36, false, false, 0, {at("dclick", row8)});
-  CHECK(picker.find("Instrument for track 8") != std::string::npos);
+  CHECK(picker.find("SOUNDS   Track 8 Empty") != std::string::npos);
 
   // A hint is a button: "^K Find".
   const std::string help = ui::snapshot(s, *r.module, ui::ScreenId::Tracks, 130, 36, false, false, 0, {at("click", cellOf(tracks, " ^K "))});
@@ -945,7 +945,7 @@ TEST_CASE("ui snapshots: the instrument list names and opens both sampler editor
   auto picker = view(60, 22, 7, {"e"});
   checkSnapshot("studio_instrument_picker_60x22", picker);
   CHECK(picker.find("Drum Sampler") != std::string::npos);
-  CHECK(picker.find("Play a sample") != std::string::npos);
+  CHECK(picker.find("Felt Tines") != std::string::npos);
   for (const int width : {60, 80, 120}) {
     auto tracks = view(width, 24, 7, {"T"});
     CHECK(tracks.find("Drum Sampler") != std::string::npos);
@@ -957,23 +957,23 @@ TEST_CASE("ui snapshots: the instrument list names and opens both sampler editor
   const auto sounds = view(80, 24, 7, {"I", "h", "/", "sampler", "Return"});
   checkSnapshot("studio_sounds_sampler_80x24", sounds);
   CHECK(sounds.find("Drum Sampler") != std::string::npos);
-  CHECK(sounds.find("1 / 2 of 74") != std::string::npos);
+  CHECK(sounds.find("1 / 2 of 98") != std::string::npos);
   CHECK(sounds.find("No matches") == std::string::npos);
   CHECK(s.track(7).engine == EngineType::None);
 
   // All of these open an existing instrument without resetting its controls.
   const auto kick = s.track(3).pads[0].sample;
   const auto sample = s.track(5).pads[0].sample;
-  view(80, 24, 3, {"e", "d", "Return"});
+  view(80, 24, 3, {"e", "Return"});
   view(80, 24, 5, {"I", "h", "Return"});
   CHECK(s.track(3).pads[0].sample == kick);
   CHECK(s.param(engineParamRef(3, DrumEngine::param(1, DrumEngine::kTune))) == -2);
   CHECK(s.track(5).pads[0].sample == sample);
   CHECK(s.param(engineParamRef(5, SamplerEngine::kCutoff)) == 6400);
   CHECK(s.param(engineParamRef(5, SamplerEngine::kLoop)) == SamplerEngine::kLoopForward);
-  const auto question = view(80, 24, 3, {"e", "s", "Return"});
-  CHECK(question.find("Replace Drum Sampler?") != std::string::npos);
-  view(80, 24, 3, {"e", "s", "Return", "Escape"});
+  const auto question = view(80, 24, 3, {"e", "Home", "Return"});
+  CHECK(question.find("Replace instrument") != std::string::npos);
+  view(80, 24, 3, {"e", "Home", "Return", "Escape"});
   CHECK(s.track(3).engine == EngineType::Drum);
   CHECK(s.track(3).pads[0].sample == kick);
 
@@ -1581,7 +1581,7 @@ TEST_CASE("ui snapshots: a new song and the strip inspector") {
   const auto start=view(112,32);
   REQUIRE(start.find("Choose instrument")!=std::string::npos);
   const auto picker=view(112,32,{at("click",cellOf(start,"Choose instrument"))});
-  CHECK(picker.find("Instrument for track 1")!=std::string::npos);
+  CHECK(picker.find("SOUNDS")!=std::string::npos);
   CHECK(picker.find("Drum Sampler")!=std::string::npos);
   REQUIRE(start.find("Studio setups")!=std::string::npos);
   const auto opened=view(112,32,{at("click",cellOf(start,"Studio setups"))});

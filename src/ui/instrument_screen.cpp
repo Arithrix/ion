@@ -94,7 +94,7 @@ class InstrumentScreen final : public Screen {
     const std::string title = "Track " + std::to_string(ctx.track + 1) + " · " + engineLabel(tr.engine);
     if (tr.engine == EngineType::None) {
       Elements choices;
-      choices.push_back(ctx.button(text(" e  Choose an instrument  ·  Enter opens the list") |
+      choices.push_back(ctx.button(text(" e  Choose a sound  ·  synths, drum kits, DX7 voices and sampled instruments") |
                                        bold | color(palette::accent), Event::Return));
       choices.push_back(separatorLight() | color(palette::borderSubtle));
       for (const auto& option : kInstruments) {
@@ -106,8 +106,7 @@ class InstrumentScreen final : public Screen {
                                    {}, std::nullopt));
       }
       choices.push_back(separatorLight() | color(palette::borderSubtle));
-      choices.push_back(ctx.button(text(" h   Sounds and presets") | color(palette::value), Event::Character('h')));
-      choices.push_back(ctx.button(text(" K   Drum kits") | color(palette::chip), Event::Character('K')));
+      choices.push_back(ctx.button(text(" K   Mix drums from several kits") | color(palette::chip), Event::Character('K')));
       choices.push_back(ctx.button(text(" ^B  Browse sample files") | color(palette::lilac), Event::CtrlB));
       choices.push_back(filler());
       return pane(title, vbox(std::move(choices)), true) | flex;
@@ -139,7 +138,7 @@ class InstrumentScreen final : public Screen {
     const TrackState& tr = s.track(ctx.track);
     if (tr.engine == EngineType::None) {
       if (e == Event::Return || e == Event::Character('e') || e == Event::ArrowDown || e == Event::ArrowUp) {
-        ctx.chooseEngine(ctx.track, e == Event::ArrowUp ? EngineType::Chip : EngineType::Fm);
+        sounds_.open(ctx);
         return true;
       }
       return false;

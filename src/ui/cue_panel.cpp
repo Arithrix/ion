@@ -549,9 +549,11 @@ Element CuePanel::render(Context& ctx) {
     scroll_ = std::clamp(scroll_, 0, std::max(0, static_cast<int>(help.size()) - maxLines));
     Elements list;
     for (int i = scroll_; i < std::min(scroll_ + maxLines, static_cast<int>(help.size())); ++i) {
-      std::string line = help[i];
+      std::string head, line;
+      int column = 0;
+      for (const auto& glyph : Utf8ToGlyphs(help[i])) (column++ < 6 ? head : line) += glyph;
       list.push_back(
-          hbox({text(" " + line.substr(0, 6)) | color(orange), text(fit(line.substr(6), w - 12)) | color(ink)}));
+          hbox({text(" " + head) | color(orange), text(fit(line, w - 12)) | color(ink)}));
     }
     return vbox({studioBar(ctx, "CUES & NOTES"), pane("Keys · ↑↓ scroll", vbox(list), true),
                  text("  Agent replies and owner names are project text. Save to share.") | color(dim), filler()});

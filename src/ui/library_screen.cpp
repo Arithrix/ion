@@ -1,11 +1,13 @@
 // Library (L): projects, the FM library and drum kits (mockups/Library).
 // Recordings join in Phase 6.
 
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <ctime>
 #include <filesystem>
 #include <map>
+#include <set>
 
 #include "engine/drum/drum_engine.h"
 #include "library/fm_library.h"
@@ -37,13 +39,12 @@ class LibraryScreen final : public Screen {
  public:
   Element render(Context& ctx) override {
     Session& s = ctx.session;
-    projects_ = s.listProjects();
-    kits_ = s.listKits();
-    sel_ = std::clamp(sel_, 0, std::max(0, rowCount(ctx) - 1));
-    if (++frames_ % 30 == 0) {  // pick up saves about once a second
-      summaries_.clear();
-      kitSummaries_.clear();
+    if (const auto now = std::chrono::steady_clock::now(); now - readAt_ > std::chrono::seconds(1) || openName_ != s.name()) {
+      readAt_ = now;
+      openName_ = s.name();
+      readDisk(s);
     }
+    sel_ = std::clamp(sel_, 0, std::max(0, rowCount(ctx) - 1));
     if (ctx.narrow()) return (pane_ == 0 ? sections(ctx) : middle(ctx)) | flex;
     const int detailWidth = std::max(34, ctx.width * 36 / 100);
     return hbox({sections(ctx) | size(WIDTH, EQUAL, 24), middle(ctx) | flex, detail(ctx) | size(WIDTH, EQUAL, detailWidth)});
@@ -80,7 +81,7 @@ class LibraryScreen final : public Screen {
         ctx.fm->setView(sel_);
         ctx.fm->setFilter({});
         if (s.track(ctx.track).engine != EngineType::Fm) {
-          ctx.flash = "track " + std::to_string(ctx.track + 1) + " isn't FM: pick an FM track (1–8) to browse onto";
+          ctx.flash = "track " + std::to_string(ctx.track + 1) + " isn't FM: pick an FM track to browse onto";
           return true;
         }
         ctx.request = Context::Request::ShowInstrument;
@@ -92,7 +93,7 @@ class LibraryScreen final : public Screen {
       if (e == Event::Return && !kits_.empty()) {
         const std::string& name = kits_[static_cast<std::size_t>(sel_)];
         if (s.track(ctx.track).engine != EngineType::Drum) {
-          ctx.flash = "track " + std::to_string(ctx.track + 1) + " isn't a drum track: pick one (1–8), or ⏎ an empty one on Tracks";
+          ctx.flash = "track " + std::to_string(ctx.track + 1) + " isn't a drum track: pick one, or ⏎ an empty one on Tracks";
           return true;
         }
         std::string error;
@@ -150,6 +151,24 @@ class LibraryScreen final : public Screen {
  private:
   enum Section { kProjects = 0, kFm = 1, kKits = 2, kSections = 3 };
   enum class Action { None, Load, New };
+
+  // The list is newest first, so a save anywhere reorders it. The selection
+  // stays on its name, and Enter opens the project that was highlighted.
+  void readDisk(Session& s) {
+    auto swap = [&](std::vector<std::string>& list, std::vector<std::string> fresh, bool shown) {
+      if (shown && sel_ >= 0 && sel_ < static_cast<int>(list.size()))
+        if (const auto at = std::find(fresh.begin(), fresh.end(), list[static_cast<std::size_t>(sel_)]); at != fresh.end())
+          sel_ = static_cast<int>(at - fresh.begin());
+      list = std::move(fresh);
+    };
+    swap(projects_, s.listProjects(), section_ == kProjects);
+    swap(kits_, s.listKits(), section_ == kKits);
+    summaries_.clear();
+    kitSummaries_.clear();
+    recoverable_.clear();
+    for (const auto& name : projects_)
+      if (s.hasRecovery(name)) recoverable_.insert(name);
+  }
 
   int rowCount(Context&) const {
     if (section_ == kKits) return static_cast<int>(kits_.size());
@@ -261,7 +280,7 @@ class LibraryScreen final : public Screen {
         for (const auto& t : summary.tracks) used += t.engine != EngineType::None;
       }
       Element row = hbox({text(current ? " ● " : "   ") | color(on ? palette::bg : palette::accent), text(name) | flex,
-                          text(s.hasRecovery(name) ? "autosave " : "") | color(on ? palette::bg : palette::record),
+                          text(recoverable_.contains(name) ? "autosave " : "") | color(on ? palette::bg : palette::record),
                           text(std::to_string(used) + "       ") | color(on ? palette::bg : palette::dim)});
       rows.push_back(ctx.item(on ? row | color(palette::bg) | bgcolor(focused ? palette::accent : palette::raised) : row, pick(i), toList()));
     }
@@ -381,7 +400,9 @@ class LibraryScreen final : public Screen {
   std::vector<std::string> projects_, kits_;
   std::map<std::string, Session::ProjectSummary> summaries_;
   std::map<std::string, Session::KitSummary> kitSummaries_;
-  unsigned frames_ = 0;
+  std::set<std::string> recoverable_;
+  std::string openName_;
+  std::chrono::steady_clock::time_point readAt_{};
   std::vector<std::size_t> counts_;
   uint64_t countsFor_ = ~0ull;
   int section_ = kProjects;
@@ -392,24 +413,8 @@ class LibraryScreen final : public Screen {
   Action pending_ = Action::None;
 };
 
-class PlaceholderScreen final : public Screen {
- public:
-  PlaceholderScreen(std::string title, std::string message) : title_(std::move(title)), message_(std::move(message)) {}
-  Element render(Context&) override {
-    return pane(title_, vbox({text(message_) | color(palette::dim), filler()}), true) | flex;
-  }
-  bool onEvent(Context&, const Event&) override { return false; }
-  Hints hints(Context&) override { return {{"T", "Tracks"}, {"?", "Help"}, {"q", "Quit"}}; }
-
- private:
-  std::string title_, message_;
-};
-
 }  // namespace
 
 std::unique_ptr<Screen> makeLibraryScreen() { return std::make_unique<LibraryScreen>(); }
-std::unique_ptr<Screen> makePlaceholderScreen(std::string title, std::string message) {
-  return std::make_unique<PlaceholderScreen>(std::move(title), std::move(message));
-}
 
 }  // namespace ion::ui

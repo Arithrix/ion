@@ -2,13 +2,20 @@
 
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <cmath>
+#include <cstdio>
+#include <filesystem>
 #include <ftxui/dom/canvas.hpp>
 #include <nlohmann/json.hpp>
 #include <stdexcept>
 
+#include "engine/drum/drum_engine.h"
+#include "library/drum_sounds.h"
+#include "library/fm_library.h"
 #include "project/document.h"
 #include "studio/chord_play.h"
+#include "studio/kits.h"
 #include "ui/instruments.h"
 #include "ui/studio.h"
 
@@ -39,10 +46,16 @@ const SoundPanel::Row* SoundPanel::selection() const {
 }
 const SynthSound* SoundPanel::sound() const {
   const auto* row = selection();
-  return row ? row->preset : nullptr;
+  if (!row || row->kind != Row::Kind::Voice) return row ? row->preset : nullptr;
+  if (!voice_ || voice_->id != row->key) {
+    voice_.reset();
+    if (library_ && row->index < static_cast<int>(library_->patches().size())) voice_ = voiceSound(library_->patches()[row->index]);
+  }
+  return voice_ ? &*voice_ : nullptr;
 }
 void SoundPanel::stop(Context& c) {
   if (listen_) c.session.auditionSound(nullptr);
+  c.session.preview({}, false);
   listen_ = false;
   preview_.clear();
 }
@@ -53,6 +66,7 @@ void SoundPanel::close(Context& c) {
   visible_.clear();
   all_.clear();
   draft_.clear();
+  voice_.reset();
 }
 bool SoundPanel::fresh(Context& c) {
   if (!open_) return false;
@@ -83,10 +97,24 @@ void SoundPanel::open(Context& c) {
     query_.clear();
     compatible_ = starred_ = false;
     all_ = soundLibrary(c.session.paths(), &bad_);
+    library_ = c.session.library();
+    libraryAt_ = library_ ? library_->generation() : 0;
+    kits_ = c.session.listKits();
+    if (!reading_.valid())
+      reading_ = std::async(std::launch::async, [paths = c.session.paths()] {
+        try {
+          return listMultisamples(paths);
+        } catch (const std::exception&) {
+          return std::vector<MultisampleEntry>{};
+        }
+      });
     for (const auto& s : all_) {
       if (std::find(families_.begin(), families_.end(), s.family) == families_.end()) families_.push_back(s.family);
       if (current_.empty() && sameSound(c.session, track_, s)) current_ = s.id;
     }
+    if (std::find(families_.begin(), families_.end(), "Drums") == families_.end()) families_.push_back("Drums");
+    if (library_ && !library_->patches().empty()) families_.push_back("DX7");
+    if (!sampled_.empty()) families_.push_back("Sampled");
     try {
       stars_ = readStars(c);
     } catch (const std::exception&) {
@@ -100,12 +128,29 @@ void SoundPanel::open(Context& c) {
     c.flash = ex.what();
   }
 }
+void SoundPanel::gather(Context& c) {
+  bool changed = false;
+  if (reading_.valid() && reading_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
+    sampled_ = reading_.get();
+    if (!sampled_.empty() && std::find(families_.begin(), families_.end(), "Sampled") == families_.end()) families_.push_back("Sampled");
+    changed = !sampled_.empty() && (!query_.empty() || families_[family_] == "Sampled");
+  }
+  if (library_ && library_->generation() != libraryAt_) {
+    libraryAt_ = library_->generation();
+    voice_.reset();
+    changed = true;
+  }
+  if (changed) filter(c, selection() ? selection()->id() : std::string());
+}
 void SoundPanel::select(Context& c, int index) {
   confirm_ = false;
   selected_ = std::clamp(index, 0, std::max(0, static_cast<int>(visible_.size()) - 1));
   const auto* next = sound();
-  if (!next || (listen_ && !follow_ && preview_ != next->id))
+  if (!next || (listen_ && !follow_ && preview_ != next->id)) {
+    const bool heard = !preview_.empty();
     stop(c);
+    if (heard && follow_ && selection() && selection()->kind != Row::Kind::Editor) playRow(c);
+  }
   else if (listen_ && preview_ != next->id)
     hear(c, mode_);
 }
@@ -119,21 +164,68 @@ void SoundPanel::filter(Context& c, const std::string& preferred) {
       if (!matchesSoundText(std::string(entry.name) + " " + entry.description + " " + engineLabel(type), query_))
         continue;
       if (preferred == engineKey(type)) cursor = static_cast<int>(visible_.size());
-      visible_.push_back({type, nullptr});
+      visible_.push_back({Row::Kind::Editor, type});
     }
     // On a fresh track keep the first playable sound ready for Space.
     if (preferred.empty() && query_.empty() && !engine_) cursor = static_cast<int>(visible_.size());
   }
+  const auto& family = families_[family_];
+  auto add = [&](Row row) {
+    if (preferred == row.id()) cursor = static_cast<int>(visible_.size());
+    visible_.push_back(std::move(row));
+  };
+  auto wanted = [&](EngineType type) { return (!engine_ || types[engine_] == type) && !starred_; };
+  auto addKits = [&] {
+    if ((family_ && family != "Drums") || !wanted(EngineType::Drum) || compatible_) return;
+    for (int i = 0; i < static_cast<int>(kDrumKits.size()); ++i) {
+      const auto& kit = kDrumKits[i];
+      if (matchesSoundText(std::string(kit.name) + " drum kit drums " + std::string(kit.description), query_))
+        add({Row::Kind::Kit, EngineType::Drum, nullptr, i, std::string(kit.name) + " kit", "kit:" + std::string(kit.id)});
+    }
+    for (int i = 0; i < static_cast<int>(kits_.size()); ++i)
+      if (matchesSoundText(kits_[i] + " drum kit drums saved", query_))
+        add({Row::Kind::SavedKit, EngineType::Drum, nullptr, i, kits_[i], "saved:" + kits_[i]});
+  };
+  if (family_) addKits();
   for (const auto& s : all_) {
-    if (family_ && families_[family_] != s.family) continue;
+    if (family_ && family != s.family) continue;
     if (engine_ && types[engine_] != s.engine) continue;
     if (compatible_ && s.voices() < minimum_) continue;
     if (starred_ && !stars_.contains(s.id)) continue;
     if (!matchesSound(s, query_)) continue;
-    if (preferred == s.id) cursor = static_cast<int>(visible_.size());
-    visible_.push_back({s.engine, &s});
+    add({Row::Kind::Preset, s.engine, &s});
   }
+  if (!family_) addKits();
+  // The big collections join once there is something to look for.
+  const bool looking = query_.size() >= 2;
+  if ((!family_ && looking) || family == "Sampled")
+    if (wanted(EngineType::Sampler))
+      for (int i = 0; i < static_cast<int>(sampled_.size()); ++i) {
+        const auto& item = sampled_[i];
+        if (matchesSoundText(item.name + " sampled multisample " + item.file.stem().string() + " " +
+                                 item.file.parent_path().filename().string(), query_))
+          add({Row::Kind::Sampled, EngineType::Sampler, nullptr, i, item.name, item.file.string()});
+      }
+  if (library_ && ((!family_ && (looking || starred_)) || family == "DX7") && (!engine_ || types[engine_] == EngineType::Fm))
+    for (int i : library_->filter(query_, {}, starred_)) {
+      const auto& patch = library_->patches()[i];
+      add({Row::Kind::Voice, EngineType::Fm, nullptr, i, patch.name, "dx7:" + std::to_string(patch.id)});
+    }
   select(c, cursor);
+}
+// Kits play their pads, sampled instruments one of their files.
+void SoundPanel::playRow(Context& c) {
+  const auto* row = selection();
+  if (!row) return;
+  if (row->kind == Row::Kind::Kit) {
+    c.session.auditionSound(previewKit(planKit(c.session, track_, {row->index, KitLoad::Kit})));
+    listen_ = true;
+    preview_ = row->id();
+  } else if (row->kind == Row::Kind::Sampled) {
+    c.session.preview(sampled_.at(row->index).file, true);
+    preview_ = row->id();
+  } else
+    c.flash = row->kind == Row::Kind::SavedKit ? "Enter loads the kit" : "Enter opens the instrument · Ctrl+B browses samples in its editor";
 }
 void SoundPanel::hear(Context& c, Hear mode) {
   auto* entry = sound();
@@ -169,6 +261,13 @@ void SoundPanel::hear(Context& c, Hear mode) {
 void SoundPanel::star(Context& c) {
   if (!sound()) return;
   auto id = sound()->id;
+  if (selection()->kind == Row::Kind::Voice) {
+    const auto& patch = library_->patches().at(selection()->index);
+    const bool on = !patch.favourite;
+    c.session.library()->setFavourite(patch.id, on);
+    c.flash = on ? "Voice starred" : "Star removed";
+    return;
+  }
   auto list = readStars(c);
   if (list.contains(id))
     list.erase(id);
@@ -219,16 +318,37 @@ bool SoundPanel::handle(Context& c, const Event& e) {
         c.flash = "Replace instrument · Enter again to load, Esc cancels";
         return true;
       }
-      const std::string name = entry.preset ? entry.preset->name : instrumentOption(entry.engine).name;
+      std::string name = entry.kind == Row::Kind::Editor ? instrumentOption(entry.engine).name
+                         : entry.preset                  ? entry.preset->name
+                                                         : entry.name;
+      const Row row = entry;
+      const auto voice = sound() ? std::optional(*sound()) : std::nullopt;
       stop(c);
-      if (entry.preset)
-        c.session.applySound(track_, *entry.preset);
-      else if (entry.engine != original)
-        c.session.setEngine(track_, entry.engine);
+      if (row.kind == Row::Kind::Kit)
+        c.session.applyKit(track_, {row.index, KitLoad::Kit});
+      else {
+        if (row.engine != original && !voice) c.session.setEngine(track_, row.engine);
+        std::string error;
+        if (voice)
+          c.session.applySound(track_, *voice);
+        else if (row.kind == Row::Kind::SavedKit) {
+          if (!c.session.loadKit(track_, c.session.paths().kitFile(row.name), error)) throw std::runtime_error(error);
+        } else if (row.kind == Row::Kind::Sampled) {
+          const auto found = findMultisample(c.session.paths(), sampled_.at(row.index).file);
+          if (found.zones.empty()) throw std::runtime_error("Its files are missing · scan the folder again");
+          std::vector<PadState> zones;
+          for (const auto& zone : found.zones) zones.push_back({abbreviateHome(zone.file.string()), zone.root});
+          c.session.setZones(track_, zones, found.name);
+          name += " · " + std::to_string(zones.size()) + " notes";
+        }
+      }
       close(c);
       c.flash = "Loaded " + name + " on track " + std::to_string(track_ + 1);
     } else if (selection() && !sound() && (is(' ') || is('l') || is('c') || is('z') || is('*'))) {
-      c.flash = "Enter opens the instrument · Ctrl+B browses samples in its editor";
+      if (selection()->kind == Row::Kind::Editor || is('*'))
+        c.flash = "Enter opens the instrument · Ctrl+B browses samples in its editor";
+      else
+        playRow(c);
     } else if (is('l'))
       hear(c, Hear::Keys);
     else if (is(' '))
@@ -366,7 +486,33 @@ Element contour(const SynthSound& entry, int width, int height, Color ink) {
   return canvas(std::move(plot));
 }
 }  // namespace
+Element SoundPanel::about(Context& c, const Row& row, int width) const {
+  Elements info{text(" " + fit(row.name, width)) | color(engineColor(row.engine)) | bold};
+  if (row.kind == Row::Kind::Sampled) {
+    const auto& item = sampled_.at(row.index);
+    char seconds[32];
+    std::snprintf(seconds, sizeof seconds, "%.1f s", item.seconds);
+    info.push_back(text(" " + std::to_string(item.notes) + " recorded notes, " + noteName(item.low) + " to " + noteName(item.high) + " · " + seconds) |
+                   color(palette::value));
+    info.push_back(text(" " + fitTail(item.file.parent_path().string(), width)) | color(palette::faint));
+    info.push_back(text(""));
+    info.push_back(paragraph("Each key plays the nearest recorded note. Space hears one of them.") | color(palette::text));
+  } else {
+    if (row.kind == Row::Kind::Kit) info.push_back(paragraph(std::string(kDrumKits[row.index].description)) | color(palette::value));
+    info.push_back(text(""));
+    const auto saved = row.kind == Row::Kind::SavedKit ? std::optional(c.session.kitSummary(row.name)) : std::nullopt;
+    Elements left, right;
+    for (int pad = 0; pad < DrumEngine::kPads; ++pad) {
+      const auto name = saved ? std::filesystem::path(saved->samples[pad]).stem().string() : std::string(kDrumPieces[pad].name);
+      (pad < 8 ? left : right).push_back(hbox({text(" " + padded(pad + 1) + " ") | color(palette::dim),
+                                               text(fit(name.empty() ? "—" : name, width / 2 - 5)) | color(palette::text)}));
+    }
+    info.push_back(hbox({vbox(std::move(left)) | size(WIDTH, EQUAL, width / 2), vbox(std::move(right)) | flex}));
+  }
+  return vbox(std::move(info));
+}
 Element SoundPanel::render(Context& c) {
+  gather(c);
   auto* entry = sound();
   auto button = [&](char ch, std::string label, Color ink, bool on = false) {
     return c.button(badge(std::move(label), ink, on), key(ch));
@@ -394,6 +540,23 @@ Element SoundPanel::render(Context& c) {
   for (int i = first; i < std::min(first + rows, total); ++i) {
     bool active = i == selected_;
     const auto& choice = visible_[i];
+    if (!choice.preset && choice.kind != Row::Kind::Editor) {
+      const bool voice = choice.kind == Row::Kind::Voice;
+      const auto col = active ? palette::bg : engineColor(choice.engine);
+      const bool starred = voice && library_->patches()[choice.index].favourite;
+      Elements row = {text(starred ? "★ " : current_ == choice.key ? "◆ " : "  ") | color(active ? palette::bg : palette::accent),
+                      text(fit(choice.name, listWidth - (narrow ? 16 : 26))) | bold | flex,
+                      text(engineLabel(choice.engine)) | size(WIDTH, EQUAL, 5) | color(col)};
+      if (!narrow)
+        row.push_back(text(voice ? "DX7" : choice.kind == Row::Kind::Sampled ? "Sampled" : "Kit") | size(WIDTH, EQUAL, 10) |
+                      color(active ? palette::bg : palette::dim));
+      row.push_back(text(voice ? "8 v" : choice.kind == Row::Kind::Sampled ? std::to_string(sampled_[choice.index].notes) + " n" : "16 p") |
+                    size(WIDTH, EQUAL, 5));
+      auto line = hbox(std::move(row)) | color(active ? palette::bg : palette::text);
+      if (active) line = line | bgcolor(palette::accent);
+      list.push_back(c.item(line, [this, i](Context& ctx) { select(ctx, i); }, {}, key(' ')));
+      continue;
+    }
     if (!choice.preset) {
       const auto& option = instrumentOption(choice.engine);
       const auto ink = active ? palette::bg : engineColor(choice.engine);
@@ -421,7 +584,8 @@ Element SoundPanel::render(Context& c) {
   if (!selection()) list.push_back(text(" No matches · 0 clears") | color(palette::dim));
   list.push_back(filler());
   std::string listName = std::to_string(total ? selected_ + 1 : 0) + " / " + std::to_string(total);
-  const int available = static_cast<int>(all_.size() + samplers.size());
+  const int available = static_cast<int>(all_.size() + samplers.size() + kDrumKits.size() + kits_.size() + sampled_.size() +
+                                         (library_ ? library_->patches().size() : 0));
   if (total != available) listName += " of " + std::to_string(available);
   auto left = pane(listName, vbox(list), true) | size(WIDTH, EQUAL, listWidth);
   const int w = std::max(15, c.width - listWidth - 5);
@@ -488,7 +652,11 @@ Element SoundPanel::render(Context& c) {
         {button('z', "z " + noteName(pitch_), palette::value, listen_ && mode_ == Hear::Note),
          button('y', "y Vel " + std::to_string(velocity_), palette::dim), filler(),
          text(std::to_string(c.module.status().trackVoices[track_].load()) + " active ") | color(palette::green)}));
-  } else if (const auto* choice = selection()) {
+  } else if (const auto* choice = selection(); choice && choice->kind != Row::Kind::Editor) {
+    info.push_back(about(c, *choice, w));
+    info.push_back(filler());
+    info.push_back(c.button(badge(confirm_ ? "⏎ Confirm replacement" : "⏎ Load", palette::accent), Event::Return));
+  } else if (choice) {
     const auto& option = instrumentOption(choice->engine);
     const bool pads = choice->engine == EngineType::Drum;
     const bool existing = tr.engine == choice->engine;
@@ -506,7 +674,9 @@ Element SoundPanel::render(Context& c) {
   auto right = pane("Instrument", vbox(info), false) | flex;
   std::string note = !listen_ ? "Space tries a sound · l listens to MIDI · s saves the current instrument"
                               : "Temporary sound · uses strip FX · engine automation and mappings stay on the original";
-  if (selection() && !entry) note = "Enter opens this track · Ctrl+B in the editor browses samples";
+  if (selection() && selection()->kind == Row::Kind::Editor) note = "Enter opens this track · Ctrl+B in the editor browses samples";
+  if (query_.empty() && !family_ && !listen_ && library_ && !library_->patches().empty())
+    note = "/ also searches your DX7 voices" + std::string(sampled_.empty() ? "" : " and sampled instruments") + " · try “warm pad” or “bass is:dark”";
   if (confirm_) note = "Changing engines resets instrument mappings and bypasses its lanes · Enter loads";
   auto foot = text(" " + fit(note, c.width - 2)) | color(confirm_ ? palette::record : palette::dim);
   return vbox({title, filters, hbox({left, right}) | flex, foot});

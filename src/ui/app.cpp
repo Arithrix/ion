@@ -1042,6 +1042,11 @@ class App {
         overlay_ = Overlay::EnginePicker;
         break;
       }
+      // Everything a track can play, in one list.
+      case Context::Request::ChooseSound:
+        show(ScreenId::Instrument);
+        if (!screen().reviewing()) screen().onEvent(ctx_, Event::Character('h'));
+        break;
       case Context::Request::ShowHome:
       case Context::Request::ShowTracker: show(ScreenId::Tracker); break;
       case Context::Request::ShowArrange: show(ScreenId::Arrange); break;

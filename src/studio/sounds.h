@@ -13,6 +13,7 @@
 
 namespace ion {
 class Session;
+struct FmPatch;
 
 // The saved project holds the resolved instrument and its full state. A
 // preset is never required to replay the result, including for an FM patch.
@@ -32,6 +33,8 @@ struct SynthSound {
 SynthSound makeSound(EngineType engine, std::string id, std::string name, std::string family, std::string description);
 std::span<const SynthSound> factorySounds();
 std::vector<SynthSound> soundLibrary(const Paths& paths, int* badFiles = nullptr);
+// A DX7 voice of the library as a sound, "dx7:NUMBER".
+SynthSound voiceSound(const FmPatch& patch);
 SynthSound resolveSound(const Paths& paths, const std::string& id);
 SynthSound captureSound(const Session& session, int track, const std::string& name);
 void saveSound(const Paths& paths, const SynthSound& sound);

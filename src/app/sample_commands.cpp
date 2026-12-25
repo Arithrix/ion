@@ -201,21 +201,6 @@ json instruments(const Paths& paths, const std::vector<std::string>& args) {
     else
       throw std::invalid_argument("unknown multisamples option: " + args[i]);
   }
-  struct Found {
-    std::set<int> pitches;
-    double seconds = 0;
-    float bright = 0, hold = 0;
-    int heard = 0;
-  };
-  std::map<std::pair<fs::path, std::string>, Found> found;
-  for (const auto& e : indexedSamples(paths, roots)) {
-    const auto note = noteInName(e.path.stem().string());
-    if (!note || e.loop) continue;
-    auto& f = found[{e.path.parent_path(), note->name}];
-    f.pitches.insert(note->pitch);
-    f.seconds = std::max(f.seconds, e.info.seconds);
-    if (e.sound) f.bright += e.sound->brightHz, f.hold += e.sound->decayMs, ++f.heard;
-  }
   std::istringstream in(query);
   std::vector<std::string> words;
   const auto lowered = [](std::string s) {
@@ -224,17 +209,15 @@ json instruments(const Paths& paths, const std::vector<std::string>& args) {
   };
   for (std::string w; in >> w;) words.push_back(lowered(w));
   json items = json::array();
-  for (const auto& [where, f] : found) {
-    if (f.pitches.size() < 3) continue;
-    const auto title = where.first.filename().string();
-    const auto text = lowered(title + " " + where.second);
+  for (const auto& entry : listMultisamples(paths, roots)) {
+    const auto text = lowered(entry.name + " " + entry.file.stem().string() + " " + entry.file.parent_path().filename().string());
     if (!std::all_of(words.begin(), words.end(), [&](const auto& w) { return text.find(w) != std::string::npos; })) continue;
     char line[160];
-    std::snprintf(line, sizeof line, " | %zu notes %s-%s | %.1f s | %.0f Hz bright", f.pitches.size(), noteName(*f.pitches.begin()).c_str(),
-                  noteName(*f.pitches.rbegin()).c_str(), f.seconds, static_cast<double>(f.heard ? f.bright / static_cast<float>(f.heard) : 0));
-    items.push_back(title + line + " | " + where.first.string());
+    std::snprintf(line, sizeof line, " | %d notes %s-%s | %.1f s | %.0f Hz bright", entry.notes, noteName(entry.low).c_str(),
+                  noteName(entry.high).c_str(), entry.seconds, static_cast<double>(entry.bright));
+    items.push_back(entry.name + line + " | " + entry.file.string());
   }
-  return {{"total", items.size()}, {"columns", "name | notes, as named | longest | centre of its spectrum | folder"}, {"items", items},
+  return {{"total", items.size()}, {"columns", "name | notes, as named | longest | centre of its spectrum | file"}, {"items", items},
           {"field", "tracks[].multisample"}};
 }
 

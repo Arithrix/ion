@@ -1379,7 +1379,7 @@ class Chords final : public Screen {
         if (str == "YES") write(ctx, false, true);
       });
     else if (key('e'))
-      c.request = Context::Request::ChooseEngine;
+      c.request = Context::Request::ChooseSound;
     else if (key('[') || key(']')) {
       c.track = wrap(c.track + (key('[') ? -1 : 1), c.session.trackCount());
       if (midi_) setMidi(c, true, learn_);

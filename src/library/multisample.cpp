@@ -5,6 +5,8 @@
 #include <cctype>
 #include <cmath>
 #include <map>
+#include <tuple>
+#include <set>
 
 #include "library/sample_index.h"
 #include "library/sample_loader.h"
@@ -91,6 +93,38 @@ Multisample findMultisample(const Paths& paths, const fs::path& where) {
     const auto shift = std::max_element(octaves.begin(), octaves.end(), [](const auto& a, const auto& b) { return a.second < b.second; })->first;
     for (auto& zone : out.zones) zone.root = std::clamp(zone.root + 12 * shift, 0, 127);
   }
+  return out;
+}
+
+std::vector<MultisampleEntry> listMultisamples(const Paths& paths, std::span<const fs::path> roots) {
+  struct Found {
+    std::set<int> pitches;
+    MultisampleEntry entry;
+    int heard = 0;
+  };
+  std::map<std::pair<fs::path, std::string>, Found> found;
+  for (const auto& e : indexedSamples(paths, roots)) {
+    const auto note = noteInName(e.path.stem().string());
+    if (!note || e.loop) continue;
+    auto& f = found[{e.path.parent_path(), note->name}];
+    f.pitches.insert(note->pitch);
+    if (f.entry.file.empty()) f.entry.file = e.path;
+    f.entry.seconds = std::max(f.entry.seconds, e.info.seconds);
+    if (e.sound) f.entry.bright += e.sound->brightHz, ++f.heard;
+  }
+  std::erase_if(found, [](const auto& item) { return item.second.pitches.size() < 3; });
+  std::map<fs::path, int> inFolder;
+  for (const auto& [where, f] : found) ++inFolder[where.first];
+  std::vector<MultisampleEntry> out;
+  for (auto& [where, f] : found) {
+    f.entry.name = inFolder[where.first] > 1 && !where.second.empty() ? where.second : where.first.filename().string();
+    f.entry.notes = static_cast<int>(f.pitches.size());
+    f.entry.low = *f.pitches.begin();
+    f.entry.high = *f.pitches.rbegin();
+    if (f.heard) f.entry.bright /= static_cast<float>(f.heard);
+    out.push_back(std::move(f.entry));
+  }
+  std::sort(out.begin(), out.end(), [](const auto& a, const auto& b) { return std::tie(a.name, a.file) < std::tie(b.name, b.file); });
   return out;
 }
 }  // namespace ion

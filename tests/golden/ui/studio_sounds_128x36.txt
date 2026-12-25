@@ -1,7 +1,7 @@
  ion  Song  Edit  Sound  Mix  Browse  │  Tracks  Instrument  Modulation  Fx  MIDI ^O  ↶ undo ↷ redo  snapshot ● cpu 0% no audio
  SOUNDS   Track 1 FM                                                                                 Original  l Live  a Follow
  / Search                                                                            Tab Pads  ↔ Plaits  v 7+  f Starred  0 All
-╭ 2 / 7 of 74 ──────────────────────────────────────────╮╭ Instrument ─────────────────────────────────────────────────────────╮
+╭ 2 / 7 of 98 ──────────────────────────────────────────╮╭ Instrument ─────────────────────────────────────────────────────────╮
 │  Amber Halo                       PLTS Pads      8 v  ││ Drift Ice                                                    ☆ Star │
 │  Drift Ice                        PLTS Pads      8 v  ││ drift_ice                                                           │
 │  Cloud Fold                       PLTS Pads      8 v  ││ PLTS · Wavetable · Pads                                             │

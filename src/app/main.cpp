@@ -9,6 +9,7 @@
 #include <fstream>
 #include <iterator>
 #include <memory>
+#include <sstream>
 #include <string>
 #include <thread>
 #include <vector>
@@ -52,6 +53,7 @@ struct Args {
   int snapshotHeight = 0;
   std::string snapshotScreen = "tracker";
   int snapshotTrack = 1;
+  std::vector<std::string> snapshotKeys;
 };
 
 void printUsage() {
@@ -78,7 +80,8 @@ void printUsage() {
       "  --list-midi       list MIDI inputs and exit\n"
       "  --ui-snapshot WxH print one UI frame as text and exit (for bug reports)\n"
       "  --screen NAME     start on tracker, arrange, chords, automation, clips, master, export, tracks, instrument, mod, mixer, fx, rec, library or settings\n"
-      "  --track N         with --ui-snapshot: the selected track, 1-8 (default 1)\n"
+      "  --track N         with --ui-snapshot: the selected track (default 1)\n"
+      "  --keys \"h / b a s s Return\"  with --ui-snapshot: keys pressed first, apart by spaces (Space, Up, ^K, F4)\n"
       "  --version         print the version and exit");
 }
 
@@ -117,6 +120,12 @@ bool parseArgs(int argc, char** argv, Args& a) {
     else if (arg == "--voice") { const char* v = value("--voice"); if (!v) return false; a.voice = std::atoi(v); }
     else if (arg == "--midi") { const char* v = value("--midi"); if (!v) return false; a.midiMatch = v; }
     else if (arg == "--screen") { const char* v = value("--screen"); if (!v) return false; a.snapshotScreen = v; }
+    else if (arg == "--keys") {
+      const char* v = value("--keys");
+      if (!v) return false;
+      std::istringstream in(v);
+      for (std::string key; in >> key;) a.snapshotKeys.push_back(key == "Space" ? " " : key);
+    }
     else if (arg == "--track") { const char* v = value("--track"); if (!v) return false; a.snapshotTrack = std::atoi(v); }
     else if (arg == "--latency") {
       const char* v = value("--latency");
@@ -309,7 +318,7 @@ int main(int argc, char** argv) {
     session.tick();
     const bool piano = args.snapshotScreen == "piano", help = args.snapshotScreen == "help";
     std::fputs(ion::ui::snapshot(session, *module, screenFromName(args.snapshotScreen), args.snapshotWidth,
-                                 args.snapshotHeight, piano, help, std::clamp(args.snapshotTrack, 1, ion::kMaxTracks) - 1)
+                                 args.snapshotHeight, piano, help, std::clamp(args.snapshotTrack, 1, ion::kMaxTracks) - 1, args.snapshotKeys)
                    .c_str(),
                stdout);
     return 0;

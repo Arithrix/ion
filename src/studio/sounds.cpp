@@ -155,6 +155,12 @@ std::vector<SynthSound> soundLibrary(const Paths& paths, int* badFiles) {
   }
   return list;
 }
+SynthSound voiceSound(const FmPatch& patch) {
+  const auto id = "dx7:" + std::to_string(patch.id);
+  auto sound = makeSound(EngineType::Fm, id, patch.name.empty() ? id : patch.name, "DX7", "From " + patch.source);
+  sound.voice = patch.voice;
+  return sound;
+}
 SynthSound resolveSound(const Paths& paths, const std::string& id) {
   if (id.starts_with("user:")) return local(paths, id.substr(5));
   if (id.starts_with("dx7:")) {
@@ -166,9 +172,7 @@ SynthSound resolveSound(const Paths& paths, const std::string& id) {
     require(error.empty(), error);
     const auto* patch = library ? library->find(number) : nullptr;
     require(patch, "There is no DX7 voice " + id + " · use ion-song patches");
-    auto sound = makeSound(EngineType::Fm, id, patch->name.empty() ? id : patch->name, "DX7", "From " + patch->source);
-    sound.voice = patch->voice;
-    return sound;
+    return voiceSound(*patch);
   }
   for (const auto& sound : factorySounds())
     if (sound.id == id) return sound;

@@ -5,6 +5,7 @@
 
 #include <filesystem>
 #include <optional>
+#include <span>
 #include <string>
 #include <vector>
 
@@ -32,5 +33,16 @@ struct Multisample {
 // so the files' own pitch decides the octave: playing C2 sounds C2.
 // Empty when there are fewer than three notes.
 Multisample findMultisample(const Paths& paths, const std::filesystem::path& fileOrFolder);
+
+
+// Every such instrument in the sample index.
+struct MultisampleEntry {
+  std::string name;  // of its folder, or of the files where a folder has several
+  std::filesystem::path file;  // one of its notes, for findMultisample
+  int notes = 0, low = 0, high = 0;  // as named
+  double seconds = 0;  // the longest
+  float bright = 0;    // the centre of its spectrum in Hz
+};
+std::vector<MultisampleEntry> listMultisamples(const Paths& paths, std::span<const std::filesystem::path> roots = {});
 
 }  // namespace ion

@@ -197,7 +197,7 @@ void editTrack(Context& ctx, TrackEdit what) {
 std::string auditionProblem(const Context& ctx, int track) {
   if (ctx.session.track(track).engine != EngineType::None) return {};
   const auto& routes = ctx.session.song().midiOut;
-  if (!routes.tracks[track].channel) return "Empty strip · e chooses an engine";
+  if (!routes.tracks[track].channel) return "Empty strip · e chooses a sound";
   if (!routes.audition) return "External strip · Ctrl+O then a enables previews";
   if (!ctx.module.midiOutput().armed()) return "External strip · Ctrl+O then d to connect";
   return {};

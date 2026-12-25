@@ -135,7 +135,7 @@ class TracksScreen final : public Screen {
         return true;
       }
       if (e == Event::Return) {
-        ctx.request = s.track(ctx.track).engine == EngineType::None ? Context::Request::ChooseEngine
+        ctx.request = s.track(ctx.track).engine == EngineType::None ? Context::Request::ChooseSound
                                                                       : Context::Request::ShowInstrument;
         return true;
       }
@@ -164,7 +164,7 @@ class TracksScreen final : public Screen {
       }
     }
     if (e == Event::Character('e')) {
-      ctx.request = Context::Request::ChooseEngine;
+      ctx.request = Context::Request::ChooseSound;
       return true;
     }
     return false;

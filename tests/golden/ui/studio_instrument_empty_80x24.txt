@@ -1,6 +1,6 @@
  ion Song Edit Sound Mix Browse│ Tracks Instr Mod Fx MIDI ↶ ↷       ●  no audio
 ╭ Track 8 · — ─────────────────────────────────────────────────────────────────╮
-│ e  Choose an instrument  ·  Enter opens the list                             │
+│ e  Choose a sound  ·  synths, drum kits, DX7 voices and sampled instruments  │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │ e f  FM             6-operator DX7 synth                                     │
 │ e d  Drum Sampler   16 pads for one-shots and kits                           │
@@ -9,9 +9,9 @@
 │ e a  Acid           303-style bass                                           │
 │ e c  Chip           Lo-fi wave synth                                         │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│ h   Sounds and presets                                                       │
-│ K   Drum kits                                                                │
+│ K   Mix drums from several kits                                              │
 │ ^B  Browse sample files                                                      │
+│                                                                              │
 │                                                                              │
 │                                                                              │
 │                                                                              │

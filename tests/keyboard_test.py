@@ -33,10 +33,9 @@ def exercise(build, root):
         terminal.expect("TRACKER")
         terminal.expect("PLAY")
         terminal.send("e")  # a letter that isn't a shortcut here
-        terminal.expect("chooses an engine")
+        terminal.expect("chooses a sound")
         terminal.send(b"\x1be", .3)  # Alt+e
-        terminal.expect("Instrument for track 1")
-        terminal.send("p", .2)
+        terminal.expect("Felt Tines")
         terminal.send(b"\r", .4)
         terminal.send("S", .3)
         terminal.expect("TRACKER")

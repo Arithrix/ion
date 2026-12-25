@@ -306,7 +306,7 @@ tool("ion_samples", "Search the player's sample library by name, kind and sound.
       "like": text("Absolute path of an indexed file", 4096, minLength=1), "starred": BOOL,
       "sort": {"enum": ["name", "shortest", "longest", "recent", "tempo", "folder"]},
       "offset": OFFSET, "limit": integer(1, 200)})
-tool("ion_multisamples", "List instruments sampled note by note, one per folder. Put the folder in tracks[].multisample.",
+tool("ion_multisamples", "List instruments sampled note by note, with one of each instrument's files. Put that file (or its folder) in tracks[].multisample.",
      {"query": text(maximum=128)})
 tool("ion_scan_samples", "Bring the index of the player's sample folders up to date and listen to what's new. "
      "The first time takes a minute or two for thousands of files.", {}, writes=True)

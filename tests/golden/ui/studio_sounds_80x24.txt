@@ -1,7 +1,7 @@
  ion Song Edit Sound Mix Browse│ Tracks Instr Mod Fx MIDI ↶ ↷       ●  no audio
  SOUNDS   Track 1 FM                                 Original  l Live  a Follow
  / Search                                      Tab All  ↔ Any  v 7+  f ★  0 All
-╭ 2 / 41 of 74 ────────────────────╮╭ Instrument ──────────────────────────────╮
+╭ 2 / 41 of 98 ────────────────────╮╭ Instrument ──────────────────────────────╮
 │  Felt Tines            FM   16 v ││ Reed Room                         ☆ Star │
 │  Reed Room             FM   16 v ││ reed_room                                │
 │  Pure Bars             FM   16 v ││ FM · Reed Room · Keys                    │
@@ -19,6 +19,6 @@
 │                                  ││ c D♭maj9♯11/A♭             7 / 16 voices │
 │                                  ││ z C3  y Vel 86                  0 active │
 ╰──────────────────────────────────╯╰──────────────────────────────────────────╯
- Space tries a sound · l listens to MIDI · s saves the current instrument
+ / also searches your DX7 voices · try “warm pad” or “bass is:dark”
  midi MIDI off  ·  last: nothing yet
  ^K  Find   ↑↓  Sound   Spc  Hear   l  Live keys   o  Original   ⏎  Load
