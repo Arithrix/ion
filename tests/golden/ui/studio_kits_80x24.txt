@@ -1,0 +1,24 @@
+ ion Song Edit Sound Mix Browse│ Seq Audio Auto Rec ↶ ↷             ●  no audio
+ DRUM KITS   ■ 001.01.00  120 bpm 4/4  4 r/b                     01 › 01 000/64
+ m Full kit   b Original                                         − 102 +  ⏎ Yes
+╭ ← Kits → ─────╮╭ T1 · Dust · 16 pads ────────────────────────────────────────╮
+│01  Arc        ││ 1  Bell        2  Crash        3  Shaker       4  Ride      │
+│02  Sub        ││ 13     48 C2   14    49 C#2    15     50 D2    16    51 D#2 │
+│03  Dust       ││                                                             │
+│04  Wire       ││                                                             │
+│05  Room       ││ q  Pedal hat   w  High tom     e  Open hat     r  Block     │
+│06  Glass      ││ 09    44 G#1   10     45 A1    11    46 A#1    12     47 B1 │
+│               ││                                                             │
+│               ││                                                             │
+│               ││ a  Snap        s  Low tom      d  Closed hat   f  Mid tom   │
+│               ││ 05     40 E1   06     41 F1    07    42 F#1    08     43 G1 │
+│               ││                                                             │
+│               ││                                                             │
+│ F6 Loop       ││ z  Kick        x  Rim          c  Snare        v  Clap      │
+│ o Original    ││ 01     36 C1   02    37 C#1    03     38 D1    04    39 D#1 │
+╰───────────────╯╰─────────────────────────────────────────────────────────────╯
+ Dust Snare   ·   D1 / 38   ·   dust.snare
+ Warm saturation, low snare and dark, soft cymbals
+ Replace this instrument? Enter confirms · Esc keeps it
+ midi MIDI off  ·  last: nothing yet
+ ^K  Find   ⏎  Confirm replacement   Esc  Keep current instrument

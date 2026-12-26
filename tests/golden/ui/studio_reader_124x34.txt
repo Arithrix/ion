@@ -1,0 +1,34 @@
+ ion  Song  Edit  Sound  Mix  Browse  │  Arrange  Chords  Patterns F2  Cues ^N  ↶ undo ↷ redo             ● cpu 0% no audio
+ Draft  Next w  Find /  Shapes f  Build u  Sheet :  Pads y  Play G  Voices v  Parts Q  From tracker Z  Take F3  Saved V
+ READ CHORDS   ■ 001.01.00  120 bpm 4/4  4 r/b  swing 0%                                          01 › 01 Pattern 01 000/64
+ [ 1 Controller ]  │ j From 000  k End 064  0 All                                                                   b +Song
+ ◀ Group 1r ▶  │ − Min 2 keys + │ f Fold off │ t Trim end
+╭ 1 stack · 01 ───────────────────────────────────────────────╮╭ Slot 1 ───────────────────────────────────────────────────╮
+│ Row   Chord                               Rows   Vel  Keys  ││ D♭maj13♯11/A♭                                         ♭II │
+├─────────────────────────────────────────────────────────────┤│ G#2 C#3 F3 G#3 C4 D#4 G4 A#4                              │
+│›003  D♭maj13♯11/A♭                          004  096   08 ✓ ││                   ●    ●   ●  ●   ●  ●   ●  ●             │
+│                                                             ││           C       ♯   C♯   F  ♯   C  ♯   G  ♯             │
+│                                                             ││ C2         ● Same 8   + Added 0   − Removed 0          B4 │
+│                                                             │├───────────────────────────────────────────────────────────┤
+│                                                             ││ Vel 96   Gate 95%                                         │
+│                                                             ││ Strum -0.45   Length 4r                                   │
+│                                                             ││ ✓ Matches this note stack                                 │
+│                                                             ││                                                           │
+│                                                             ││                                                           │
+│                                                             ││                                                           │
+│                                                             ││                                                           │
+│                                                             ││                                                           │
+│                                                             ││                                                           │
+│                                                             ││                                                           │
+│                                                             ││                                                           │
+│                                                             ││                                                           │
+│                                                             ││                                                           │
+│                                                             ││                                                           │
+│                                                             ││                                                           │
+│                                                             ││ 8 tones / 6 voices · F4 fits voices                       │
+│                                                             ││ a Source  Spc Draft  s Chord                              │
+╰─────────────────────────────────────────────────────────────╯╰───────────────────────────────────────────────────────────╯
+ Selected notes match the draft
+ z Clear 1 selected                                                                    n Save idea  Tab Replace  Enter Keep
+ From cursor · 0 all rows · ← → group rows · Enter keeps
+ ^K  Find   Spc  Draft   a  Source   s  Chord   o  Loop   z  Mark   Tab  Append / replace   ⏎  Keep   n  Save idea

@@ -1,0 +1,36 @@
+ ion  Song  Edit  Sound  Mix  Browse  │  Arrange  Chords  Patterns F2  Cues ^N  ↶ undo ↷ redo        snapshot ● cpu 0% no audio
+ Draft  Next w  Find /  Shapes f  Build u  Sheet :  Pads y  Play G  Voices v  Parts Q  From tracker Z  Take F3  Saved V
+ FIND CHORDS   ■ 001.01.00  120 bpm 4/4  4 r/b  swing 0%                                              01 › 01 Pattern 01 000/64
+ C Major  k All 12                                      r Root C  s Bass —  t Top —                                      b Solo
+ Tab  Any  Simple 2–3  Color 4  ● Rich 5+  Airy  Tense                                                               l Any size
+    ›C        C♯          D         E♭         E          F         F♯         G         A♭         A         B♭          B
+    R                     ·                    ·          ·                    ·                    ·                     ·
+ ←→ Note   x + Keep / − Avoid / Clear    t ↑ Top   s ↓ Bass   r Root   c Reset
+╭ Matches 1/1 ────────────────────────────────────╮╭ Hear on FM ───────────────────────────────────────────────────────────────╮
+│ › Cmaj13♯11      expansive               I    7 ││ Cmaj13♯11  expansive                                                      │
+│                                                 ││ C3 E3 G3 B3 D4 F#4 A4                                                     │
+│                                                 ││ close   inv 0   7 voices                                                  │
+│                                                 │├───────────────────────────────────────────────────────────────────────────┤
+│                                                 ││                                                        +                  │
+│                                                 ││                                                       F#4                 │
+│                                                 ││   ●         ●         ●         +         +                   +           │
+│                                                 ││   C3        E3        G3        B3   C4   D4                  A4          │
+│                                                 ││ C3                 ● Same 3   + Added 4   − Removed 0                  B4 │
+│                                                 │├───────────────────────────────────────────────────────────────────────────┤
+│                                                 ││ C3    Root  Anchor the chord                                              │
+│                                                 ││ E3    3     Major · brighter                                              │
+│                                                 ││ G3    5     Stable · adds weight                                          │
+│                                                 ││ B3    7     Major seventh · soft tension                                  │
+│                                                 ││ D4    9     Air above the chord                                           │
+│                                                 ││ F#4   ♯11   Floating · bright tension                                    •│
+│                                                 ││ A4    13    Wide · warm lift                                              │
+│                                                 ││                                                                           │
+│                                                 ││ 1 outside the scale                                                       │
+│                                                 │├───────────────────────────────────────────────────────────────────────────┤
+│                                                 ││ Space  Hear   o  Compare                                                  │
+│                                                 ││ Enter  Choose   *  Pin                                                    │
+│                                                 ││                                                                           │
+╰─────────────────────────────────────────────────╯╰───────────────────────────────────────────────────────────────────────────╯
+ g MIDI Off  Y Tracker  v auto                                                                                       / maj13#11
+ Tab for richer shapes · g for MIDI · Enter chooses
+ ^K  Find   ↑↓  Hear   Tab  Color   Spc  Replay   ⏎  Choose   g  MIDI   Esc  Cancel   ←→  Note   x  Keep / avoid / clear

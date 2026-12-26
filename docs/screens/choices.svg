@@ -1,0 +1,459 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1026" height="594" viewBox="0 0 1026 594" role="img" xml:space="preserve">
+<title>Try a chord by ear and inspect its individual notes</title>
+<rect width="1026" height="594" fill="#0f1218"/>
+<g font-family="DejaVu Sans Mono, Liberation Mono, monospace" font-size="15">
+<text x="9" y="23" fill="#f0a04b" font-weight="bold" textLength="45" lengthAdjust="spacingAndGlyphs"> ion </text>
+<text x="54" y="23" fill="#c3a6ff" font-weight="bold" textLength="54" lengthAdjust="spacingAndGlyphs"> Song </text>
+<text x="108" y="23" fill="#8b95a7" textLength="234" lengthAdjust="spacingAndGlyphs"> Edit  Sound  Mix  Browse </text>
+<text x="342" y="23" fill="#2a3140" textLength="27" lengthAdjust="spacingAndGlyphs"> │ </text>
+<text x="378" y="23" fill="#f0a04b" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">A</text>
+<text x="387" y="23" fill="#d8dee9" textLength="63" lengthAdjust="spacingAndGlyphs">rrange </text>
+<rect x="450" y="9" width="9" height="18" fill="#f0a04b"/>
+<rect x="459" y="9" width="9" height="18" fill="#f0a04b"/>
+<text x="459" y="23" fill="#0f1218" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">C</text>
+<rect x="468" y="9" width="45" height="18" fill="#f0a04b"/>
+<text x="468" y="23" fill="#0f1218" textLength="45" lengthAdjust="spacingAndGlyphs">hords</text>
+<rect x="513" y="9" width="9" height="18" fill="#f0a04b"/>
+<text x="522" y="23" fill="#d8dee9" textLength="81" lengthAdjust="spacingAndGlyphs"> Patterns</text>
+<text x="603" y="23" fill="#f0a04b" textLength="27" lengthAdjust="spacingAndGlyphs"> F2</text>
+<text x="630" y="23" fill="#d8dee9" textLength="54" lengthAdjust="spacingAndGlyphs">  Cues</text>
+<text x="684" y="23" fill="#f0a04b" textLength="27" lengthAdjust="spacingAndGlyphs"> ^N</text>
+<text x="729" y="23" fill="#5c6677" textLength="54" lengthAdjust="spacingAndGlyphs">↶ undo</text>
+<text x="792" y="23" fill="#5c6677" textLength="54" lengthAdjust="spacingAndGlyphs">↷ redo</text>
+<text x="873" y="23" fill="#8b95a7" textLength="54" lengthAdjust="spacingAndGlyphs">cpu 7%</text>
+<text x="927" y="23" fill="#ff7a7a" textLength="90" lengthAdjust="spacingAndGlyphs"> no audio </text>
+<rect x="9" y="27" width="54" height="18" fill="#141a22"/>
+<text x="9" y="41" fill="#d8dee9" textLength="54" lengthAdjust="spacingAndGlyphs"> Draft</text>
+<rect x="63" y="27" width="9" height="18" fill="#141a22"/>
+<rect x="72" y="27" width="72" height="18" fill="#c3a6ff"/>
+<text x="72" y="41" fill="#0f1218" font-weight="bold" textLength="72" lengthAdjust="spacingAndGlyphs"> Next w </text>
+<rect x="144" y="27" width="45" height="18" fill="#141a22"/>
+<text x="144" y="41" fill="#d8dee9" textLength="45" lengthAdjust="spacingAndGlyphs"> Find</text>
+<rect x="189" y="27" width="27" height="18" fill="#141a22"/>
+<text x="189" y="41" fill="#8b95a7" textLength="27" lengthAdjust="spacingAndGlyphs"> / </text>
+<rect x="216" y="27" width="63" height="18" fill="#141a22"/>
+<text x="216" y="41" fill="#d8dee9" textLength="63" lengthAdjust="spacingAndGlyphs"> Shapes</text>
+<rect x="279" y="27" width="27" height="18" fill="#141a22"/>
+<text x="279" y="41" fill="#8b95a7" textLength="27" lengthAdjust="spacingAndGlyphs"> f </text>
+<rect x="306" y="27" width="54" height="18" fill="#141a22"/>
+<text x="306" y="41" fill="#d8dee9" textLength="54" lengthAdjust="spacingAndGlyphs"> Build</text>
+<rect x="360" y="27" width="27" height="18" fill="#141a22"/>
+<text x="360" y="41" fill="#8b95a7" textLength="27" lengthAdjust="spacingAndGlyphs"> u </text>
+<rect x="387" y="27" width="54" height="18" fill="#141a22"/>
+<text x="387" y="41" fill="#d8dee9" textLength="54" lengthAdjust="spacingAndGlyphs"> Sheet</text>
+<rect x="441" y="27" width="27" height="18" fill="#141a22"/>
+<text x="441" y="41" fill="#8b95a7" textLength="27" lengthAdjust="spacingAndGlyphs"> : </text>
+<rect x="468" y="27" width="45" height="18" fill="#141a22"/>
+<text x="468" y="41" fill="#d8dee9" textLength="45" lengthAdjust="spacingAndGlyphs"> Pads</text>
+<rect x="513" y="27" width="27" height="18" fill="#141a22"/>
+<text x="513" y="41" fill="#8b95a7" textLength="27" lengthAdjust="spacingAndGlyphs"> y </text>
+<rect x="540" y="27" width="45" height="18" fill="#141a22"/>
+<text x="540" y="41" fill="#d8dee9" textLength="45" lengthAdjust="spacingAndGlyphs"> Play</text>
+<rect x="585" y="27" width="18" height="18" fill="#141a22"/>
+<text x="585" y="41" fill="#8b95a7" textLength="18" lengthAdjust="spacingAndGlyphs"> G</text>
+<rect x="603" y="27" width="63" height="18" fill="#141a22"/>
+<text x="603" y="41" fill="#d8dee9" textLength="63" lengthAdjust="spacingAndGlyphs"> Voices</text>
+<rect x="666" y="27" width="18" height="18" fill="#141a22"/>
+<text x="666" y="41" fill="#8b95a7" textLength="18" lengthAdjust="spacingAndGlyphs"> v</text>
+<rect x="684" y="27" width="54" height="18" fill="#141a22"/>
+<text x="684" y="41" fill="#d8dee9" textLength="54" lengthAdjust="spacingAndGlyphs"> Parts</text>
+<rect x="738" y="27" width="18" height="18" fill="#141a22"/>
+<text x="738" y="41" fill="#8b95a7" textLength="18" lengthAdjust="spacingAndGlyphs"> Q</text>
+<rect x="756" y="27" width="108" height="18" fill="#141a22"/>
+<text x="756" y="41" fill="#d8dee9" textLength="108" lengthAdjust="spacingAndGlyphs"> From tracke</text>
+<rect x="864" y="27" width="18" height="18" fill="#141a22"/>
+<text x="864" y="41" fill="#8b95a7" textLength="18" lengthAdjust="spacingAndGlyphs"> Z</text>
+<rect x="882" y="27" width="45" height="18" fill="#141a22"/>
+<text x="882" y="41" fill="#d8dee9" textLength="45" lengthAdjust="spacingAndGlyphs"> Take</text>
+<rect x="927" y="27" width="27" height="18" fill="#141a22"/>
+<text x="927" y="41" fill="#8b95a7" textLength="27" lengthAdjust="spacingAndGlyphs"> F3</text>
+<rect x="954" y="27" width="45" height="18" fill="#141a22"/>
+<text x="954" y="41" fill="#d8dee9" textLength="45" lengthAdjust="spacingAndGlyphs"> Save</text>
+<rect x="999" y="27" width="18" height="18" fill="#141a22"/>
+<text x="999" y="41" fill="#8b95a7" textLength="18" lengthAdjust="spacingAndGlyphs"> V</text>
+<rect x="9" y="45" width="108" height="18" fill="#f0a04b"/>
+<text x="9" y="59" fill="#0f1218" font-weight="bold" textLength="108" lengthAdjust="spacingAndGlyphs"> NEXT CHORD </text>
+<text x="117" y="59" fill="#d8dee9" font-weight="bold" textLength="81" lengthAdjust="spacingAndGlyphs">  C Major</text>
+<text x="198" y="59" fill="#8b95a7" textLength="63" lengthAdjust="spacingAndGlyphs"> · Keys</text>
+<rect x="747" y="45" width="90" height="18" fill="#1b222c"/>
+<text x="747" y="59" fill="#6cc5d9" font-weight="bold" textLength="90" lengthAdjust="spacingAndGlyphs"> k In key </text>
+<rect x="837" y="45" width="99" height="18" fill="#1b222c"/>
+<text x="837" y="59" fill="#c3a6ff" font-weight="bold" textLength="99" lengthAdjust="spacingAndGlyphs"> t Rich 5+ </text>
+<rect x="936" y="45" width="81" height="18" fill="#1b222c"/>
+<text x="936" y="59" fill="#9bd48a" font-weight="bold" textLength="81" lengthAdjust="spacingAndGlyphs"> F9 MIDI </text>
+<rect x="9" y="63" width="27" height="18" fill="#1b222c"/>
+<text x="9" y="77" fill="#6cc5d9" font-weight="bold" textLength="27" lengthAdjust="spacingAndGlyphs"> ← </text>
+<rect x="90" y="63" width="45" height="18" fill="#f0a04b"/>
+<text x="90" y="77" fill="#0f1218" font-weight="bold" textLength="45" lengthAdjust="spacingAndGlyphs"> Mix </text>
+<rect x="189" y="63" width="72" height="18" fill="#1b222c"/>
+<text x="189" y="77" fill="#f0a04b" font-weight="bold" textLength="72" lengthAdjust="spacingAndGlyphs"> Settle </text>
+<rect x="315" y="63" width="72" height="18" fill="#1b222c"/>
+<text x="315" y="77" fill="#f0a04b" font-weight="bold" textLength="72" lengthAdjust="spacingAndGlyphs"> Bright </text>
+<rect x="450" y="63" width="54" height="18" fill="#1b222c"/>
+<text x="450" y="77" fill="#f0a04b" font-weight="bold" textLength="54" lengthAdjust="spacingAndGlyphs"> Dark </text>
+<rect x="567" y="63" width="63" height="18" fill="#1b222c"/>
+<text x="567" y="77" fill="#f0a04b" font-weight="bold" textLength="63" lengthAdjust="spacingAndGlyphs"> Float </text>
+<rect x="693" y="63" width="81" height="18" fill="#1b222c"/>
+<text x="693" y="77" fill="#f0a04b" font-weight="bold" textLength="81" lengthAdjust="spacingAndGlyphs"> Tension </text>
+<rect x="837" y="63" width="90" height="18" fill="#1b222c"/>
+<text x="837" y="77" fill="#f0a04b" font-weight="bold" textLength="90" lengthAdjust="spacingAndGlyphs"> Surprise </text>
+<rect x="990" y="63" width="27" height="18" fill="#1b222c"/>
+<text x="990" y="77" fill="#6cc5d9" font-weight="bold" textLength="27" lengthAdjust="spacingAndGlyphs"> → </text>
+<text x="9" y="95" fill="#6cc5d9" textLength="9" lengthAdjust="spacingAndGlyphs">╭</text>
+<text x="18" y="95" fill="#6cc5d9" font-weight="bold" textLength="189" lengthAdjust="spacingAndGlyphs"> 1–7 · hear a change </text>
+<text x="207" y="95" fill="#6cc5d9" textLength="477" lengthAdjust="spacingAndGlyphs">────────────────────────────────────────────────────╮</text>
+<text x="684" y="95" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">╭</text>
+<text x="693" y="95" fill="#c3a6ff" font-weight="bold" textLength="144" lengthAdjust="spacingAndGlyphs"> Draft · slot 2 </text>
+<text x="837" y="95" fill="#c3a6ff" textLength="180" lengthAdjust="spacingAndGlyphs">───────────────────╮</text>
+<text x="9" y="113" fill="#6cc5d9" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<rect x="18" y="99" width="27" height="18" fill="#f0a04b"/>
+<text x="18" y="113" fill="#0f1218" font-weight="bold" textLength="27" lengthAdjust="spacingAndGlyphs"> 1 </text>
+<rect x="45" y="99" width="180" height="18" fill="#1b222c"/>
+<text x="45" y="113" fill="#f0a04b" font-weight="bold" textLength="180" lengthAdjust="spacingAndGlyphs"> F6/9               </text>
+<rect x="225" y="99" width="90" height="18" fill="#1b222c"/>
+<text x="225" y="113" fill="#6cc5d9" textLength="90" lengthAdjust="spacingAndGlyphs">Mix       </text>
+<rect x="315" y="99" width="162" height="18" fill="#1b222c"/>
+<text x="315" y="113" fill="#c3a6ff" textLength="162" lengthAdjust="spacingAndGlyphs">Keeps the top note</text>
+<rect x="477" y="99" width="162" height="18" fill="#1b222c"/>
+<rect x="639" y="99" width="36" height="18" fill="#1b222c"/>
+<text x="639" y="113" fill="#6cc5d9" textLength="36" lengthAdjust="spacingAndGlyphs">5 v </text>
+<text x="675" y="113" fill="#6cc5d9" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="684" y="113" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="711" y="113" fill="#8b95a7" textLength="36" lengthAdjust="spacingAndGlyphs">001 </text>
+<text x="747" y="113" fill="#d8dee9" font-weight="bold" textLength="108" lengthAdjust="spacingAndGlyphs">D♭maj9♯11/A♭</text>
+<text x="972" y="113" fill="#8b95a7" textLength="36" lengthAdjust="spacingAndGlyphs">16r </text>
+<text x="1008" y="113" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="131" fill="#6cc5d9" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<rect x="18" y="117" width="27" height="18" fill="#1b222c"/>
+<text x="18" y="131" fill="#8b95a7" font-weight="bold" textLength="27" lengthAdjust="spacingAndGlyphs"> 2 </text>
+<text x="45" y="131" fill="#d8dee9" font-weight="bold" textLength="180" lengthAdjust="spacingAndGlyphs"> Cmaj13             </text>
+<text x="225" y="131" fill="#6cc5d9" textLength="90" lengthAdjust="spacingAndGlyphs">Bright    </text>
+<text x="315" y="131" fill="#8b95a7" textLength="207" lengthAdjust="spacingAndGlyphs">Major with a rising top</text>
+<text x="639" y="131" fill="#6cc5d9" textLength="45" lengthAdjust="spacingAndGlyphs">6 v │</text>
+<text x="684" y="131" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<rect x="693" y="117" width="54" height="18" fill="#1b222c"/>
+<text x="693" y="131" fill="#f0a04b" textLength="54" lengthAdjust="spacingAndGlyphs">› TRY </text>
+<rect x="747" y="117" width="36" height="18" fill="#1b222c"/>
+<text x="747" y="131" fill="#f0a04b" font-weight="bold" textLength="36" lengthAdjust="spacingAndGlyphs">F6/9</text>
+<rect x="783" y="117" width="189" height="18" fill="#1b222c"/>
+<rect x="972" y="117" width="36" height="18" fill="#1b222c"/>
+<text x="972" y="131" fill="#8b95a7" textLength="36" lengthAdjust="spacingAndGlyphs">16r </text>
+<text x="1008" y="131" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="149" fill="#6cc5d9" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<rect x="18" y="135" width="27" height="18" fill="#1b222c"/>
+<text x="18" y="149" fill="#8b95a7" font-weight="bold" textLength="27" lengthAdjust="spacingAndGlyphs"> 3 </text>
+<text x="45" y="149" fill="#d8dee9" font-weight="bold" textLength="180" lengthAdjust="spacingAndGlyphs"> Dm9                </text>
+<text x="225" y="149" fill="#6cc5d9" textLength="90" lengthAdjust="spacingAndGlyphs">Dark      </text>
+<text x="315" y="149" fill="#8b95a7" textLength="216" lengthAdjust="spacingAndGlyphs">Minor with a falling top</text>
+<text x="639" y="149" fill="#6cc5d9" textLength="45" lengthAdjust="spacingAndGlyphs">5 v │</text>
+<text x="684" y="149" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1008" y="149" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="167" fill="#6cc5d9" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<rect x="18" y="153" width="27" height="18" fill="#1b222c"/>
+<text x="18" y="167" fill="#8b95a7" font-weight="bold" textLength="27" lengthAdjust="spacingAndGlyphs"> 4 </text>
+<text x="45" y="167" fill="#d8dee9" font-weight="bold" textLength="180" lengthAdjust="spacingAndGlyphs"> G13sus4            </text>
+<text x="225" y="167" fill="#6cc5d9" textLength="90" lengthAdjust="spacingAndGlyphs">Float     </text>
+<text x="315" y="167" fill="#8b95a7" textLength="189" lengthAdjust="spacingAndGlyphs">Leaves the third open</text>
+<text x="639" y="167" fill="#6cc5d9" textLength="45" lengthAdjust="spacingAndGlyphs">6 v │</text>
+<text x="684" y="167" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1008" y="167" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="185" fill="#6cc5d9" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<rect x="18" y="171" width="27" height="18" fill="#1b222c"/>
+<text x="18" y="185" fill="#8b95a7" font-weight="bold" textLength="27" lengthAdjust="spacingAndGlyphs"> 5 </text>
+<text x="45" y="185" fill="#d8dee9" font-weight="bold" textLength="180" lengthAdjust="spacingAndGlyphs"> G9                 </text>
+<text x="225" y="185" fill="#6cc5d9" textLength="90" lengthAdjust="spacingAndGlyphs">Tension   </text>
+<text x="315" y="185" fill="#8b95a7" textLength="216" lengthAdjust="spacingAndGlyphs">Points toward resolution</text>
+<text x="639" y="185" fill="#6cc5d9" textLength="45" lengthAdjust="spacingAndGlyphs">5 v │</text>
+<text x="684" y="185" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1008" y="185" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="203" fill="#6cc5d9" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<rect x="18" y="189" width="27" height="18" fill="#1b222c"/>
+<text x="18" y="203" fill="#8b95a7" font-weight="bold" textLength="27" lengthAdjust="spacingAndGlyphs"> 6 </text>
+<text x="45" y="203" fill="#d8dee9" font-weight="bold" textLength="180" lengthAdjust="spacingAndGlyphs"> Cmaj9              </text>
+<text x="225" y="203" fill="#6cc5d9" textLength="90" lengthAdjust="spacingAndGlyphs">Settle    </text>
+<text x="315" y="203" fill="#8b95a7" textLength="162" lengthAdjust="spacingAndGlyphs">Returns to the key</text>
+<text x="639" y="203" fill="#6cc5d9" textLength="45" lengthAdjust="spacingAndGlyphs">5 v │</text>
+<text x="684" y="203" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1008" y="203" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="221" fill="#6cc5d9" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<rect x="18" y="207" width="27" height="18" fill="#1b222c"/>
+<text x="18" y="221" fill="#8b95a7" font-weight="bold" textLength="27" lengthAdjust="spacingAndGlyphs"> 7 </text>
+<text x="45" y="221" fill="#d8dee9" font-weight="bold" textLength="180" lengthAdjust="spacingAndGlyphs"> Am7♭13             </text>
+<text x="225" y="221" fill="#6cc5d9" textLength="90" lengthAdjust="spacingAndGlyphs">Surprise  </text>
+<text x="315" y="221" fill="#8b95a7" textLength="126" lengthAdjust="spacingAndGlyphs">3 shared tones</text>
+<text x="639" y="221" fill="#6cc5d9" textLength="45" lengthAdjust="spacingAndGlyphs">5 v │</text>
+<text x="684" y="221" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1008" y="221" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="239" fill="#6cc5d9" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="675" y="239" fill="#6cc5d9" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="684" y="239" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1008" y="239" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="257" fill="#6cc5d9" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="675" y="257" fill="#6cc5d9" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="684" y="257" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1008" y="257" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="275" fill="#6cc5d9" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="675" y="275" fill="#6cc5d9" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="684" y="275" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1008" y="275" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="293" fill="#6cc5d9" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="675" y="293" fill="#6cc5d9" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="684" y="293" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1008" y="293" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="311" fill="#6cc5d9" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<rect x="18" y="297" width="72" height="18" fill="#1b222c"/>
+<text x="18" y="311" fill="#6cc5d9" font-weight="bold" textLength="72" lengthAdjust="spacingAndGlyphs"> [ Back </text>
+<text x="324" y="311" fill="#8b95a7" textLength="45" lengthAdjust="spacingAndGlyphs">1 / 4</text>
+<rect x="603" y="297" width="72" height="18" fill="#1b222c"/>
+<text x="603" y="311" fill="#6cc5d9" font-weight="bold" textLength="72" lengthAdjust="spacingAndGlyphs"> ] More </text>
+<text x="675" y="311" fill="#6cc5d9" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="684" y="311" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1008" y="311" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="329" fill="#6cc5d9" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<rect x="18" y="315" width="54" height="18" fill="#f0a04b"/>
+<text x="18" y="329" fill="#0f1218" font-weight="bold" textLength="54" lengthAdjust="spacingAndGlyphs"> F6/9 </text>
+<text x="72" y="329" fill="#c3a6ff" textLength="72" lengthAdjust="spacingAndGlyphs">  sunlit</text>
+<text x="675" y="329" fill="#6cc5d9" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="684" y="329" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1008" y="329" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="347" fill="#6cc5d9" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<rect x="18" y="333" width="36" height="18" fill="#c3a6ff"/>
+<text x="18" y="347" fill="#0f1218" font-weight="bold" textLength="36" lengthAdjust="spacingAndGlyphs"> F3 </text>
+<rect x="54" y="333" width="36" height="18" fill="#1b222c"/>
+<text x="54" y="347" fill="#6cc5d9" font-weight="bold" textLength="36" lengthAdjust="spacingAndGlyphs"> A3 </text>
+<rect x="90" y="333" width="36" height="18" fill="#1b222c"/>
+<text x="90" y="347" fill="#c3a6ff" font-weight="bold" textLength="36" lengthAdjust="spacingAndGlyphs"> C4 </text>
+<rect x="126" y="333" width="36" height="18" fill="#1b222c"/>
+<text x="126" y="347" fill="#6cc5d9" font-weight="bold" textLength="36" lengthAdjust="spacingAndGlyphs"> D4 </text>
+<rect x="162" y="333" width="36" height="18" fill="#1b222c"/>
+<text x="162" y="347" fill="#c3a6ff" font-weight="bold" textLength="36" lengthAdjust="spacingAndGlyphs"> G4 </text>
+<text x="675" y="347" fill="#6cc5d9" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="684" y="347" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1008" y="347" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="365" fill="#6cc5d9" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<rect x="63" y="351" width="18" height="18" fill="#8b95a7"/>
+<rect x="99" y="351" width="9" height="18" fill="#8b95a7"/>
+<rect x="126" y="351" width="36" height="18" fill="#8b95a7"/>
+<rect x="180" y="351" width="9" height="18" fill="#8b95a7"/>
+<rect x="189" y="351" width="9" height="18" fill="#f0a04b"/>
+<text x="189" y="365" fill="#0f1218" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">−</text>
+<rect x="198" y="351" width="9" height="18" fill="#f0a04b"/>
+<rect x="207" y="351" width="9" height="18" fill="#8b95a7"/>
+<rect x="234" y="351" width="36" height="18" fill="#8b95a7"/>
+<rect x="270" y="351" width="9" height="18" fill="#f0a04b"/>
+<text x="270" y="365" fill="#0f1218" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">−</text>
+<rect x="279" y="351" width="9" height="18" fill="#f0a04b"/>
+<rect x="288" y="351" width="9" height="18" fill="#8b95a7"/>
+<rect x="315" y="351" width="18" height="18" fill="#8b95a7"/>
+<rect x="333" y="351" width="18" height="18" fill="#c3a6ff"/>
+<rect x="369" y="351" width="9" height="18" fill="#8b95a7"/>
+<rect x="378" y="351" width="9" height="18" fill="#f0a04b"/>
+<text x="378" y="365" fill="#0f1218" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">−</text>
+<rect x="387" y="351" width="9" height="18" fill="#f0a04b"/>
+<rect x="396" y="351" width="9" height="18" fill="#9bd48a"/>
+<rect x="423" y="351" width="18" height="18" fill="#8b95a7"/>
+<rect x="441" y="351" width="18" height="18" fill="#c3a6ff"/>
+<rect x="477" y="351" width="9" height="18" fill="#9bd48a"/>
+<rect x="486" y="351" width="9" height="18" fill="#f0a04b"/>
+<text x="486" y="365" fill="#0f1218" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">−</text>
+<rect x="495" y="351" width="9" height="18" fill="#f0a04b"/>
+<rect x="504" y="351" width="36" height="18" fill="#8b95a7"/>
+<rect x="558" y="351" width="9" height="18" fill="#c3a6ff"/>
+<rect x="585" y="351" width="9" height="18" fill="#8b95a7"/>
+<rect x="612" y="351" width="18" height="18" fill="#8b95a7"/>
+<text x="675" y="365" fill="#6cc5d9" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="684" y="365" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1008" y="365" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="383" fill="#6cc5d9" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<rect x="63" y="369" width="18" height="18" fill="#8b95a7"/>
+<rect x="99" y="369" width="9" height="18" fill="#8b95a7"/>
+<rect x="126" y="369" width="36" height="18" fill="#8b95a7"/>
+<rect x="180" y="369" width="9" height="18" fill="#8b95a7"/>
+<rect x="189" y="369" width="18" height="18" fill="#f0a04b"/>
+<text x="189" y="383" fill="#0f1218" textLength="18" lengthAdjust="spacingAndGlyphs">♯ </text>
+<rect x="207" y="369" width="9" height="18" fill="#8b95a7"/>
+<rect x="234" y="369" width="36" height="18" fill="#8b95a7"/>
+<rect x="270" y="369" width="18" height="18" fill="#f0a04b"/>
+<text x="270" y="383" fill="#0f1218" textLength="18" lengthAdjust="spacingAndGlyphs">♯ </text>
+<rect x="288" y="369" width="9" height="18" fill="#8b95a7"/>
+<rect x="315" y="369" width="18" height="18" fill="#8b95a7"/>
+<rect x="333" y="369" width="18" height="18" fill="#c3a6ff"/>
+<rect x="369" y="369" width="9" height="18" fill="#8b95a7"/>
+<rect x="378" y="369" width="18" height="18" fill="#f0a04b"/>
+<text x="378" y="383" fill="#0f1218" textLength="18" lengthAdjust="spacingAndGlyphs">♯ </text>
+<rect x="396" y="369" width="9" height="18" fill="#9bd48a"/>
+<rect x="423" y="369" width="18" height="18" fill="#8b95a7"/>
+<rect x="441" y="369" width="18" height="18" fill="#c3a6ff"/>
+<rect x="477" y="369" width="9" height="18" fill="#9bd48a"/>
+<rect x="486" y="369" width="18" height="18" fill="#f0a04b"/>
+<text x="486" y="383" fill="#0f1218" textLength="18" lengthAdjust="spacingAndGlyphs">♯ </text>
+<rect x="504" y="369" width="36" height="18" fill="#8b95a7"/>
+<rect x="558" y="369" width="9" height="18" fill="#c3a6ff"/>
+<rect x="585" y="369" width="9" height="18" fill="#8b95a7"/>
+<rect x="612" y="369" width="18" height="18" fill="#8b95a7"/>
+<text x="675" y="383" fill="#6cc5d9" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="684" y="383" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1008" y="383" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="401" fill="#6cc5d9" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<rect x="63" y="387" width="9" height="18" fill="#8b95a7"/>
+<rect x="72" y="387" width="9" height="18" fill="#8b95a7"/>
+<rect x="90" y="387" width="9" height="18" fill="#8b95a7"/>
+<rect x="99" y="387" width="9" height="18" fill="#8b95a7"/>
+<rect x="117" y="387" width="9" height="18" fill="#8b95a7"/>
+<rect x="126" y="387" width="9" height="18" fill="#8b95a7"/>
+<rect x="144" y="387" width="9" height="18" fill="#8b95a7"/>
+<rect x="153" y="387" width="9" height="18" fill="#8b95a7"/>
+<rect x="171" y="387" width="9" height="18" fill="#8b95a7"/>
+<rect x="180" y="387" width="9" height="18" fill="#8b95a7"/>
+<rect x="198" y="387" width="9" height="18" fill="#8b95a7"/>
+<rect x="207" y="387" width="9" height="18" fill="#8b95a7"/>
+<rect x="225" y="387" width="9" height="18" fill="#8b95a7"/>
+<rect x="234" y="387" width="9" height="18" fill="#8b95a7"/>
+<rect x="252" y="387" width="9" height="18" fill="#8b95a7"/>
+<rect x="261" y="387" width="9" height="18" fill="#8b95a7"/>
+<rect x="279" y="387" width="9" height="18" fill="#8b95a7"/>
+<rect x="288" y="387" width="9" height="18" fill="#8b95a7"/>
+<rect x="306" y="387" width="9" height="18" fill="#8b95a7"/>
+<rect x="315" y="387" width="9" height="18" fill="#8b95a7"/>
+<rect x="333" y="387" width="9" height="18" fill="#c3a6ff"/>
+<text x="333" y="401" fill="#0f1218" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">●</text>
+<rect x="342" y="387" width="9" height="18" fill="#c3a6ff"/>
+<rect x="360" y="387" width="9" height="18" fill="#8b95a7"/>
+<rect x="369" y="387" width="9" height="18" fill="#8b95a7"/>
+<rect x="387" y="387" width="9" height="18" fill="#9bd48a"/>
+<text x="387" y="401" fill="#0f1218" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">+</text>
+<rect x="396" y="387" width="9" height="18" fill="#9bd48a"/>
+<rect x="414" y="387" width="9" height="18" fill="#8b95a7"/>
+<rect x="423" y="387" width="9" height="18" fill="#8b95a7"/>
+<rect x="441" y="387" width="9" height="18" fill="#c3a6ff"/>
+<text x="441" y="401" fill="#0f1218" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">●</text>
+<rect x="450" y="387" width="9" height="18" fill="#c3a6ff"/>
+<rect x="468" y="387" width="9" height="18" fill="#9bd48a"/>
+<text x="468" y="401" fill="#0f1218" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">+</text>
+<rect x="477" y="387" width="9" height="18" fill="#9bd48a"/>
+<rect x="495" y="387" width="9" height="18" fill="#8b95a7"/>
+<rect x="504" y="387" width="9" height="18" fill="#8b95a7"/>
+<rect x="522" y="387" width="9" height="18" fill="#8b95a7"/>
+<rect x="531" y="387" width="9" height="18" fill="#8b95a7"/>
+<rect x="549" y="387" width="9" height="18" fill="#c3a6ff"/>
+<text x="549" y="401" fill="#0f1218" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">●</text>
+<rect x="558" y="387" width="9" height="18" fill="#c3a6ff"/>
+<rect x="576" y="387" width="9" height="18" fill="#8b95a7"/>
+<rect x="585" y="387" width="9" height="18" fill="#8b95a7"/>
+<rect x="603" y="387" width="9" height="18" fill="#8b95a7"/>
+<rect x="612" y="387" width="9" height="18" fill="#8b95a7"/>
+<text x="675" y="401" fill="#6cc5d9" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="684" y="401" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1008" y="401" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="419" fill="#6cc5d9" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<rect x="63" y="405" width="18" height="18" fill="#8b95a7"/>
+<text x="63" y="419" fill="#0f1218" textLength="18" lengthAdjust="spacingAndGlyphs">C2</text>
+<rect x="90" y="405" width="18" height="18" fill="#8b95a7"/>
+<rect x="117" y="405" width="18" height="18" fill="#8b95a7"/>
+<rect x="144" y="405" width="18" height="18" fill="#8b95a7"/>
+<rect x="171" y="405" width="18" height="18" fill="#8b95a7"/>
+<rect x="198" y="405" width="18" height="18" fill="#8b95a7"/>
+<rect x="225" y="405" width="18" height="18" fill="#8b95a7"/>
+<rect x="252" y="405" width="18" height="18" fill="#8b95a7"/>
+<text x="252" y="419" fill="#0f1218" textLength="18" lengthAdjust="spacingAndGlyphs">C3</text>
+<rect x="279" y="405" width="18" height="18" fill="#8b95a7"/>
+<rect x="306" y="405" width="18" height="18" fill="#8b95a7"/>
+<rect x="333" y="405" width="18" height="18" fill="#c3a6ff"/>
+<text x="333" y="419" fill="#0f1218" textLength="18" lengthAdjust="spacingAndGlyphs">F3</text>
+<rect x="360" y="405" width="18" height="18" fill="#8b95a7"/>
+<rect x="387" y="405" width="18" height="18" fill="#9bd48a"/>
+<text x="387" y="419" fill="#0f1218" textLength="18" lengthAdjust="spacingAndGlyphs">A3</text>
+<rect x="414" y="405" width="18" height="18" fill="#8b95a7"/>
+<rect x="441" y="405" width="18" height="18" fill="#c3a6ff"/>
+<text x="441" y="419" fill="#0f1218" textLength="18" lengthAdjust="spacingAndGlyphs">C4</text>
+<rect x="468" y="405" width="18" height="18" fill="#9bd48a"/>
+<text x="468" y="419" fill="#0f1218" textLength="18" lengthAdjust="spacingAndGlyphs">D4</text>
+<rect x="495" y="405" width="18" height="18" fill="#8b95a7"/>
+<rect x="522" y="405" width="18" height="18" fill="#8b95a7"/>
+<rect x="549" y="405" width="18" height="18" fill="#c3a6ff"/>
+<text x="549" y="419" fill="#0f1218" textLength="18" lengthAdjust="spacingAndGlyphs">G4</text>
+<rect x="576" y="405" width="18" height="18" fill="#8b95a7"/>
+<rect x="603" y="405" width="18" height="18" fill="#8b95a7"/>
+<text x="675" y="419" fill="#6cc5d9" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="684" y="419" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1008" y="419" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="437" fill="#6cc5d9" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="18" y="437" fill="#8b95a7" textLength="27" lengthAdjust="spacingAndGlyphs"> C2</text>
+<text x="189" y="437" fill="#c3a6ff" textLength="72" lengthAdjust="spacingAndGlyphs">● Same 3</text>
+<text x="261" y="437" fill="#9bd48a" textLength="108" lengthAdjust="spacingAndGlyphs">   + Added 2</text>
+<text x="369" y="437" fill="#f0a04b" textLength="126" lengthAdjust="spacingAndGlyphs">   − Removed 4</text>
+<text x="648" y="437" fill="#8b95a7" textLength="27" lengthAdjust="spacingAndGlyphs">B4 </text>
+<text x="675" y="437" fill="#6cc5d9" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="684" y="437" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="693" y="437" fill="#8b95a7" textLength="315" lengthAdjust="spacingAndGlyphs"> 1 kept                            </text>
+<text x="1008" y="437" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="455" fill="#6cc5d9" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="18" y="455" fill="#8b95a7" textLength="657" lengthAdjust="spacingAndGlyphs"> −G#2   −C#3   F3 =   G#3→A3   C4 =   D#4→D4   G4 =                      </text>
+<text x="675" y="455" fill="#6cc5d9" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="684" y="455" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<rect x="693" y="441" width="108" height="18" fill="#1b222c"/>
+<text x="693" y="455" fill="#f0a04b" font-weight="bold" textLength="108" lengthAdjust="spacingAndGlyphs"> Tab Append </text>
+<rect x="954" y="441" width="54" height="18" fill="#1b222c"/>
+<text x="954" y="455" fill="#6cc5d9" font-weight="bold" textLength="54" lengthAdjust="spacingAndGlyphs"> &lt;  &gt; </text>
+<text x="1008" y="455" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="473" fill="#6cc5d9" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="18" y="473" fill="#8b95a7" textLength="657" lengthAdjust="spacingAndGlyphs"> 3 shared tones · 5 voices                                               </text>
+<text x="675" y="473" fill="#6cc5d9" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="684" y="473" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<rect x="693" y="459" width="135" height="18" fill="#1b222c"/>
+<text x="693" y="473" fill="#c3a6ff" font-weight="bold" textLength="135" lengthAdjust="spacingAndGlyphs"> u Top  d Bass </text>
+<rect x="936" y="459" width="72" height="18" fill="#1b222c"/>
+<text x="936" y="473" fill="#6cc5d9" font-weight="bold" textLength="72" lengthAdjust="spacingAndGlyphs"> l Loop </text>
+<text x="1008" y="473" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="491" fill="#6cc5d9" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<rect x="18" y="477" width="81" height="18" fill="#1b222c"/>
+<text x="18" y="491" fill="#6cc5d9" font-weight="bold" textLength="81" lengthAdjust="spacingAndGlyphs"> z Alone </text>
+<rect x="99" y="477" width="126" height="18" fill="#1b222c"/>
+<text x="99" y="491" fill="#c3a6ff" font-weight="bold" textLength="126" lengthAdjust="spacingAndGlyphs"> e Edit shape </text>
+<rect x="225" y="477" width="108" height="18" fill="#1b222c"/>
+<text x="225" y="491" fill="#8b95a7" font-weight="bold" textLength="108" lengthAdjust="spacingAndGlyphs"> n One note </text>
+<text x="675" y="491" fill="#6cc5d9" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="684" y="491" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<rect x="693" y="477" width="315" height="18" fill="#1b222c"/>
+<text x="693" y="491" fill="#8b95a7" font-weight="bold" textLength="315" lengthAdjust="spacingAndGlyphs"> a Add at end                      </text>
+<text x="1008" y="491" fill="#c3a6ff" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="509" fill="#6cc5d9" textLength="675" lengthAdjust="spacingAndGlyphs">╰─────────────────────────────────────────────────────────────────────────╯</text>
+<text x="684" y="509" fill="#c3a6ff" textLength="333" lengthAdjust="spacingAndGlyphs">╰───────────────────────────────────╯</text>
+<text x="9" y="527" fill="#8b95a7" textLength="1008" lengthAdjust="spacingAndGlyphs"> Enter keeps one chord and offers the next · Esc returns with kept chords                                       </text>
+<rect x="9" y="531" width="108" height="18" fill="#1b222c"/>
+<text x="9" y="545" fill="#9bd48a" font-weight="bold" textLength="108" lengthAdjust="spacingAndGlyphs"> Space Hear </text>
+<rect x="117" y="531" width="135" height="18" fill="#1b222c"/>
+<text x="117" y="545" fill="#6cc5d9" font-weight="bold" textLength="135" lengthAdjust="spacingAndGlyphs"> o With choice </text>
+<rect x="252" y="531" width="117" height="18" fill="#1b222c"/>
+<text x="252" y="545" fill="#c3a6ff" font-weight="bold" textLength="117" lengthAdjust="spacingAndGlyphs"> O Kept only </text>
+<rect x="873" y="531" width="72" height="18" fill="#1b222c"/>
+<text x="873" y="545" fill="#8b95a7" font-weight="bold" textLength="72" lengthAdjust="spacingAndGlyphs"> b Solo </text>
+<rect x="945" y="531" width="72" height="18" fill="#1b222c"/>
+<text x="945" y="545" fill="#9bd48a" font-weight="bold" textLength="72" lengthAdjust="spacingAndGlyphs"> ↵ Keep </text>
+<text x="9" y="563" fill="#f0a04b" textLength="117" lengthAdjust="spacingAndGlyphs"> opened Glass</text>
+<text x="9" y="581" fill="#d8dee9" font-weight="bold" textLength="36" lengthAdjust="spacingAndGlyphs"> ^K </text>
+<rect x="45" y="567" width="54" height="18" fill="#6cc5d9"/>
+<text x="45" y="581" fill="#0f1218" textLength="54" lengthAdjust="spacingAndGlyphs"> Find </text>
+<text x="108" y="581" fill="#d8dee9" font-weight="bold" textLength="45" lengthAdjust="spacingAndGlyphs"> 1–7 </text>
+<rect x="153" y="567" width="54" height="18" fill="#6cc5d9"/>
+<text x="153" y="581" fill="#0f1218" textLength="54" lengthAdjust="spacingAndGlyphs"> Hear </text>
+<text x="216" y="581" fill="#d8dee9" font-weight="bold" textLength="27" lengthAdjust="spacingAndGlyphs"> ⏎ </text>
+<rect x="243" y="567" width="54" height="18" fill="#6cc5d9"/>
+<text x="243" y="581" fill="#0f1218" textLength="54" lengthAdjust="spacingAndGlyphs"> Keep </text>
+<text x="306" y="581" fill="#d8dee9" font-weight="bold" textLength="36" lengthAdjust="spacingAndGlyphs"> ←→ </text>
+<rect x="342" y="567" width="54" height="18" fill="#6cc5d9"/>
+<text x="342" y="581" fill="#0f1218" textLength="54" lengthAdjust="spacingAndGlyphs"> Feel </text>
+<text x="405" y="581" fill="#d8dee9" font-weight="bold" textLength="27" lengthAdjust="spacingAndGlyphs"> t </text>
+<rect x="432" y="567" width="63" height="18" fill="#6cc5d9"/>
+<text x="432" y="581" fill="#0f1218" textLength="63" lengthAdjust="spacingAndGlyphs"> Color </text>
+<text x="504" y="581" fill="#d8dee9" font-weight="bold" textLength="36" lengthAdjust="spacingAndGlyphs"> F9 </text>
+<rect x="540" y="567" width="54" height="18" fill="#6cc5d9"/>
+<text x="540" y="581" fill="#0f1218" textLength="54" lengthAdjust="spacingAndGlyphs"> MIDI </text>
+<text x="603" y="581" fill="#d8dee9" font-weight="bold" textLength="45" lengthAdjust="spacingAndGlyphs"> Esc </text>
+<rect x="648" y="567" width="54" height="18" fill="#6cc5d9"/>
+<text x="648" y="581" fill="#0f1218" textLength="54" lengthAdjust="spacingAndGlyphs"> Done </text>
+<text x="711" y="581" fill="#d8dee9" font-weight="bold" textLength="36" lengthAdjust="spacingAndGlyphs"> ↑↓ </text>
+<rect x="747" y="567" width="180" height="18" fill="#6cc5d9"/>
+<text x="747" y="581" fill="#0f1218" textLength="180" lengthAdjust="spacingAndGlyphs"> Try another choice </text>
+</g>
+</svg>

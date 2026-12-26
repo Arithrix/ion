@@ -1,0 +1,24 @@
+ ion Song Edit Sound Mix Browse│ Library Samples Vers Set ↶ ↷       ●  no audio
+╭ Sample index · ? returns ────────────────────────────────────────────────────╮
+│ i   r       Scan a folder or the configured roots + project                  │
+│ l           Relink project files · audition, stage, review                   │
+│ R   u   X   Rescan current folder, reload index, cancel scan                 │
+│ /   x       Find, clear filters. Combine words and -exclude                  │
+│ Search      #tag  mono  stereo  ext:wav  rate:48000                          │
+│ Ranges      len:..2  bpm:90..120  key:F#m  cat:snare                         │
+│ Sound       is:dark  is:punchy  loop  one-shot  fits:Am  note:F              │
+│ y           List what sounds most like this file                             │
+│ Tab  ⇧Tab   Next or previous category. o changes order                       │
+│ *   f   v   Star, favorites, include unavailable files                       │
+│ t           Set tags. bpm:120 key:Db cat:keys override hints                 │
+│ J           Use one file for a level-matched comparison in Master            │
+│ Spc   a     Listen or stop. Toggle preview on movement                       │
+│ 1–8  c C    Choose track. c pattern clip · C song clip                       │
+│ s   d       Use sampler or drum pads on an empty track                       │
+│             One note of a sampled instrument loads them all                  │
+│ m   M       Mark in pad order or clear all marks                             │
+│ [   ]       Choose first pad. Enter loads the selection                      │
+│ F5 F7 F8    Play song, loop pattern, stop                                    │
+╰──────────────────────────────────────────────────────────────────────────────╯
+ midi MIDI off  ·  last: nothing yet
+ Esc  Back   ?  Close

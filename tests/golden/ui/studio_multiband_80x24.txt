@@ -1,0 +1,24 @@
+ ion Song Edit Sound Mix Browse│ Tracks Instr Mod Fx MIDI ↶ ↷       ●  no audio
+╭ Signal chain ────────────────────╮╭ 3-BAND · Track 2 slot 1 · 20/20 ─────────╮
+│track 2 · — empty —               ││↑ Mid gain    █████████▋░░░░░░ 0.0 dB     │
+│   EQ       flat                ● ││  High thr    ████████████░░░░ -18.0 dB   │
+│ 1 3-BAND   160 Hz / 3.20 kHz   ● ││  High ratio  ███▊░░░░░░░░░░░░ 2.0:1      │
+│ 2 —        empty                 ││  High gain   █████████▋░░░░░░ 0.0 dB     │
+│ 3 —        empty                 ││  Max cut     ████░░░░░░░░░░░░ +6.0 dB    │
+│ A → delay  −∞ dB                 ││  Attack      ██████████▌░░░░░ 15.0 ms    │
+│ B → reverb −∞ dB                 ││  Release     ████████▊░░░░░░░ 180 ms     │
+│   sends    post-fader            ││  Knee        ████░░░░░░░░░░░░ +6.0 dB    │
+│                                  ││  Detector                     Peak       │
+│send buses                        ││  Sidechain                    Self       │
+│ A DELAY    1/8D · fb 40% · …   ● ││  Mix         ████████████████ 100%       │
+│ B REVERB   hall · 2.4 s · 0…   ● ││▸ Output      █████████▋░░░░░░ 0.0 dB     │
+│                                  │├──────────────────────────────────────────┤
+│master                            ││Low  —    ░░░░░░░░░░░░░░░░░░  0 dB        │
+│   EQ       flat                ● ││Mid  —    ░░░░░░░░░░░░░░░░░░  0 dB        │
+│ 1 COMP     thr −12 · 2.0:1     ○ ││High —    ░░░░░░░░░░░░░░░░░░  0 dB        │
+│ 2 —        empty                 ││ t  Monitor · Mid   Esc mix               │
+│ 3 —        empty                 ││                                          │
+│   LIMIT    ceiling −0.3 dB     ● ││                                          │
+╰──────────────────────────────────╯╰──────────────────────────────────────────╯
+ Monitor only · t next · Esc restores mix
+ ^K  Find   ↑↓  Param   ←→  Adjust   /  Type   t  Listen   h  Presets

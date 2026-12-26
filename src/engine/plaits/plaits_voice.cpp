@@ -240,7 +240,10 @@ class VoiceImpl {
   float aux_[kMaxBlockSize];
 };
 
-PlaitsVoice::PlaitsVoice() : impl_(new VoiceImpl), ram_(new char[kRam]()) { impl_->init(ram_); }
+// Firmware keeps the full voice in zero-initialized static storage. Some
+// model Init() methods rely on that for internal filter and oscillator state.
+// Value-initialize the heap object too, independently of the shared model RAM.
+PlaitsVoice::PlaitsVoice() : impl_(new VoiceImpl{}), ram_(new char[kRam]()) { impl_->init(ram_); }
 
 PlaitsVoice::~PlaitsVoice() {
   delete impl_;

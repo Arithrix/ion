@@ -2,6 +2,7 @@
 
 #include <doctest.h>
 
+#include <algorithm>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
@@ -9,6 +10,8 @@
 
 #include "library/fm_library.h"
 #include "library/syx.h"
+#include "project/paths.h"
+#include "studio/sounds.h"
 
 using namespace ion;
 namespace fs = std::filesystem;
@@ -251,4 +254,68 @@ TEST_CASE("library: rough categories from names") {
       {"HighRhod", "keys"},   {"STEEL DRUM", "perc"},
   };
   for (const auto& [name, category] : cases) CHECK(fmCategory(name) + " ← " + name == std::string(category) + " ← " + name);
+}
+
+namespace {
+// Six carriers at one level: an organ, or something plucked when `rate` is quick.
+syx::Voice sine(const char* name, int level2, int decay, int sustain, int transpose = 24) {
+  syx::Voice v{};
+  for (std::size_t op = 0; op < 6; ++op) {
+    auto* o = v.data() + op * 21;
+    for (int k = 0; k < 4; ++k) o[k] = 99, o[4 + k] = k < 3 ? 99 : 0;
+    o[1] = o[2] = static_cast<uint8_t>(decay);
+    o[5] = o[6] = static_cast<uint8_t>(sustain);
+    o[3] = 70;
+    o[18] = 1;
+    o[20] = 7;
+  }
+  for (int k = 0; k < 4; ++k) v[static_cast<std::size_t>(126 + k)] = 99, v[static_cast<std::size_t>(130 + k)] = 50;
+  v[5 * 21 + 16] = 99;                             // operator 1, a carrier
+  v[4 * 21 + 16] = static_cast<uint8_t>(level2);   // operator 2 modulates it
+  v[4 * 21 + 18] = 3;
+  v[144] = static_cast<uint8_t>(transpose);
+  return renamed(syx::normalize(v), name);
+}
+}  // namespace
+
+TEST_CASE("library: voices are found by how they sound") {
+  Fixture f;
+  std::string error;
+  auto lib = FmLibrary::open(f.db, error);
+  REQUIRE(lib);
+  const auto organ = lib->addUser(sine("ONE", 0, 99, 99), {}, error), bright = lib->addUser(sine("TWO", 82, 99, 99), {}, error),
+             pluck = lib->addUser(sine("THREE", 0, 70, 0), {}, error), deep = lib->addUser(sine("FOUR", 0, 99, 99, 0), {}, error),
+             pluck2 = lib->addUser(sine("FIVE", 0, 69, 0), {}, error);
+  REQUIRE(pluck2);
+  CHECK(lib->unheard() == 5);
+  CHECK(FmLibrary::listen(f.db, 2) == 5);
+  CHECK(FmLibrary::listen(f.db, 2) == 0);
+  REQUIRE(lib->reload(error));
+  CHECK(lib->unheard() == 0);
+  const auto ids = [&](const char* query) {
+    std::vector<int64_t> out;
+    for (int i : lib->filter(query)) out.push_back(lib->patches()[static_cast<std::size_t>(i)].id);
+    std::sort(out.begin(), out.end());
+    return out;
+  };
+  CHECK(lib->find(organ)->sound->note == doctest::Approx(60).epsilon(0.01));
+  CHECK(ids("is:sustained") == std::vector<int64_t>{organ, bright, deep});
+  CHECK(ids("is:bright is:sustained") == std::vector<int64_t>{bright});
+  CHECK(ids("is:low") == std::vector<int64_t>{deep});
+  CHECK(ids("-one -is:sustained") == std::vector<int64_t>{pluck, pluck2});
+  const auto near = lib->alike(pluck, lib->filter(""));
+  REQUIRE(near.size() == 4);  // not itself
+  CHECK(lib->patches()[static_cast<std::size_t>(near[0])].id == pluck2);
+
+  // Any voice can go on a track by its number.
+  const auto two = lib->find(bright)->voice;
+  lib.reset();  // so the file holds everything
+  auto paths = Paths::under(f.root);
+  fs::create_directories(paths.libraryFile().parent_path());
+  if (paths.libraryFile() != f.db) fs::copy_file(f.db, paths.libraryFile());
+  const auto sound = resolveSound(paths, "dx7:" + std::to_string(bright));
+  CHECK(sound.name == "TWO");
+  CHECK(sound.voice == two);
+  CHECK_THROWS(resolveSound(paths, "dx7:999"));
+  CHECK_THROWS(resolveSound(paths, "dx7:1x"));
 }

@@ -1,0 +1,357 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1026" height="522" viewBox="0 0 1026 522" role="img" xml:space="preserve">
+<title>Measured sample peak and RMS across the mixdown</title>
+<rect width="1026" height="522" fill="#0f1218"/>
+<g font-family="DejaVu Sans Mono, Liberation Mono, monospace" font-size="15">
+<text x="9" y="23" fill="#f0a04b" font-weight="bold" textLength="45" lengthAdjust="spacingAndGlyphs"> ion </text>
+<text x="54" y="23" fill="#8b95a7" textLength="171" lengthAdjust="spacingAndGlyphs"> Song  Edit  Sound </text>
+<text x="225" y="23" fill="#c3a6ff" font-weight="bold" textLength="45" lengthAdjust="spacingAndGlyphs"> Mix </text>
+<text x="270" y="23" fill="#8b95a7" textLength="72" lengthAdjust="spacingAndGlyphs"> Browse </text>
+<text x="342" y="23" fill="#2a3140" textLength="27" lengthAdjust="spacingAndGlyphs"> │ </text>
+<text x="378" y="23" fill="#f0a04b" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">M</text>
+<text x="387" y="23" fill="#d8dee9" textLength="54" lengthAdjust="spacingAndGlyphs">ixer  </text>
+<text x="441" y="23" fill="#f0a04b" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">B</text>
+<text x="450" y="23" fill="#d8dee9" textLength="81" lengthAdjust="spacingAndGlyphs">us  Check</text>
+<text x="531" y="23" fill="#f0a04b" textLength="27" lengthAdjust="spacingAndGlyphs"> ^D</text>
+<rect x="567" y="9" width="9" height="18" fill="#f0a04b"/>
+<rect x="576" y="9" width="9" height="18" fill="#f0a04b"/>
+<text x="576" y="23" fill="#0f1218" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">E</text>
+<rect x="585" y="9" width="45" height="18" fill="#f0a04b"/>
+<text x="585" y="23" fill="#0f1218" textLength="45" lengthAdjust="spacingAndGlyphs">xport</text>
+<rect x="630" y="9" width="9" height="18" fill="#f0a04b"/>
+<text x="648" y="23" fill="#5c6677" textLength="54" lengthAdjust="spacingAndGlyphs">↶ undo</text>
+<text x="711" y="23" fill="#5c6677" textLength="54" lengthAdjust="spacingAndGlyphs">↷ redo</text>
+<text x="873" y="23" fill="#8b95a7" textLength="54" lengthAdjust="spacingAndGlyphs">cpu 6%</text>
+<text x="927" y="23" fill="#ff7a7a" textLength="90" lengthAdjust="spacingAndGlyphs"> no audio </text>
+<rect x="9" y="27" width="81" height="18" fill="#c3a6ff"/>
+<text x="9" y="41" fill="#0f1218" font-weight="bold" textLength="81" lengthAdjust="spacingAndGlyphs"> PROFILE </text>
+<rect x="90" y="27" width="9" height="18" fill="#141a22"/>
+<rect x="99" y="27" width="117" height="18" fill="#1b222c"/>
+<text x="99" y="41" fill="#6cc5d9" font-weight="bold" textLength="117" lengthAdjust="spacingAndGlyphs"> ■ 001.01.00 </text>
+<rect x="216" y="27" width="81" height="18" fill="#141a22"/>
+<text x="216" y="41" fill="#6cc5d9" font-weight="bold" textLength="81" lengthAdjust="spacingAndGlyphs"> 120 bpm </text>
+<rect x="297" y="27" width="189" height="18" fill="#141a22"/>
+<text x="297" y="41" fill="#8b95a7" textLength="189" lengthAdjust="spacingAndGlyphs">4/4  4 r/b  swing 0% </text>
+<rect x="486" y="27" width="288" height="18" fill="#141a22"/>
+<rect x="774" y="27" width="81" height="18" fill="#141a22"/>
+<text x="774" y="41" fill="#f0a04b" font-weight="bold" textLength="81" lengthAdjust="spacingAndGlyphs"> 01 › 01 </text>
+<rect x="855" y="27" width="99" height="18" fill="#141a22"/>
+<text x="855" y="41" fill="#d8dee9" textLength="99" lengthAdjust="spacingAndGlyphs">Pattern 01 </text>
+<rect x="954" y="27" width="63" height="18" fill="#141a22"/>
+<text x="954" y="41" fill="#8b95a7" textLength="63" lengthAdjust="spacingAndGlyphs">000/16 </text>
+<rect x="18" y="45" width="54" height="18" fill="#f0a04b"/>
+<text x="18" y="59" fill="#0f1218" font-weight="bold" textLength="54" lengthAdjust="spacingAndGlyphs"> Peak </text>
+<rect x="144" y="45" width="45" height="18" fill="#1b222c"/>
+<text x="144" y="59" fill="#8b95a7" font-weight="bold" textLength="45" lengthAdjust="spacingAndGlyphs"> RMS </text>
+<rect x="261" y="45" width="27" height="18" fill="#1b222c"/>
+<text x="261" y="59" fill="#8b95a7" font-weight="bold" textLength="27" lengthAdjust="spacingAndGlyphs"> M </text>
+<rect x="360" y="45" width="27" height="18" fill="#1b222c"/>
+<text x="360" y="59" fill="#8b95a7" font-weight="bold" textLength="27" lengthAdjust="spacingAndGlyphs"> S </text>
+<rect x="459" y="45" width="63" height="18" fill="#1b222c"/>
+<text x="459" y="59" fill="#8b95a7" font-weight="bold" textLength="63" lengthAdjust="spacingAndGlyphs"> Limit </text>
+<rect x="603" y="45" width="54" height="18" fill="#1b222c"/>
+<text x="603" y="59" fill="#8b95a7" font-weight="bold" textLength="54" lengthAdjust="spacingAndGlyphs"> Corr </text>
+<rect x="738" y="45" width="54" height="18" fill="#1b222c"/>
+<text x="738" y="59" fill="#8b95a7" font-weight="bold" textLength="54" lengthAdjust="spacingAndGlyphs"> Left </text>
+<rect x="873" y="45" width="63" height="18" fill="#1b222c"/>
+<text x="873" y="59" fill="#8b95a7" font-weight="bold" textLength="63" lengthAdjust="spacingAndGlyphs"> Right </text>
+<text x="9" y="77" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">╭</text>
+<text x="18" y="77" fill="#f0a04b" font-weight="bold" textLength="198" lengthAdjust="spacingAndGlyphs"> Master · Sample peak </text>
+<text x="216" y="77" fill="#f0a04b" textLength="801" lengthAdjust="spacingAndGlyphs">────────────────────────────────────────────────────────────────────────────────────────╮</text>
+<text x="9" y="95" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="18" y="95" fill="#6cc5d9" font-weight="bold" textLength="990" lengthAdjust="spacingAndGlyphs"> Sample peak   -9.3 dBFS   ·   RMS -20.8                                                                      </text>
+<text x="1008" y="95" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="113" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="18" y="113" fill="#8b95a7" textLength="54" lengthAdjust="spacingAndGlyphs">    0 </text>
+<text x="72" y="113" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">⢹</text>
+<text x="81" y="113" fill="#39424f" textLength="9" lengthAdjust="spacingAndGlyphs">⠈</text>
+<text x="99" y="113" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="126" y="113" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="153" y="113" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="180" y="113" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="207" y="113" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="234" y="113" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="261" y="113" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="288" y="113" fill="#39424f" textLength="9" lengthAdjust="spacingAndGlyphs">⠁</text>
+<text x="297" y="113" fill="#2a3140" textLength="9" lengthAdjust="spacingAndGlyphs">⠘</text>
+<text x="315" y="113" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="342" y="113" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="369" y="113" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="396" y="113" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="423" y="113" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="450" y="113" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="477" y="113" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="504" y="113" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="531" y="113" fill="#2a3140" textLength="9" lengthAdjust="spacingAndGlyphs">⠃</text>
+<text x="540" y="113" fill="#39424f" textLength="9" lengthAdjust="spacingAndGlyphs">⠈</text>
+<text x="558" y="113" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="585" y="113" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="612" y="113" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="639" y="113" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="666" y="113" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="693" y="113" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="720" y="113" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="747" y="113" fill="#39424f" textLength="9" lengthAdjust="spacingAndGlyphs">⠁</text>
+<text x="756" y="113" fill="#2a3140" textLength="9" lengthAdjust="spacingAndGlyphs">⠘</text>
+<text x="774" y="113" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="801" y="113" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="828" y="113" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="855" y="113" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="882" y="113" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="909" y="113" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="936" y="113" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="963" y="113" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="1008" y="113" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="131" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="72" y="131" fill="#f0a04b" textLength="18" lengthAdjust="spacingAndGlyphs">⢾⢆</text>
+<text x="90" y="131" fill="#6cc5d9" textLength="9" lengthAdjust="spacingAndGlyphs">⡀</text>
+<text x="297" y="131" fill="#2a3140" textLength="9" lengthAdjust="spacingAndGlyphs">⠐</text>
+<text x="531" y="131" fill="#2a3140" textLength="9" lengthAdjust="spacingAndGlyphs">⠂</text>
+<text x="756" y="131" fill="#2a3140" textLength="9" lengthAdjust="spacingAndGlyphs">⠐</text>
+<text x="1008" y="131" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="149" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="72" y="149" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">⢸</text>
+<text x="90" y="149" fill="#6cc5d9" textLength="423" lengthAdjust="spacingAndGlyphs">⠈⠉⠒⠒⠤⠤⠢⠢⠤⠤⠢⠔⠤⡠⢄⣀⣀⡠⠤⠤⠔⠢⠤⠔⠤⠤⢄⢄⣀⣀⡠⡰⠢⢄⣀⠤⣀⣀⣀⢀⡀⡀⢀⢀⣀⡠⣀</text>
+<text x="531" y="149" fill="#2a3140" textLength="9" lengthAdjust="spacingAndGlyphs">⠂</text>
+<text x="756" y="149" fill="#2a3140" textLength="9" lengthAdjust="spacingAndGlyphs">⠐</text>
+<text x="1008" y="149" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="167" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="18" y="167" fill="#8b95a7" textLength="54" lengthAdjust="spacingAndGlyphs">  -24 </text>
+<text x="72" y="167" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">⢽</text>
+<text x="81" y="167" fill="#5c6677" textLength="360" lengthAdjust="spacingAndGlyphs">⠱⠒⠤⠤⠤⡤⣠⢄⣄⡠⣀⣄⣠⣀⣄⣠⣀⣄⣠⡠⣄⡠⡠⢄⠴⣀⣄⣠⣀⣄⣠⣀⣄⣠⣀⣄⣠⣀⣄⢠</text>
+<text x="441" y="167" fill="#6cc5d9" textLength="45" lengthAdjust="spacingAndGlyphs">⠁⠌⠨⠁⠅</text>
+<text x="486" y="167" fill="#5c6677" textLength="18" lengthAdjust="spacingAndGlyphs">⢠⣀</text>
+<text x="504" y="167" fill="#6cc5d9" textLength="18" lengthAdjust="spacingAndGlyphs">⡌⡦</text>
+<text x="531" y="167" fill="#2a3140" textLength="9" lengthAdjust="spacingAndGlyphs">⠆</text>
+<text x="540" y="167" fill="#39424f" textLength="9" lengthAdjust="spacingAndGlyphs">⠠</text>
+<text x="558" y="167" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠄⠠</text>
+<text x="585" y="167" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠄⠠</text>
+<text x="612" y="167" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠄⠠</text>
+<text x="639" y="167" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠄⠠</text>
+<text x="666" y="167" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠄⠠</text>
+<text x="693" y="167" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠄⠠</text>
+<text x="720" y="167" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠄⠠</text>
+<text x="747" y="167" fill="#39424f" textLength="9" lengthAdjust="spacingAndGlyphs">⠄</text>
+<text x="756" y="167" fill="#2a3140" textLength="9" lengthAdjust="spacingAndGlyphs">⠰</text>
+<text x="774" y="167" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠄⠠</text>
+<text x="801" y="167" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠄⠠</text>
+<text x="828" y="167" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠄⠠</text>
+<text x="855" y="167" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠄⠠</text>
+<text x="882" y="167" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠄⠠</text>
+<text x="909" y="167" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠄⠠</text>
+<text x="936" y="167" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠄⠠</text>
+<text x="963" y="167" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠄⠠</text>
+<text x="1008" y="167" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="185" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="72" y="185" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">⢸</text>
+<text x="297" y="185" fill="#2a3140" textLength="9" lengthAdjust="spacingAndGlyphs">⠐</text>
+<text x="432" y="185" fill="#5c6677" textLength="63" lengthAdjust="spacingAndGlyphs">⠁⠉⠉⠉⠉⠉⠁</text>
+<text x="504" y="185" fill="#5c6677" textLength="9" lengthAdjust="spacingAndGlyphs">⠘</text>
+<text x="513" y="185" fill="#6cc5d9" textLength="18" lengthAdjust="spacingAndGlyphs">⡌⢆</text>
+<text x="531" y="185" fill="#2a3140" textLength="9" lengthAdjust="spacingAndGlyphs">⠂</text>
+<text x="756" y="185" fill="#2a3140" textLength="9" lengthAdjust="spacingAndGlyphs">⠐</text>
+<text x="1008" y="185" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="203" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="72" y="203" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">⢸</text>
+<text x="297" y="203" fill="#2a3140" textLength="9" lengthAdjust="spacingAndGlyphs">⠐</text>
+<text x="513" y="203" fill="#5c6677" textLength="18" lengthAdjust="spacingAndGlyphs">⠑⢄</text>
+<text x="531" y="203" fill="#6cc5d9" textLength="18" lengthAdjust="spacingAndGlyphs">⠓⣄</text>
+<text x="756" y="203" fill="#2a3140" textLength="9" lengthAdjust="spacingAndGlyphs">⠐</text>
+<text x="1008" y="203" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="221" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="72" y="221" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">⢸</text>
+<text x="297" y="221" fill="#2a3140" textLength="9" lengthAdjust="spacingAndGlyphs">⠐</text>
+<text x="531" y="221" fill="#5c6677" textLength="18" lengthAdjust="spacingAndGlyphs">⠳⡀</text>
+<text x="549" y="221" fill="#6cc5d9" textLength="63" lengthAdjust="spacingAndGlyphs">⠓⠔⢄⣀⡠⣀⣀</text>
+<text x="756" y="221" fill="#2a3140" textLength="9" lengthAdjust="spacingAndGlyphs">⠐</text>
+<text x="1008" y="221" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="239" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="18" y="239" fill="#8b95a7" textLength="54" lengthAdjust="spacingAndGlyphs">  -48 </text>
+<text x="72" y="239" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">⢹</text>
+<text x="81" y="239" fill="#39424f" textLength="9" lengthAdjust="spacingAndGlyphs">⠈</text>
+<text x="99" y="239" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="126" y="239" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="153" y="239" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="180" y="239" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="207" y="239" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="234" y="239" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="261" y="239" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="288" y="239" fill="#39424f" textLength="9" lengthAdjust="spacingAndGlyphs">⠁</text>
+<text x="297" y="239" fill="#2a3140" textLength="9" lengthAdjust="spacingAndGlyphs">⠘</text>
+<text x="315" y="239" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="342" y="239" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="369" y="239" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="396" y="239" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="423" y="239" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="450" y="239" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="477" y="239" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="504" y="239" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="531" y="239" fill="#2a3140" textLength="9" lengthAdjust="spacingAndGlyphs">⠃</text>
+<text x="540" y="239" fill="#5c6677" textLength="36" lengthAdjust="spacingAndGlyphs">⠈⠢⣁⣈</text>
+<text x="585" y="239" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="612" y="239" fill="#6cc5d9" textLength="90" lengthAdjust="spacingAndGlyphs">⠉⠊⠒⠓⠪⠤⢅⣈⡀⡁</text>
+<text x="702" y="239" fill="#39424f" textLength="9" lengthAdjust="spacingAndGlyphs">⠈</text>
+<text x="720" y="239" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="747" y="239" fill="#39424f" textLength="9" lengthAdjust="spacingAndGlyphs">⠁</text>
+<text x="756" y="239" fill="#2a3140" textLength="9" lengthAdjust="spacingAndGlyphs">⠘</text>
+<text x="774" y="239" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="801" y="239" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="828" y="239" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="855" y="239" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="882" y="239" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="909" y="239" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="936" y="239" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="963" y="239" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠁⠈</text>
+<text x="1008" y="239" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="257" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="72" y="257" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">⢸</text>
+<text x="297" y="257" fill="#2a3140" textLength="9" lengthAdjust="spacingAndGlyphs">⠐</text>
+<text x="531" y="257" fill="#2a3140" textLength="9" lengthAdjust="spacingAndGlyphs">⠂</text>
+<text x="576" y="257" fill="#5c6677" textLength="99" lengthAdjust="spacingAndGlyphs">⠉⠉⠉⠊⠒⠒⠒⠢⠤⣀⡀</text>
+<text x="684" y="257" fill="#6cc5d9" textLength="72" lengthAdjust="spacingAndGlyphs">⠈⠈⠉⠉⠉⠑⠢⡀</text>
+<text x="756" y="257" fill="#2a3140" textLength="9" lengthAdjust="spacingAndGlyphs">⠐</text>
+<text x="1008" y="257" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="275" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="72" y="275" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">⢸</text>
+<text x="297" y="275" fill="#2a3140" textLength="9" lengthAdjust="spacingAndGlyphs">⠐</text>
+<text x="531" y="275" fill="#2a3140" textLength="9" lengthAdjust="spacingAndGlyphs">⠂</text>
+<text x="666" y="275" fill="#5c6677" textLength="81" lengthAdjust="spacingAndGlyphs">⠈⠉⠒⠒⠒⠒⠒⠢⢄</text>
+<text x="747" y="275" fill="#6cc5d9" textLength="99" lengthAdjust="spacingAndGlyphs">⠈⠙⠒⠒⠢⣀⣀⠔⠤⠤⡀</text>
+<text x="1008" y="275" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="293" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="18" y="293" fill="#8b95a7" textLength="54" lengthAdjust="spacingAndGlyphs">  -72 </text>
+<text x="72" y="293" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">⢺</text>
+<text x="81" y="293" fill="#39424f" textLength="9" lengthAdjust="spacingAndGlyphs">⠐</text>
+<text x="99" y="293" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠂⠐</text>
+<text x="126" y="293" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠂⠐</text>
+<text x="153" y="293" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠂⠐</text>
+<text x="180" y="293" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠂⠐</text>
+<text x="207" y="293" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠂⠐</text>
+<text x="234" y="293" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠂⠐</text>
+<text x="261" y="293" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠂⠐</text>
+<text x="288" y="293" fill="#39424f" textLength="9" lengthAdjust="spacingAndGlyphs">⠂</text>
+<text x="297" y="293" fill="#2a3140" textLength="9" lengthAdjust="spacingAndGlyphs">⠐</text>
+<text x="315" y="293" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠂⠐</text>
+<text x="342" y="293" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠂⠐</text>
+<text x="369" y="293" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠂⠐</text>
+<text x="396" y="293" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠂⠐</text>
+<text x="423" y="293" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠂⠐</text>
+<text x="450" y="293" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠂⠐</text>
+<text x="477" y="293" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠂⠐</text>
+<text x="504" y="293" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠂⠐</text>
+<text x="531" y="293" fill="#2a3140" textLength="9" lengthAdjust="spacingAndGlyphs">⠂</text>
+<text x="540" y="293" fill="#39424f" textLength="9" lengthAdjust="spacingAndGlyphs">⠐</text>
+<text x="558" y="293" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠂⠐</text>
+<text x="585" y="293" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠂⠐</text>
+<text x="612" y="293" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠂⠐</text>
+<text x="639" y="293" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠂⠐</text>
+<text x="666" y="293" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠂⠐</text>
+<text x="693" y="293" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠂⠐</text>
+<text x="720" y="293" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠂⠐</text>
+<text x="747" y="293" fill="#5c6677" textLength="90" lengthAdjust="spacingAndGlyphs">⠋⠒⠊⠒⢔⣀⣂⠔⠒⢆</text>
+<text x="837" y="293" fill="#6cc5d9" textLength="72" lengthAdjust="spacingAndGlyphs">⠑⠒⣆⢐⣀⠦⠴⣀</text>
+<text x="909" y="293" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠂⠐</text>
+<text x="936" y="293" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠂⠐</text>
+<text x="963" y="293" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⠂⠐</text>
+<text x="1008" y="293" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="311" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="72" y="311" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">⢸</text>
+<text x="297" y="311" fill="#2a3140" textLength="9" lengthAdjust="spacingAndGlyphs">⠐</text>
+<text x="531" y="311" fill="#2a3140" textLength="9" lengthAdjust="spacingAndGlyphs">⠂</text>
+<text x="756" y="311" fill="#2a3140" textLength="9" lengthAdjust="spacingAndGlyphs">⠐</text>
+<text x="837" y="311" fill="#5c6677" textLength="27" lengthAdjust="spacingAndGlyphs">⠑⢄⡀</text>
+<text x="864" y="311" fill="#6cc5d9" textLength="9" lengthAdjust="spacingAndGlyphs">⢁</text>
+<text x="873" y="311" fill="#5c6677" textLength="36" lengthAdjust="spacingAndGlyphs">⣀⡠⠤⡀</text>
+<text x="909" y="311" fill="#6cc5d9" textLength="54" lengthAdjust="spacingAndGlyphs">⠉⢉⣉⠑⠤⢄</text>
+<text x="1008" y="311" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="329" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="72" y="329" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">⢸</text>
+<text x="297" y="329" fill="#2a3140" textLength="9" lengthAdjust="spacingAndGlyphs">⠐</text>
+<text x="531" y="329" fill="#2a3140" textLength="9" lengthAdjust="spacingAndGlyphs">⠂</text>
+<text x="756" y="329" fill="#2a3140" textLength="9" lengthAdjust="spacingAndGlyphs">⠐</text>
+<text x="855" y="329" fill="#5c6677" textLength="18" lengthAdjust="spacingAndGlyphs">⠈⠁</text>
+<text x="900" y="329" fill="#5c6677" textLength="27" lengthAdjust="spacingAndGlyphs">⠈⠑⠁</text>
+<text x="936" y="329" fill="#5c6677" textLength="18" lengthAdjust="spacingAndGlyphs">⠉⠢</text>
+<text x="954" y="329" fill="#6cc5d9" textLength="36" lengthAdjust="spacingAndGlyphs">⡈⠢⠔⠒</text>
+<text x="1008" y="329" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="347" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="18" y="347" fill="#8b95a7" textLength="54" lengthAdjust="spacingAndGlyphs">  -96 </text>
+<text x="72" y="347" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">⣸</text>
+<text x="81" y="347" fill="#39424f" textLength="9" lengthAdjust="spacingAndGlyphs">⢀</text>
+<text x="99" y="347" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⡀⢀</text>
+<text x="126" y="347" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⡀⢀</text>
+<text x="153" y="347" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⡀⢀</text>
+<text x="180" y="347" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⡀⢀</text>
+<text x="207" y="347" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⡀⢀</text>
+<text x="234" y="347" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⡀⢀</text>
+<text x="261" y="347" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⡀⢀</text>
+<text x="288" y="347" fill="#39424f" textLength="9" lengthAdjust="spacingAndGlyphs">⡀</text>
+<text x="297" y="347" fill="#2a3140" textLength="9" lengthAdjust="spacingAndGlyphs">⢐</text>
+<text x="315" y="347" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⡀⢀</text>
+<text x="342" y="347" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⡀⢀</text>
+<text x="369" y="347" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⡀⢀</text>
+<text x="396" y="347" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⡀⢀</text>
+<text x="423" y="347" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⡀⢀</text>
+<text x="450" y="347" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⡀⢀</text>
+<text x="477" y="347" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⡀⢀</text>
+<text x="504" y="347" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⡀⢀</text>
+<text x="531" y="347" fill="#2a3140" textLength="9" lengthAdjust="spacingAndGlyphs">⡂</text>
+<text x="540" y="347" fill="#39424f" textLength="9" lengthAdjust="spacingAndGlyphs">⢀</text>
+<text x="558" y="347" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⡀⢀</text>
+<text x="585" y="347" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⡀⢀</text>
+<text x="612" y="347" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⡀⢀</text>
+<text x="639" y="347" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⡀⢀</text>
+<text x="666" y="347" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⡀⢀</text>
+<text x="693" y="347" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⡀⢀</text>
+<text x="720" y="347" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⡀⢀</text>
+<text x="747" y="347" fill="#39424f" textLength="9" lengthAdjust="spacingAndGlyphs">⡀</text>
+<text x="756" y="347" fill="#2a3140" textLength="9" lengthAdjust="spacingAndGlyphs">⢐</text>
+<text x="774" y="347" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⡀⢀</text>
+<text x="801" y="347" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⡀⢀</text>
+<text x="828" y="347" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⡀⢀</text>
+<text x="855" y="347" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⡀⢀</text>
+<text x="882" y="347" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⡀⢀</text>
+<text x="909" y="347" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⡀⢀</text>
+<text x="936" y="347" fill="#39424f" textLength="18" lengthAdjust="spacingAndGlyphs">⡀⢀</text>
+<text x="954" y="347" fill="#5c6677" textLength="36" lengthAdjust="spacingAndGlyphs">⠈⣆⣠⠒</text>
+<text x="1008" y="347" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="365" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="18" y="365" fill="#8b95a7" textLength="990" lengthAdjust="spacingAndGlyphs">      0s                        1                        2                        3                        4s </text>
+<text x="1008" y="365" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="383" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1008" y="383" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="401" fill="#f0a04b" textLength="1008" lengthAdjust="spacingAndGlyphs">│ 002/192    0.021–0.042 s   Row 0                                                                             │</text>
+<text x="9" y="419" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="18" y="419" fill="#d8dee9" textLength="990" lengthAdjust="spacingAndGlyphs"> M —   S — LUFS   Limit 0 dB   Corr 0.94                                                                      </text>
+<text x="1008" y="419" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="437" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="18" y="437" fill="#8b95a7" textLength="990" lengthAdjust="spacingAndGlyphs"> Peak -9.3   RMS -20.8   L -19.3   R -23.1 dBFS                                                               </text>
+<text x="1008" y="437" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="455" fill="#f0a04b" textLength="1008" lengthAdjust="spacingAndGlyphs">╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────╯</text>
+<text x="9" y="473" fill="#8b95a7" textLength="1008" lengthAdjust="spacingAndGlyphs"> g highest   n pin   + − zoom   Space hear live mix   h back                                                    </text>
+<text x="9" y="491" fill="#f0a04b" textLength="162" lengthAdjust="spacingAndGlyphs"> Analysis complete</text>
+<text x="9" y="509" fill="#d8dee9" font-weight="bold" textLength="36" lengthAdjust="spacingAndGlyphs"> ^K </text>
+<rect x="45" y="495" width="54" height="18" fill="#6cc5d9"/>
+<text x="45" y="509" fill="#0f1218" textLength="54" lengthAdjust="spacingAndGlyphs"> Find </text>
+<text x="108" y="509" fill="#d8dee9" font-weight="bold" textLength="36" lengthAdjust="spacingAndGlyphs"> ←→ </text>
+<rect x="144" y="495" width="54" height="18" fill="#6cc5d9"/>
+<text x="144" y="509" fill="#0f1218" textLength="54" lengthAdjust="spacingAndGlyphs"> Time </text>
+<text x="207" y="509" fill="#d8dee9" font-weight="bold" textLength="36" lengthAdjust="spacingAndGlyphs"> ↑↓ </text>
+<rect x="243" y="495" width="63" height="18" fill="#6cc5d9"/>
+<text x="243" y="509" fill="#0f1218" textLength="63" lengthAdjust="spacingAndGlyphs"> Meter </text>
+<text x="315" y="509" fill="#d8dee9" font-weight="bold" textLength="45" lengthAdjust="spacingAndGlyphs"> Spc </text>
+<rect x="360" y="495" width="72" height="18" fill="#6cc5d9"/>
+<text x="360" y="509" fill="#0f1218" textLength="72" lengthAdjust="spacingAndGlyphs"> Listen </text>
+<text x="441" y="509" fill="#d8dee9" font-weight="bold" textLength="27" lengthAdjust="spacingAndGlyphs"> ⏎ </text>
+<rect x="468" y="495" width="81" height="18" fill="#6cc5d9"/>
+<text x="468" y="509" fill="#0f1218" textLength="81" lengthAdjust="spacingAndGlyphs"> Tracker </text>
+<text x="558" y="509" fill="#d8dee9" font-weight="bold" textLength="27" lengthAdjust="spacingAndGlyphs"> g </text>
+<rect x="585" y="495" width="81" height="18" fill="#6cc5d9"/>
+<text x="585" y="509" fill="#0f1218" textLength="81" lengthAdjust="spacingAndGlyphs"> Extreme </text>
+<text x="675" y="509" fill="#d8dee9" font-weight="bold" textLength="27" lengthAdjust="spacingAndGlyphs"> n </text>
+<rect x="702" y="495" width="45" height="18" fill="#6cc5d9"/>
+<text x="702" y="509" fill="#0f1218" textLength="45" lengthAdjust="spacingAndGlyphs"> Pin </text>
+<text x="756" y="509" fill="#d8dee9" font-weight="bold" textLength="27" lengthAdjust="spacingAndGlyphs"> G </text>
+<rect x="783" y="495" width="126" height="18" fill="#6cc5d9"/>
+<text x="783" y="509" fill="#0f1218" textLength="126" lengthAdjust="spacingAndGlyphs"> Most changed </text>
+</g>
+</svg>

@@ -1,5 +1,5 @@
- ion  Tracks Instr Mod Mixer Fx Rec Library  ↶ undo ↷ redo                                snapshot ● no clock   cpu 0%   no audio
-╭ Samples ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+ ion  Song  Edit  Sound  Mix  Browse  │  Tracks  Instrument  Modulation  Fx  MIDI ^O  ↶ undo ↷ redo    snapshot ● cpu 0% no audio
+╭ Sampler · Track 6 · Samples ───────────────────────────────────────────────────────────────────────────────────────────────────╮
 │/tmp/ion-ui-snapshot/recordings/                                                                                                │
 │/ filter                                                                                                                        │
 │../                                                                                                                             │
@@ -33,4 +33,4 @@
 │7.74 s · 48k · stereo · ⏎ onto track 6                                                                                          │
 ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
  midi MIDI off  ·  last: nothing yet
- ↑↓  Browse   ⏎  Load   ←  Up   /  Filter   o  Back to sample   Esc  Back
+ ^K  Find   ↑↓  Browse   ⏎  Load   h  Sounds & samplers   K  Drum kits   ←  Up   /  Filter   o  Back to sample   Esc  Back

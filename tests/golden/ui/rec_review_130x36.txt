@@ -1,10 +1,10 @@
- ion  Tracks Instr Mod Mixer Fx Rec Library  ↶ undo ↷ redo  resample ● ▶ 120.0 ext clock  cpu 0%  no audio
+ ion  Song  Edit  Sound  Mix  Browse  │  Sequence  Audio  Automation  Record  ↶ undo ↷ redo resamp… ● ▶ 120.0 ext clock  no audio
 ╭ Setup ───────────────────────────────╮╭ Recording ─────────────────────────────────────────────────────────────────────────────╮
 │source   tracks                       ││SLICES · 4 · ⏎ puts them on pads 13–16                                           track 2│
 │tracks    1  2  3  4  5  6  7  8      ││                                                                                        │
 │tap      post-fx                      ││                      │                     │                     │                     │
 │length   4 bars                       ││▇▆▆▅▄▇▇▆▆▄▄▇▆▆▅▄▇▇▆▅▄▄│▆▆▅▄▇▇▆▅▅▄▇▇▆▅▄▇▇▆▅▅▄│▅▆▅▃█▇▅▅▅▃▇▇▅▅▄▇▇▆▅▅▃│▆▆▄▄▆▇▆▄▅▄▇▇▅▅▄▇▇▆▅▅▃│
-│start    next bar (clock)             ││██████████████████████│█████████████████████│█████████████████████│█████████████████████│
+│start    next bar                     ││██████████████████████│█████████████████████│█████████████████████│█████████████████████│
 │send to  drum pads                    ││██████████████████████│█████████████████████│█████████████████████│█████████████████████│
 │track    track 2 · empty kit          ││1                     2                     3                     4                     │
 │pads     from pad 13 (up to 4)        ││slice 3 of 4 · pad 15 · 2.000 s at 4.000 s · ←→ nudges it, Shift by 10 ms               │
@@ -24,13 +24,13 @@
 │                                      ││                                                                                        │
 │                                      ││                                                                                        │
 │                                      ││                                                                                        │
-│                                      ││                                                                                        │
 ├──────────────────────────────────────┤│                                                                                        │
 │r records 4 bars of the chosen tracks ││                                                                                        │
 │as you hear them (fader and pan, even ││                                                                                        │
-│if muted), from the next bar.         ││                                                                                        │
+│if muted), on the next tracker or MIDI││                                                                                        │
+│bar.                                  ││                                                                                        │
 │Then you check the slices and ⏎ puts  ││                                                                                        │
 │them on track 2.                      ││                                                                                        │
 ╰──────────────────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────╯
  midi MIDI off  ·  last: note on   ch01 C3 vel 127
- ⏎  To pads   Spc  Play   ↑↓  Slice   ←→  Nudge   a  Add   x  Remove   Esc  Keep, no pads   u  Undo take
+ ^K  Find   ⏎  To pads   Spc  Play   ↑↓  Slice   ←→  Nudge   a  Add   x  Remove   Esc  Keep, no pads   u  Undo take

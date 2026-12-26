@@ -1,0 +1,36 @@
+ ion  Song  Edit  Sound  Mix  Browse  │  Arrange  Chords  Patterns F2  Cues ^N  ↶ undo ↷ redo               cpu 0% no audio
+ Draft  Next w  Find /  Shapes f  Build u  Sheet :  Pads y  Play G  Voices v  Parts Q  From tracker Z  Take F3  Saved V
+ CHORD SHEET   ■ 001.01.00  120 bpm 4/4  4 r/b  swing 0%                                          01 › 01 Pattern 01 000/64
+ Tab Review   m Append  t 3  16r/bar                                                  b Alone  o Original  F7 Slot  F6 Hear
+╭ Type names or 1–7 · Enter adds a bar ────────────────────────────────────────────────────────────────────────────────────╮
+│ Dbmaj9(#11)/Ab |                                                                                                         │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭ Draft · 1 slot · 16 rows · 7 voices ─────────────────────────────────────────────────────────────────────────────────────╮
+│ + 01   D♭maj9♯11/A♭              ♭II     r000     16r   v96   G#2 C#3 F3 G#3 C4 D#4 G4                                   │
+│                                                                                                                          │
+│                                                                                                                          │
+│                                                                                                                          │
+│                                                                                                                          │
+│                                                                                                                          │
+│                                                                                                                          │
+│                                                                                                                          │
+│                                                                                                                          │
+│                                                                                                                          │
+│                                                                                                                          │
+│                                                                                                                          │
+│                                                                                                                          │
+│                                                                                                                          │
+│                                                                                                                          │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭ 01   D♭maj9♯11/A♭ · glassy   ·   F7 hears the chord at the caret ────────────────────────────────────────────────────────╮
+│                                +              +                   +                   +                                  │
+│                               G#2            C#3                 G#3                 D#4                                 │
+│                                                           +                   +                   +                      │
+│         C2                                 C3             F3                  C4                  G4                     │
+│         C2                                ● Same 0   + Added 7   − Removed 0                                 B4          │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ z Slot  e Added  Spc Loop  [  ] Position                                                                    Q Keep + Parts
+ C major · T1 Empty · 1 new · 16 rows · 1 bar
+ Tab reviews · Enter adds | · F6 loops · Esc cancels
+ midi MIDI off  ·  last: nothing yet
+ ^K  Find   Tab  Review   F6  Hear   ⏎  Bar   ^R  Read draft   ^U  Clear   Esc  Back   F7  Hear chord at caret

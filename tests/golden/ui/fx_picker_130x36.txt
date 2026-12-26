@@ -1,17 +1,17 @@
- ion  Tracks Instr Mod Mixer Fx Rec Library  ↶ undo ↷ redo                                snapshot ● no clock   cpu 0%   no audio
+ ion  Song  Edit  Sound  Mix  Browse  │  Tracks  Instrument  Modulation  Fx  MIDI ^O  ↶ undo ↷ redo    snapshot ● cpu 0% no audio
 ╭ Signal chain ──────────────────────────────────────╮╭ Add effect ──────────────────────────────────────────────────────────────╮
 │track 3 · SYN-BAS 4                                 ││put an effect in Track 3 slot 3                                           │
 │   EQ          flat                               ● ││                                                                          │
-│ 1 COMP        thr −18 · 3.0:1                    ● ││ ▸ COMP     level control: threshold, ratio, knee, attack, release        │
-│ 2 CHORUS      rate 0.40 · 50%                    ● ││   CHORUS   width and movement: two modulated voices                      │
-│ 3 —           empty                                ││   DELAY    echoes, synced to the clock or in ms                          │
-│ A → delay     -12.0 dB                             ││   REVERB   plate, hall or room                                           │
-│ B → reverb    -8.0 dB                              ││   DRIVE    distortion: soft, hard or folding, with tone                  │
-│   sends       post-fader                           ││                                                                          │
-│                                                    ││⏎ adds it · Esc cancels                                                   │
-│send buses                                          ││                                                                          │
+│ 1 COMP        thr −18 · 3.0:1                    ● ││ ▸ COMP     Control peaks and sustain                                     │
+│ 2 CHORUS      rate 0.40 · 50%                    ● ││   CHORUS   Width and movement                                            │
+│ 3 —           empty                                ││   DELAY    Echoes in beats or ms                                         │
+│ A → delay     -12.0 dB                             ││   REVERB   Plate, hall or room                                           │
+│ B → reverb    -8.0 dB                              ││   DRIVE    Soft, hard or folding drive                                   │
+│   sends       post-fader                           ││   DYN EQ   Dynamic EQ and de-essing                                      │
+│                                                    ││   3-BAND   Multiband compressor                                          │
+│send buses                                          ││   SHAPER   Attack and sustain                                            │
 │ A DELAY       1/8D · fb 40% · 0 dB               ● ││                                                                          │
-│ B REVERB      hall · 2.4 s · −5 dB               ● ││                                                                          │
+│ B REVERB      hall · 2.4 s · −5 dB               ● ││⏎ adds it · Esc cancels                                                   │
 │                                                    ││                                                                          │
 │master                                              ││                                                                          │
 │   EQ          flat                               ● ││                                                                          │
@@ -33,4 +33,4 @@
 │                                                    ││                                                                          │
 ╰────────────────────────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────╯
  midi MIDI off  ·  last: nothing yet
- ↑↓  Effect   ⏎  Add   Esc  Cancel
+ ^K  Find   ↑↓  Effect   ⏎  Add   Esc  Cancel

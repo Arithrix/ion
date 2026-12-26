@@ -1,0 +1,22 @@
+ ion Sound› Track Instr Mod Fx MIDI ↶ ↷         ●  no audio
+ SOUNDS   Track 8 Empty          Original  l Live  a Follow
+ / Search                 Tab All  ↔ Any  v Fit  f ★  0 All
+╭ 3 / 81 of 98 ───────────╮╭ Instrument ───────────────────╮
+│  Sampler           Keys ││ Felt Tines             ☆ Star │
+│  Drum Sampler   16 pads ││ felt_tines                    │
+│  Felt Tines   FM   16 v ││ FM · Felt Tines · Keys        │
+│  Reed Room    FM   16 v ││Soft keys with a bright edge on│
+│  Pure Bars    FM   16 v ││harder hits                    │
+│  Night Glass  PLTS 8 v  ││                               │
+│  Saw Felt     PLTS 8 v  ││                               │
+│  Paper Pulse  CHIP 8 v  ││                               │
+│  Quiet Choir  FM   16 v ││                               │
+│  Air Organ    FM   16 v ││                               │
+│  Amber Halo   PLTS 8 v  ││                               │
+│  Drift Ice    PLTS 8 v  ││                               │
+│                         ││                               │
+│                         ││ z C3  y Vel 86       0 active │
+╰─────────────────────────╯╰───────────────────────────────╯
+ / also searches your DX7 voices · try “warm pad” or “bass…
+ midi MIDI off · nothing yet
+ ^K  Find   ↑↓  Sound   Spc  Hear   l  Live keys

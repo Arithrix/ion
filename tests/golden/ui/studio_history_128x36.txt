@@ -1,0 +1,36 @@
+ ion  Song  Edit  Sound  Mix  Browse  │  Library  Samples ^B  Versions ^T  Settings ,  ↶ undo ↷ redo Versions   cpu 0% no audio
+ VERSIONS   Tab  All 2                                                                                    n  Name working copy
+╭ ← →  2/2 ────────────────────╮╭ Compare with working copy ───────────────────────────────────────────────────────────────────╮
+│   Previous save              ││ ‹  2/2  ›  Before tracking                                                                   │
+│   2000-01-01 00:00:00        ││ 2000-01-01 00:00:00 UTC  ·  abcd1234                                                 p  Keep │
+│ › Before tracking            │├──────────────────────────────────────────────────────────────────────────────────────────────┤
+│   2000-01-01 00:00:00        ││ 1 Project  2 Song  3 Chords  4 Pattern 01                                                    │
+│                              ││ 5 fields / cells                                                                  d  Summary │
+│                              ││ bpm   89 → 120                                                                               │
+│                              ││ harmony.key   8 → 0                                                                          │
+│                              ││ Pattern [01] · T2 r4   cut → —                                                               │
+│                              ││ Pattern [01].rows   12 → 64                                                                  │
+│                              ││ T[3].mixer.fader   -15 → 0                                                                   │
+│                              ││                                                                                              │
+│                              ││                                                                                              │
+│                              ││                                                                                              │
+│                              ││                                                                                              │
+│                              ││                                                                                              │
+│                              ││                                                                                              │
+│                              ││                                                                                              │
+│                              ││                                                                                              │
+│                              ││                                                                                              │
+│                              ││                                                                                              │
+│                              ││                                                                                              │
+│                              ││                                                                                              │
+│                              ││                                                                                              │
+│                              ││                                                                                              │
+│                              ││                                                                                              │
+│                              ││                                                                                              │
+│                              │├──────────────────────────────────────────────────────────────────────────────────────────────┤
+│                              ││ Spc Hear  a Current  b Version  m Match                             t Song  f r0  − 4 bars + │
+│                              │├──────────────────────────────────────────────────────────────────────────────────────────────┤
+│                              ││ Enter  Restore   Ctrl+Z undoes                                                     Esc Close │
+╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────╯
+ midi MIDI off  ·  last: nothing yet
+ n  Checkpoint   ←→  Version   ↑↓  Scroll   d  Summary   Tab  Filter   ^T  Refresh   Esc  Close

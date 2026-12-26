@@ -1,0 +1,36 @@
+ ion  Song  Edit  Sound  Mix  Browse  │  Tracks  Instrument  Modulation  Fx  MIDI ^O  ↶ undo ↷ redo  snapshot ● cpu 0% no audio
+ SOUNDS   Track 1 FM                                                                                 Original  l Live  a Follow
+ / Search                                                                            Tab Pads  ↔ Plaits  v 7+  f Starred  0 All
+╭ 2 / 7 of 98 ──────────────────────────────────────────╮╭ Instrument ─────────────────────────────────────────────────────────╮
+│  Amber Halo                       PLTS Pads      8 v  ││ Drift Ice                                                    ☆ Star │
+│  Drift Ice                        PLTS Pads      8 v  ││ drift_ice                                                           │
+│  Cloud Fold                       PLTS Pads      8 v  ││ PLTS · Wavetable · Pads                                             │
+│  Soft Reed                        PLTS Pads      8 v  ││Airy wavetable wash with a glassy edge                               │
+│  Ensemble                         PLTS Pads      8 v  ││         ⢀⡠⠺⠒⠤⠤⠤⢄⣀⣀⣀         ⠅              ⠨                        │
+│  Low Sun                          PLTS Pads      8 v  ││       ⡠⠔⠁ ⠨        ⠉⠉⠉⠑⠒⠒⠒⠤⠤⡧⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⢼⣄⡀                      │
+│  Undertow                         PLTS Pads      8 v  ││    ⢀⠤⠊    ⠨                 ⠅              ⠨ ⠈⠉⠑⠒⠤⢄⣀                │
+│                                                       ││  ⡠⠔⠁      ⠨                 ⠅              ⠨        ⠉⠑⠒⠢⠤⣀⡀         │
+│                                                       ││⡠⡊⡀⡀⡀⡀⡀⡀⡀⡀⡀⡨⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡅⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡨⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡈⡉⡒⡒⡤⣄⣀   │
+│                                                       ││ A 410 ms            D 1.20 s             S 72%             R 1.72 s │
+│                                                       ││ Harmonics   ████████████████████████▊░░░░░░░░░░░░░░░            62% │
+│                                                       ││ Timbre      █████▋░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░            14% │
+│                                                       ││ Morph       ██████████████▍░░░░░░░░░░░░░░░░░░░░░░░░░            36% │
+│                                                       ││ LPG decay   ████████████████████░░░░░░░░░░░░░░░░░░░░            50% │
+│                                                       ││                                                                     │
+│                                                       ││                                                                     │
+│                                                       ││                                                                     │
+│                                                       ││                                                                     │
+│                                                       ││                                                                     │
+│                                                       ││                                                                     │
+│                                                       ││                                                                     │
+│                                                       ││                                                                     │
+│                                                       ││                                                                     │
+│                                                       ││                                                                     │
+│                                                       ││                                                                     │
+│                                                       ││                                                                     │
+│                                                       ││ c D♭maj9♯11/A♭                                         7 / 8 voices │
+│                                                       ││ z C3  y Vel 86                                             0 active │
+╰───────────────────────────────────────────────────────╯╰─────────────────────────────────────────────────────────────────────╯
+ Space tries a sound · l listens to MIDI · s saves the current instrument
+ midi MIDI off  ·  last: nothing yet
+ ^K  Find   ↑↓  Sound   Spc  Hear   l  Live keys   o  Original   ⏎  Load   Esc  Close   /  Search words   ←→  Engine

@@ -2,10 +2,12 @@
 
 #include <doctest.h>
 
+#include <barrier>
 #include <cmath>
 #include <memory>
 #include <numbers>
 #include <random>
+#include <thread>
 #include <vector>
 
 #include "core/params.h"
@@ -56,7 +58,7 @@ struct Rig {
   explicit Rig(int track = 0, float level = 0.5f) {
     Command c;
     c.type = Command::Type::SetEngine;
-    c.track = static_cast<uint8_t>(track);
+    c.track = static_cast<uint16_t>(track);
     c.engine = new ClickEngine(level);
     module->pushCommand(c);
   }
@@ -357,9 +359,12 @@ TEST_CASE("slicer: transients find each hit within a couple of milliseconds") {
 #include <nlohmann/json.hpp>
 
 #include "audio/wav.h"
+#include "audio/wave_writer.h"
+#include "core/staged_file.h"
 #include "engine/drum/drum_engine.h"
 #include "engine/sampler/sampler_engine.h"
 #include "project/config.h"
+#include "project/pass_files.h"
 #include "project/session.h"
 
 namespace {
@@ -631,4 +636,142 @@ TEST_CASE("session: the Rec setup is saved with the project") {
   CHECK(back.slice == SliceMode::Equal);
   CHECK(back.sliceCount == 16);
   CHECK_FALSE(back.muteSources);
+}
+
+TEST_CASE("studio files: same-named loop sessions finish together without replacing a file") {
+  TempRoot root;
+  Config cfg;
+  cfg.autosaveMinutes = 0;
+  const auto paths = Paths::under(root.path);
+  const auto dir = paths.projectDir("two") / "recordings";
+  std::string error;
+  fs::create_directories(dir);
+  REQUIRE(writeNewFileAtomic(dir / "mix_2takes_1rows.json", "orphan", error));
+  fs::create_symlink(root.path / "other", dir / "mix_2takes_1rows-2.wav");
+  fs::create_directories(dir / "mix_2takes_1rows-3");
+  auto m = std::make_unique<Module>();
+  auto n = std::make_unique<Module>();
+  Session a(*m, paths, cfg);
+  Session b(*n, paths, cfg);
+  for (auto* s : {&a, &b}) {
+    s->newProject("two");
+    s->recSetup().source = RecSource::Master;
+    REQUIRE(s->armPasses(0, 1, s == &a ? 1 : 5, 2, 0, error));
+  }
+  std::array<float, 512> out{};
+  for (int i = 0; i < 120; ++i) {
+    m->process(out.data(), 256);
+    n->process(out.data(), 256);
+  }
+  std::barrier start(2);
+  std::thread first([&] { start.arrive_and_wait(); a.tick(); });
+  start.arrive_and_wait();
+  b.tick();
+  first.join();
+  REQUIRE_MESSAGE(a.lastPasses(), a.takeMessage());
+  REQUIRE_MESSAGE(b.lastPasses(), b.takeMessage());
+  CHECK(a.lastPasses()->file != b.lastPasses()->file);
+  for (auto* s : {&a,&b}) {
+    const auto& set = *s->lastPasses();
+    CHECK(readPassSet(dir, set.file) == set);
+    CHECK((set.file == "recordings/mix_2takes_1rows-4.wav" || set.file == "recordings/mix_2takes_1rows-5.wav"));
+  }
+  CHECK(listPassSets(dir).size() == 2);
+  CHECK_FALSE(fs::exists(root.path / "other"));
+  CHECK(fs::is_symlink(dir / "mix_2takes_1rows-2.wav"));
+  std::string read;
+  REQUIRE(readFile(dir / "mix_2takes_1rows.json", read));
+  CHECK(read == "orphan");
+  for (const auto& e : fs::directory_iterator(dir)) CHECK_FALSE(e.path().filename().string().starts_with(".ion.writing-"));
+}
+
+TEST_CASE("studio files: slice collisions or linked folders leave the kit unchanged and can be retried") {
+  SessionRig r(std::vector<float>(1024));
+  auto& s = r.session;
+  auto& rec = s.recSetup();
+  rec.source = RecSource::Master;
+  rec.synced = false;
+  rec.bars = 1;
+  rec.dest = RecSetup::Dest::Drum;
+  rec.destTrack = 1;
+  rec.slice = SliceMode::Equal;
+  rec.sliceCount = 4;
+  std::string error;
+  REQUIRE(s.arm(error));
+  r.run(110000);
+  REQUIRE(s.review());
+  auto folder = s.recordingsDir() / s.review()->file.stem();
+  auto side = sidecarPath(s.review()->file);
+  const auto before = s.track(1).engine;
+  const auto undo = s.undoLabel();
+  fs::create_directory_symlink(r.root.path, folder);
+  CHECK_FALSE(s.commitSlices(error));
+  CHECK_FALSE(fs::exists(r.root.path / "slice 01.wav"));
+  fs::remove(folder);
+  REQUIRE(writeNewFileAtomic(folder / "slice 03.wav", "taken", error));
+  CHECK_FALSE(s.commitSlices(error));
+  REQUIRE(s.review());
+  CHECK(s.track(1).engine == before);
+  CHECK(s.undoLabel() == undo);
+  CHECK_FALSE(fs::exists(folder / "slice 01.wav"));
+  std::string read;
+  REQUIRE(readFile(folder / "slice 03.wav", read));
+  CHECK(read == "taken");
+  fs::remove(folder / "slice 03.wav");
+  CHECK(fs::is_empty(folder));
+  REQUIRE(writeFileAtomic(side, R"({"note":"external edit"})", error));
+  REQUIRE(s.commitSlices(error));
+  REQUIRE(s.waitForSamples());
+  r.run(512);
+  CHECK(s.track(1).engine == EngineType::Drum);
+  CHECK(readJson(side)["note"] == "external edit");
+  for (int i = 1; i <= 4; ++i) {
+    CHECK(fs::exists(folder / ("slice 0" + std::to_string(i) + ".wav")));
+    CHECK(s.padStatus(1, i - 1) == Session::PadStatus::Ready);
+  }
+}
+
+TEST_CASE("studio files: incomplete writes, later collisions and a replacement during rollback") {
+  TempRoot root;
+  const auto path = root.path / "mix.wav";
+  const auto other = root.path / "other.wav";
+  std::string error;
+  std::vector<float> block(1234, .2f);
+  {
+    WaveWriter writer(path, 16, 617);
+    writer.append(block.data(), 500);
+    CHECK_THROWS(writer.finish());
+    CHECK_THROWS(writer.publishAs(path));
+  }
+  CHECK(fs::is_empty(root.path));
+  {
+    WaveWriter one(path, 16, 617), two(other, 24, 617);
+    for (auto* writer : {&one, &two}) {
+      writer->append(block.data(), 617);
+      writer->finish();
+    }
+    REQUIRE(writeNewFileAtomic(other, "collision", error));
+    REQUIRE(one.publishAs(path));
+    CHECK_FALSE(two.publishAs(other));
+    CHECK(fs::is_regular_file(path));
+    CHECK_FALSE(writeNewFileAtomic(path, "existing", error));
+    // Deliberately leave both uncommitted, as on a late failure.
+  }
+  CHECK_FALSE(fs::exists(path));
+  std::string read;
+  REQUIRE(readFile(other, read));
+  CHECK(read == "collision");
+  {
+    StagedFile file(path);
+    CHECK(file.write("test", 4) == 4);
+    file.finish();
+    REQUIRE(file.publish(path));
+    REQUIRE(writeFileAtomic(path, "new", error));
+  }
+  REQUIRE(readFile(path, read));
+  CHECK(read == "new");
+  fs::permissions(path, fs::perms::owner_read | fs::perms::group_read);
+  REQUIRE(writeFileAtomic(path, "retained", error));
+  CHECK(fs::status(path).permissions() == (fs::perms::owner_read | fs::perms::group_read));
+  for (const auto& e : fs::directory_iterator(root.path)) CHECK((e.path() == path || e.path() == other));
 }

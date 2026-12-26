@@ -1,0 +1,24 @@
+ ion Song Edit Sound Mix Browse│ Seq Audio Auto Rec ↶ ↷             ●  no audio
+ AUTOMATION   ■ 001.01.00  120 bpm 4/4  4 r/b        01 › 01 ^N Referen… 000/64
+ / plaits▎                                                           22 results
+ All strips    All                              P  Pattern   S  Song   CC  Knob
+╭ Choose a parameter ──────────────────────────────────────────────────────────╮
+│ › Track 7 · PLTS Model                                String mac…  · · —     │
+│   Track 7 · PLTS Harmonics                            38%          · · CC20  │
+│   Track 7 · PLTS Timbre                               68%          · · CC21  │
+│   Track 7 · PLTS Morph                                40%          · · CC22  │
+│   Track 7 · PLTS Env→pitch                            0%           · · —     │
+│   Track 7 · PLTS Env→timbre                           0%           · · —     │
+│   Track 7 · PLTS Env→morph                            0%           · · —     │
+│   Track 7 · PLTS LPG                                  gate         · · —     │
+│   Track 7 · PLTS LPG decay                            55%          · · —     │
+│   Track 7 · PLTS LPG colour                           50%          · · —     │
+│   Track 7 · PLTS Out ↔ aux                            30%          · · —     │
+│   Track 7 · PLTS Vel→LPG                              70%          · · —     │
+│   Track 7 · PLTS Voices                               6            · · —     │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+ track7.plaits.model  ·  PLTS
+ Instrument   Virtual analog … Chiptune  ·  Hold only
+ midi MIDI off  ·  last: nothing yet
+ ^K  Find   ↑↓  Choose   ⏎  Target   Tab  Group   ←→  Strip   ^U  Reset

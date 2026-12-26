@@ -1,0 +1,24 @@
+ ion Mix› Mixer Bus Check Expor ↶ ↷             ●  no audio
+ DOCTOR   × 2  ! 2  i 2                        Tab  Issues
+  0  All   1   2   3   4   5   6   7   8
+  /  Search findings                                   4/4
+╭ Findings ────────────────────────────────────────────────╮
+│   × T3  Song  ·1… Automation target is unavailable       │
+│   × T2  Song  ·2  Automation value falls outside the c…  │
+│   ! T1  #01  ·9   8 held keys exceed 2 voices            │
+│ › ! Song  ·64     The first point is on the end bounda…  │
+│                                                          │
+│                                                          │
+│                                                          │
+│                                                          │
+╰──────────────────────────────────────────────────────────╯
+╭ lane_after_end ──────────────────────────────────────────╮
+│ The first point is on the end boundary                   │
+│ Song  row 64  master  order 1.1                          │
+│ master.trim                                              │
+│ Move it earlier so playback reaches the lane.            │
+│                                                          │
+│  Enter  Automation                                       │
+╰──────────────────────────────────────────────────────────╯
+ midi MIDI off · nothing yet
+ ⏎  Go to   ↑↓  Select   Tab  Level   /  Find   ^D  Rescan

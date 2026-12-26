@@ -18,6 +18,7 @@
 #include <unordered_map>
 #include <vector>
 
+#include "library/sample_sound.h"
 #include "library/syx.h"
 
 struct sqlite3;
@@ -36,6 +37,9 @@ struct FmPatch {
   bool favourite = false;
   int64_t lastUsed = 0;     // unix time, 0 = never
   bool user = false;        // made in ion with "save as"
+  std::optional<SampleSound> sound;  // C3, once FmLibrary::listen has heard it
+  float holdDb = 0;         // how far it has died away after a second, 0 for an organ
+  uint16_t words = 0;       // which of fmSoundWords() fit it
 };
 
 struct ImportProgress {
@@ -59,6 +63,11 @@ struct ImportReport {
 std::span<const char* const> fmCategories();
 // The rough category for a patch name.
 std::string fmCategory(const std::string& name);
+// dark, bright, short, sustained, soft (a slow attack), noisy, low, high
+// (an octave or more from the key you press), silent. Dark and bright are the
+// quarters at either end of the library.
+std::span<const char* const> fmSoundWords();
+std::string fmSoundText(const FmPatch& patch);  // "dark sustained −12"
 // Identity for de-duplication: every parameter except the name.
 uint64_t fmVoiceHash(const syx::Voice& voice);
 
@@ -74,6 +83,11 @@ class FmLibrary {
   static ImportReport import(const std::filesystem::path& dbPath, const std::filesystem::path& folder,
                              const std::filesystem::path& logPath, ImportProgress* progress = nullptr);
 
+  // Plays the voices that nobody has listened to yet, on `threads` threads
+  // (0 = all), and stores what they sound like. As safe as import().
+  static int listen(const std::filesystem::path& dbPath, int threads = 0, ImportProgress* progress = nullptr);
+  int unheard() const;
+
   // Re-reads everything (after an import).
   bool reload(std::string& error);
 
@@ -84,10 +98,13 @@ class FmLibrary {
   const FmPatch* findVoice(const syx::Voice& voice) const;  // by hash, ignoring the name
 
   // Patches matching a filter: words separated by spaces, all of which must
-  // appear in the name, a tag, the category or a source bank. Indices into
-  // patches(), in name order.
+  // appear in the name, a tag, the category or a source bank. "is:dark" asks
+  // for a sound word, "-word" leaves out. Indices into patches(), in name order.
   std::vector<int> filter(const std::string& text, const std::string& category = {}, bool favouritesOnly = false,
                           bool recentOnly = false) const;
+
+  // The same indices, those that sound most like patch `id` first.
+  std::vector<int> alike(int64_t id, std::vector<int> hits) const;
 
   bool setFavourite(int64_t id, bool on);
   bool setTags(int64_t id, const std::vector<std::string>& tags);
@@ -112,6 +129,7 @@ class FmLibrary {
   static ImportReport importInto(const std::filesystem::path& dbPath, const std::filesystem::path& folder,
                                  ImportProgress* progress);
   void sortPatches();
+  void nameSounds();
 
   sqlite3* db_ = nullptr;
   std::vector<FmPatch> patches_;

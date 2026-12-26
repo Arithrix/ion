@@ -8,17 +8,20 @@ class Session;
 class Module;
 class PipeWireOutput;
 class AlsaSeqInput;
+class AlsaSeqOutput;
 }  // namespace ion
 
 namespace ion::ui {
 
-enum class ScreenId { Tracks, Instrument, Mixer, Fx, Rec, Library, Settings, Mod };
+enum class ScreenId { Tracks, Instrument, Mixer, Fx, Rec, Library, Settings, Mod, Tracker, Arrange, Chords, Automation, Clips, Master, Export, Count };
 
 struct RunOptions {
   PipeWireOutput* audio = nullptr;
   AlsaSeqInput* midi = nullptr;
   bool offerRecovery = false;  // an autosave newer than the project was found
+  ScreenId start = ScreenId::Tracker;
   std::string notice;          // shown in the status line at start-up
+  AlsaSeqOutput* midiOut = nullptr;
 };
 
 // Runs the full-screen UI until the user quits.

@@ -1,7 +1,9 @@
 #include <doctest.h>
 
 #include <filesystem>
+#include <fstream>
 #include <memory>
+#include <nlohmann/json.hpp>
 #include <random>
 #include <thread>
 
@@ -158,6 +160,66 @@ TEST_CASE("session: autosave and recovery") {
   CHECK_FALSE(fs::exists(r.session.paths().autosaveFile("draft")));
 }
 
+TEST_CASE("session: an autosave nobody has seen survives a save as a recovery file") {
+  Rig r;
+  r.config.autosaveMinutes = 0;
+  r.session.newProject("two");
+  std::string error;
+  REQUIRE(r.session.save(error));
+  const auto autosave = r.session.paths().autosaveFile("two");
+  // Work left by another session, then a project file written after it.
+  Rig other;
+  Session o(*other.module, r.session.paths(), other.config);
+  REQUIRE(o.load("two", error));
+  o.setParam({0, kPan}, 0.25f);
+  o.autosaveIfNeeded();
+  fs::last_write_time(autosave, fs::last_write_time(r.session.paths().projectFile("two")) - std::chrono::seconds(9));
+  std::ofstream(r.session.paths().projectDir("two") / ".ion.writing-abc123") << "half";
+  fs::last_write_time(r.session.paths().projectDir("two") / ".ion.writing-abc123",
+                      fs::file_time_type::clock::now() - std::chrono::hours(48));
+  r.session.setParam({0, kPan}, -0.5f);
+  REQUIRE(r.session.save(error));
+  CHECK_FALSE(fs::exists(autosave));
+  int kept = 0, half = 0;
+  for (const auto& e : fs::directory_iterator(r.session.paths().projectDir("two"))) {
+    const auto name = e.path().filename().string();
+    kept += name.starts_with("project.conflict-");
+    half += name.starts_with(".ion.writing-");
+  }
+  CHECK(kept == 1);
+  CHECK(half == 0);
+}
+
+TEST_CASE("session: a damaged project leaves the open one alone") {
+  Rig r;
+  std::string error;
+  r.session.newProject("bad");
+  REQUIRE(r.session.save(error));
+  const auto file = r.session.paths().projectFile("bad");
+  std::ifstream in(file);
+  auto j = nlohmann::json::parse(in);
+  j["cc"] = nlohmann::json::array({{{"target", "track1.fader"}, {"cc", "seven"}}});
+  std::ofstream(file) << j.dump();
+  r.session.newProject("good");
+  r.session.setEngine(1, EngineType::Fm);
+  r.session.setParam({0, kPan}, 0.5f);
+  REQUIRE(r.session.save(error));
+  r.session.setParam({0, kFader}, -9.0f);
+  CHECK_FALSE(r.session.load("bad", error));
+  CHECK(error.find("bad project file") != std::string::npos);
+  CHECK(r.session.name() == "good");
+  CHECK(r.session.track(1).engine == EngineType::Fm);
+  CHECK(r.session.param({0, kPan}) == doctest::Approx(0.5f));
+  CHECK(r.session.param({0, kFader}) == doctest::Approx(-9.0f));
+  CHECK(r.session.dirty());
+
+  r.session.setEngine(2, EngineType::Drum);
+  fs::create_directories(r.session.paths().kitsDir);
+  const auto kit = r.session.paths().kitsDir / "torn.json";
+  std::ofstream(kit) << R"({"ion_kit":2,"pads":[{"pad":1,"sample":5}]})";
+  CHECK_FALSE(r.session.loadKit(2, kit, error));
+}
+
 TEST_CASE("session: an unsaved sketch comes back after quitting") {
   Rig r;
   r.session.newProject("sketch x");
@@ -250,12 +312,14 @@ TEST_CASE("config: round-trip and bad values") {
   c.midiInput = "OXI One";
   c.timing = MidiTiming::Immediate;
   c.gateMs = 450;
+  c.previousSaves = 13;
   std::string error;
   REQUIRE(c.save(file, error));
   std::vector<std::string> warnings;
   const Config back = Config::load(file, warnings);
   CHECK(warnings.empty());
   CHECK(back.latencyFrames == 256);
+  CHECK(back.previousSaves == 13);
   CHECK(back.midiInput == "OXI One");
   CHECK(back.timing == MidiTiming::Immediate);
   CHECK(back.gateMs == 450);
@@ -268,7 +332,6 @@ TEST_CASE("config: round-trip and bad values") {
 
 // ---- FM library, macros, program list (Phase 2) ----
 
-#include <fstream>
 
 #include "library/fm_library.h"
 
@@ -286,7 +349,7 @@ void importBank(Rig& r, const std::vector<syx::Voice>& voices) {
   REQUIRE(r.session.openLibrary(error));
 }
 
-ParamRef fmParam(int track, int p) { return {static_cast<uint8_t>(track), static_cast<uint16_t>(kEngineParamBase + p)}; }
+ParamRef fmParam(int track, int p) { return {static_cast<uint16_t>(track), static_cast<uint16_t>(kEngineParamBase + p)}; }
 
 }  // namespace
 
@@ -433,4 +496,44 @@ TEST_CASE("session: a format 1 project (v0.1.0) still opens") {
   std::string text;
   REQUIRE(readFile(Paths::under(r.root.path).projectFile("old"), text));
   CHECK(text.find("\"format\": " + std::to_string(kProjectFormat)) != std::string::npos);
+}
+
+TEST_CASE("studio session: unchanged saves preserve a revision across timestamps and still reject external edits") {
+  Rig r;
+  auto& s = r.session;
+  s.newProject("Steady");
+  std::string error;
+  auto state = s.song();
+  state.names[0] = "Strip A";
+  REQUIRE(s.setSong(state, "Name strip", error));
+  REQUIRE(s.save(error));
+  const auto path = s.paths().projectFile(s.name());
+  std::string previous;
+  REQUIRE(readFile(path, previous));
+  const std::string marker = "\"saved_at\": \"";
+  auto at = previous.find(marker);
+  REQUIRE(at != std::string::npos);
+  previous.replace(at + marker.size(), 19, "2001-01-01T12:00:01");
+  REQUIRE(writeFileAtomic(path, previous, error));
+  REQUIRE(s.load("Steady", error));
+  const auto rev = s.revision();
+  const auto modified = fs::last_write_time(path);
+  REQUIRE(s.save(error));
+  CHECK(s.revision() == rev);
+  CHECK(fs::last_write_time(path) == modified);
+  std::string now;
+  REQUIRE(readFile(path, now));
+  CHECK(now == previous);
+
+  state.names[0] = "Strip B";
+  REQUIRE(s.setSong(state, "Rename strip", error));
+  REQUIRE(s.save(error));
+  CHECK(s.revision() != rev);
+  REQUIRE(readFile(path, now));
+  CHECK(now.find("Strip B") != std::string::npos);
+  REQUIRE(writeFileAtomic(path, previous, error));
+  CHECK_FALSE(s.save(error));
+  CHECK(s.changedOnDisk());
+  REQUIRE(readFile(path, now));
+  CHECK(now == previous);
 }

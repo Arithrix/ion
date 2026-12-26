@@ -1,0 +1,24 @@
+ ion Song› Arran Chord Patte Cues ↶ ↷           ●  no audio
+ FIND CHORDS   ■ 001.01.00  120 bpm          01 › 01 000/64
+ C Major  k In key    r Root —  s Bass —  t Top —    b Solo
+ Tab  ● Any  Simple 2–3  Color 4  Rich 5+  Airy  Tense
+  C   ›C♯   D   E♭    E    F   F♯    G   A♭    A   B♭    B
+  ·    +    ·         ·    ·         ·         ·         ·
+ ←→ Note  x Keep / avoid   t Top   s Bass   c Reset
+╭ Matches 0 ───────────╮╭ Hear on FM ──────────────────────╮
+│  No matches          ││ C♯ outside this scale            │
+│                      ││ k  Include all pitches           │
+│                      ││ c  Clear filters                 │
+│                      ││                                  │
+│                      ││                                  │
+│                      ││                                  │
+│                      ││                                  │
+│                      ││ g  Use your MIDI keys            │
+│                      ││                                  │
+│                      ││                                  │
+│                      ││                                  │
+│                      ││                                  │
+╰──────────────────────╯╰──────────────────────────────────╯
+ g MIDI Off  Y Tracker  v auto                     / Search
+ Tab for richer shapes · g for MIDI · Enter chooses
+ ^K  Find   ↑↓  Hear   Tab  Color   Spc  Replay

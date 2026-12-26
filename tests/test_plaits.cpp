@@ -3,9 +3,12 @@
 #include <doctest.h>
 
 #include <chrono>
+#include <cfenv>
+#include <ctime>
 #include <cmath>
 #include <vector>
 
+#include "core/denormals.h"
 #include "engine/envelope_params.h"
 #include "engine/plaits/plaits_engine.h"
 
@@ -173,6 +176,16 @@ TEST_CASE("plaits: a patch list for the first 6-op model") {
 }
 
 TEST_CASE("plaits: six voices of every model fit the budget") {
+  // Match Module::process and ion-bench even when this is the first DSP
+  // test in a fresh process. Subnormal tails can be orders of magnitude
+  // slower on x86. Restore the caller's FP state for independent tests.
+  std::fenv_t original{};
+  REQUIRE(std::fegetenv(&original)==0);
+  struct RestoreEnvironment {
+    std::fenv_t& state;
+    ~RestoreEnvironment() {std::fesetenv(&state);}
+  } restore{original};
+  disableDenormals();
   // Not a benchmark (ion-bench is), just a guard against something badly
   // wrong: six voices for a second of audio should take well under a second.
   for (int m : {0, 6, 11, 18, 22}) {
@@ -180,10 +193,14 @@ TEST_CASE("plaits: six voices of every model fit the budget") {
     PlaitsEngine e;
     e.setParam(PlaitsEngine::kModel, static_cast<float>(m));
     for (uint8_t n : std::initializer_list<uint8_t>{48, 52, 55, 60, 64, 67}) e.noteOn(n, 100);
+    struct timespec start{}, end{};
+    REQUIRE(clock_gettime(CLOCK_THREAD_CPUTIME_ID, &start) == 0);
     const auto t0 = std::chrono::steady_clock::now();
     run(e, 48000);
     const double s = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
-    MESSAGE(std::string(PlaitsEngine::modelName(m)) << ": six voices, one second, " << s * 1000 << " ms");
+    REQUIRE(clock_gettime(CLOCK_THREAD_CPUTIME_ID, &end) == 0);
+    const double cpuMs = double(end.tv_sec - start.tv_sec) * 1000 + double(end.tv_nsec - start.tv_nsec) * 1.e-6;
+    MESSAGE(std::string(PlaitsEngine::modelName(m)) << " six voices, one second, " << s * 1000 << " ms wall, " << cpuMs << " ms CPU");
     CHECK(s < 0.5);
   }
 }

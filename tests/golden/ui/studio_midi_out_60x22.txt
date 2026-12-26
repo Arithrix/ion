@@ -1,0 +1,22 @@
+ ion Sound› Track Instr Mod Fx MIDI ↶ ↷         ●  no audio
+ MIDI OUT   ■ 001.01.00  120 bpm             01 › 01 000/64
+ e Open d Ports  Disabled for this run
+ o Knobs   c Clock Run  a Hear on                  [ 0 ms ]
+╭ Routes  ·  T4 ───────────────────────────────────────────╮
+│ #   Track           In  Out  Pitch  Prog  Thru  Expr     │
+│  1  FM              1   1    0      —     off   on       │
+│  2  CHIP            2   off  0      —     off   on       │
+│  3  FM              3   off  0      —     off   on       │
+│ ›4  DRUM            4   14   -12    45    on    on       │
+│  5  ACID            5   off  0      —     off   on       │
+│  6  SMPL            6   off  0      —     off   on       │
+│  7  PLTS            7   off  0      —     off   on       │
+│  8  Empty           8   off  0      —     off   on       │
+│                                                          │
+│                                                          │
+│                                                          │
+│                                                          │
+╰──────────────────────────────────────────────────────────╯
+ Number  -8▏  ·  Enter to set
+ midi MIDI off · nothing yet
+ ⏎  Set number   Esc  Cancel

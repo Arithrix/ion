@@ -1,0 +1,24 @@
+ ion Song Edit Sound Mix Browse│ Arrange Chords Patterns Cues ↶ ↷   ●  no audio
+ FIND CHORDS   ■ 001.01.00  120 bpm 4/4  4 r/b                   01 › 01 000/64
+ C Major  k In key              r Root —  s Bass —  t Top —              b Solo
+ Tab  Any  Simple 2–3  Color 4  ● Rich 5+  Airy  Tense               l Any size
+  ›C    C♯      D     E♭     E      F     F♯     G     A♭     A     B♭      B
+  +             ·            ·      ·            ·            ·             ·
+ ←→ Note   x + Keep / − Avoid / Clear    t ↑ Top   s ↓ Bass   r Root   c Reset
+╭ Matches 1/34 ────────────────╮╭ Hear on FM ──────────────────────────────────╮
+│ › C6/9                I    5 ││ C6/9  sunlit                                 │
+│   Cmaj9               I    5 ││ C3 E3 G3 A3 D4                               │
+│   Cmaj9sus4           I    5 ││ close   inv 0   5 voices                     │
+│   Dm9                 ii   5 ││ 3 shared with palette                        │
+│   D9sus4              II   5 ││ + A3 D4                                      │
+│   E7sus4♭13           III  5 ││                                              │
+│   Em7♭13              iii  5 ││ All notes in key                             │
+│   E(4ths ×5)          III  5 │├──────────────────────────────────────────────┤
+│   F6/9                IV   5 ││ Space  Hear   o  Compare                     │
+│   Fmaj9               IV   5 ││ Enter  Choose   *  Pin                       │
+│   Fmaj7♯11            IV   5 ││                                              │
+│                              ││                                              │
+╰──────────────────────────────╯╰──────────────────────────────────────────────╯
+ g MIDI Off  Y Tracker  v auto                                         / Search
+ Tab for richer shapes · g for MIDI · Enter chooses
+ ^K  Find   ↑↓  Hear   Tab  Color   Spc  Replay   ⏎  Choose   g  MIDI

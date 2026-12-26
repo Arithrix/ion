@@ -1,0 +1,36 @@
+ ion  Song  Edit  Sound  Mix  Browse  │  Arrange  Chords  Patterns F2  Cues ^N  ↶ undo ↷ redo        snapshot ● cpu 0% no audio
+ Draft  Next w  Find /  Shapes f  Build u  Sheet :  Pads y  Play G  Voices v  Parts Q  From tracker Z  Take F3  Saved V
+ VOICE LEADING  5 edits                                                            Travel 120 → 72 st  Tab Compact  g Fit draft
+ l Pin  h Top  d Bass  w Loop  b Backing                                                                            n C-2  t G8
+   ◆01 D♭maj9♯11/A♭     ·02 D♭maj9♯11/A♭     ◆03 D♭maj9♯11/A♭     ·04 D♭maj9♯11/A♭     ·05 D♭maj9♯11/A♭     ·06 D♭maj9♯11/A♭
+           ⠈                    ⠈                    ⠈                    ⠈                    ⠈                    ⠈
+           ⣨G4                  ⠈                    ⠈                    ⠈                    ⠈                    ⠈
+           ⠈⠑⢄                  ⠈                    ⠈                    ⠈                    ⠈                    ⠈
+           ⠈  ⠑⢄⡀               ⠈                    ⠈                    ⠈                    ⠈                    ⠈
+           ⢈    ⠈⠢⡀             ⠈                    ⠈                    ⠈                    ⠈                    ⠈
+           ⠙D#4   ⠈⠑⢄           ⠈                    ⠈                    ⠈                    ⠈                    ⠈
+           ⠈  ⠉⠒⢄⡀   ⠑⠢⡀        ⠈                    ⠈                    ⠈                    ⠈                    ⠈
+ ⠂ ⠂ ⠂ ⠂ ⠂ ⠺C4 ⠂ ⠊⠑⠦⣀⠂ ⠊⠢⢆ ⠂ ⠂ ⠂⠈⠂ ⠂ ⠂ ⠂ ⠂ ⠂ ⠂ ⠂ ⠂ ⠂ ⠊ ⠂ ⠂ ⠂ ⠂ ⠂ ⠂ ⠂ ⠂ ⠂ ⠂⠈⠂ ⠂ ⠂ ⠂ ⠂ ⠂ ⠂ ⠂ ⠂ ⠂ ⠊ ⠂ ⠂ ⠂ ⠂ ⠂ ⠂ ⠂ ⠂ ⠂ ⠂⠈⠂ ⠂ ⠂ ⠂ ⠂
+           ⠈ ⠈⠑⠢⢄⡀   ⠑⠢⢄⡀ ⠑⢄⡀   ⠈                    ⠈                    ⠈                    ⠈                    ⠈
+           ⠈     ⠈⠑⠢⢄⡀  ⠈⠒⠤⡀⠈⠢⡀ ⠈                    ⠈                    ⠈                    ⠈                    ⠈
+           ⢼G#3      ⠈⠒⠤⣀  ⠈⠑⠢⣈⠑⢼G#3⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⢼G#3⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⢼G#3⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⢼G#3⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⢼G#3
+           ⠈ ⠉⠑⠒⠤⣀⡀      ⠉⠒⠤⣀  ⠉⠺G3⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠺G3⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠺G3⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠺G3⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠺G3
+           ⣨F3    ⠈⠉⠒⠤⢄⡀     ⠉⠒⠤⣨F3⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣨F3⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣨F3⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣨F3⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣨F3
+           ⠈⠉⠑⠒⠢⠤⣀⡀    ⠈⠉⠒⠢⢄⣀   ⠈                    ⠈                    ⠈                    ⠈                    ⠈
+           ⠈      ⠈⠉⠒⠢⠤⢄⣀    ⠉⠑⠢⢼D#3⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⢼D#3⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⢼D#3⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⢼D#3⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⢼D#3
+           ⢈             ⠉⠑⠒⠤⠤⣀⡀⢈                    ⢈                    ⢈                    ⢈                    ⢈
+ ⡀ ⡀ ⡀ ⡀ ⡀ ⡙C#3⡒⠒⡒⠒⡒⠒⡢⠤⡤⠤⡤⠤⡤⢄⣀⣀⣈⣹C3⣉⣉⣉⣉⣉⣉⣉⣉⣉⣉⣉⣉⣉⣉⣉⣉⣉ C3 ⣉⣉⣉⣉⣉⣉⣉⣉⣉⣉⣉⣉⣉⣉⣉⣉⣉⣉⣹C3⣉⣉⣉⣉⣉⣉⣉⣉⣉⣉⣉⣉⣉⣉⣉⣉⣉⣉⣹C3⣉⣉⣉⣉⣉⣉⣉⣉⣉⣉⣉⣉⣉⣉⣉⣉⣉⣉⣹C3⡀ ⡀ ⡀ ⡀
+           ⠈                    ⠈                    ⠈                    ⠈                    ⠈                    ⠈
+           ⠈                    ⠈                    ⠈                    ⠈                    ⠈                    ⠈
+           ⢈                    ⢈                    ⢈                    ⢈                    ⢈                    ⢈
+           ⠙G#2⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠙G#2⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠙G#2⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠙G#2⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠙G#2⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠙G#2
+           ⠈                    ⠈                    ⠈                    ⠈                    ⠈                    ⠈
+  ━ same key  ━ step  ━ over 5 st  ━ selected                                                                ◆ pinned   · fixed
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ 3/6  D♭maj9♯11/A♭                                                                               G#2  C3  C#3  D#3  F3  G3  G#3
+  02 → 03  7 shared   Largest 0 st   C3 → C3 stays
+
+ Pinned for whole-draft fits · manual moves still work
+ z Voice  Space Chord  a Pair  o Loop                                                                      Enter Keep  Esc Exit
+ midi MIDI off  ·  last: nothing yet
+ ^K  Find   Tab  Style   g  Fit draft   v  Fit slot   + −  Octave   a A  Pair / before   ⏎  Apply   Esc  Cancel   ←→  Chord

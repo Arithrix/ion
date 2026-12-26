@@ -1,0 +1,24 @@
+ ion Browse› Libra Sampl Vers Set ↶ ↷              no audio
+ VERSIONS   Tab  All 2                       n  Checkpoint
+╭ Compare with working copy ───────────────────────────────╮
+│ ‹  2/2  ›  Before tracking                               │
+│ 2000-01-01 00:00:00 UTC  ·  abcd1234             p  Keep │
+├──────────────────────────────────────────────────────────┤
+│ 1 Project  2 Song  3 Chords  4 Pattern 01                │
+│ 2 changes · j k choose pattern                d  Details │
+│ Pattern 01  rows  12 → 64                                │
+│ Pattern 01  notes  1 → 0                                 │
+│                                                          │
+│                                                          │
+│                                                          │
+│                                                          │
+│                                                          │
+│                                                          │
+├──────────────────────────────────────────────────────────┤
+│ Spc Hear  a Current  b Version  m Match                  │
+│ t Song  f r0  − 4 bars +                       , . Move  │
+├──────────────────────────────────────────────────────────┤
+│ Enter  Restore   Ctrl+Z undoes                 Esc Close │
+╰──────────────────────────────────────────────────────────╯
+ midi MIDI off · nothing yet
+ n  Checkpoint   ←→  Version   j k  Pattern   ↑↓  Scroll

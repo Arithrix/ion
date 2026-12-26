@@ -1,0 +1,24 @@
+ ion Song Edit Sound Mix Browse│ Tracks Instr Mod Fx MIDI ↶ ↷       ●  no audio
+╭ Signal chain ────────────────────╮╭ Add effect ──────────────────────────────╮
+│track 2 · — empty —               ││put an effect in Track 2 slot 1           │
+│   EQ       flat                ● ││                                          │
+│ 1 3-BAND   160 Hz / 3.20 kHz   ● ││   COMP     Control peaks and sustain     │
+│ 2 —        empty                 ││   CHORUS   Width and movement            │
+│ 3 —        empty                 ││   DELAY    Echoes in beats or ms         │
+│ A → delay  −∞ dB                 ││   REVERB   Plate, hall or room           │
+│ B → reverb −∞ dB                 ││   DRIVE    Soft, hard or folding drive   │
+│   sends    post-fader            ││   DYN EQ   Dynamic EQ and de-essing      │
+│                                  ││ ▸ 3-BAND   Multiband compressor          │
+│send buses                        ││   SHAPER   Attack and sustain            │
+│ A DELAY    1/8D · fb 40% · …   ● ││                                          │
+│ B REVERB   hall · 2.4 s · 0…   ● ││⏎ adds it · Esc cancels                   │
+│                                  ││                                          │
+│master                            ││                                          │
+│   EQ       flat                ● ││                                          │
+│ 1 COMP     thr −12 · 2.0:1     ○ ││                                          │
+│ 2 —        empty                 ││                                          │
+│ 3 —        empty                 ││                                          │
+│   LIMIT    ceiling −0.3 dB     ● ││                                          │
+╰──────────────────────────────────╯╰──────────────────────────────────────────╯
+ midi MIDI off  ·  last: nothing yet
+ ^K  Find   ↑↓  Effect   ⏎  Add   Esc  Cancel

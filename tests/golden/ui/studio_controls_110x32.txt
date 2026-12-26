@@ -1,0 +1,32 @@
+ ion  Song  Edit  Sound  Mix  Browse  │  Sequence  Audio  Automation  Record  ↶ undo ↷ redo ● cpu 0% no audio
+ AUTOMATION   ■ 001.01.00  120 bpm 4/4  4 r/b  swing 0%                           01 › 01 ^N Reference 000/64
+ / bell▎                                                                                          120 results
+ All strips    All                                                            P  Pattern   S  Song   CC  Knob
+╭ Choose a parameter ────────────────────────────────────────────────────────────────────────────────────────╮
+│ › Track 7 · Bell 1                              track7.eq.b1.on                     on           · · —     │
+│   Track 7 · Bell 1 freq                         track7.eq.b1.freq                   400 Hz       · · —     │
+│   Track 7 · Bell 1 gain                         track7.eq.b1.gain                   0.0 dB       · · —     │
+│   Track 7 · Bell 1 Q                            track7.eq.b1.q                      1.00         · · —     │
+│   Track 7 · Bell 2                              track7.eq.b2.on                     on           · · —     │
+│   Track 7 · Bell 2 freq                         track7.eq.b2.freq                   2.50 kHz     · · —     │
+│   Track 7 · Bell 2 gain                         track7.eq.b2.gain                   0.0 dB       · · —     │
+│   Track 7 · Bell 2 Q                            track7.eq.b2.q                      1.00         · · —     │
+│   Track 1 · Bell 1                              track1.eq.b1.on                     on           · · —     │
+│   Track 1 · Bell 1 freq                         track1.eq.b1.freq                   400 Hz       · · —     │
+│   Track 1 · Bell 1 gain                         track1.eq.b1.gain                   +6.0 dB      · · —     │
+│   Track 1 · Bell 1 Q                            track1.eq.b1.q                      1.00         · · —     │
+│   Track 1 · Bell 2                              track1.eq.b2.on                     on           · · —     │
+│   Track 1 · Bell 2 freq                         track1.eq.b2.freq                   2.50 kHz     · · —     │
+│   Track 1 · Bell 2 gain                         track1.eq.b2.gain                   0.0 dB       · · —     │
+│   Track 1 · Bell 2 Q                            track1.eq.b2.q                      1.00         · · —     │
+│   Track 2 · Bell 1                              track2.eq.b1.on                     on           · · —     │
+│   Track 2 · Bell 1 freq                         track2.eq.b1.freq                   400 Hz       · · —     │
+│   Track 2 · Bell 1 gain                         track2.eq.b1.gain                   0.0 dB       · · —     │
+│   Track 2 · Bell 1 Q                            track2.eq.b1.q                      1.00         · · —     │
+│   Track 2 · Bell 2                              track2.eq.b2.on                     on           · · —     │
+│                                                                                                            │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ track7.eq.b1.on  ·  PLTS
+ EQ   off … on  ·  Hold only
+ midi MIDI off  ·  last: nothing yet
+ ^K  Find   ↑↓  Choose   ⏎  Target   Tab  Group   ←→  Strip   ^U  Reset   Esc  Back

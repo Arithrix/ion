@@ -1,0 +1,24 @@
+ ion Song Edit Sound Mix Browse│ Mixer Bus Check Export ↶ ↷         ●  no audio
+ REFERENCE   Ready                              Tab Levels  h Matched  m Stereo
+ a  MIX   g row 0  c cursor   [ ] shift    -  4 bars  +               ⏎ Measure
+ b  FILE  e 0:00.00  ←→  o Choose a local audio file
+────────────────────────────────────────────────────────────────────────────────
+
+
+
+
+           Compare by ear
+
+           1   o choose a file   ·   or Ctrl+B then J
+           2   g set mix row      ·   e set file time in seconds
+           3   Enter to measure   ·   Space to listen and switch
+
+           Up to 30 seconds. Matching only turns down the louder side.
+           The reference stays out of your project and export.
+
+
+
+
+
+ midi MIDI off  ·  last: nothing yet
+ ^K  Find   o  File   ⏎  Measure   Spc  Play / swap   F8  Stop   h  Match

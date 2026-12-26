@@ -278,7 +278,7 @@ class ModScreen final : public Screen {
   std::vector<ParamRef> candidates(const Session& s, int t) const {
     std::vector<ParamRef> out;
     for (int i = 0; i < kModBase; ++i) {
-      const ParamRef ref{static_cast<uint8_t>(t), static_cast<uint16_t>(i)};
+      const ParamRef ref{static_cast<uint16_t>(t), static_cast<uint16_t>(i)};
       if (!s.modulatable(ref)) continue;
       if (!filter_.empty()) {
         std::string label = s.paramLabel(ref), f = filter_;
@@ -323,7 +323,7 @@ class ModScreen final : public Screen {
       return true;
     }
     if (e == Event::Backspace) {
-      if (!filter_.empty()) filter_.pop_back();
+      eraseGlyph(filter_);
       pick_ = 0;
       return true;
     }
@@ -342,7 +342,7 @@ class ModScreen final : public Screen {
     const int n = static_cast<int>(list.size());
     pick_ = std::clamp(pick_, 0, std::max(0, n - 1));
     const int inner = std::max(20, width - 4);
-    Elements rows = {hbox({text("filter ") | color(palette::dim), text(filter_), text(" ") | bgcolor(palette::accent)})};
+    Elements rows = {hbox({text("filter ") | color(palette::dim), text(fitTail(filter_,inner-8)), text(" ") | bgcolor(palette::accent)})};
     const int visible = std::max(3, ctx.height - 3 - 2 - 3);
     const int first = std::clamp(pick_ - visible / 2, 0, std::max(0, n - visible));
     const std::string prefix = scopeLabel(t) + " · ";
@@ -370,7 +370,7 @@ class ModScreen final : public Screen {
 }  // namespace
 
 float modulatedAt(Context& ctx, ParamRef ref) {
-  if (ref.scope >= kTrackCount) return -1;
+  if (ref.scope >= kMaxTracks) return -1;
   for (int r = 0; r < kModRoutes; ++r)
     if (ctx.session.modTarget(ref.scope, r) == ref) {
       const float v = ctx.module.status().modLive[ref.scope][static_cast<std::size_t>(r)].load(std::memory_order_relaxed);

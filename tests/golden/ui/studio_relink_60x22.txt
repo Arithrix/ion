@@ -1,0 +1,22 @@
+ ion Browse› Libra Sampl Vers Set ↶ ↷           ●  no audio
+ RELINK   ■ 001.01.00  120 bpm               01 › 01 000/64
+ 3 offline  0 staged                     a Unique  W Review
+╭ Offline 2/3 ──────────╮╭ Matches 1/2 ────────────────────╮
+│ ! 1× cowbell.wav      ││   …amples/garage/perc/rim.wav   │
+│ ! 1× …_tight_02.wav   ││   …/garage/perc/snare_rim.wav   │
+│ ! 1× remote.wav       ││                                 │
+│                       ││                                 │
+│                       ││                                 │
+│                       ││                                 │
+│                       ││                                 │
+│                       ││ 0.09 s  44.1k  1ch              │
+│                       ││ Manual search                   │
+│                       ││ █▇▇▇▇▆▆▆▅▅▅▅▄▄▄▃▃▃▃▂▂▂▁▁▁▁▁▁▁▁▁ │
+╰───────────────────────╯╰─────────────────────────────────╯
+ missing  moved/garage/kicks/kick_tight_02.wav
+ [ ]  1/1  T2  pattern 01  row 0  clip 1
+ /  rim
+ Tab All / Offline  r Retry  x Remove               [] Uses
+ Same names can differ · Space to check audio
+ midi MIDI off · nothing yet
+ ↑↓  File   ←→  Match   Spc  Hear   ⏎  Stage   W  Review

@@ -1,0 +1,183 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1026" height="468" viewBox="0 0 1026 468" role="img" xml:space="preserve">
+<title>Build sections from the layers of one loop</title>
+<rect width="1026" height="468" fill="#0f1218"/>
+<g font-family="DejaVu Sans Mono, Liberation Mono, monospace" font-size="15">
+<text x="9" y="23" fill="#f0a04b" font-weight="bold" textLength="45" lengthAdjust="spacingAndGlyphs"> ion </text>
+<text x="54" y="23" fill="#c3a6ff" font-weight="bold" textLength="54" lengthAdjust="spacingAndGlyphs"> Song </text>
+<text x="108" y="23" fill="#8b95a7" textLength="234" lengthAdjust="spacingAndGlyphs"> Edit  Sound  Mix  Browse </text>
+<text x="342" y="23" fill="#2a3140" textLength="27" lengthAdjust="spacingAndGlyphs"> │ </text>
+<rect x="369" y="9" width="9" height="18" fill="#f0a04b"/>
+<rect x="378" y="9" width="9" height="18" fill="#f0a04b"/>
+<text x="378" y="23" fill="#0f1218" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">A</text>
+<rect x="387" y="9" width="54" height="18" fill="#f0a04b"/>
+<text x="387" y="23" fill="#0f1218" textLength="54" lengthAdjust="spacingAndGlyphs">rrange</text>
+<rect x="441" y="9" width="9" height="18" fill="#f0a04b"/>
+<text x="459" y="23" fill="#f0a04b" font-weight="bold" textLength="9" lengthAdjust="spacingAndGlyphs">C</text>
+<text x="468" y="23" fill="#d8dee9" textLength="135" lengthAdjust="spacingAndGlyphs">hords  Patterns</text>
+<text x="603" y="23" fill="#f0a04b" textLength="27" lengthAdjust="spacingAndGlyphs"> F2</text>
+<text x="630" y="23" fill="#d8dee9" textLength="54" lengthAdjust="spacingAndGlyphs">  Cues</text>
+<text x="684" y="23" fill="#f0a04b" textLength="27" lengthAdjust="spacingAndGlyphs"> ^N</text>
+<text x="729" y="23" fill="#5c6677" textLength="54" lengthAdjust="spacingAndGlyphs">↶ undo</text>
+<text x="792" y="23" fill="#5c6677" textLength="54" lengthAdjust="spacingAndGlyphs">↷ redo</text>
+<text x="873" y="23" fill="#8b95a7" textLength="54" lengthAdjust="spacingAndGlyphs">cpu 6%</text>
+<text x="927" y="23" fill="#ff7a7a" textLength="90" lengthAdjust="spacingAndGlyphs"> no audio </text>
+<rect x="9" y="27" width="72" height="18" fill="#c3a6ff"/>
+<text x="9" y="41" fill="#0f1218" font-weight="bold" textLength="72" lengthAdjust="spacingAndGlyphs"> SCENES </text>
+<rect x="81" y="27" width="9" height="18" fill="#141a22"/>
+<rect x="90" y="27" width="117" height="18" fill="#1b222c"/>
+<text x="90" y="41" fill="#6cc5d9" font-weight="bold" textLength="117" lengthAdjust="spacingAndGlyphs"> ■ 001.01.00 </text>
+<rect x="207" y="27" width="81" height="18" fill="#141a22"/>
+<text x="207" y="41" fill="#6cc5d9" font-weight="bold" textLength="81" lengthAdjust="spacingAndGlyphs"> 120 bpm </text>
+<rect x="288" y="27" width="189" height="18" fill="#141a22"/>
+<text x="288" y="41" fill="#8b95a7" textLength="189" lengthAdjust="spacingAndGlyphs">4/4  4 r/b  swing 0% </text>
+<rect x="477" y="27" width="297" height="18" fill="#141a22"/>
+<rect x="774" y="27" width="81" height="18" fill="#141a22"/>
+<text x="774" y="41" fill="#f0a04b" font-weight="bold" textLength="81" lengthAdjust="spacingAndGlyphs"> 01 › 01 </text>
+<rect x="855" y="27" width="99" height="18" fill="#141a22"/>
+<text x="855" y="41" fill="#d8dee9" textLength="99" lengthAdjust="spacingAndGlyphs">Pattern 01 </text>
+<rect x="954" y="27" width="63" height="18" fill="#141a22"/>
+<text x="954" y="41" fill="#8b95a7" textLength="63" lengthAdjust="spacingAndGlyphs">000/16 </text>
+<text x="9" y="59" fill="#6cc5d9" font-weight="bold" textLength="1008" lengthAdjust="spacingAndGlyphs"> From 01  ·  16 rows    →    4 sections    64 rows                                                              </text>
+<rect x="9" y="63" width="81" height="18" fill="#1b222c"/>
+<text x="9" y="77" fill="#c3a6ff" textLength="81" lengthAdjust="spacingAndGlyphs"> f Build </text>
+<rect x="234" y="63" width="153" height="18" fill="#1b222c"/>
+<text x="234" y="77" fill="#6cc5d9" textLength="153" lengthAdjust="spacingAndGlyphs"> b Expand pass 1 </text>
+<rect x="540" y="63" width="135" height="18" fill="#1b222c"/>
+<text x="540" y="77" fill="#d8dee9" textLength="135" lengthAdjust="spacingAndGlyphs"> j Independent </text>
+<rect x="828" y="63" width="189" height="18" fill="#1b222c"/>
+<text x="828" y="77" fill="#d8dee9" textLength="189" lengthAdjust="spacingAndGlyphs"> k Move cues + lanes </text>
+<text x="9" y="95" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">╭</text>
+<text x="18" y="95" fill="#f0a04b" font-weight="bold" textLength="324" lengthAdjust="spacingAndGlyphs"> Build sections · 1–8 toggle tracks </text>
+<text x="342" y="95" fill="#f0a04b" textLength="675" lengthAdjust="spacingAndGlyphs">──────────────────────────────────────────────────────────────────────────╮</text>
+<text x="9" y="113" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="18" y="113" fill="#8b95a7" textLength="234" lengthAdjust="spacingAndGlyphs">  #  Label           ×    </text>
+<text x="252" y="113" fill="#f0a04b" textLength="72" lengthAdjust="spacingAndGlyphs"> 1 Keys </text>
+<text x="324" y="113" fill="#8b95a7" textLength="648" lengthAdjust="spacingAndGlyphs"> 2 Bass  3 Dru…  4 Pad   5 Lead  6 Plu…  7 Bel…  8 Tex… Start   Rows    </text>
+<text x="1008" y="113" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="131" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">├</text>
+<text x="18" y="131" fill="#d8dee9" textLength="990" lengthAdjust="spacingAndGlyphs">──────────────────────────────────────────────────────────────────────────────────────────────────────────────</text>
+<text x="1008" y="131" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">┤</text>
+<text x="9" y="149" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<rect x="18" y="135" width="189" height="18" fill="#141a22"/>
+<text x="18" y="149" fill="#f0a04b" font-weight="bold" textLength="189" lengthAdjust="spacingAndGlyphs">›01  Open            </text>
+<rect x="207" y="135" width="45" height="18" fill="#141a22"/>
+<text x="207" y="149" fill="#c3a6ff" font-weight="bold" textLength="45" lengthAdjust="spacingAndGlyphs">×01  </text>
+<rect x="252" y="135" width="72" height="18" fill="#1b222c"/>
+<text x="252" y="149" fill="#9bd48a" font-weight="bold" textLength="72" lengthAdjust="spacingAndGlyphs"> ◆      </text>
+<rect x="324" y="135" width="72" height="18" fill="#141a22"/>
+<text x="324" y="149" fill="#8b95a7" font-weight="bold" textLength="72" lengthAdjust="spacingAndGlyphs"> ○      </text>
+<rect x="396" y="135" width="72" height="18" fill="#141a22"/>
+<text x="396" y="149" fill="#39424f" font-weight="bold" textLength="72" lengthAdjust="spacingAndGlyphs"> ·      </text>
+<rect x="468" y="135" width="72" height="18" fill="#141a22"/>
+<text x="468" y="149" fill="#8b95a7" font-weight="bold" textLength="72" lengthAdjust="spacingAndGlyphs"> ○      </text>
+<rect x="540" y="135" width="288" height="18" fill="#141a22"/>
+<text x="540" y="149" fill="#39424f" font-weight="bold" textLength="288" lengthAdjust="spacingAndGlyphs"> ·       ·       ·       ·      </text>
+<rect x="828" y="135" width="72" height="18" fill="#141a22"/>
+<text x="828" y="149" fill="#d8dee9" font-weight="bold" textLength="72" lengthAdjust="spacingAndGlyphs">0       </text>
+<rect x="900" y="135" width="72" height="18" fill="#141a22"/>
+<text x="900" y="149" fill="#8b95a7" font-weight="bold" textLength="72" lengthAdjust="spacingAndGlyphs">16      </text>
+<rect x="972" y="135" width="36" height="18" fill="#141a22"/>
+<text x="1008" y="149" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="167" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="18" y="167" fill="#d8dee9" textLength="189" lengthAdjust="spacingAndGlyphs"> 02  Lift            </text>
+<text x="207" y="167" fill="#c3a6ff" textLength="45" lengthAdjust="spacingAndGlyphs">×01  </text>
+<text x="252" y="167" fill="#6cc5d9" textLength="144" lengthAdjust="spacingAndGlyphs"> ◆       ◆      </text>
+<text x="396" y="167" fill="#39424f" textLength="72" lengthAdjust="spacingAndGlyphs"> ·      </text>
+<text x="468" y="167" fill="#8b95a7" textLength="72" lengthAdjust="spacingAndGlyphs"> ○      </text>
+<text x="540" y="167" fill="#39424f" textLength="288" lengthAdjust="spacingAndGlyphs"> ·       ·       ·       ·      </text>
+<text x="828" y="167" fill="#d8dee9" textLength="72" lengthAdjust="spacingAndGlyphs">16      </text>
+<text x="900" y="167" fill="#8b95a7" textLength="72" lengthAdjust="spacingAndGlyphs">16      </text>
+<text x="1008" y="167" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="185" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="18" y="185" fill="#d8dee9" textLength="189" lengthAdjust="spacingAndGlyphs"> 03  Full            </text>
+<text x="207" y="185" fill="#c3a6ff" textLength="45" lengthAdjust="spacingAndGlyphs">×01  </text>
+<text x="252" y="185" fill="#6cc5d9" textLength="144" lengthAdjust="spacingAndGlyphs"> ◆       ◆      </text>
+<text x="396" y="185" fill="#39424f" textLength="72" lengthAdjust="spacingAndGlyphs"> ·      </text>
+<text x="468" y="185" fill="#6cc5d9" textLength="72" lengthAdjust="spacingAndGlyphs"> ◆      </text>
+<text x="540" y="185" fill="#39424f" textLength="288" lengthAdjust="spacingAndGlyphs"> ·       ·       ·       ·      </text>
+<text x="828" y="185" fill="#d8dee9" textLength="72" lengthAdjust="spacingAndGlyphs">32      </text>
+<text x="900" y="185" fill="#8b95a7" textLength="72" lengthAdjust="spacingAndGlyphs">16      </text>
+<text x="1008" y="185" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="203" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="18" y="203" fill="#d8dee9" textLength="189" lengthAdjust="spacingAndGlyphs"> 04  Close           </text>
+<text x="207" y="203" fill="#c3a6ff" textLength="45" lengthAdjust="spacingAndGlyphs">×01  </text>
+<text x="252" y="203" fill="#8b95a7" textLength="144" lengthAdjust="spacingAndGlyphs"> ○       ○      </text>
+<text x="396" y="203" fill="#39424f" textLength="72" lengthAdjust="spacingAndGlyphs"> ·      </text>
+<text x="468" y="203" fill="#6cc5d9" textLength="72" lengthAdjust="spacingAndGlyphs"> ◆      </text>
+<text x="540" y="203" fill="#39424f" textLength="288" lengthAdjust="spacingAndGlyphs"> ·       ·       ·       ·      </text>
+<text x="828" y="203" fill="#d8dee9" textLength="72" lengthAdjust="spacingAndGlyphs">48      </text>
+<text x="900" y="203" fill="#8b95a7" textLength="72" lengthAdjust="spacingAndGlyphs">16      </text>
+<text x="1008" y="203" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="221" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1008" y="221" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="239" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1008" y="239" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="257" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1008" y="257" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="275" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">├</text>
+<text x="18" y="275" fill="#d8dee9" textLength="990" lengthAdjust="spacingAndGlyphs">──────────────────────────────────────────────────────────────────────────────────────────────────────────────</text>
+<text x="1008" y="275" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">┤</text>
+<text x="9" y="293" fill="#f0a04b" textLength="198" lengthAdjust="spacingAndGlyphs">│ 1 Keys              </text>
+<rect x="207" y="279" width="189" height="18" fill="#141a22"/>
+<text x="207" y="293" fill="#f0a04b" textLength="189" lengthAdjust="spacingAndGlyphs">━━━━━━━━━━━━━━━━━━━━ </text>
+<text x="396" y="293" fill="#c3a6ff" textLength="198" lengthAdjust="spacingAndGlyphs">━━━━━━━━━━━━━━━━━━━━━ </text>
+<text x="594" y="293" fill="#6cc5d9" textLength="189" lengthAdjust="spacingAndGlyphs">━━━━━━━━━━━━━━━━━━━━ </text>
+<text x="783" y="293" fill="#39424f" textLength="198" lengthAdjust="spacingAndGlyphs">····················· </text>
+<text x="1008" y="293" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="311" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="18" y="311" fill="#d8dee9" textLength="189" lengthAdjust="spacingAndGlyphs"> 2 Bass              </text>
+<rect x="207" y="297" width="189" height="18" fill="#141a22"/>
+<text x="207" y="311" fill="#5c6677" textLength="189" lengthAdjust="spacingAndGlyphs">···················· </text>
+<text x="396" y="311" fill="#c3a6ff" textLength="198" lengthAdjust="spacingAndGlyphs">━━━━━━━━━━━━━━━━━━━━━ </text>
+<text x="594" y="311" fill="#6cc5d9" textLength="189" lengthAdjust="spacingAndGlyphs">━━━━━━━━━━━━━━━━━━━━ </text>
+<text x="783" y="311" fill="#39424f" textLength="198" lengthAdjust="spacingAndGlyphs">····················· </text>
+<text x="1008" y="311" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="329" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="18" y="329" fill="#d8dee9" textLength="189" lengthAdjust="spacingAndGlyphs"> 4 Pad               </text>
+<rect x="207" y="315" width="189" height="18" fill="#141a22"/>
+<text x="207" y="329" fill="#5c6677" textLength="189" lengthAdjust="spacingAndGlyphs">···················· </text>
+<text x="396" y="329" fill="#39424f" textLength="198" lengthAdjust="spacingAndGlyphs">····················· </text>
+<text x="594" y="329" fill="#6cc5d9" textLength="189" lengthAdjust="spacingAndGlyphs">━━━━━━━━━━━━━━━━━━━━ </text>
+<text x="783" y="329" fill="#c3a6ff" textLength="198" lengthAdjust="spacingAndGlyphs">━━━━━━━━━━━━━━━━━━━━━ </text>
+<text x="1008" y="329" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="347" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="18" y="347" fill="#8b95a7" textLength="189" lengthAdjust="spacingAndGlyphs">  Layers             </text>
+<text x="207" y="347" fill="#f0a04b" textLength="189" lengthAdjust="spacingAndGlyphs">▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂ </text>
+<text x="396" y="347" fill="#c3a6ff" textLength="198" lengthAdjust="spacingAndGlyphs">▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅ </text>
+<text x="594" y="347" fill="#6cc5d9" textLength="189" lengthAdjust="spacingAndGlyphs">████████████████████ </text>
+<text x="783" y="347" fill="#c3a6ff" textLength="198" lengthAdjust="spacingAndGlyphs">▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂ </text>
+<text x="1008" y="347" fill="#f0a04b" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="9" y="365" fill="#f0a04b" textLength="1008" lengthAdjust="spacingAndGlyphs">╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────╯</text>
+<text x="9" y="383" fill="#d8dee9" textLength="1008" lengthAdjust="spacingAndGlyphs"> Track 1 · Keys   5 notes   0 clips   1 lane                                                                    </text>
+<text x="9" y="401" fill="#8b95a7" textLength="1008" lengthAdjust="spacingAndGlyphs"> Pattern layers only · song clips stay at their absolute rows                                                   </text>
+<text x="9" y="419" fill="#8b95a7" textLength="1008" lengthAdjust="spacingAndGlyphs"> d copy   x remove   a label   + − repeats   Shift ↑ ↓ move   ? more                                            </text>
+<text x="9" y="437" fill="#f0a04b" textLength="549" lengthAdjust="spacingAndGlyphs"> Try 1–8 to change layers · Space loops the row · o hears all</text>
+<text x="9" y="455" fill="#d8dee9" font-weight="bold" textLength="36" lengthAdjust="spacingAndGlyphs"> ^K </text>
+<rect x="45" y="441" width="54" height="18" fill="#6cc5d9"/>
+<text x="45" y="455" fill="#0f1218" textLength="54" lengthAdjust="spacingAndGlyphs"> Find </text>
+<text x="108" y="455" fill="#d8dee9" font-weight="bold" textLength="45" lengthAdjust="spacingAndGlyphs"> 1–8 </text>
+<rect x="153" y="441" width="72" height="18" fill="#6cc5d9"/>
+<text x="153" y="455" fill="#0f1218" textLength="72" lengthAdjust="spacingAndGlyphs"> Layers </text>
+<text x="234" y="455" fill="#d8dee9" font-weight="bold" textLength="45" lengthAdjust="spacingAndGlyphs"> Spc </text>
+<rect x="279" y="441" width="63" height="18" fill="#6cc5d9"/>
+<text x="279" y="455" fill="#0f1218" textLength="63" lengthAdjust="spacingAndGlyphs"> Scene </text>
+<text x="351" y="455" fill="#d8dee9" font-weight="bold" textLength="27" lengthAdjust="spacingAndGlyphs"> o </text>
+<rect x="378" y="441" width="90" height="18" fill="#6cc5d9"/>
+<text x="378" y="455" fill="#0f1218" textLength="90" lengthAdjust="spacingAndGlyphs"> Hear all </text>
+<text x="477" y="455" fill="#d8dee9" font-weight="bold" textLength="27" lengthAdjust="spacingAndGlyphs"> ⏎ </text>
+<rect x="504" y="441" width="72" height="18" fill="#6cc5d9"/>
+<text x="504" y="455" fill="#0f1218" textLength="72" lengthAdjust="spacingAndGlyphs"> Review </text>
+<text x="585" y="455" fill="#d8dee9" font-weight="bold" textLength="27" lengthAdjust="spacingAndGlyphs"> f </text>
+<rect x="612" y="441" width="72" height="18" fill="#6cc5d9"/>
+<text x="612" y="455" fill="#0f1218" textLength="72" lengthAdjust="spacingAndGlyphs"> Layout </text>
+<text x="693" y="455" fill="#d8dee9" font-weight="bold" textLength="27" lengthAdjust="spacingAndGlyphs"> d </text>
+<rect x="720" y="441" width="54" height="18" fill="#6cc5d9"/>
+<text x="720" y="455" fill="#0f1218" textLength="54" lengthAdjust="spacingAndGlyphs"> Copy </text>
+<text x="783" y="455" fill="#d8dee9" font-weight="bold" textLength="27" lengthAdjust="spacingAndGlyphs"> n </text>
+<rect x="810" y="441" width="54" height="18" fill="#6cc5d9"/>
+<text x="810" y="455" fill="#0f1218" textLength="54" lengthAdjust="spacingAndGlyphs"> Full </text>
+<text x="873" y="455" fill="#d8dee9" font-weight="bold" textLength="27" lengthAdjust="spacingAndGlyphs"> x </text>
+<rect x="900" y="441" width="72" height="18" fill="#6cc5d9"/>
+<text x="900" y="455" fill="#0f1218" textLength="72" lengthAdjust="spacingAndGlyphs"> Remove </text>
+</g>
+</svg>

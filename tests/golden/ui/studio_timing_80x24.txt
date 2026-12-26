@@ -1,0 +1,24 @@
+ ion Song Edit Sound Mix Browse│ Seq Audio Auto Rec ↶ ↷             ●  no audio
+ TRACKER   ■ 001.01.00  120 bpm 4/4  4 r/b                       01 › 01 000/64
+
+╭ ╭ Timing ──────────────────────────────────────────────────────────────────╮ ╮
+│ │ METRONOME   Count-in & monitor                       4 beats  ·  120 bpm │ │
+│ │                                                                          │ │
+│ │                              1   2   3   4                               │ │
+│ ├──────────────────────────────────────────────────────────────────────────┤ │
+│ │   Click          ‹ Count only ›                                          │ │
+│ │   Count-in       ‹ 2 bars ›                                              │ │
+│ │ ▸ Count before   ‹ All starts ›                                          │ │
+│ │   Beat level     ‹ -18 dBFS ›                                            │ │
+│ │   Bar accent     ‹ +6 dB ›                                               │ │
+│ │   Beat split     ‹ Triplets ›                                            │ │
+│ │   Sound          ‹ Built in ›                                            │ │
+│ ├──────────────────────────────────────────────────────────────────────────┤ │
+│ │ Apply to armed runs or to every internal start. F10 follows immediately. │ │
+│ │                                                                          │ │
+│ │ ^W Count & record pattern                                ^L Toggle click │ │
+│ │ Saved on this machine  ·  F5 F6 F7 play  ·  F8 stop                      │ │
+╰ ╰──────────────────────────────────────────────────────────────────────────╯ ╯
+
+ midi MIDI off  ·  last: nothing yet
+ ↑↓  Select   ←→  Change   0–4  Bars   Spc  Test   t  Accent   f  File

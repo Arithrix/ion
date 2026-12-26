@@ -20,7 +20,10 @@
 #include "ui/algorithm_diagram.h"
 #include "ui/envelope_view.h"
 #include "ui/fm_browse.h"
+#include "ui/instruments.h"
 #include "ui/screens.h"
+#include "ui/sound_panel.h"
+#include "ui/kit_panel.h"
 
 namespace ion::ui {
 namespace {
@@ -33,7 +36,7 @@ constexpr const char* kMacroNotes[dx7::kMacroCount] = {"modulator levels", "the 
 constexpr const char* kMacroShort[dx7::kMacroCount] = {"brt", "fb", "det", "vel"};
 // The pane's rows, in ↑↓ order: the macros, the amp envelope (D-50), then
 // polyphony, bend range and mono.
-constexpr int kAmpRows = FmEngine::kParamCount - FmEngine::kFirstAmp;  // attack … vel→amp
+constexpr int kAmpRows = FmEngine::kParamCount - FmEngine::kFirstAmp;  // attack … level
 constexpr int kMacroRows = dx7::kMacroCount + kAmpRows + 3;
 constexpr int rowParam(int row) {
   return row < dx7::kMacroCount ? FmEngine::kFirstMacro + row
@@ -74,16 +77,40 @@ std::vector<std::string> splitWords(const std::string& s) {
 
 class InstrumentScreen final : public Screen {
  public:
+  bool reviewing() const override { return sounds_.active() || kits_.active(); }
+  void tick(Context& ctx) override { kits_.tick(ctx); }
+  bool active() const override { return sounds_.live() || kits_.busy(); }
+  void stopAudition(Context& ctx) override { sounds_.stop(ctx); kits_.stop(ctx); }
+  void leave(Context& ctx) override { sounds_.close(ctx); kits_.close(ctx); }
+  bool beforeGlobal(Context& ctx, const Event& e) override {
+    if (kits_.active()) return kits_.handle(ctx,e);
+    return sounds_.active() && sounds_.handle(ctx, e);
+  }
   Element render(Context& ctx) override {
+    if (kits_.active()) return kits_.render(ctx);
+    if (sounds_.active()) return sounds_.render(ctx);
     const Session& s = ctx.session;
     const TrackState& tr = s.track(ctx.track);
     const std::string title = "Track " + std::to_string(ctx.track + 1) + " · " + engineLabel(tr.engine);
-    if (tr.engine == EngineType::None)
-      return pane(title, vbox({text("This track is empty.") | color(palette::dim),
-                               paragraph("⏎ chooses an engine: FM, Drum, Sampler, Plaits, Acid or Chip.") |
-                                   color(palette::faint)}),
-                  true) |
-             flex;
+    if (tr.engine == EngineType::None) {
+      Elements choices;
+      choices.push_back(ctx.button(text(" e  Choose a sound  ·  synths, drum kits, DX7 voices and sampled instruments") |
+                                       bold | color(palette::accent), Event::Return));
+      choices.push_back(separatorLight() | color(palette::borderSubtle));
+      for (const auto& option : kInstruments) {
+        if (option.engine == EngineType::None) continue;
+        auto row = hbox({text(" e " + std::string(1, option.key) + "  ") | color(palette::dim),
+                         text(option.name) | size(WIDTH, EQUAL, 15) | color(engineColor(option.engine)) | bold,
+                         text(fit(option.description, ctx.width - 25)) | color(palette::text), filler()});
+        choices.push_back(ctx.item(row, [engine = option.engine](Context& c) { c.chooseEngine(c.track, engine); },
+                                   {}, std::nullopt));
+      }
+      choices.push_back(separatorLight() | color(palette::borderSubtle));
+      choices.push_back(ctx.button(text(" K   Mix drums from several kits") | color(palette::chip), Event::Character('K')));
+      choices.push_back(ctx.button(text(" ^B  Browse sample files") | color(palette::lilac), Event::CtrlB));
+      choices.push_back(filler());
+      return pane(title, vbox(std::move(choices)), true) | flex;
+    }
     if (tr.engine == EngineType::Drum) return drum_->render(ctx);
     if (tr.engine == EngineType::Sampler) return sampler_->render(ctx);
     if (tr.engine == EngineType::Plaits) return plaits_->render(ctx);
@@ -97,11 +124,21 @@ class InstrumentScreen final : public Screen {
   }
 
   bool onEvent(Context& ctx, const Event& e) override {
+    if (kits_.active()) return kits_.handle(ctx,e);
+    if (sounds_.active()) return sounds_.handle(ctx, e);
+    if (e == Event::Character('K') && !capturesText(ctx)) {
+      kits_.open(ctx);
+      return true;
+    }
+    if (e == Event::Character('h') && !capturesText(ctx)) {
+      sounds_.open(ctx);
+      return true;
+    }
     Session& s = ctx.session;
     const TrackState& tr = s.track(ctx.track);
     if (tr.engine == EngineType::None) {
-      if (e == Event::Return) {
-        ctx.request = Context::Request::ChooseEngine;
+      if (e == Event::Return || e == Event::Character('e') || e == Event::ArrowDown || e == Event::ArrowUp) {
+        sounds_.open(ctx);
         return true;
       }
       return false;
@@ -119,7 +156,7 @@ class InstrumentScreen final : public Screen {
       if (e == Event::Escape) { fm.typing = false; fm.setFilter({}); return true; }
       if (e == Event::Backspace) {
         std::string f = fm.filter;
-        if (!f.empty()) f.pop_back();
+        eraseGlyph(f);
         fm.setFilter(f);
         return true;
       }
@@ -219,8 +256,19 @@ class InstrumentScreen final : public Screen {
   }
 
   Hints hints(Context& ctx) override {
+    if (kits_.active()) return kits_.hints();
+    if (sounds_.active()) return sounds_.hints();
+    auto h = instrumentHints(ctx);
+    if (!capturesText(ctx))
+      h.insert(h.begin()+std::min<std::size_t>(2,h.size()), {"h","Sounds & samplers"});
+    if (!capturesText(ctx))
+      h.insert(h.begin()+std::min<std::size_t>(3,h.size()), {"K","Drum kits"});
+    return h;
+  }
+  Hints instrumentHints(Context& ctx) {
     const TrackState& tr = ctx.session.track(ctx.track);
-    if (tr.engine == EngineType::None) return {{"⏎", "Engine"}, {"Esc", "Back"}};
+    if (tr.engine == EngineType::None)
+      return {{"⏎", "Instrument"}, {"e", "Sampler, Drum Sampler or synth"}, {"Esc", "Back"}};
     if (tr.engine == EngineType::Drum) return drum_->hints(ctx);
     if (tr.engine == EngineType::Sampler) return sampler_->hints(ctx);
     if (tr.engine == EngineType::Plaits) return plaits_->hints(ctx);
@@ -243,6 +291,7 @@ class InstrumentScreen final : public Screen {
   }
 
   std::optional<ParamRef> focusedParam(Context& ctx) override {
+    if (sounds_.active() || kits_.active()) return std::nullopt;
     if (ctx.session.track(ctx.track).engine == EngineType::Drum) return drum_->focusedParam(ctx);
     if (ctx.session.track(ctx.track).engine == EngineType::Sampler) return sampler_->focusedParam(ctx);
     if (ctx.session.track(ctx.track).engine == EngineType::Plaits) return plaits_->focusedParam(ctx);
@@ -260,6 +309,8 @@ class InstrumentScreen final : public Screen {
   }
 
  private:
+  SoundPanel sounds_;
+  KitPanel kits_;
   // Macro-pane rows: the six macros first, then the engine settings.
   ParamRef param(Context& ctx) const {
     return engineParamRef(ctx.track, rowParam(row_));
@@ -283,10 +334,11 @@ class InstrumentScreen final : public Screen {
 
     Elements rows;
     // Filter line.
+    const int filterRoom = std::max(10, (narrow ? ctx.width : ctx.width / 2) - 7);
     if (fm.typing)
-      rows.push_back(hbox({text("/ ") | color(palette::accent), text(fm.filter) | color(palette::text), text(" ") | bgcolor(palette::accent)}));
+      rows.push_back(hbox({text("/ ") | color(palette::accent), text(fitTail(fm.filter,filterRoom)) | color(palette::text), text(" ") | bgcolor(palette::accent)}));
     else if (!fm.filter.empty())
-      rows.push_back(hbox({text("/ ") | color(palette::accent), text(fm.filter) | color(palette::text),
+      rows.push_back(hbox({text("/ ") | color(palette::accent), text(fit(fm.filter,filterRoom-(narrow?0:13))) | color(palette::text),
                            text(narrow ? "" : "   Esc clears") | color(palette::faint)}));
     else
       rows.push_back(text(wideList ? "/ filter by name, tag, category or bank" : "/ filter") | color(palette::faint));

@@ -7,6 +7,7 @@
 #include "dsp/ahdsr.h"
 #include "dsp/svf.h"
 #include "engine/engine.h"
+#include "engine/synth_controls.h"
 
 namespace ion {
 
@@ -43,7 +44,7 @@ class ChipEngine final : public Engine {
   EngineType type() const override { return EngineType::Chip; }
   void noteOn(uint8_t note, uint8_t velocity) override;
   void noteOff(uint8_t note) override;
-  void controlChange(uint8_t, uint8_t) override {}
+  void controlChange(uint8_t cc, uint8_t value) override { pedal_.control(cc, value, *this); }
   void pitchBend(int value) override { bend_ = static_cast<float>(value) / 8192.0f; }
   void allNotesOff() override;
   void setParam(int index, float value) override;
@@ -76,6 +77,7 @@ class ChipEngine final : public Engine {
   float limitAndQuantize(float v) const;
   void start(Voice& v, uint8_t note, uint8_t velocity);
 
+  DamperPedal pedal_;
   std::array<float, kParamCount> values_{};
   std::array<float, kMaxSize> table_{};
   int size_ = 32;

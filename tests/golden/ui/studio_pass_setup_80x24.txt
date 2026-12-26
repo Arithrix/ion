@@ -1,0 +1,24 @@
+ ion Song Edit Sound Mix Browse│ Seq Audio Auto Rec ↶ ↷             ●  no audio
+ TAKES   ■ 001.01.00  120 bpm 4/4  4 r/b                         01 › 01 000/64
+ r Record   b Browse   Space Rehearse                            0 full pattern
+╭ Loop recording ──────────────────────╮╭ Timing ──────────────────────────────╮
+│Source       Master                   ││ 000–063 · 64 rows                    │
+│Inputs       —                        ││ 8 s per pass                         │
+│Tap          —                        ││ 32 s recorded                        │
+│First row    000                      ││ 40 s with lead                       │
+│End row      064 · exclusive          ││                                      │
+│Passes       4                        ││ Independent pattern                  │
+│Rehearse     1 loop                   ││ t returns to regular recording       │
+│Place on     T1 · FM                  ││                                      │
+╰──────────────────────────────────────╯╰──────────────────────────────────────╯
+ Recording begins here on each pass. Start follows the tracker cursor when you
+open setup.
+
+
+
+
+
+
+ Enter sets a value · Tab returns to your last edit · Esc recorder
+ midi MIDI off  ·  last: nothing yet
+ ^K  Find   r  Record   b  Browse takes   Spc  Rehearse   ↑↓  Option

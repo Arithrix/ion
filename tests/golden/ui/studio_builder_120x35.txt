@@ -1,0 +1,35 @@
+ ion  Song  Edit  Sound  Mix  Browse  │  Arrange  Chords  Patterns F2  Cues ^N  ↶ undo ↷ redo         ● cpu 0% no audio
+ Draft  Next w  Find /  Shapes f  Build u  Sheet :  Pads y  Play G  Voices v  Parts Q  From tracker Z  Take F3  Saved V
+ CHORD BUILDER   ■ 001.01.00  120 bpm 4/4  4 r/b  swing 0%                                    01 › 01 Pattern 01 000/64
+ Cmaj13♯11  C3 E3 G3 B3 D4 F#4 A4                                                                   o Original   b Solo
+ 1–7  Toggle tones from C Major
+     1 Root           2 3rd            3 5th            4 7th            5 9th            6 11th           7 13th
+      ● C              ● E              ● G              ● B              ● D              + F              ● A
+╭ Tones from C · 7/12  ◆ cursor   ● included   + click to toggle ──────────────────────────────────────────────────────╮
+│  0  Root     ♭2       2      ♭3       3       4      ♭5       5      ♯5       6      ♭7       7                      │
+│      ●C       C♯      D       E♭     ●E       F       F♯     ●G       A♭      A       B♭     ●B                      │
+│                                                                                                                      │
+│+12    8      ♭9       9      ♯9      10      11      ♯11     12      ♭13     13      ♭14     14                      │
+│       C       C♯     ●D       E♭      E       F      ●F♯      G       A♭     ◆A       B♭      B                      │
+│                                                                                                                      │
+│+24   15      ♭16     16      ♭17     17      18      ♯18     19      ♭20     20      ♭21     21      22              │
+│       C       C♯      D       E♭      E       F       F♯      G       A♭      A       B♭      B       C              │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ ◆ A  13  Wide · warm lift                                                                                     in scale
+ Tab  Next tone     Shift + arrows  Move tone     + / −  Double
+ o Original  C  C3 E3 G3
+╭ Voicing ─────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                      +                               │
+│                                                                                     F#4                              │
+│            ●             ●             ●             +             +                           +                     │
+│            C3            E3            G3            B3     C4     D4                          A4                    │
+│ C3                                       ● Same 3   + Added 4   − Removed 0                                       B4 │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+
+
+
+ 7 tones / 6 voices · F4 fits voices
+ i Inv 0   v close   s Bass auto                                                                    r Reset  Enter Keep
+ 7 tones / 6 voices · F4 fits voices
+ ^K  Find   1–7  Tones   a  Toggle   Spc  Hear   o  Original   ⏎  Keep   Esc  Cancel   ↑↓ ←→  Choose a cell

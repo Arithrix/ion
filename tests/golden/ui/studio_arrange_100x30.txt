@@ -1,0 +1,30 @@
+ ion Song Edit Sound Mix Browse│ Arrange Chords Patterns Cues ↶ ↷                 ● cpu 0% no audio
+ ARRANGE   ■ 001.01.00  120 bpm 4/4  4 r/b  swing 0%                    01 › 01 ^N Reference 000/64
+╭ Order · 1 ─────────────────────────────────────────────────────╮╭ Section & song ────────────────╮
+│  #   ID   Section              ×  Key   BPM    Row   Notes     ││Pattern          01             │
+├────────────────────────────────────────────────────────────────┤│Repeat           1              │
+│›001◆ 01   Pattern 01         ×01  0   ·    00000   0           ││Transpose        0              │
+│                                                                ││Tempo override   song           │
+│                                                                ││Pattern rows     64             │
+│                                                                │├────────────────────────────────┤
+│                                                                ││Song BPM         120            │
+│                                                                ││Rows / beat      4              │
+│                                                                ││Beats / bar      4              │
+│                                                                ││Swing %          0              │
+│                                                                ││Chance seed      1              │
+│                                                                ││                                │
+│                                                                ││                                │
+│                                                                ││                                │
+│                                                                ││                                │
+│                                                                ││                                │
+│                                                                ││                                │
+│                                                                ││                                │
+│                                                                ││                                │
+│                                                                ││ ^N  5 cues & notes             │
+│                                                                ││ j Chase · pitched              │
+│                                                                ││ k Curves follow sections       │
+│                                                                ││ Repeat 1 / 1                   │
+│ 64 rows   1 pattern   1 use of 01                              ││ Independent pattern            │
+╰────────────────────────────────────────────────────────────────╯╰────────────────────────────────╯
+ midi MIDI off  ·  last: nothing yet
+ ^K  Find   ⏎  Grid   H  Song view   f  Build scenes   Tab  Setup   n  New   z  Block

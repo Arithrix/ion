@@ -1,0 +1,34 @@
+ ion  Song  Edit  Sound  Mix  Browse  │  Sequence  Audio  Automation  Record  ↶ undo ↷ redo               ● cpu 0% no audio
+ DRAW AUTOMATION   01 · track1.pan                                                                        v Preview  k Knob
+ 1 Ramp       2 Ease       3 Triangle       4 Swell       5 Pulse       6 Pump       7 Steps        8 Random        9 Drift
+╭ Drift ───────────────────────────────────────────────────────────────────────────────────╮╭ Shape ───────────────────────╮
+│⡇          ⡁          ⡁          ⡁          ⢈          ⢈          ⢈          ⢈          ⢈ ││ a Value A                L80 │
+│⡇          ⠄          ⠄          ⠄          ⠠          ⠠          ⠠          ⠠          ⠠ ││ b Value B                R15 │
+│⡇          ⠂          ⠂          ⠂          ⠐          ⠐          ⠐          ⠐          ⠐ ││ t Cycles                   3 │
+│⡇          ⡁          ⡁          ⡁          ⢈          ⢈          ⢈          ⢈          ⢈ ││ n Seed                     1 │
+│⡇          ⠄          ⠄          ⠄          ⠠          ⠠          ⠠          ⠠          ⠠ ││ f From                     0 │
+│⡇⠠ ⠄⠠ ⠄⠠ ⠄⠠⠂⠄⠠ ⠄⠠ ⠄⠠ ⠄⠢ ⠄⠠ ⠄⠠ ⠄⠠ ⠆⠠ ⠄⠠ ⠄⠠ ⠄⠠⠐⠄⠠ ⠄⠠ ⠄⠠ ⠄⠰ ⠄⠠ ⠄⠠ ⠄⠠ ⠔⠠ ⠄⠠ ⠄⠠ ⠄⠠⠐⠄⠠ ⠄⠠ ⠄⠠ ⠄⠰ ││ e Through                 16 │
+│⡇          ⡁          ⡁          ⡁          ⢈          ⢈          ⢈          ⢈          ⢈ ││                              │
+│⡇          ⠄          ⠄          ⠄          ⠠          ⠠          ⠠          ⠠          ⠠ ││                              │
+│⡇          ⠂          ⠂          ⠂          ⠐          ⠐          ⠐          ⠐          ⠐ ││                              │
+│⡇          ⡁          ⡁          ⡁          ⢈          ⢈          ⢈          ⢈          ⢈ ││                              │
+│⡇          ⠄ ⢀⣀⣄⡀     ⠄          ⠄          ⠠          ⠠          ⠠          ⠠          ⠠ ││                              │
+│⡇⠐ ⠂⠐ ⠂⠐ ⠂⠐⢂⠖⠑ ⠃⠘⠑⢆⠐ ⠂⠒ ⠂⠐ ⠂⠐ ⠂⠐ ⠂⠐ ⠂⠐ ⠂⠐ ⠂⠐⠐⠂⠐ ⠂⠐ ⠂⠐ ⠂⠐ ⠂⠐ ⠂⠐ ⠂⠐ ⠒⠐ ⠂⠐ ⠂⠐ ⠂⠐⠐⠂⠐ ⠂⠐ ⠂⠐ ⠂⠐ ││                              │
+│⡇         ⡔⡁       ⠑⢄ ⡁          ⡁          ⢈          ⢈          ⢈          ⢈          ⢈ ││                              │
+│⡇       ⢀⠎ ⠄         ⠱⡄          ⠄          ⠠          ⠠          ⠠          ⠠          ⠠ ││                              │
+│⡇      ⡠⠃  ⠂          ⠊⢢         ⠂          ⠐          ⠐          ⠐          ⠐          ⠐ ││                              │
+│⡇     ⡔⠁   ⡁          ⡁ ⠑⢄       ⡁          ⢈          ⢈          ⢈          ⢈          ⢈ ││                              │
+│⡇   ⢀⠎     ⠄          ⠄   ⠑⢄⣀⢀   ⠄          ⠠          ⠠   ⡀      ⠠          ⠠          ⠠ ││                              │
+│⡇⠈⢀⠕⠉ ⠁⠈ ⠁⠈⠂⠁⠈ ⠁⠈ ⠁⠈ ⠁⠊ ⠁⠈ ⠁⠈⠙⠉⠉⠉⠋⠉⠉⠓⠚⠒⠓⠚⠒⠥⠬⢴⠥⠬⠔⠓⠚⠒⠓⠚⠊⠉⠙⠉⠉⠉⠋⠉⠉⠉⠉⠉⠒⠓⠚⠒⠓⠚⠒⠣⠬⡦⠥⠬⠴⢅⣈⣀⠁⠈ ⠁⠈ ⠁⠘ ││                              │
+│⣿⡖⠁        ⡁          ⡁          ⡁          ⢈          ⢈          ⢈          ⢈   ⠉⠉⠑⠒⠒⠒⠤⢼ ││                              │
+│⡏          ⠄          ⠄          ⠄          ⠠          ⠠          ⠠          ⠠          ⠠ ││                              │
+│⡇          ⠂          ⠂          ⠂          ⠐          ⠐          ⠐          ⠐          ⠐ ││                              │
+│⡇          ⡁          ⡁          ⡁          ⢈          ⢈          ⢈          ⢈          ⢈ ││                              │
+│⡇          ⠄          ⠄          ⠄          ⠠          ⠠          ⠠          ⠠          ⠠ ││                              │
+│ 0                                                                                     16 ││ 5.333 rows each              │
+│                                                                                          ││ x Swap A and B               │
+╰──────────────────────────────────────────────────────────────────────────────────────────╯╰──────────────────────────────╯
+ 2 existing points will be replaced · Enter keeps this shape
+ Space Hear  o Original                                                                                 7 points  r Replace
+ Replace enabled for this range
+ ^K  Find   1-9  Shape   ↑↓  Field   ←→  Adjust   /  Type   Spc  Hear   o  Original   ⏎  Keep   Esc  Discard

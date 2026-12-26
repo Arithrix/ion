@@ -1,0 +1,24 @@
+ ion Song Edit Sound Mix Browse│ Library Samples Vers Set ↶ ↷       ●  no audio
+ RELINK   ■ 001.01.00  120 bpm 4/4  4 r/b                        01 › 01 000/64
+ 3 offline  1 staged                                         a Unique  W Review
+╭ Offline 2/3 ──────────────────╮╭ Matches 1/1 ────────────────────────────────╮
+│ ! 1× cowbell.wav              ││ ✓ …samples/garage/kicks/kick_tight_02.wav   │
+│ ✓ 1× kick_tight_02.wav        ││                                             │
+│ ! 1× remote.wav               ││                                             │
+│                               ││                                             │
+│                               ││                                             │
+│                               ││                                             │
+│                               ││                                             │
+│                               ││                                             │
+│                               ││                                             │
+│                               ││ 0.29 s  44.1k  1ch                          │
+│                               ││ Same name · 2 folders                       │
+│                               ││ █▇▇▇▇▇▆▆▆▆▆▅▅▅▅▅▄▄▄▄▄▃▃▃▃▃▂▂▂▂▂▁▁▁▁▁▁▁▁▁▁▁▁ │
+╰───────────────────────────────╯╰─────────────────────────────────────────────╯
+ missing  moved/garage/kicks/kick_tight_02.wav
+ [ ]  1/1  T2  pattern 01  row 0  clip 1
+ ✓  /tmp/ion-ui-snapshot/samples/garage/kicks/kick_tight_02.wav
+ Tab All / Offline  r Retry  x Remove                                   [] Uses
+ 1 unique match staged · W to review · listen first
+ midi MIDI off  ·  last: nothing yet
+ ↑↓  File   ←→  Match   Spc  Hear   ⏎  Stage   W  Review   /  Find   Esc  Back

@@ -1,0 +1,24 @@
+ ion Song Edit Sound Mix Browse│ Arrange Chords Patterns Cues ↶ ↷      no audio
+ CHORD SHEET   ■ 001.01.00  120 bpm 4/4  4 r/b                   01 › 01 000/64
+ Tab Type   m Append  t 3  16r/bar                              b Alone  ⏎ Keep
+╭ Sheet · Tab to edit ─────────────────────────────────────────────────────────╮
+│ |1.9|                                                                        │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭ Draft · 1 slot · 16 rows ────────────────────────────────────────────────────╮
+│ + 01   Cmaj9                I       16r   C3 E3 G3 B3 D4                     │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭ 01   Cmaj9 · lush ───────────────────────────────────────────────────────────╮
+│                                                                              │
+│                                                                              │
+│     +         +         +         +         +                                │
+│     C3        E3        G3        B3   C4   D4                               │
+│     C3               ● Same 0   + Added 5   − Removed 0               B4     │
+╰──────────────────────────────────────────────────────────────────────────────╯
+ C major · T1 Empty · 1 new · 16 rows · 1 bar
+ ↑ ↓ Select · z Hear slot · o Original · Q Keep + Parts
+ midi MIDI off  ·  last: nothing yet
+ ^K  Find   Spc  Loop   Tab  Type   t  Color   m  Mode   ⏎  Keep

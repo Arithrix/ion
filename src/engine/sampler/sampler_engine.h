@@ -12,7 +12,8 @@
 namespace ion {
 
 // The sampler (HANDOFF §6.2): one sample per track, played chromatically
-// from a root note across a key range. Loop off, forward or ping-pong (with
+// from a root note across a key range, or up to 16 samples of one instrument,
+// each note played by the nearest. Loop off, forward or ping-pong (with
 // an optional crossfade at the loop point); amp and filter ADSR; a state-
 // variable filter (LP12, LP24, HP, BP) with key tracking; one LFO, free or
 // tempo-synced, onto pitch, cutoff, pan and level; glide; velocity to amp
@@ -59,10 +60,12 @@ class SamplerEngine final : public Engine {
   void setTempo(double bpm) override { bpm_ = bpm; }
 
   void setSample(int slot, const Sample* s) override;
+  void setZoneRoot(int slot, int note) override;
   bool popReleased(const Sample*& s) override { return retirement_.pop(s); }
   void heldSamples(std::vector<const Sample*>& out) const override;
 
-  const Sample* sample() const { return sample_; }
+  static constexpr int kZones = 16;
+  const Sample* sample(int zone = 0) const { return zones_[static_cast<std::size_t>(zone)].sample; }
   float value(int p) const { return v_[static_cast<std::size_t>(p)]; }
   float lfo() const { return lfoValue_; }  // −1…1, for tests and the UI
 
@@ -70,6 +73,7 @@ class SamplerEngine final : public Engine {
   struct Voice {
     bool on = false;
     const Sample* sample = nullptr;
+    float root = 60;       // its zone's
     uint8_t note = 0;
     float velocity = 1;
     uint32_t age = 0;
@@ -91,9 +95,14 @@ class SamplerEngine final : public Engine {
   void releaseVoice(Voice& v);
 
   std::array<float, kParamCount> v_{};
-  const Sample* sample_ = nullptr;
+  struct Zone {
+    const Sample* sample = nullptr;
+    int root = -1;
+  };
+  const Zone* zoneFor(int note) const;
+  std::array<Zone, kZones> zones_{};
   std::array<Voice, kVoices> voice_{};
-  SampleRetirement<32> retirement_;
+  SampleRetirement<64> retirement_;
   uint32_t age_ = 0;
   int voices_ = 0;
   float lastPitch_ = -1;  // the last note played, for glide

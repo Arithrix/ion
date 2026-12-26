@@ -17,7 +17,9 @@
 #include "library/fm_library.h"
 #include "project/session.h"
 #include "ui/fm_browse.h"
+#include "ui/instruments.h"
 #include "ui/screens.h"
+#include "ui/studio.h"
 
 namespace ion::ui {
 namespace {
@@ -35,14 +37,25 @@ class TracksScreen final : public Screen {
     // ---- track list ----
     Elements rows;
     const bool listFocused = pane_ == 0;
-    const int meterWidth = ctx.narrow() ? 6 : 10;
-    rows.push_back(hbox({text(" #  ch  engine  "), text("sound") | flex,
-                         text(ctx.narrow() ? "level  " : "level       dB    "), text("    ")}) |
+    const int detailWidth = ctx.narrow() ? 0 : std::max(36, ctx.width * 38 / 100);
+    const int listWidth = ctx.width - detailWidth - 2;
+    const bool compact = listWidth < 54;
+    const int meterWidth = compact ? 5 : (ctx.narrow() ? 6 : 10);
+    const int instrumentWidth = compact ? 13 : 15;
+    rows.push_back(hbox({text(compact ? " # ch " : " #  ch  "), text("instrument") | size(WIDTH, EQUAL, instrumentWidth),
+                         text("sound") | flex, text(" "), text("level") | size(WIDTH, EQUAL, meterWidth),
+                         text(ctx.narrow() ? "" : "   dB  "), text("    ")}) |
                    color(palette::dim));
-    int used = 0;
-    for (int t = 0; t < kTrackCount; ++t) {
+    int used = 0, still = 0;
+    Elements trackRows;
+    std::array<int, kMaxTracks> clips{};
+    for (const auto& pattern : s.song().patterns)
+      for (const auto& clip : pattern.clips) ++clips[static_cast<std::size_t>(clip.track)];
+    for (const auto& clip : s.song().clips) ++clips[static_cast<std::size_t>(clip.track)];
+    for (int t = 0; t < ctx.session.trackCount(); ++t) {
       const TrackState& tr = s.track(t);
-      if (tr.engine != EngineType::None) ++used;
+      const int audio = tr.engine == EngineType::None ? clips[static_cast<std::size_t>(t)] : 0;
+      if (tr.engine != EngineType::None || audio) ++used;
       const uint32_t notes = st.trackNotes[static_cast<std::size_t>(t)].load(std::memory_order_relaxed);
       if (notes != lastNotes_[static_cast<std::size_t>(t)]) {
         lastNotes_[static_cast<std::size_t>(t)] = notes;
@@ -51,7 +64,9 @@ class TracksScreen final : public Screen {
       const bool active = now - lastActivity_[static_cast<std::size_t>(t)] < std::chrono::milliseconds(150);
       const bool sel = t == ctx.track;
       const bool inverse = sel && listFocused;
-      const bool empty = tr.engine == EngineType::None;
+      const bool empty = tr.engine == EngineType::None && !audio;
+      const auto& name = s.song().names[static_cast<std::size_t>(t)];
+      const auto sound = audio ? std::to_string(audio) + (audio == 1 ? " clip" : " clips") : trackSoundName(s, t);
       const Color fg = inverse ? palette::bg : (empty ? palette::faint : palette::text);
       const Color dimFg = inverse ? palette::bg : palette::dim;
 
@@ -60,23 +75,28 @@ class TracksScreen final : public Screen {
           std::max(m.rmsLeft.load(std::memory_order_relaxed), m.rmsRight.load(std::memory_order_relaxed)),
           std::max(m.peakLeft.load(std::memory_order_relaxed), m.peakRight.load(std::memory_order_relaxed)));
       char head[16];
-      std::snprintf(head, sizeof head, " %d  ", t + 1);
+      std::snprintf(head, sizeof head, compact ? "%2d " : "%2d  ", t + 1);
       char ch[16];
-      std::snprintf(ch, sizeof ch, "%02d  ", tr.channel + 1);
-      const float fader = s.param({static_cast<uint8_t>(t), kFader});
+      std::snprintf(ch, sizeof ch, tr.channel < 0 ? " — " : "%02d ", tr.channel + 1);
+      const auto frozen = s.freezeState(t);
+      still += frozen == Session::Freeze::On;
+      const float fader = s.param({static_cast<uint16_t>(t), kFader});
       std::string ms;
-      if (s.param({static_cast<uint8_t>(t), kSolo}) >= 0.5f) ms = "S";
-      if (s.param({static_cast<uint8_t>(t), kMute}) >= 0.5f) ms = "M";
+      if (s.param({static_cast<uint16_t>(t), kSolo}) >= 0.5f) ms = "S";
+      if (s.param({static_cast<uint16_t>(t), kMute}) >= 0.5f) ms = "M";
       char db[16];
       if (fader <= kFaderMinDb) std::snprintf(db, sizeof db, "   −∞ ");
       else std::snprintf(db, sizeof db, "%5.1f ", static_cast<double>(fader));
 
       Elements cells = {
           text(head) | bold | color(fg),
-          text(ch) | color(dimFg),
-          text(fit(engineLabel(tr.engine), 6)) | size(WIDTH, EQUAL, 8) | bold |
+          text(compact ? std::string(ch) : std::string(ch) + " ") | color(dimFg),
+          text(empty ? "—" : audio ? "Audio" : instrumentOption(tr.engine).name) | size(WIDTH, EQUAL, instrumentWidth) | bold |
               color(inverse ? palette::bg : engineColor(tr.engine)),
-          text(trackSoundName(s, t)) | color(fg) | flex,
+          hbox({text(frozen == Session::Freeze::Off ? "" : "❄ ") |
+                    color(inverse ? palette::bg : frozen == Session::Freeze::On ? palette::value : palette::faint),
+                text(name.empty() ? "" : name + "  ") | bold | color(fg),
+                text(sound) | color(name.empty() ? fg : dimFg)}) | flex,
           text(" "),
           levelBar(reading, meterWidth, inverse),
       };
@@ -94,18 +114,18 @@ class TracksScreen final : public Screen {
       };
       h.pane = [this](Context&) { pane_ = 0; };
       h.drag = Hit::Drag::Horizontal;
-      rows.push_back(ctx.hit(row, std::move(h)));
+      trackRows.push_back(ctx.hit(row, std::move(h)));
     }
-    rows.push_back(filler());
+    rows.push_back(scrollList(std::move(trackRows), ctx.track, first_));
     rows.push_back(separatorLight() | color(palette::borderSubtle));
     char footer[96];
-    std::snprintf(footer, sizeof footer, " %d of 8 tracks in use · %d voices", used, st.voices.load());
-    rows.push_back(text(footer) | color(palette::dim));
+    std::snprintf(footer, sizeof footer, " %d of %d tracks in use · %d voices", used, s.trackCount(), st.voices.load());
+    rows.push_back(text(footer + (still ? " · " + std::to_string(still) + " frozen" : std::string())) | color(palette::dim));
     const Color listBorder = ctx.piano ? palette::value : (listFocused ? palette::accent : palette::border);
     Element list = pane("Tracks", vbox(rows), listBorder);
 
     if (ctx.narrow()) return pane_ == 0 ? list | flex : detail(ctx) | flex;
-    return hbox({list | flex, detail(ctx) | size(WIDTH, EQUAL, std::max(36, ctx.width * 38 / 100))});
+    return hbox({list | flex, detail(ctx) | size(WIDTH, EQUAL, detailWidth)});
   }
 
   bool onEvent(Context& ctx, const Event& e) override {
@@ -116,14 +136,18 @@ class TracksScreen final : public Screen {
       return true;
     }
     if (pane_ == 0) {
-      if (e == Event::ArrowUp) { ctx.track = (ctx.track + kTrackCount - 1) % kTrackCount; return true; }
-      if (e == Event::ArrowDown) { ctx.track = (ctx.track + 1) % kTrackCount; return true; }
+      if (e == Event::Character('a')) { editTrack(ctx, TrackEdit::Add); return true; }
+      if (e == Event::Character('d')) { editTrack(ctx, TrackEdit::Duplicate); return true; }
+      if (e == Event::Delete) { editTrack(ctx, TrackEdit::Remove); return true; }
+      if (e == kShiftUp || e == kShiftDown) { editTrack(ctx, e == kShiftUp ? TrackEdit::Up : TrackEdit::Down); return true; }
+      if (e == Event::ArrowUp) { ctx.track = (ctx.track + ctx.session.trackCount() - 1) % ctx.session.trackCount(); return true; }
+      if (e == Event::ArrowDown) { ctx.track = (ctx.track + 1) % ctx.session.trackCount(); return true; }
       if (const Nudge n = nudgeOf(e); n.direction) {
-        s.nudgeParam({static_cast<uint8_t>(ctx.track), kFader}, n.direction, n.coarse);
+        s.nudgeParam({static_cast<uint16_t>(ctx.track), kFader}, n.direction, n.coarse);
         return true;
       }
       if (e == Event::Return) {
-        ctx.request = s.track(ctx.track).engine == EngineType::None ? Context::Request::ChooseEngine
+        ctx.request = s.track(ctx.track).engine == EngineType::None ? Context::Request::ChooseSound
                                                                       : Context::Request::ShowInstrument;
         return true;
       }
@@ -151,8 +175,12 @@ class TracksScreen final : public Screen {
         return true;
       }
     }
+    if (e == Event::Character('f')) {
+      ctx.request = Context::Request::FreezeTrack;
+      return true;
+    }
     if (e == Event::Character('e')) {
-      ctx.request = Context::Request::ChooseEngine;
+      ctx.request = Context::Request::ChooseSound;
       return true;
     }
     return false;
@@ -160,15 +188,26 @@ class TracksScreen final : public Screen {
 
   Hints hints(Context& ctx) override {
     if (pane_ == 1)
-      return {{"↑↓", "Row"}, {"←→", "Change"}, {"Tab", "List"}, {"⏎", "Open"}, {"Spc", "Audition"},
+      return {{"↑↓", "Row"}, {"←→", "Change"}, {"e", "Instrument"}, {"Tab", "List"}, {"⏎", "Open"}, {"Spc", "Audition"},
               {"l", "Learn"}, {"?", "Help"}, {"q", "Quit"}};
     const bool empty = ctx.session.track(ctx.track).engine == EngineType::None;
-    return {{"1-8", "Track"}, {"↑↓", "Move"}, {"←→", "Fader"}, {"Tab", "Pane"}, {"⏎", empty ? "Engine" : "Edit"},
+    return {{"1-8", "Track"}, {"↑↓", "Move"}, {"e", "Instrument"}, {"←→", "Fader"}, {"Tab", "Pane"}, {"⏎", empty ? "Choose" : "Edit"},
+            {"a", "Add track"}, {"d", "Duplicate"}, {"f", "Freeze"}, {"Del", "Remove"}, {"⇧↑↓", "Move track"},
             {"m", "Mute"},    {"s", "Solo"},  {"Spc", "Audition"}, {"?", "Help"}, {"q", "Quit"}};
   }
 
+  Hints guide(Context& ctx) override {
+    auto items = hints(ctx);
+    for (auto& hint : items)
+      if (hint.key == "e")
+        hint.label = "Choose an instrument · synths, drum kits, DX7 voices and samples";
+      else if (hint.key == "f")
+        hint.label = "Freeze or thaw · a recording plays, and the processor rests";
+    return items;
+  }
+
   std::optional<ParamRef> focusedParam(Context& ctx) override {
-    if (pane_ == 0) return ParamRef{static_cast<uint8_t>(ctx.track), kFader};
+    if (pane_ == 0) return ParamRef{static_cast<uint16_t>(ctx.track), kFader};
     const auto rows = detailRows(ctx);
     return rows[static_cast<std::size_t>(std::min(row_, static_cast<int>(rows.size()) - 1))].param;
   }
@@ -182,7 +221,7 @@ class TracksScreen final : public Screen {
 
   std::vector<Row> detailRows(Context& ctx) const {
     const int t = ctx.track;
-    const auto tt = static_cast<uint8_t>(t);
+    const auto tt = static_cast<uint16_t>(t);
     std::vector<Row> rows;
     const EngineType type = ctx.session.track(t).engine;
     rows.push_back({Row::Engine, "engine", std::nullopt});
@@ -268,7 +307,7 @@ class TracksScreen final : public Screen {
       for (const PadState& p : tr.pads) n += !p.sample.empty();
       out.push_back(text(std::to_string(n) + " of 16 pads loaded" + (tr.kit.empty() ? " · k on I saves the kit" : "")) | color(palette::dim));
     } else if (tr.engine == EngineType::None) {
-      out.push_back(text("⏎ on the track list chooses an engine") | color(palette::dim));
+      out.push_back(text("e to choose an instrument") | color(palette::dim));
     }
     out.push_back(text(""));
 
@@ -278,7 +317,7 @@ class TracksScreen final : public Screen {
       std::string value;
       Element bar = nullptr;
       switch (r.kind) {
-        case Row::Engine: value = tr.engine == EngineType::None ? "empty" : engineLabel(tr.engine); break;
+        case Row::Engine: value = instrumentOption(tr.engine).name; break;
         case Row::Patch: {
           const FmLibrary* lib = s.library();
           if (tr.engine == EngineType::Sampler) {
@@ -294,7 +333,7 @@ class TracksScreen final : public Screen {
           value = "◀ " + std::to_string(pad + 1) + " · " + (name.empty() ? "—" : name) + " ▶";
           break;
         }
-        case Row::Channel: value = std::to_string(tr.channel + 1); break;
+        case Row::Channel: value = tr.channel < 0 ? "none" : std::to_string(tr.channel + 1); break;
         case Row::Eq: value = fit(eqSummary(s, t), 24); break;
         case Row::Inserts: {
           for (int slot = 0; slot < kInsertSlots; ++slot) {
@@ -329,21 +368,23 @@ class TracksScreen final : public Screen {
     out.push_back(filler());
     out.push_back(separatorLight() | color(palette::borderSubtle));
     char foot[64];
-    std::snprintf(foot, sizeof foot, "midi ch %02d · %d voices", tr.channel + 1,
+    std::snprintf(foot, sizeof foot, "midi ch %s · %d voices", tr.channel < 0 ? "—" : std::to_string(tr.channel + 1).c_str(),
                   ctx.module.status().trackVoices[static_cast<std::size_t>(t)].load());
     out.push_back(text(foot) | color(palette::dim));
 
     std::string title = "Track " + std::to_string(t + 1);
-    if (tr.engine != EngineType::None) title += std::string(" · ") + engineLabel(tr.engine);
+    if (const auto& name = s.song().names[static_cast<std::size_t>(t)]; !name.empty()) title += " · " + name;
+    if (tr.engine != EngineType::None) title += std::string(" · ") + instrumentOption(tr.engine).name;
     const Color border = ctx.piano ? palette::value : (focused ? palette::accent : palette::border);
     return pane(title, vbox(out), border);
   }
 
   int pane_ = 0;
   int row_ = 0;
-  std::array<uint32_t, kTrackCount> lastNotes_{};
-  std::array<Clock::time_point, kTrackCount> lastActivity_{};
-  std::array<PeakHold, kTrackCount> holds_{};
+  int first_ = 0;  // the top row of the list
+  std::array<uint32_t, kMaxTracks> lastNotes_{};
+  std::array<Clock::time_point, kMaxTracks> lastActivity_{};
+  std::array<PeakHold, kMaxTracks> holds_{};
 };
 
 }  // namespace
@@ -380,7 +421,7 @@ std::string trackSoundName(const Session& s, int t) {
 
 // "hp 40 · lo +2 · 420 −1.5 · 2.5k +1.5"
 std::string eqSummary(const Session& s, int t) {
-  auto p = [&](MixerParam m) { return s.param({static_cast<uint8_t>(t), m}); };
+  auto p = [&](MixerParam m) { return s.param({static_cast<uint16_t>(t), m}); };
   if (p(kEqBypass) >= 0.5f) return "bypassed";
   auto freq = [](float f) {
     char b[16];

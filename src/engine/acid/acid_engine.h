@@ -6,6 +6,7 @@
 
 #include "dsp/ahdsr.h"
 #include "engine/engine.h"
+#include "engine/synth_controls.h"
 
 namespace rosic {
 class Open303;
@@ -40,7 +41,7 @@ class AcidEngine final : public Engine {
   EngineType type() const override { return EngineType::Acid; }
   void noteOn(uint8_t note, uint8_t velocity) override;
   void noteOff(uint8_t note) override;
-  void controlChange(uint8_t, uint8_t) override {}
+  void controlChange(uint8_t cc, uint8_t value) override { pedal_.control(cc, value, *this); }
   void pitchBend(int value) override;
   void allNotesOff() override;
   void setParam(int index, float value) override;
@@ -53,6 +54,7 @@ class AcidEngine final : public Engine {
   void updateTuning();
 
   std::unique_ptr<rosic::Open303> v_;
+  DamperPedal pedal_;
   std::array<float, kParamCount> values_{};
   dsp::Ahdsr amp_;
   dsp::Ahdsr::Coeffs ampCoeffs_;

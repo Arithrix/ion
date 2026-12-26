@@ -1,13 +1,24 @@
 #pragma once
 
 #include <atomic>
+#include <bitset>
 #include <cstdint>
+#include <memory>
 #include <vector>
 
-namespace ion {
+#include "core/params.h"
 
-// What a take records (HANDOFF §7.6). Audio input slots in here later.
-enum class RecSource : uint8_t { Master, Tracks };
+namespace ion {
+class StreamTake;
+struct Song;
+struct Punch {
+  int first = 0, end = 0, track = 0;  // absolute song rows, end exclusive
+  int leadBars = 1;
+  bool replace = false;  // replace song clips on just this strip after a complete capture
+};
+
+// What a take records. Input is opt-in and has no monitor route.
+enum class RecSource : uint8_t { Master, Tracks, Input };
 // Where a track is tapped: after its EQ, inserts, fader and pan (mute and
 // solo ignored, so a muted track still records), or the engine's dry output.
 enum class RecTap : uint8_t { Post, Pre };
@@ -24,11 +35,25 @@ enum class RecTap : uint8_t { Post, Pre };
 struct Take {
   // ---- set before it's sent, never changed after ----
   RecSource source = RecSource::Master;
-  uint8_t tracks = 0;  // RecSource::Tracks: bit t = track t
+  std::bitset<kMaxTracks> tracks;  // RecSource::Tracks
   RecTap tap = RecTap::Post;
-  bool synced = true;  // start on the next downbeat of MIDI clock; else at once
+  bool synced = true;  // next tracker or MIDI downbeat, otherwise start immediately
   int bars = 4;        // 1-16; 0 = until stopped
+  int beatsPerBar = 4;
+  int ticksPerBar() const { return 24 * beatsPerBar; }
   int64_t capacity = 0;
+  // Fixed tracker range. A lead cycle plays the range without recording.
+  // Each captured cycle has exactly the same length, independent of block size.
+  // A single fixed song range can record directly into a bounded disk queue.
+  // Only the control thread owns the shared pointer. The callback borrows it.
+  std::shared_ptr<StreamTake> stream;
+  Punch punch;
+  std::shared_ptr<const Song> punchSong;
+  int64_t leadFrames = 0;
+  bool diskOverrun = false;
+  int64_t passFrames = 0;
+  int leadCycles = 0;
+  std::atomic<int> passCount{0};   // stopping on the next cycle can reduce this
   std::vector<float> left, right;  // capacity frames each
   std::vector<int64_t> ticks;      // synced: frame of each clock tick from the start (tick 0 is 0)
 
@@ -42,7 +67,9 @@ struct Take {
   int64_t startFrame = 0;  // the module frame the take starts on
   int startBar = 0;        // synced: the clock's bar it started on, 0-based
   double bpm = 0;          // the tempo when it started (clock, or 120 without one)
-  bool cutShort = false;   // the clock stopped or went away mid-take, or it ran out of room
+  bool trackerClock = false;
+  uint64_t inputGaps = 0;
+  bool cutShort = false;  // the clock stopped or went away mid-take, or it ran out of room
 };
 
 }  // namespace ion

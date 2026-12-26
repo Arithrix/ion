@@ -36,6 +36,8 @@ struct Paths {
 // Writes `content` to `path` via a temporary file and rename, so a crash never
 // leaves a half-written file. Creates parent directories.
 bool writeFileAtomic(const std::filesystem::path& path, const std::string& content, std::string& error);
+// Same complete-file guarantee, but reserve a new name without replacing a file or symlink.
+bool writeNewFileAtomic(const std::filesystem::path& path, const std::string& content, std::string& error);
 bool readFile(const std::filesystem::path& path, std::string& content);
 // "~/x" → $HOME/x; anything else unchanged.
 std::filesystem::path expandHome(const std::string& path);

@@ -1,6 +1,7 @@
 #pragma once
 
-// Standard MIDI Files (format 0 and 1), for ion-render and tests.
+// Standard MIDI Files (format 0 and 1). Tick positions for Studio,
+// and a seconds-based view for the original offline renderer.
 
 #include <cstdint>
 #include <span>
@@ -10,6 +11,38 @@
 #include "engine/midi_types.h"
 
 namespace ion::smf {
+
+struct TickEvent {
+  uint64_t tick;
+  int track;
+  MidiMessage msg;
+};
+struct Tempo {
+  uint64_t tick;
+  uint32_t micros;
+};
+struct Meter {
+  uint64_t tick;
+  int numerator, denominator;
+};
+struct Marker {
+  uint64_t tick;
+  std::string label;
+};
+struct Sequence {
+  int ppq = 960;
+  std::vector<std::string> tracks;
+  std::vector<TickEvent> events;
+  std::vector<Tempo> tempos;
+  std::vector<Meter> meters;
+  std::vector<Marker> markers;
+  uint64_t length = 0;
+  std::vector<Marker> cuePoints{};  // 0x07, independent of section labels
+};
+// readSequence and writeSequence throw std::invalid_argument on invalid files
+// or out-of-range data. Simultaneous channel events retain file order.
+Sequence readSequence(std::span<const uint8_t> bytes);
+std::vector<uint8_t> writeSequence(const Sequence& sequence);
 
 struct Event {
   double seconds;

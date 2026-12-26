@@ -1,0 +1,35 @@
+ ion  Song  Edit  Sound  Mix  Browse  │  Arrange  Chords  Patterns F2  Cues ^N  ↶ undo ↷ redo         ● cpu 0% no audio
+ CUES & NOTES   ■ 001.01.00  120 bpm 4/4  4 r/b  swing 0%                                     01 › 01 Pattern 01 000/64
+ All  Open  Markers  Done  Inbox                                                                 t All strips  / Search
+╭ Cues  4 / 5 ───────────────────────────────────────╮╭ Open · T3 · cue-5 ─────────────────────────────────────────────╮
+│▶◆ 001.01.00 Reference                              ││ Listen again                                                   │
+│▶◆ 001.01.00 Reference                              ││ 001.02.00 row 4–11 (8 r)                                       │
+│ ○ 001.02.00 Listen again                          +││ Section 1 · pass 1 · 01 / 4                                    │
+│›○ 001.02.00 Listen again                          +││ Owner Mix                                                      │
+│ ○ Inbox     Check peaks                            ││                                                                │
+│                                                    ││ Compare the return with and without the extra insert.          │
+│                                                    ││                                                                │
+│                                                    ││ Player                                                         │
+│                                                    ││ Check the tail                                                 │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+╰────────────────────────────────────────────────────╯╰────────────────────────────────────────────────────────────────╯
+ m Drop  a Task  i Inbox                                e Details  o Owner  y Reply  d Done  B Brief  r Rename  g Range
+ Reply added · Ctrl+Z undoes
+ midi MIDI off  ·  last: nothing yet
+ n  Marker   a  Task   y  Reply   B  Brief   Spc  Hear   l  Loop   ⏎  Jump   ?  Keys   Tab  Filter   i  Inbox

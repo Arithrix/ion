@@ -1,4 +1,4 @@
- ion Trk Ins Mod Mix Fx Rec Lib ↶ ↷  ▶ 120.0 0% no audio
+ ion Edit› Seq Audio Auto Rec ↶ ↷  ● ▶ 120.0  no audio
 ╭ Recording ───────────────────────────────────────────────╮
 │SLICES · 4 · ⏎ puts them on pads 13–16             track 2│
 │                                                          │
@@ -32,4 +32,4 @@
 │                                                          │
 ╰──────────────────────────────────────────────────────────╯
  midi MIDI off · note on   ch01 C3 vel 127
- Tab  Pane   ⏎  To pads   Spc  Play   ↑↓  Slice
+ ^K  Find   Tab  Pane   ⏎  To pads   Spc  Play   ↑↓  Slice

@@ -1,0 +1,22 @@
+ ion Song› Arran Chord Patte Cues ↶ ↷           ●  no audio
+ NEXT CHORD   C Major          k Outside  t Simple  F9 MIDI
+ ←  Mix  Settle  Bright  Dark  Float  Tension  Surprise  →
+╭ 1–7 · hear a change ─────────────╮╭ Draft · slot 2 ──────╮
+│ 1  C         clear               ││  001 D♭maj9♯11…   4r │
+│ 2  G/B       clear               ││› TRY C            4r │
+│ 3  Em/B      pensive             ││                      │
+│ 4  Fsus2/C   open                ││                      │
+│ 5  E♭aug/B   dreamlike           ││                      │
+│ 6  Cm        pensive             ││                      │
+│ 7  Edim/B♭   unstable            ││                      │
+│                                  ││                      │
+│                                  ││                      │
+│ [            1 / 3             ] ││ 1 kept               │
+│ C   clear                        ││ Tab Append      <  > │
+│ C4  E4  G4                       ││ u Top  d Bass  l Loop│
+│ 2 shared tones · 3 voices        ││ a Add at end         │
+╰──────────────────────────────────╯╰──────────────────────╯
+ Enter keeps · Esc returns to Chords
+ Space Hear  o Try  O Kept                   b Solo  ↵ Keep
+ midi MIDI off · nothing yet
+ ^K  Find   1–7  Hear   ⏎  Keep   ←→  Feel   t  Color

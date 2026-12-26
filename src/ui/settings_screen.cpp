@@ -11,6 +11,7 @@
 #include "midi/alsa_seq_in.h"
 #include "project/paths.h"
 #include "project/session.h"
+#include "ui/studio.h"
 #include "ui/screens.h"
 
 namespace ion::ui {
@@ -127,15 +128,22 @@ class SettingsScreen final : public Screen {
                             saveConfig(ctx);
                           },
                           nullptr, nullptr});
+      a.fields.push_back({"processors", c.audioThreads == 0 ? "automatic" : c.audioThreads == 1 ? "one" : "up to " + std::to_string(c.audioThreads),
+                          [&ctx, &c](int d, bool) {
+                            c.audioThreads = std::clamp(c.audioThreads + d, 0, 8);
+                            saveConfig(ctx);
+                          },
+                          nullptr, nullptr});
       const ModuleStatus& st = ctx.module.status();
       std::string running = "no audio";
       if (ctx.audio) {
         running = std::to_string(st.callbackFrames.load()) + " frames · " + (ctx.audio->realtime() ? "real-time" : "NOT real-time") +
-                  " · " + std::to_string(ctx.audio->dropouts()) + " dropouts";
+                  " · " + std::to_string(ctx.audio->threads()) + (ctx.audio->threads() == 1 ? " processor · " : " processors · ") +
+                  std::to_string(ctx.audio->dropouts()) + " dropouts";
       }
       a.fields.push_back({"running", running, nullptr, nullptr, nullptr});
       char note[96];
-      std::snprintf(note, sizeof note, "%u frames at 48 kHz = %.1f ms · buffer changes apply on restart", c.latencyFrames,
+      std::snprintf(note, sizeof note, "%u frames at 48 kHz = %.1f ms · audio changes apply on restart", c.latencyFrames,
                     c.latencyFrames * 1000.0 / 48000.0);
       a.note = note;
       out.push_back(std::move(a));
@@ -198,7 +206,13 @@ class SettingsScreen final : public Screen {
     // ---- keyboard + project ----
     {
       Section k{"Keyboard + project", {}, ""};
-      k.fields.push_back({"piano gate", std::to_string(c.gateMs) + " ms", [&ctx, &c](int d, bool coarse) {
+      k.fields.push_back({"letters", c.letterNotes ? "play notes on Sequence and Instrument · Alt+letter is the shortcut" : "are shortcuts · ` plays notes",
+                          [&ctx, &c](int, bool) {
+                            c.letterNotes = !c.letterNotes;
+                            saveConfig(ctx);
+                          },
+                          nullptr, nullptr});
+      k.fields.push_back({"note length", std::to_string(c.gateMs) + " ms · when the keyboard can't tell a key was let go", [&ctx, &c](int d, bool coarse) {
                             c.gateMs = std::clamp(c.gateMs + d * (coarse ? 100 : 10), 20, 5000);
                             saveConfig(ctx);
                           },
@@ -215,6 +229,12 @@ class SettingsScreen final : public Screen {
                             saveConfig(ctx);
                           },
                           nullptr, nullptr});
+      k.fields.push_back({"save history", c.previousSaves ? std::to_string(c.previousSaves) + " versions" : "off",
+                          [&ctx, &c](int d, bool coarse) {
+                            c.previousSaves = std::clamp(c.previousSaves + (coarse ? d * 10 : d), 0, 100);
+                            saveConfig(ctx);
+                          },
+                          nullptr, nullptr});
       k.fields.push_back({"start-up", c.openLastProject ? "open the last project" : "new project", [&ctx, &c](int, bool) {
                             c.openLastProject = !c.openLastProject;
                             saveConfig(ctx);
@@ -227,10 +247,10 @@ class SettingsScreen final : public Screen {
     // ---- track ↔ channel ----
     {
       Section t{"Track ↔ channel", {}, "two tracks can share a channel to layer sounds"};
-      for (int i = 0; i < kTrackCount; ++i) {
+      for (int i = 0; i < ctx.session.trackCount(); ++i) {
         const TrackState& tr = s.track(i);
         std::string engine = tr.engine == EngineType::None ? "empty" : engineLabel(tr.engine);
-        t.fields.push_back({"track " + std::to_string(i + 1), "ch " + std::to_string(tr.channel + 1) + "   " + engine,
+        t.fields.push_back({"track " + std::to_string(i + 1), "ch " + channelText(tr.channel) + "   " + engine,
                             [&s, i](int d, bool) { s.setChannel(i, s.track(i).channel + d); }, nullptr, nullptr});
       }
       out.push_back(std::move(t));

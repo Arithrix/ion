@@ -48,16 +48,16 @@ struct AppRig {
 
 }  // namespace
 
-TEST_CASE("app: ⏎ on an empty track picks an engine; each engine in the picker") {
-  const EngineType order[] = {EngineType::Fm, EngineType::Drum, EngineType::Sampler, EngineType::Plaits, EngineType::Acid, EngineType::Chip};
-  for (int i = 0; i < 6; ++i) {
-    CAPTURE(i);
+TEST_CASE("app: ⏎ on an empty track lists everything it could play, found by name") {
+  const std::pair<const char*, EngineType> sounds[] = {
+      {"felt tines", EngineType::Fm}, {"arc kit", EngineType::Drum}, {"drum sampler", EngineType::Drum}, {"sampler", EngineType::Sampler},
+      {"cedar", EngineType::Plaits},  {"rubber", EngineType::Acid},  {"pixel", EngineType::Chip}};
+  for (const auto& [name, engine] : sounds) {
+    CAPTURE(name);
     AppRig r;
-    std::vector<std::string> k = {"Return"};
-    for (int d = 0; d < i; ++d) k.push_back("Down");
-    k.push_back("Return");
-    r.keys(ui::ScreenId::Tracks, 3, k);
-    CHECK(r.session->track(3).engine == order[i]);
+    r.keys(ui::ScreenId::Tracks, 3, {"Return", "/", name, "Return", "Return"});
+    CHECK(r.session->track(3).engine == engine);
+    CHECK((name == std::string("arc kit")) == !r.session->track(3).pads[0].sample.empty());
   }
 }
 
@@ -92,6 +92,7 @@ TEST_CASE("app: save as, then load it back from the Library screen") {
   CHECK(s.name() == "mine");
   CHECK(s.track(2).engine == EngineType::Acid);
   CHECK(s.track(5).engine == EngineType::None);
+  CHECK(s.hasRecovery("other"));
 }
 
 TEST_CASE("app: m and s on Tracks mute and solo the selected track, and undo") {

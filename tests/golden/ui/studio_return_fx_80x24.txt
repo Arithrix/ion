@@ -1,0 +1,24 @@
+ ion Song Edit Sound Mix Browse│ Tracks Instr Mod Fx MIDI ↶ ↷       ●  no audio
+╭ Signal chain ────────────────────╮╭ — · Delay return slot 2 ─────────────────╮
+│Delay return                      ││empty                                     │
+│ A DELAY    1/8D · fb 40% · …   ● ││                                          │
+│ 2 —        empty                 ││⏎ or a adds an effect                     │
+│ 3 —        empty                 ││                                          │
+│   EQ       flat                ● ││                                          │
+│ B → reverb −∞ dB                 ││                                          │
+│                                  ││                                          │
+│Reverb return                     ││                                          │
+│ B REVERB   hall · 2.4 s · −…   ● ││                                          │
+│ 2 —        empty                 ││                                          │
+│ 3 —        empty                 ││                                          │
+│   EQ       flat                ● ││                                          │
+│                                  ││                                          │
+│master                            ││                                          │
+│   EQ       flat                ● ││                                          │
+│ 1 COMP     thr −12 · 2.0:1     ● ││                                          │
+│ 2 —        empty                 ││                                          │
+│ 3 —        empty                 ││                                          │
+│   LIMIT    ceiling −0.3 dB     ● ││                                          │
+╰──────────────────────────────────╯╰──────────────────────────────────────────╯
+ midi MIDI off  ·  last: nothing yet
+ ^K  Find   ↑↓  Slot   ⏎  Edit   a  Add   h  Presets   g G  Racks   x  Remove

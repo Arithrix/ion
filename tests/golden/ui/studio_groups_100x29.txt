@@ -1,0 +1,29 @@
+ ion Song Edit Sound Mix Browse│ Mixer Bus Check Export ↶ ↷                       ● cpu 0% no audio
+ GROUPS  g Tracks  o Routing  z Spectrum  V Mixes  F FX  B Bus
+╭────────────╮╭────────────╮╭────────────╮╭────────────╮╭────────────╮╭────────────╮╭────────────╮
+│G1 BUS      ││G2 BUS      ││G3 BUS      ││G4 BUS      ││D RTN       ││R RTN       ││M OUT       │
+│Group 1     ││Group 2     ││Group 3     ││Group 4     ││delay       ││reverb      ││master      │
+│▅▅▅▅▅▅      ││▅▅▅▅▅▅      ││▅▅▅▅▅▅      ││▅▅▅▅▅▅      ││▅▅▅▅▅▅      ││▅▅▅▅▅▅      ││▅▅▅▅▅▅      │
+│A· B·       ││A· B·       ││A· B·       ││A· B·       ││→R ·        ││            ││            │
+│pan C       ││pan C       ││pan C       ││pan C       ││pan C       ││pan C       ││            │
+│    ·· │    ││    ·· │    ││    ·· │    ││    ·· │    ││    ·· │    ││    ·· │    ││    ·· │    │
+│    ··━━    ││    ··━━    ││    ··━━    ││    ··━━    ││    ··━━    ││    ··━━    ││    ··━━    │
+│    ·· │    ││    ·· │    ││    ·· │    ││    ·· │    ││    ·· │    ││    ·· │    ││    ·· │    │
+│    ·· │    ││    ·· │    ││    ·· │    ││    ·· │    ││    ·· │    ││    ·· │    ││    ·· │    │
+│   0.0 dB   ││   0.0 dB   ││   0.0 dB   ││   0.0 dB   ││   0.0 dB   ││  -4.5 dB   ││   0.0 dB   │
+│   M   S    ││   M   S    ││   M   S    ││   M   S    ││     M      ││     M      ││            │
+╰────────────╯╰────────────╯╰────────────╯╰────────────╯╰────────────╯╰────────────╯╰────────────╯
+╭ EQ · Group 2 ────────────────────────────────────────────────────────────────────────────────────╮
+│           ⡁               ⡁              ⢈           band        on   freq      gain     Q       │
+│⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤      high-pass   ○    40 Hz     12 dB    ·       │
+│           ⠂               ⠂              ⠐           low shelf   ●    100 Hz    0.0 dB   0.71    │
+│20        100             1k             10k 20k      bell 1      ●    400 Hz    0.0 dB   1.00    │
+│±18 dB                                                bell 2      ●    2.50 kHz  0.0 dB   1.00    │
+│                                                      high shelf  ●    8.00 kHz  0.0 dB   0.71    │
+│                                                      low-pass    ○    18.00 kHz ·        ·       │
+│                                                                                                  │
+│                                                      eq ● on   b compares                        │
+│                                                      EQ before inserts                           │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+ midi MIDI off  ·  last: nothing yet
+ ^K  Find   ←→  Channel   ↑↓  Fader   V  Mixes   z  Spectrum   g  Tracks / groups   o  Routing

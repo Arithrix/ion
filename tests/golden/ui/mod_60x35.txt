@@ -1,4 +1,4 @@
- ion Trk Ins Mod Mix Fx Rec Lib ↶ ↷             0% no audio
+ ion Sound› Track Instr Mod Fx MIDI ↶ ↷         ●  no audio
 ╭ Track 7 · modulators · Tab ⇄ ────────────────────────────╮
 │LFO 1 ▅▇█▆▅▃▁▂▄ ░░░░░░       LFO 2 ▆██▇▅▂▁▁▃ ░░░░░░       │
 │  Shape     triangle           Shape     sine             │
@@ -32,4 +32,4 @@
 │LFOs run all the time; envelopes fire on the track's no…  │
 ╰──────────────────────────────────────────────────────────╯
  midi MIDI off · nothing yet
- ↑↓  Row   ←→  Change   l  Learn   Tab  Routes
+ ^K  Find   ↑↓  Row   ←→  Change   l  Learn   Tab  Routes

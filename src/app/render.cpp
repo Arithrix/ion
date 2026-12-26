@@ -57,7 +57,7 @@ int main(int argc, char** argv) {
     std::fprintf(stderr, "ion-render: samples still loading after 30 s\n");
     return 1;
   }
-  for (int t = 0; t < ion::kTrackCount; ++t)
+  for (int t = 0; t < session.trackCount(); ++t)
     for (int pad = 0; pad < ion::DrumEngine::kPads; ++pad)
       if (session.padStatus(t, pad) == ion::Session::PadStatus::Failed)
         std::fprintf(stderr, "ion-render: track %d pad %d: %s (%s)\n", t + 1, pad + 1, session.padError(t, pad).c_str(),
@@ -72,6 +72,12 @@ int main(int argc, char** argv) {
   }
 
   const double seconds = midi.lengthSeconds + tail;
+  // The compatibility renderer holds an interleaved float RIFF in memory.
+  // Studio's bounce command streams larger projects directly to RF64.
+  if (!(tail >= 0 && seconds > 0 && seconds < (4294967295.0 - 44) / (8.0 * ion::kSampleRate))) {
+    std::fputs("ion-render: invalid duration or too long for a float WAV. Use ion-song render for long projects.\n",stderr);
+    return 1;
+  }
   const ion::wav::Audio audio = ion::renderOffline(*module, session, midi.events, seconds);
   if (!ion::wav::write(outPath, audio, error)) {
     std::fprintf(stderr, "ion-render: %s\n", error.c_str());

@@ -1,0 +1,32 @@
+ ion  Song  Edit  Sound  Mix  Browse  │  Sequence  Audio  Automation  Record  ↶ undo ↷ redo     cpu 0% no audio
+ TRACKER   ■ 001.01.00  120 bpm 4/4  4 r/b  swing 0%                                  01 › 01 Pattern 01 000/64
+ ○ EDIT  ○ MIDI  J one  Q grid  Y Expr·pat  Follow   Oct 3  Step 1 Single                           ch 1  Empty
+╭ Pattern 01 · 64 rows ────────────────────────────────────────────────────────────╮╭ Start here ──────────────╮
+│ Row   1 Empty  2 Empty  3 Empty  4 Empty  5 Empty  6 Empty  7 Empty  8 Empty     ││ Start a track            │
+│       ░░░░░░░  ░░░░░░░  ░░░░░░░  ░░░░░░░  ░░░░░░░  ░░░░░░░  ░░░░░░░  ░░░░░░░     ││ e   Choose instrument    │
+│›000 ┃ ···  ··│ ···  ··│ ···  ··│ ···  ··│ ···  ··│ ···  ··│ ···  ··│ ···  ··     ││ i   Studio setups        │
+│ 001 │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   ·      ││ C   Try chords           │
+│ 002 │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   ·      ││     then w or : Sheet    │
+│ 003 │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   ·      ││ K   Play a drum kit      │
+│ 004 │ ···  ··│ ···  ··│ ···  ··│ ···  ··│ ···  ··│ ···  ··│ ···  ··│ ···  ··     ││ ⏎   Type notes           │
+│ 005 │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   ·      ││ G   Open note grid       │
+│ 006 │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   ·      ││ t   Type a step line     │
+│ 007 │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   ·      ││ Record                   │
+│ 008 │ ···  ··│ ···  ··│ ···  ··│ ···  ··│ ···  ··│ ···  ··│ ···  ··│ ···  ··     ││ F9  Arm MIDI             │
+│ 009 │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   ·      ││ T   Input channels       │
+│ 010 │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   ·      ││ ^E  Click & count-in     │
+│ 011 │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   ·      ││ R   Record audio         │
+│ 012 │ ···  ··│ ···  ··│ ···  ··│ ···  ··│ ···  ··│ ···  ··│ ···  ··│ ···  ··     ││ With an agent            │
+│ 013 │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   ·      ││ ^N  Leave a task         │
+│ 014 │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   ·      ││     then B for a brief   │
+│ 015 │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   ·      ││ ^P  Review proposals     │
+│ 016 ┃ ···  ··│ ···  ··│ ···  ··│ ···  ··│ ···  ··│ ···  ··│ ···  ··│ ···  ··     ││ Project                  │
+│ 017 │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   ·      ││ ^S  Save project         │
+│ 018 │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   ·      ││ L   Open library         │
+│ 019 │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   ·      ││ ^K  Find any action      │
+│ 020 │ ···  ··│ ···  ··│ ···  ··│ ···  ··│ ···  ··│ ···  ··│ ···  ··│ ···  ··     ││                          │
+│ 021 │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   · │  ·   ·      ││ F4  Hide this panel      │
+╰──────────────────────────────────────────────────────────────────────────────────╯╰──────────────────────────╯
+ Defaults  Note C-3  Vel 96  Gate 0.9  Delay 0  Chance 100  Roll 1
+ midi MIDI off  ·  last: nothing yet
+ ^K  Find   Spc  Play   ⏎  Write   G  Grid   F4  Info   F3  Row   k  Groove   P  Print   t  Steps   K  Kits

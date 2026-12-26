@@ -10,6 +10,7 @@
 
 #include "engine/module.h"
 #include "engine/sampler/sampler_engine.h"
+#include "library/multisample.h"
 #include "library/recording.h"
 #include "project/paths.h"
 #include "project/session.h"
@@ -101,7 +102,7 @@ class SamplerScreen final : public Screen {
         if (e == Event::Escape) { b.typing = false; b.setFilter({}); return true; }
         if (e == Event::Backspace) {
           std::string f = b.filter;
-          if (!f.empty()) f.pop_back();
+          eraseGlyph(f);
           b.setFilter(f);
           return true;
         }
@@ -142,6 +143,15 @@ class SamplerScreen final : public Screen {
                                    : "copied " + std::to_string(copied) + " sample" + (copied == 1 ? "" : "s") + " into the project's samples/ · w saves";
       return true;
     }
+    if (e == Event::Character('m')) {
+      const auto file = s.resolveSample(s.track(ctx.track).pads[0].sample);
+      if (s.zoneCount(ctx.track)) {
+        s.setPadSample(ctx.track, 0, s.track(ctx.track).pads[0].sample);
+        ctx.flash = "just " + s.padName(ctx.track, 0) + " · m for every note";
+      } else if (!loadNotes(ctx, ctx.track, file))
+        ctx.flash = "no other notes beside it: names like pad_C2.wav, pad_F#2.wav and pad_C3.wav make an instrument";
+      return true;
+    }
     if (e == Event::Character('n')) {
       const SampleLoader::Ptr smp = s.padSample(ctx.track, 0);
       if (smp && smp->peak > 0) {
@@ -170,7 +180,7 @@ class SamplerScreen final : public Screen {
       h.push_back({"Esc", "Back"});
       return h;
     }
-    Hints h = {{"Tab", "Section"}, {"↑↓", "Param"}, {"←→", "Adjust"}, {"l", "Learn"}, {"z", "Zoom"}, {"n", "Normalize"}, {"o", "Open file"},
+    Hints h = {{"Tab", "Section"}, {"↑↓", "Param"}, {"←→", "Adjust"}, {"l", "Learn"}, {"z", "Zoom"}, {"n", "Normalize"}, {"o", "Open file"}, {"m", "All notes"},
                {"g", "Collect"}, {"Spc", "Audition"}, {"Esc", "Back"}};
     return h;
   }
@@ -190,6 +200,7 @@ class SamplerScreen final : public Screen {
   BrowserTarget target(Context& ctx) {
     BrowserTarget bt;
     const int t = ctx.track;
+    bt.title = "Sampler · Track " + std::to_string(t + 1) + " · Samples";
     bt.focus = [](Context&) {};
     bt.loadHint = "⏎ onto track " + std::to_string(t + 1);
     bt.load = [this, t](Context& cx, const SampleBrowse::Entry& e) {
@@ -198,11 +209,23 @@ class SamplerScreen final : public Screen {
         return;
       }
       if (e.kind != SampleBrowse::Entry::Kind::Audio) return;
+      browsing_ = false;
+      if (loadNotes(cx, t, e.path)) return;
       cx.session.setPadSample(t, 0, abbreviateHome(e.path.string()));
       cx.flash = "track " + std::to_string(t + 1) + " ← " + e.name;
-      browsing_ = false;
     };
     return bt;
+  }
+
+  // A file that is one note of an instrument brings the others along.
+  bool loadNotes(Context& ctx, int t, const std::filesystem::path& file) {
+    const auto found = findMultisample(ctx.session.paths(), file);
+    if (found.zones.empty()) return false;
+    std::vector<PadState> zones;
+    for (const auto& zone : found.zones) zones.push_back({abbreviateHome(zone.file.string()), zone.root});
+    ctx.session.setZones(t, zones, found.name);
+    ctx.flash = "track " + std::to_string(t + 1) + " ← " + found.name + ", " + std::to_string(zones.size()) + " notes · m for just one";
+    return true;
   }
 
   // The sample point being edited, if any (the waveform zooms around it).
@@ -283,7 +306,7 @@ class SamplerScreen final : public Screen {
     const std::string& stored = s.track(t).pads[0].sample;
     const int inner = ctx.width - 2;
     waveWidth_ = inner;
-    std::string title = "Track " + std::to_string(t + 1) + " · " + s.padName(t, 0);
+    std::string title = "Sampler · Track " + std::to_string(t + 1) + " · " + s.padName(t, 0);
     Elements out;
     const SampleLoader::Ptr smp = s.padSample(t, 0);
     switch (s.padStatus(t, 0)) {
@@ -389,7 +412,9 @@ class SamplerScreen final : public Screen {
     if (rec.ok && !rec.sources.empty()) info += " · resampled from " + rec.sources;
     if (zoom_ > 0) info += " · zoom ×" + std::to_string(1 << (2 * zoom_));
     out.push_back(text(fit(info, inner)) | color(palette::dim));
-    return pane(fit(title + " · " + abbreviateHome(stored), ctx.width - 6), vbox(out), palette::border);
+    // In a narrow pane the sample name fits, but a clipped path only shows the root.
+    if (!ctx.narrow()) title += " · " + abbreviateHome(stored);
+    return pane(fit(title, ctx.width - 6), vbox(out), palette::border);
   }
 
   std::string valueText(const Session& s, int t, int p) const {

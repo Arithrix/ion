@@ -1,4 +1,4 @@
- ion  Tracks Instr Mod Mixer Fx Rec Library  ↶ undo ↷ redo                                snapshot ● no clock   cpu 0%   no audio
+ ion  Song  Edit  Sound  Mix  Browse  │  Library  Samples ^B  Versions ^T  Settings ,  ↶ undo ↷ redo   snapshot ● cpu 0% no audio
 ╭ Browse ──────────────╮╭ Drum kits ───────────────────────────────────────────────╮╭ Kit ───────────────────────────────────────╮
 │ Projects           0 ││   name                                             pads  ││Garage 02                                   │
 │ FM patches        17 ││ ● Garage 02                                       11     ││                                            │
@@ -33,4 +33,4 @@
 │                      ││ /tmp/ion-ui-snapshot/kits                                ││                                            │
 ╰──────────────────────╯╰──────────────────────────────────────────────────────────╯╰────────────────────────────────────────────╯
  midi MIDI off  ·  last: nothing yet
- ↑↓  Move   ⏎  Load onto track   Tab  Pane   Esc  Back
+ ^K  Find   ↑↓  Move   ⏎  Load onto track   Tab  Pane   Esc  Back

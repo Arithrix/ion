@@ -1,0 +1,30 @@
+ ion  Song  Edit  Sound  Mix  Browse  │  Tracks  Instrument  Modulation  Fx  MIDI ^O  ↶ undo ↷ redo ● cpu 0% no audio
+ MIDI OUT   ■ 001.01.00  120 bpm 4/4  4 r/b  swing 0%                                       01 › 01 Pattern 01 000/64
+ e Open d Ports  Disabled for this run
+ o Routes  c Clock Run  a Hear on                                                                            [ 0 ms ]
+╭ Controls  ·  T4  →  Ch 14 ─────────────────────────────────────────────────────────────────────────────────────────╮
+│ Slot     CC     Value  Level                                              Input                                    │
+│ Out 1    74     89     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━··············· CC 34                                    │
+│ Out 2    88     0      ·················································· l Learn                                  │
+│ Out 3    off    0      ·················································· l Learn                                  │
+│ Out 4    off    0      ·················································· l Learn                                  │
+│ Out 5    off    0      ·················································· l Learn                                  │
+│ Out 6    off    0      ·················································· l Learn                                  │
+│ Out 7    off    0      ·················································· l Learn                                  │
+│ Out 8    off    0      ·················································· l Learn                                  │
+│                                                                                                                    │
+│                                                                                                                    │
+│                                                                                                                    │
+│                                                                                                                    │
+│                                                                                                                    │
+│                                                                                                                    │
+│                                                                                                                    │
+│                                                                                                                    │
+│                                                                                                                    │
+│                                                                                                                    │
+│ u  Open automation  ·  l  Learn a hardware knob                                                                    │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ Routing saves with the song · the port closes on exit
+ track4.midi.out1 → CC 74   ·  u Lane  l Learn
+ midi MIDI off  ·  last: nothing yet
+ ↑↓  Row   Tab  Field   ←→  Change   ⏎  Set   u  Lane   l  Learn   o  Routes   ?  Help   Esc  Back   p  Panic

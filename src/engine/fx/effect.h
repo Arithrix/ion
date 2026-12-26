@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
@@ -11,8 +12,21 @@ namespace ion {
 
 // Insert and bus effects (HANDOFF §7). Like engines, effects are pure DSP:
 // built and freed off the audio thread, everything below runs on it.
-enum class EffectType : uint8_t { None, Compressor, Chorus, Delay, Reverb, Drive };
-inline constexpr int kEffectTypes = 6;
+enum class EffectType : uint8_t { None, Compressor, Chorus, Delay, Reverb, Drive, DynamicEq, Multiband, Transient };
+inline constexpr int kEffectTypes = static_cast<int>(EffectType::Transient) + 1;
+
+struct EffectActivity {
+  std::array<float, 3> levels{-120, -120, -120};  // dBFS, linked detector levels
+  std::array<float, 3> changes{};                 // signed gain changes in dB
+};
+
+// Optional scratch outputs for listening to a filtered detector or one band.
+// Valid only during processKeyed(). They never feed another insert or a take.
+struct EffectTap {
+  int band;
+  float* left;
+  float* right;
+};
 
 const char* effectKey(EffectType type);    // "compressor", in files
 const char* effectLabel(EffectType type);  // "COMP", in the UI
@@ -27,6 +41,11 @@ class Effect {
   virtual void setParam(int index, float value) = 0;
   // In place, 1…kBlockSize frames.
   virtual void process(float* left, float* right, std::size_t frames) = 0;
+  virtual int keyTrack() const { return -1; }
+  virtual void processKeyed(float* left, float* right, std::size_t frames, const float*, const float*, EffectTap*) {
+    process(left, right, frames);
+  }
+  virtual EffectActivity activity() const { return {}; }
   // Clears tails and envelopes (panic).
   virtual void reset() = 0;
 

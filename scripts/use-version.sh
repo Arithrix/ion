@@ -23,4 +23,9 @@ TARGET="$RELEASES/v$VERSION/ion"
 [[ -x "$TARGET" ]] || { echo "use-version: v$VERSION isn't installed (run with no arguments to list)" >&2; exit 1; }
 mkdir -p "$(dirname "$LINK")"
 ln -sfn "$TARGET" "$LINK"
+# The command line and the MCP server came with 2.0. Before that there are none to run.
+for tool in ion-song ion-mcp; do
+  if [[ -x "$RELEASES/v$VERSION/$tool" ]]; then ln -sfn "$RELEASES/v$VERSION/$tool" "$HOME/.local/bin/$tool"
+  elif [[ -L "$HOME/.local/bin/$tool" ]]; then rm "$HOME/.local/bin/$tool"; fi
+done
 echo "ion -> $("$LINK" --version)"

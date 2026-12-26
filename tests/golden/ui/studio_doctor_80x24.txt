@@ -1,0 +1,24 @@
+ ion Song Edit Sound Mix Browse│ Mixer Bus Check Export ↶ ↷         ●  no audio
+ PROJECT DOCTOR   × 2 errors  ! 2 warnings  i 2 notes                 Tab  All
+  0  All   1   2   3   4   5   6   7   8
+  /  Search findings                                                       3/6
+╭ Findings ────────────────────────────────────────────────────────────────────╮
+│   × T3  Song  ·1.5   Automation target is unavailable                        │
+│   × T2  Song  ·2     Automation value falls outside the control           ×2 │
+│ › ! T1  #01  ·9      8 held keys exceed 2 voices                          ×6 │
+│   ! Song  ·64        The first point is on the end boundary                  │
+│   i T3  #01  ·0      Automation is bypassed                                  │
+│   i #01  ·0          Automation has no points                                │
+│                                                                              │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭ voice_limit ─────────────────────────────────────────────────────────────────╮
+│ 8 held keys exceed 2 voices                                                  │
+│ T1  Pattern 01  row 9  order 1.1  key 82  ×6                                 │
+│ Some notes may be stolen. Increase polyphony on this instrument.             │
+│                                                                              │
+│                                                                              │
+│  Enter  Tracker   F4  Fit 8                                                  │
+╰──────────────────────────────────────────────────────────────────────────────╯
+ midi MIDI off  ·  last: nothing yet
+ ⏎  Go to   F4  Fit voices   ↑↓  Select   Tab  Level   /  Find   ^D  Rescan

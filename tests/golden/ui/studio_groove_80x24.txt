@@ -1,0 +1,24 @@
+ ion Song Edit Sound Mix Browse│ Seq Audio Auto Rec ↶ ↷             ●  no audio
+ TIMING & GROOVE  01 · T1 · rows 0–63                     ×2 linked  x All keys
+ 1 Grid  2 Tight  3 Swing  4 Late  5 Push  6 Loose  7 Learn
+╭ Attacks  < > · 16 groups ──────────────────────────╮╭ Learn timing ──────────╮
+│  T Key   Before   After     ←  Grid  →        ΔVel ││ d Steps/beat         4 │
+│›1 C3       0.02    0.03 ·  ·  ·  ○● ·  ·  ·     +7 ││ q Quantize        100% │
+│ 1 C3       1.16    1.09 ·  ·  ·  ┊ ●○  ·  ·     +6 ││ s Swing             0% │
+│ 1 C3       2.04    2.15 ·  ·  ·  ┊○━●  ·  ·     +6 ││ m Move              0% │
+│ 1 C3       3.18    3.21 ·  ·  ·  ┊  ○● ·  ·     +5 ││ j Jitter            0% │
+│ 1 C3       4.06       4 ·  ·  ·  ●○ ·  ·  ·     +4 ││ v Vel ±              0 │
+│ 1 C3        5.2    5.06 ·  ·  ·  ┊●━━○ ·  ·     +4 ││ n Seed               1 │
+│ 1 C3       6.08    6.12 ·  ·  ·  ┊○●·  ·  ·     +3 ││ g Chord reach      15% │
+│ 1 C3       7.22    7.18 ·  ·  ·  ┊  ●○ ·  ·     +2 ││ t From track         2 │
+│ 1 C3        8.1    8.24 ·  ·  ·  ┊ ○━● ·  ·     +1 ││ c Cycle             16 │
+│ 1 C3       9.24    9.03 ·  ·  ·  ┊●━━○ ·  ·     +1 ││ a Accent           70% │
+│ 1 C3      10.12   10.09 ·  ·  ·  ┊ ●·  ·  ·      · ││ l Length            0% │
+│ 1 C3         11   11.15 ·  ·  ·  ○━━●  ·  ·     -1 ││ f First row          0 │
+│ 1 C3      12.14   12.21 ·  ·  ·  ┊  ○● ·  ·     -1 ││ e End row           64 │
+│ 1/16  +1.25 ms  v 90→97  g 1→1                     ││ [   01 Pattern 01    ] │
+╰────────────────────────────────────────────────────╯╰────────────────────────╯
+ Borrow the source dynamics · preserve differences inside chords
+ Space Hear  o Original                                16 notes change  ↵ Apply
+ midi MIDI off  ·  last: nothing yet
+ ^K  Find   1–7  Preset   ↑↓  Field   ←→  Adjust   /  Type   Spc  Hear

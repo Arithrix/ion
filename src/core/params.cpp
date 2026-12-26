@@ -9,6 +9,8 @@
 namespace ion {
 namespace {
 
+const char* const kOutputs[] = {"Master","Group 1","Group 2","Group 3","Group 4"};
+static_assert(std::size(kOutputs) == kGroupCount + 1);
 const char* const kSlopes[] = {"12 dB", "24 dB"};
 
 // Order must match MixerParam.
@@ -45,6 +47,19 @@ const std::array<ParamInfo, kMixerParamCount> kMixer = {{
     {"send.a", "Send A (delay)", kFaderMinDb, 6.0f, kFaderMinDb, Curve::Fader, Unit::Db, 0.01f, 0.05f},
     {"send.b", "Send B (reverb)", kFaderMinDb, 6.0f, kFaderMinDb, Curve::Fader, Unit::Db, 0.01f, 0.05f},
     {"send.pre", "Sends pre-fader", 0, 1, 0, Curve::Toggle, Unit::None, 1, 1},
+    {"trim", "Input trim", -24, 24, 0, Curve::Linear, Unit::Db, .25f, 3},
+    {"width", "Width", 0, 2, 1, Curve::Linear, Unit::Percent, .01f, .1f},
+    {"bass.mono", "Mono bass", 0, 1, 0, Curve::Toggle, Unit::None, 1, 1},
+    {"bass.hz", "Bass split", 30, 500, 120, Curve::Log, Unit::Hz, .01f, .1f},
+    {"invert", "Invert polarity", 0, 1, 0, Curve::Toggle, Unit::None, 1, 1},
+    {"duck.source", "Sidechain", 0, kMaxTracks, 0, Curve::Choice, Unit::Track, 1, 8, nullptr, nullptr, "off"},
+    {"duck.threshold", "Threshold", -60, 0, -24, Curve::Linear, Unit::Db, .5f, 3},
+    {"duck.depth", "Max duck", 0, 36, 6, Curve::Linear, Unit::Db, .25f, 3},
+    {"duck.attack", "Attack", .1f, 200, 3, Curve::Log, Unit::Ms, .01f, .1f},
+    {"duck.release", "Release", 5, 3000, 180, Curve::Log, Unit::Ms, .01f, .1f},
+    {"output", "Output", 0, 4, 0, Curve::Choice, Unit::None, 1, 1, kOutputs},
+    {"limit.ceiling", "Ceiling", -12, -.3f, -.3f, Curve::Linear, Unit::Db, .1f, 1},
+    {"limit.release", "Recovery", 10, 1000, 100, Curve::Log, Unit::Ms, .01f, .1f},
 }};
 
 const ParamInfo kInsertOn = {"on", "On", 0, 1, 1, Curve::Toggle, Unit::None, 1, 1};
@@ -91,6 +106,12 @@ constexpr float kTimeFine = 1.0f / 60.0f, kTimeCoarse = 1.0f / 12.0f;
 const ParamInfo kModTable[kModParamCount] = {
     ION_LFO(1),   ION_LFO(2),   ION_ENV(1),   ION_ENV(2),   ION_ROUTE(1), ION_ROUTE(2),
     ION_ROUTE(3), ION_ROUTE(4), ION_ROUTE(5), ION_ROUTE(6), ION_ROUTE(7), ION_ROUTE(8),
+    {"midi.bend", "Pitch bend", -8192, 8191, 0, Curve::Linear, Unit::Offset, 1, 512},
+    {"midi.wheel", "Mod wheel", 0, 127, 0, Curve::Linear, Unit::None, 1, 8},
+    {"midi.pressure", "Channel pressure", 0, 127, 0, Curve::Linear, Unit::None, 1, 8},
+#define ION_OUT(n) {"midi.out" #n, "Output " #n, 0, 127, 0, Curve::Linear, Unit::None, 1, 8}
+    ION_OUT(1), ION_OUT(2), ION_OUT(3), ION_OUT(4), ION_OUT(5), ION_OUT(6), ION_OUT(7), ION_OUT(8),
+#undef ION_OUT
 };
 #undef ION_LFO
 #undef ION_ENV
@@ -104,6 +125,7 @@ bool modSourceBipolar(int source) { return source == kSrcLfo1 || source == kSrcL
 double lfoDivisionBeats(int division) { return kDivisionBeats[std::clamp(division, 0, 14)]; }
 
 std::string scopeLabel(int scope) {
+  if (isGroup(scope)) return "Group " + std::to_string(scope - kFirstGroup + 1);
   if (scope == kMasterScope) return "Master";
   if (scope == kDelayScope) return "Delay return";
   if (scope == kReverbScope) return "Reverb return";
@@ -111,6 +133,7 @@ std::string scopeLabel(int scope) {
 }
 
 std::string scopeKey(int scope) {
+  if (isGroup(scope)) return "group" + std::to_string(scope - kFirstGroup + 1);
   if (scope == kMasterScope) return "master";
   if (scope == kDelayScope) return "delay";
   if (scope == kReverbScope) return "reverb";
@@ -181,6 +204,7 @@ std::string formatValue(const ParamInfo& info, float v) {
   char buf[32];
   if (info.maxLabel && v >= info.max) return info.maxLabel;
   if (info.minLabel && v <= info.min) return info.minLabel;
+  if (info.unit == Unit::Track && v >= .5f) return "track " + std::to_string(std::lround(v));
   if (info.unit == Unit::Note) return noteName(static_cast<int>(std::lround(v)));
   if (info.unit == Unit::Cents) {
     const long n = std::lround(v);
@@ -232,6 +256,7 @@ std::string formatValue(const ParamInfo& info, float v) {
     case Unit::Semitones:
       std::snprintf(buf, sizeof buf, "%+.0f st", static_cast<double>(v));
       break;
+    case Unit::Track: break;  // above
     case Unit::Ms:
       if (v >= 1000.0f) std::snprintf(buf, sizeof buf, "%.2f s", static_cast<double>(v / 1000.0f));
       else if (v >= 100.0f) std::snprintf(buf, sizeof buf, "%.0f ms", static_cast<double>(v));

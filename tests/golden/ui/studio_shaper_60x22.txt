@@ -1,0 +1,22 @@
+ ion Sound› Track Instr Mod Fx MIDI ↶ ↷         ●  no audio
+╭ SHAPER · Track 3 slot 1 · Tab ⇄ ─────────────────────────╮
+│  On                                   on                 │
+│▸ Attack      ████████████████▊░░░░░░░ +3.0 dB            │
+│  Sustain     ██████████████▍░░░░░░░░░ 0.0 dB             │
+│  Focus       ██████████████▏░░░░░░░░░ 20.0 ms            │
+│  Recovery    ██████████░░░░░░░░░░░░░░ 130 ms             │
+│  Floor       ██████▋░░░░░░░░░░░░░░░░░ -52.0 dB           │
+│  Key low     ██▋░░░░░░░░░░░░░░░░░░░░░ 30 Hz              │
+│  Key high    ███████████████████████░ 18.00 kHz          │
+│  Process                              Stereo             │
+│  Sidechain                            Self               │
+│  Mix         ████████████████████████ 100%               │
+│  Output      ██████████████▍░░░░░░░░░ 0.0 dB             │
+├──────────────────────────────────────────────────────────┤
+│Key  —    ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  0 dB            │
+│ t  Listen · detector or difference                       │
+│                                                          │
+│                                                          │
+╰──────────────────────────────────────────────────────────╯
+ midi MIDI off · nothing yet
+ ^K  Find   ↑↓  Param   ←→  Adjust   /  Type   t  Listen

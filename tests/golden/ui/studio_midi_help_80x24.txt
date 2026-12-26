@@ -1,0 +1,24 @@
+ ion Song Edit Sound Mix Browse│ Tracks Instr Mod Fx MIDI ↶ ↷       ●  no audio
+╭ MIDI output  ·  ? to return ─────────────────────────────────────────────────╮
+│ e   d       Open virtual output or choose an ALSA port                       │
+│ e   p       Disconnect or send panic                                         │
+│ ↑ ↓   1–8   Select track · empty strips can send MIDI                        │
+│ Tab  ⇧Tab   Change field · arrows adjust                                     │
+│ Enter   n   Toggle route or edit · n exact value                             │
+│ Del         Reset field · one output channel per track                       │
+│ a           Include chord, pad and tracker previews                          │
+│ c           Clock off, pulse or Run with start/stop                          │
+│ F10         Follow input on main screen · no clock echo                      │
+│ [ ]   { }   MIDI output delay ±1 or 10 ms                                    │
+│ o           Knobs · Tab between CC and value                                 │
+│ l   u       Map an input CC or automate a knob                               │
+│ Thru        Send keys and sustain from input channel                         │
+│ Expr        Send bend, mod wheel and pressure                                │
+│ ^S   ^Z     Save routing with song · undo                                    │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+ midi MIDI off  ·  last: nothing yet
+ Esc  Return

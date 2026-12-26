@@ -1,4 +1,4 @@
- ion  Tracks Instr Mod Mixer Fx Rec Library  ↶ ↷   no clock   cpu 0%   no audio
+ ion Song Edit Sound Mix Browse│ Tracks Instr Mod Fx MIDI ↶ ↷       ●  no audio
 ╭ Signal chain ────────────────────╮╭ COMP · Track 3 slot 1 ───────────────────╮
 │track 3 · SYN-BAS 4               ││  On                           on         │
 │   EQ       flat                ● ││  Threshold   ███████████▎░░░░ -18.0 dB   │
@@ -21,4 +21,4 @@
 │   LIMIT    ceiling −0.3 dB     ● ││                                          │
 ╰──────────────────────────────────╯╰──────────────────────────────────────────╯
  midi MIDI off  ·  last: nothing yet
- ↑↓  Slot   ⏎  Edit   a  Add   x  Remove   b  Bypass   [ ]  Reorder   ←→  Send
+ ^K  Find   ↑↓  Slot   ⏎  Edit   a  Add   h  Presets   g G  Racks   x  Remove

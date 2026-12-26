@@ -1,5 +1,5 @@
- ion  Tracks Instr Mod Mixer Fx Rec Library  ↶ undo ↷ redo                                snapshot ● no clock   cpu 0%   no audio
-╭ Samples ───────────────────────────────────╮╭ Track 4 · Garage 02 ─────────────────────────────────────────────────────────────╮
+ ion  Song  Edit  Sound  Mix  Browse  │  Tracks  Instrument  Modulation  Fx  MIDI ^O  ↶ undo ↷ redo    snapshot ● cpu 0% no audio
+╭ Samples ───────────────────────────────────╮╭ Drum Sampler · Track 4 · Garage 02 ──────────────────────────────────────────────╮
 │sample roots                                ││01 C1               02 C#1              03 D1               04 D#1                │
 │/ filter                                    ││kick_tight_03       kick_sub_01         clap_room           snare_rim             │
 │/tmp/ion-ui-snapshot/samples/               ││▯▯▯▯▯▯▯             ▯▯▯▯▯▯▯             ▯▯▯▯▯▯▯             ▯▯▯▯▯▯▯               │
@@ -32,5 +32,5 @@
 │preview on move ● on                        ││                                                                                  │
 │⏎ opens · ← goes up                         ││cc 71 → decay                                                                     │
 ╰────────────────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────╯
- ♪ PIANO · oct 1 · vel 100 · gate 300 ms · track 4
- Z…/ Q…P  Play   [ ]  Octave   \  Velocity   ←→  Value   Esc  Leave piano
+ ♪ PLAY · T4 · oct 1 · vel 100 · gate 300 ms   midi MIDI off  ·  last: nothing yet
+ ^K  Find   ↑↓  Browse   ⏎  Load   K  Drum kits   ←  Up   Spc  Pad   Alt+ h  Sounds & samplers   /  Filter   g  Collect

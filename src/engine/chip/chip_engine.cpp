@@ -172,6 +172,7 @@ void ChipEngine::noteOn(uint8_t note, uint8_t velocity) {
     noteOff(note);
     return;
   }
+  pedal_.strike(note);
   const int n = std::clamp(static_cast<int>(std::lround(values_[kPoly])), 1, kMaxVoices);
   for (int i = 0; i < n; ++i)
     if (voices_[static_cast<std::size_t>(i)].on && voices_[static_cast<std::size_t>(i)].note == note) {
@@ -182,6 +183,7 @@ void ChipEngine::noteOn(uint8_t note, uint8_t velocity) {
 }
 
 void ChipEngine::noteOff(uint8_t note) {
+  if (pedal_.defer(note)) return;
   for (Voice& v : voices_)
     if (v.on && v.gate && v.note == note) {
       v.gate = false;
@@ -190,6 +192,7 @@ void ChipEngine::noteOff(uint8_t note) {
 }
 
 void ChipEngine::allNotesOff() {
+  pedal_.clear();
   for (Voice& v : voices_) {
     v.on = v.gate = false;
     v.amp.reset();
@@ -223,8 +226,8 @@ void ChipEngine::render(float* left, float* right, std::size_t frames) {
     float pitch = v.pitch;
     if (v.glideLeft > 0) {
       // The fraction still to go, at most 1: the glide time can be shortened mid-glide.
-      const float left = std::min(1.0f, static_cast<float>(v.glideLeft) / std::max(1.0f, glideTotal));
-      pitch = v.pitch + (v.glideFrom - v.pitch) * left;
+      const float remaining = std::min(1.0f, static_cast<float>(v.glideLeft) / std::max(1.0f, glideTotal));
+      pitch = v.pitch + (v.glideFrom - v.pitch) * remaining;
       v.glideLeft = std::max(0, v.glideLeft - static_cast<int>(frames));
     }
     // Notes 0–140 (8 Hz – 26 kHz): beyond that there's nothing to play and the phase maths runs away.

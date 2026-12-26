@@ -1,0 +1,28 @@
+#!/bin/sh
+# Run from any folder. Keep the caller's working directory for project imports.
+set -eu
+root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+preset=${ION_PRESET:-release}
+case "$preset" in
+  release) build="$root/build" ;;
+  portable|sanitize) build="$root/build-$preset" ;;
+  *) printf '%s\n' 'ION_PRESET accepts release, portable or sanitize' >&2; exit 2 ;;
+esac
+bridge=0
+case "${1:-}" in
+  song) shift; program=ion-song ;;
+  mcp) shift; program=ion-song; bridge=1 ;;
+  *) program=ion ;;
+esac
+if [ ! -x "$build/$program" ] || [ ! -x "$build/ion-song" ] || [ "${ION_REBUILD:-0}" = 1 ]; then
+  (
+    cd "$root"
+    cmake --preset "$preset"
+    cmake --build --preset "$preset" --target "$program"
+  ) >&2
+fi
+if [ "$bridge" = 1 ]; then
+  export ION_SONG="$build/ion-song"
+  exec python3 -I -B "$root/agent/ion_mcp.py" "$@"
+fi
+exec "$build/$program" "$@"

@@ -1,0 +1,24 @@
+ ion Song Edit Sound Mix Browse│ Seq Audio Auto Rec ↶ ↷             ●  no audio
+ DRAW AUTOMATION   01 · track1.pan                            v Preview  k Knob
+ 1 Ramp  2 Ease  3 Tri  4 Wave  5 Pulse  6 Pump  7 Step  8 Rand  9 Drift
+╭ Swell ─────────────────────────────────────────────╮╭ Shape ─────────────────╮
+│⡇           ⢈            ⢈            ⡁           ⢈ ││ a Value A          L80 │
+│⡇           ⠠            ⠠            ⠄           ⠠ ││ b Value B          R40 │
+│⡇           ⠐            ⠐            ⠂           ⠐ ││ t Cycles             3 │
+│⡇⠈ ⠁⠈ ⠁⠈⣠⡁⠈ ⢉⠈ ⠁⠈ ⠁⠈ ⠁⠈ ⠁⣨⡀⠁⠈ ⠁⠈ ⠁⠈ ⠁⠈⡁⠁⠈⢀⣅⠈ ⠁⠈ ⠁⠈⢈ ││ d Turn %           50% │
+│⡇     ⢀⠜⠉⠑⢄ ⠠          ⢀⠎⠨⠑⡄          ⠄ ⢠⠊⠉⠱⡀     ⠠ ││ f From               0 │
+│⡇    ⢀⠎   ⠈⡆⠐         ⢀⠎ ⠐ ⠘⡄         ⠂⢠⠃   ⠸⡀    ⠐ ││ e Through           16 │
+│⡇⠐ ⠂⠐⡜⠂⠐ ⠂⠐⠘⣎⠐ ⠂⠐ ⠂⠐ ⢂⠞ ⠂⢘ ⠂⠸⡀⠂⠐ ⠂⠐ ⠂⠐⣁⠇⠐ ⠂⠐ ⢳⠐ ⠂⠐⢈ ││                        │
+│⡇   ⡸       ⢱        ⡜   ⠠   ⢣        ⡎       ⢇   ⠠ ││                        │
+│⡇  ⢠⠃       ⠐⢣      ⢰⠁   ⠐   ⠈⢆      ⡸⠂       ⠈⡆  ⠐ ││                        │
+│⡇⠠⢀⠇⠠ ⠄⠠ ⠄⠠ ⢌⠨⢆⠄⠠ ⠄⢠⠃⠄⠠ ⠄⢨ ⠄⠠ ⠜⡤ ⠄⠠ ⢴⠡⡁⠄⠠ ⠄⠠ ⠄⠠⠘⡄⠠⢈ ││                        │
+│⡇⢀⠎         ⠠ ⠈⢆  ⢀⠎     ⠠     ⠘⡄  ⢠⠃ ⠄         ⠱⡀⠠ ││                        │
+│⣿⡎          ⠐  ⠈⠢⡶⠁      ⠐      ⠈⢶⠔⠁  ⠂          ⠘⢴ ││                        │
+│⡏           ⢈            ⢈            ⡁           ⢈ ││                        │
+│ 0                                               16 ││ 5.333 rows each        │
+│                                                    ││ x Swap A and B         │
+╰────────────────────────────────────────────────────╯╰────────────────────────╯
+ 2 existing points protected · r to replace
+ Space Hear  o Original                                     7 points  r Protect
+ midi MIDI off  ·  last: nothing yet
+ ^K  Find   1-9  Shape   ↑↓  Field   ←→  Adjust   /  Type   Spc  Hear

@@ -8,6 +8,7 @@
 
 #include "dsp/ahdsr.h"
 #include "engine/engine.h"
+#include "engine/synth_controls.h"
 #include "engine/plaits/plaits_voice.h"
 
 namespace ion {
@@ -33,7 +34,7 @@ class PlaitsEngine final : public Engine {
     kVelLpg,  // velocity → level and LPG
     kPoly, kGlide, kBendRange,
     kAmpAttack, kAmpHold, kAmpDecay, kAmpSustain, kAmpRelease, kVelAmp,
-    kParamCount
+    kLevel, kParamCount
   };
   static constexpr int kFirstAmp = kAmpAttack;
   static constexpr int kMaxVoices = 8;
@@ -62,7 +63,7 @@ class PlaitsEngine final : public Engine {
   EngineType type() const override { return EngineType::Plaits; }
   void noteOn(uint8_t note, uint8_t velocity) override;
   void noteOff(uint8_t note) override;
-  void controlChange(uint8_t, uint8_t) override {}
+  void controlChange(uint8_t cc, uint8_t value) override { pedal_.control(cc, value, *this); }
   void pitchBend(int value) override { bend_ = static_cast<float>(value) / 8192.0f; }
   void allNotesOff() override;
   void setParam(int index, float value) override;
@@ -74,6 +75,9 @@ class PlaitsEngine final : public Engine {
   PlaitsBank* setBank(PlaitsBank* bank);
 
  private:
+  SynthGain gain_;
+  void seed(uint32_t s) override { noise_ = 0x21 + s * 2654435761u; }
+  uint32_t noise_ = 0x21;
   struct Voice {
     std::unique_ptr<plaits_port::PlaitsVoice> plaits;
     dsp::Ahdsr amp;
@@ -98,6 +102,7 @@ class PlaitsEngine final : public Engine {
   void updateSettings();
 
   std::array<Voice, kMaxVoices> voices_;
+  DamperPedal pedal_;
   std::array<float, kParamCount> values_{};
   plaits_port::PlaitsVoice::Settings settings_;
   dsp::Ahdsr::Coeffs ampCoeffs_;

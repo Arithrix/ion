@@ -1,4 +1,4 @@
- ion Trk Ins Mod Mix Fx Rec Lib ↶ ↷             0% no audio
+ ion Sound› Track Instr Mod Fx MIDI ↶ ↷         ●  no audio
 ╭ Models ──────────────────────────────────────────────────╮
 │● green            ● red              ● orange            │
 │1 Virtual analog   1 Swarm            1 VA + filter       │
@@ -32,4 +32,4 @@
 │                                                          │
 ╰──────────────────────────────────────────────────────────╯
  midi MIDI off · nothing yet
- ↑↓←→  Model   ⏎  Play   Tab  Params   o  Presets
+ ^K  Find   ↑↓←→  Model   ⏎  Play   h  Sounds & samplers

@@ -1,0 +1,36 @@
+ ion  Song  Edit  Sound  Mix  Browse  │  Arrange  Chords  Patterns F2  Cues ^N  ↶ undo ↷ redo        snapshot ● cpu 0% no audio
+ Draft  Next w  Find /  Shapes f  Build u  Sheet :  Pads y  Play G  Voices v  Parts Q  From tracker Z  Take F3  Saved V
+ NEXT CHORD   C Major · FM                                                                        k Outside  t Rich 5+  F9 MIDI
+ ←          Mix          Settle          Bright           Dark           Float           Tension           Surprise           →
+╭ 1–7 · hear a change ───────────────────────────────────────────────────────────────╮╭ Draft · slot 2 ────────────────────────╮
+│ 1  F6/9               Bright    Major color                                    5 v ││  001 D♭maj9♯11/A♭                   4r │
+│ 2  Cmaj9              Bright    Major color                                    5 v ││› TRY F6/9                           4r │
+│ 3  B♭maj13♯11         Bright    Major color                                    7 v ││                                        │
+│ 4  E♭maj9♯11          Bright    Major with a rising top                        6 v ││                                        │
+│ 5  Fmaj9♯11/E         Bright    Major color                                    6 v ││                                        │
+│ 6  Fmaj13/C           Bright    Major color                                    6 v ││                                        │
+│ 7  G6/9/E             Bright    Major color                                    5 v ││                                        │
+│                                                                                    ││                                        │
+│                                                                                    ││                                        │
+│                                                                                    ││                                        │
+│                                                                                    ││                                        │
+│                                                                                    ││                                        │
+│                                                                                    ││                                        │
+│                                                                                    ││                                        │
+│                                                                                    ││                                        │
+│ [ Back                                2 / 74                                ] More ││                                        │
+│ F6/9   sunlit                                                                      ││                                        │
+│ F3  A3  C4  D4  G4                                                                 ││                                        │
+│                        −        −           −           −                          ││                                        │
+│                        ♯        ♯           ♯           ♯                          ││                                        │
+│                                        ●     +     ●  +        ●                   ││                                        │
+│          C2                   C3       F3    A3    C4 D4       G4                  ││                                        │
+│ C2                      ● Same 3   + Added 2   − Removed 4                      B4 ││ 1 kept                                 │
+│ −G#2   −C#3   F3 =   G#3→A3   C4 =   D#4→D4   G4 =                                 ││ Tab Append                        <  > │
+│ 3 shared tones · 5 voices                                                          ││ u Top  d Bass                   l Loop │
+│ z Alone  e Edit shape  n One note                                                  ││ a Add at end                           │
+╰────────────────────────────────────────────────────────────────────────────────────╯╰────────────────────────────────────────╯
+ Enter keeps one chord and offers the next · Esc returns with kept chords
+ Space Hear  o With choice  O Kept only                                                                          b Solo  ↵ Keep
+ midi MIDI off  ·  last: nothing yet
+ ^K  Find   1–7  Hear   ⏎  Keep   ←→  Feel   t  Color   F9  MIDI   Esc  Done   ↑↓  Try another choice   [ ]  More choices

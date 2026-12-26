@@ -56,7 +56,7 @@ struct Rig {
   float live(int t, int r) const { return module->status().modLive[static_cast<std::size_t>(t)][static_cast<std::size_t>(r)].load(); }
 };
 
-constexpr ParamRef fader(int t) { return {static_cast<uint8_t>(t), static_cast<uint16_t>(kFader)}; }
+constexpr ParamRef fader(int t) { return {static_cast<uint16_t>(t), static_cast<uint16_t>(kFader)}; }
 
 }  // namespace
 

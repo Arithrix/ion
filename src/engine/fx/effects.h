@@ -176,8 +176,12 @@ class Limiter {
   static constexpr int kLookahead = 48;  // 1 ms
   static constexpr float kCeiling = 0.9660509f;
   Limiter();
+  void configure(float ceilingDb, float releaseMs);
   void process(float* left, float* right, std::size_t frames);
   void reset();
+  float ceiling() const { return ceiling_; }
+  float peakReduction() const { return peakGr_; }
+  int peakOffset() const { return peakOffset_; }
   float reduction() const { return gr_; }  // dB, ≥ 0
 
  private:
@@ -185,6 +189,9 @@ class Limiter {
   int pos_ = 0;
   double boxSum_ = kLookahead;
   float gain_ = 1, gr_ = 0;
+  float ceiling_ = kCeiling, release_ = 0;
+  float peakGr_ = 0;
+  int peakOffset_ = 0;
   // The minimum of the last kLookahead targets, as a monotonic queue.
   std::array<std::pair<float, int>, kLookahead + 2> queue_{};
   int qHead_ = 0, qSize_ = 0, t_ = 0;

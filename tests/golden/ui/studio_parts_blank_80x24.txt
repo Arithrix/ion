@@ -1,0 +1,24 @@
+ ion Song Edit Sound Mix Browse│ Arrange Chords Patterns Cues ↶ ↷   ●  no audio
+ CHORD PARTS   ■ 001.01.00  120 bpm 4/4  4 r/b                   01 › 01 000/64
+ 1 Single  2 Split  3 Trio  4 Layers  5 Roll  6 Weave  7 Divide
+╭ Slots 1–1 · 16 rows · 8 notes ───────────────────────────────────────────────╮
+│ Trk  Sound       Voices      Play          Oct   Vel   Rows            Keys  │
+│ 1 ● +Felt Tines  Upper       Draft         0     0     ·              7      │
+│ 2 ● +Round Bass  Lowest      Draft         0     0     ·              1      │
+│ 3 ○ Empty        Off         ·             ·     ·     ·              ·      │
+│ 4 ○ Empty        Off         ·             ·     ·     ·              ·      │
+│ 5 ○ Empty        Off         ·             ·     ·     ·              ·      │
+│ 6 ○ Empty        Off         ·             ·     ·     ·              ·      │
+│ 7 ○ Empty        Off         ·             ·     ·     ·              ·      │
+│ 8 ○ Empty        Off         ·             ·     ·     ·              ·      │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+ 01/01 D♭maj13♯11/A♭    G#2   C#3   F3    G#3   C4    D#4   G4    A#4
+ ! First  N New  i Cursor  X Replace                    After 01 · 1 new  ⏎ Yes
+ Write? · Add 2 sounds · Enter confirms
+ midi MIDI off  ·  last: nothing yet
+ ^K  Find   ⏎  Confirm write   Esc  Go back

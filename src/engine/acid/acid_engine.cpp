@@ -84,6 +84,7 @@ void AcidEngine::noteOn(uint8_t note, uint8_t velocity) {
     noteOff(note);
     return;
   }
+  pedal_.strike(note);
   note &= 127;
   // A note while another is held slides to it (the 303's way); Open303 does
   // that itself. The amp envelope runs across the whole phrase.
@@ -100,6 +101,7 @@ void AcidEngine::noteOn(uint8_t note, uint8_t velocity) {
 }
 
 void AcidEngine::noteOff(uint8_t note) {
+  if (pedal_.defer(note)) return;
   note &= 127;
   auto& word = held_[note >> 5];
   if (!(word & (1u << (note & 31)))) return;
@@ -114,6 +116,7 @@ void AcidEngine::pitchBend(int value) {
 }
 
 void AcidEngine::allNotesOff() {
+  pedal_.clear();
   v_->allNotesOff();
   amp_.reset();
   held_ = {};

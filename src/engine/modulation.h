@@ -27,7 +27,7 @@ class TrackModulation {
   void aftertouch(uint8_t value) noexcept { touch_ = static_cast<float>(value) / 127.0f; }
   // A downbeat of the OXI's clock, `bar` bars since its start: LFOs set to
   // restart on bars do; synced LFOs line up with it.
-  void downbeat(const float* mod, int64_t bar) noexcept;
+  void downbeat(const float* mod, int64_t bar, int beatsPerBar = 4) noexcept;
   void reset() noexcept;
 
   // A source's value now: −1…1 for the bipolar ones (LFOs, random), 0…1 for the rest.

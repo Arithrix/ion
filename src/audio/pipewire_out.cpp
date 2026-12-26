@@ -7,6 +7,7 @@
 #include <thread>
 
 #include <pipewire/pipewire.h>
+#include <spa/support/thread.h>
 #include <spa/param/audio/format-utils.h>
 
 #include "engine/engine.h"
@@ -54,9 +55,7 @@ void PipeWireOutput::onProcess(void* self) {
   auto* out = static_cast<PipeWireOutput*>(self);
 
   if (!out->checkedRealtime_) {
-    int policy = 0;
-    sched_param param{};
-    pthread_getschedparam(pthread_self(), &policy, &param);
+    const int policy = sched_getscheduler(0) & ~SCHED_RESET_ON_FORK;
     out->realtime_.store(policy == SCHED_FIFO || policy == SCHED_RR, std::memory_order_relaxed);
     out->checkedRealtime_ = true;
   }
@@ -65,7 +64,7 @@ void PipeWireOutput::onProcess(void* self) {
   if (!b) return;
   spa_data& d = b->buffer->datas[0];
   auto* dst = static_cast<float*>(d.data);
-  if (!dst) return;
+  if (!dst) { pw_stream_queue_buffer(out->stream_,b); return; }
 
   uint32_t frames = d.maxsize / kStride;
   if (b->requested) frames = std::min(frames, static_cast<uint32_t>(b->requested));
@@ -90,6 +89,24 @@ void PipeWireOutput::onProcess(void* self) {
   d.chunk->stride = static_cast<int32_t>(kStride);
   d.chunk->size = frames * kStride;
   pw_stream_queue_buffer(out->stream_, b);
+}
+
+// Helpers share the tracks when there are many. They get the audio thread's
+// priority from PipeWire; without it they'd only make the sound wait.
+// No audio runs yet: the loop starts after this.
+void PipeWireOutput::startHelpers(spa_thread_utils* priorities) {
+  auto& crew = module_.crew();
+  const int helpers = options_.threads ? options_.threads - 1 : Crew::suggested();
+  if (!priorities || helpers < 1) return;
+  crew.start(helpers, [&](pthread_t& thread, void* (*run)(void*), void* arg) {
+    spa_thread* made = spa_thread_utils_create(priorities, nullptr, run, arg);
+    if (!made) return false;
+    thread = reinterpret_cast<pthread_t>(made);
+    spa_thread_utils_acquire_rt(priorities, made, -1);
+    return true;
+  });
+  if (!crew.realtime()) crew.stop();
+  threads_ = 1 + crew.helpers();
 }
 
 bool PipeWireOutput::start(std::string& error) {
@@ -130,11 +147,15 @@ bool PipeWireOutput::start(std::string& error) {
       static_cast<pw_stream_flags>(PW_STREAM_FLAG_AUTOCONNECT | PW_STREAM_FLAG_MAP_BUFFERS |
                                    PW_STREAM_FLAG_RT_PROCESS),
       params, 1);
+  pw_core* core = rc < 0 ? nullptr : pw_stream_get_core(stream_);
+  pw_context* context = core ? pw_core_get_context(core) : nullptr;
+  auto* priorities = context ? static_cast<spa_thread_utils*>(pw_context_get_object(context, SPA_TYPE_INTERFACE_ThreadUtils)) : nullptr;
   pw_thread_loop_unlock(loop_);
   if (rc < 0) {
     error = "could not connect the PipeWire stream";
     return false;
   }
+  startHelpers(priorities);
 
   if (pw_thread_loop_start(loop_) < 0) {
     error = "could not start the PipeWire thread";
@@ -158,8 +179,85 @@ bool PipeWireOutput::start(std::string& error) {
   return false;
 }
 
+void PipeWireOutput::onInputState(void* self,int state) {
+  static_cast<PipeWireOutput*>(self)->inputState_.store(state,std::memory_order_release);
+}
+
+void PipeWireOutput::onInput(void* self) {
+  auto& out=*static_cast<PipeWireOutput*>(self);
+  auto* buffer=pw_stream_dequeue_buffer(out.input_);
+  if (!buffer) return;
+  const auto& d=buffer->buffer->datas[0];
+  if (d.data && d.chunk && d.chunk->offset<d.maxsize && d.chunk->offset%alignof(float)==0 &&
+      (d.chunk->stride==0 || d.chunk->stride==static_cast<int>(kStride))) {
+    const auto* src=reinterpret_cast<const float*>(static_cast<const uint8_t*>(d.data)+d.chunk->offset);
+    const auto bytes=std::min(d.chunk->size,d.maxsize-d.chunk->offset);
+    out.module_.pushInput(src,bytes/kStride);
+  }
+  pw_stream_queue_buffer(out.input_,buffer);
+}
+
+bool PipeWireOutput::startInput(std::string& error) {
+  if (!loop_ || !stream_) { error="no PipeWire playback stream"; return false; }
+  if (input_) return true;
+  static const pw_stream_events events=[]{
+    pw_stream_events e{};
+    e.version=PW_VERSION_STREAM_EVENTS;
+    e.state_changed=[](void* self,pw_stream_state,pw_stream_state state,const char*) {
+      onInputState(self,state);
+    };
+    e.process=&PipeWireOutput::onInput;
+    return e;
+  }();
+  auto* props=pw_properties_new(PW_KEY_MEDIA_TYPE,"Audio",PW_KEY_MEDIA_CATEGORY,"Capture",
+    PW_KEY_MEDIA_ROLE,"Music",PW_KEY_APP_NAME,"ion",PW_KEY_NODE_NAME,"ion-input",
+    PW_KEY_NODE_DESCRIPTION,"ion · record",nullptr);
+  pw_properties_setf(props,PW_KEY_NODE_LATENCY,"%u/%d",options_.latencyFrames,kSampleRate);
+  const auto quantum = module_.status().callbackFrames.load();
+  const auto generation = module_.primeInput(quantum ? quantum : options_.latencyFrames);
+  inputState_.store(PW_STREAM_STATE_UNCONNECTED);
+  pw_thread_loop_lock(loop_);
+  input_=pw_stream_new_simple(pw_thread_loop_get_loop(loop_),"ion-input",props,&events,this);
+  uint8_t pod[1024];
+  spa_pod_builder builder=SPA_POD_BUILDER_INIT(pod,sizeof pod);
+  spa_audio_info_raw format{};
+  format.format=SPA_AUDIO_FORMAT_F32;
+  format.rate=kSampleRate;
+  format.channels=kChannels;
+  format.position[0]=SPA_AUDIO_CHANNEL_FL;
+  format.position[1]=SPA_AUDIO_CHANNEL_FR;
+  const spa_pod* params[]={spa_format_audio_raw_build(&builder,SPA_PARAM_EnumFormat,&format)};
+  int rc=input_ ? pw_stream_connect(input_,PW_DIRECTION_INPUT,PW_ID_ANY,
+      static_cast<pw_stream_flags>(PW_STREAM_FLAG_AUTOCONNECT|PW_STREAM_FLAG_MAP_BUFFERS|PW_STREAM_FLAG_RT_PROCESS),
+      params,1) : -1;
+  pw_thread_loop_unlock(loop_);
+  if (rc>=0) {
+    const auto deadline=std::chrono::steady_clock::now()+std::chrono::seconds(2);
+    while (std::chrono::steady_clock::now()<deadline) {
+      auto state=inputState_.load(std::memory_order_acquire);
+      if (state == PW_STREAM_STATE_STREAMING && module_.inputReady(generation)) return true;
+      if(state==PW_STREAM_STATE_ERROR) break;
+      std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+  }
+  stopInput();
+  error="no active PipeWire input · check default source and permissions";
+  return false;
+}
+
+void PipeWireOutput::stopInput() {
+  if (!input_) return;
+  pw_thread_loop_lock(loop_);
+  pw_stream_disconnect(input_);
+  pw_stream_destroy(input_);
+  input_=nullptr;
+  pw_thread_loop_unlock(loop_);
+}
+
 void PipeWireOutput::stop() {
+  stopInput();
   if (loop_) pw_thread_loop_stop(loop_);
+  module_.crew().stop();
   if (stream_) {
     pw_stream_destroy(stream_);
     stream_ = nullptr;

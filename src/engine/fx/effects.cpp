@@ -1,4 +1,5 @@
 #include "engine/fx/effects.h"
+#include "engine/fx/dynamics.h"
 
 #include <algorithm>
 #include <cmath>
@@ -113,6 +114,9 @@ const char* effectKey(EffectType type) {
     case EffectType::Delay: return "delay";
     case EffectType::Reverb: return "reverb";
     case EffectType::Drive: return "drive";
+    case EffectType::DynamicEq: return "dynamic_eq";
+    case EffectType::Multiband: return "multiband";
+    case EffectType::Transient: return "transient";
     case EffectType::None: break;
   }
   return "none";
@@ -125,6 +129,9 @@ const char* effectLabel(EffectType type) {
     case EffectType::Delay: return "DELAY";
     case EffectType::Reverb: return "REVERB";
     case EffectType::Drive: return "DRIVE";
+    case EffectType::DynamicEq: return "DYN EQ";
+    case EffectType::Multiband: return "3-BAND";
+    case EffectType::Transient: return "SHAPER";
     case EffectType::None: break;
   }
   return "—";
@@ -143,6 +150,9 @@ std::span<const ParamInfo> effectParams(EffectType type) {
     case EffectType::Delay: return kDelay;
     case EffectType::Reverb: return kReverb;
     case EffectType::Drive: return kDriveTable;
+    case EffectType::DynamicEq: return DynamicEq::paramTable();
+    case EffectType::Multiband: return Multiband::paramTable();
+    case EffectType::Transient: return Transient::paramTable();
     case EffectType::None: break;
   }
   return {};
@@ -155,6 +165,9 @@ std::unique_ptr<Effect> createEffect(EffectType type) {
     case EffectType::Delay: return std::make_unique<Delay>();
     case EffectType::Reverb: return std::make_unique<Reverb>();
     case EffectType::Drive: return std::make_unique<Drive>();
+    case EffectType::DynamicEq: return std::make_unique<DynamicEq>();
+    case EffectType::Multiband: return std::make_unique<Multiband>();
+    case EffectType::Transient: return std::make_unique<Transient>();
     case EffectType::None: break;
   }
   return nullptr;
@@ -624,7 +637,11 @@ void Reverb::process(float* left, float* right, std::size_t frames) {
 
 // ---- limiter -------------------------------------------------------------------------------
 
-Limiter::Limiter() { reset(); }
+Limiter::Limiter() { reset(); configure(-.3f,100); }
+void Limiter::configure(float ceilingDb, float releaseMs) {
+  ceiling_ = std::min(kCeiling, faderGain(ceilingDb));
+  release_ = 1.0f - std::exp(-1000.0f / (releaseMs * kSr));
+}
 
 void Limiter::reset() {
   delayL_.fill(0);
@@ -632,18 +649,20 @@ void Limiter::reset() {
   boxes_.fill(1);
   boxSum_ = kLookahead;
   gain_ = 1;
-  gr_ = 0;
+  gr_ = peakGr_ = 0;
+  peakOffset_ = 0;
   qHead_ = qSize_ = 0;
 }
 
 void Limiter::process(float* left, float* right, std::size_t frames) {
-  // Gain never falls faster than needed and comes back over ~100 ms.
-  static const float release = 1.0f - std::exp(-1.0f / (0.1f * kSr));
+  float minimum = 1.0f;
+  peakOffset_ = 0;
+
   constexpr int kWindow = kLookahead + 1;  // the min covers one more sample than the box (see header)
   constexpr int kCap = static_cast<int>(std::tuple_size_v<decltype(queue_)>);
   for (std::size_t i = 0; i < frames; ++i) {
     const float peak = std::max(std::fabs(left[i]), std::fabs(right[i]));
-    const float target = peak > kCeiling ? kCeiling / peak : 1.0f;
+    const float target = peak > ceiling_ ? ceiling_ / peak : 1.0f;
     // Sliding minimum of the targets over the last kWindow samples.
     while (qSize_ > 0 && queue_[static_cast<std::size_t>((qHead_ + qSize_ - 1) % kCap)].first >= target) --qSize_;
     queue_[static_cast<std::size_t>((qHead_ + qSize_) % kCap)] = {target, t_};
@@ -658,8 +677,12 @@ void Limiter::process(float* left, float* right, std::size_t frames) {
     boxSum_ += held - boxes_[static_cast<std::size_t>(pos_)];
     boxes_[static_cast<std::size_t>(pos_)] = held;
     const auto box = static_cast<float>(boxSum_ / kLookahead);
-    gain_ = box < gain_ ? box : gain_ + (box - gain_) * release;
+    gain_ = box < gain_ ? box : gain_ + (box - gain_) * release_;
     gain_ = std::min(gain_, box);
+    if (gain_ < minimum) {
+      minimum = gain_;
+      peakOffset_ = static_cast<int>(i);
+    }
 
     const float dl = delayL_[static_cast<std::size_t>(pos_)], dr = delayR_[static_cast<std::size_t>(pos_)];
     delayL_[static_cast<std::size_t>(pos_)] = left[i];
@@ -670,10 +693,11 @@ void Limiter::process(float* left, float* right, std::size_t frames) {
       for (int k = 0; k < qSize_; ++k) queue_[static_cast<std::size_t>((qHead_ + k) % kCap)].second -= 1 << 29;
       t_ -= 1 << 29;
     }
-    left[i] = std::clamp(dl * gain_, -kCeiling, kCeiling);
-    right[i] = std::clamp(dr * gain_, -kCeiling, kCeiling);
+    left[i] = std::clamp(dl * gain_, -ceiling_, ceiling_);
+    right[i] = std::clamp(dr * gain_, -ceiling_, ceiling_);
   }
   gr_ = gain_ < 1 ? -20.0f * std::log10(gain_) : 0.0f;
+  peakGr_ = minimum < 1 ? -20.0f * std::log10(minimum) : 0.0f;
 }
 
 }  // namespace ion

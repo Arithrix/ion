@@ -100,8 +100,26 @@ void SamplerEngine::setParam(int index, float value) {
   if (index >= 0 && index < kParamCount) v_[static_cast<std::size_t>(index)] = value;
 }
 
-void SamplerEngine::setSample(int, const Sample* s) {
-  const Sample* old = std::exchange(sample_, s);
+void SamplerEngine::setZoneRoot(int slot, int note) {
+  if (slot >= 0 && slot < kZones) zones_[static_cast<std::size_t>(slot)].root = note;
+}
+
+// The nearest zone; between two, the higher one, which plays down rather than up.
+const SamplerEngine::Zone* SamplerEngine::zoneFor(int note) const {
+  const int at = note - static_cast<int>(std::lround(v_[kRoot])) + 60;
+  const Zone* best = nullptr;
+  int distance = 1 << 20;
+  for (const Zone& z : zones_) {
+    if (!z.sample || z.sample->frames < 4) continue;
+    const int d = z.root < 0 ? 0 : 2 * std::abs(z.root - at) - (z.root > at);
+    if (d < distance) best = &z, distance = d;
+  }
+  return best;
+}
+
+void SamplerEngine::setSample(int slot, const Sample* s) {
+  if (slot < 0 || slot >= kZones) slot = 0;
+  const Sample* old = std::exchange(zones_[static_cast<std::size_t>(slot)].sample, s);
   retirement_.retire(
       old,
       [&](const Sample* x) {
@@ -118,12 +136,14 @@ bool SamplerEngine::inUse(const Sample* s) const {
 }
 
 void SamplerEngine::heldSamples(std::vector<const Sample*>& out) const {
-  if (sample_) out.push_back(sample_);
+  for (const Zone& z : zones_)
+    if (z.sample) out.push_back(z.sample);
   retirement_.forEach([&](const Sample* s) { out.push_back(s); });
 }
 
 void SamplerEngine::noteOn(uint8_t note, uint8_t velocity) {
-  if (!sample_ || sample_->frames < 4) return;
+  const Zone* zone = zoneFor(note);
+  if (!zone) return;
   if (note < std::lround(v_[kLowKey]) || note > std::lround(v_[kHighKey])) return;
 
   // Voices: the polyphony setting counts notes still sounding; the oldest goes
@@ -147,11 +167,12 @@ void SamplerEngine::noteOn(uint8_t note, uint8_t velocity) {
   Voice& v = voice_[static_cast<std::size_t>(pickVoice<Voice>(voice_))];
   v = Voice{};
   v.on = true;
-  v.sample = sample_;
+  v.sample = zone->sample;
+  v.root = zone->root < 0 ? 60 : static_cast<float>(zone->root);
   v.note = note;
   v.velocity = static_cast<float>(velocity) / 127.0f;
   v.age = ++age_;
-  v.pos = std::clamp(static_cast<double>(v_[kStart]), 0.0, 1.0) * static_cast<double>(sample_->frames - 1);
+  v.pos = std::clamp(static_cast<double>(v_[kStart]), 0.0, 1.0) * static_cast<double>(v.sample->frames - 1);
   v.pitch = v_[kGlide] > 0 && lastPitch_ >= 0 ? lastPitch_ : note;
   lastPitch_ = note;
   v.amp.start();
@@ -237,7 +258,7 @@ void SamplerEngine::renderVoice(Voice& v, float* left, float* right, std::size_t
   const float glide = v_[kGlide];
   if (glide <= 0) v.pitch = v.note;
   else v.pitch = v.note + (v.pitch - v.note) * std::pow(coeff(glide), static_cast<float>(frames));
-  const float semis = v.pitch - v_[kRoot] + v_[kTune] + v_[kFine] / 100.0f + bend_ * v_[kBendRange] + v_[kLfoPitch] / 100.0f * lfo;
+  const float semis = v.pitch - v.root - (v_[kRoot] - 60) + v_[kTune] + v_[kFine] / 100.0f + bend_ * v_[kBendRange] + v_[kLfoPitch] / 100.0f * lfo;
   const double rate = std::exp2(static_cast<double>(semis) / 12.0);
 
   // Loop points in frames.

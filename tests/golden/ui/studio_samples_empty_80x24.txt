@@ -1,0 +1,24 @@
+ ion Song Edit Sound Mix Browse│ Library Samples Vers Set ↶ ↷       ●  no audio
+ SAMPLES   ■ 001.01.00  120 bpm 4/4  4 r/b                       01 › 01 000/64
+ / Find  words  #tag  len:..2                                     ☆ all  o name
+╭ Files 0/0 ───────────────────────────────────╮╭ Preview ─────────────────────╮
+│      File                             Length ││ Search names and tags        │
+│                                              ││ mono    stereo    #tag       │
+│                                              ││ bpm:90..120   key:Ab         │
+│                                              ││ len:..2   -exclude           │
+│                                              ││ is:dark   fits:Am  loop      │
+│  No indexed audio yet                        │├──────────────────────────────┤
+│  i  Scan a folder                            ││ c  Pattern   C  Song         │
+│  r  Use sample roots                         ││ s  Sampler                   │
+│                                              ││ d  Drum pads                 │
+│                                              ││                              │
+│                                              ││                              │
+│                                              ││                              │
+│                                              ││ a  Auto preview · on         │
+╰──────────────────────────────────────────────╯╰──────────────────────────────╯
+ No selection
+ Tab All types  v Ready                 * Star t Tags r Roots l Relink u Reload
+ 1–8 T4 Pads 12                                  c Clip  C Song  s Samp  d Pads
+ Space Hear   a Auto   F5 Play   F8 Stop    m Mark   M Clear   [ ] First pad
+ midi MIDI off  ·  last: nothing yet
+ /  Find   Spc  Hear   ⏎  Load   i  Scan   l  Relink   J  Reference   m  Mark

@@ -1,0 +1,24 @@
+ ion Song Edit Sound Mix Browse│ Mixer Bus Check Export ↶ ↷         ●  no audio
+ MIXES   ■ 001.01.00  120 bpm 4/4  4 r/b                         01 › 01 000/64
+ ○ A CURRENT    ● B PREVIEW                                            M — LUFS
+╭ Mixes 2/16 ────────────╮╭ Compare · Session ─────────────────────────────────╮
+│ › 01 Session           ││   Parameter                 Current →       Result │
+│   02 Wide room         ││   track1.fader             -11.5 dB →      -1.8 dB │
+│                        ││   track1.eq.b1.gain         +2.0 dB →      +5.2 dB │
+│                        ││   track1.send.a            -14.0 dB →     -42.0 dB │
+│                        ││   track2.pan                    R50 →          R10 │
+│                        ││   track3.width                 140% →         108% │
+│                        ││   master.limit.ceiling      -2.0 dB →      -0.6 dB │
+│                        ││                                                    │
+│                        ││                                                    │
+│                        ││                                                    │
+│                        ││                                                    │
+│                        ││                                                    │
+│                        ││                                                    │
+├────────────────────────┤├────────────────────────────────────────────────────┤
+│ +  Store current       ││ 6 changes                                Hearing B │
+╰────────────────────────╯╰────────────────────────────────────────────────────╯
+ Tab  All strips   [ ]  All controls         Blend ██████████████████▍░░░░  80%
+  F5 Play   F7 Loop   F8 Stop      r Rename   u Replace   x Delete   * All
+ midi MIDI off  ·  last: nothing yet
+ ^K  Find   n  Store   Spc  A/B   ↑↓  Mix   ←→  Blend   ⏎  Apply   Esc  Exit

@@ -37,7 +37,7 @@ const int kRows[] = {
     P::kHarmonics, P::kTimbre,   P::kMorph,
     P::kAmpAttack, P::kAmpHold,  P::kAmpDecay,   P::kAmpSustain, P::kAmpRelease, P::kVelAmp,
     P::kLpgMode,   P::kLpgDecay, P::kLpgColour,  P::kVelLpg,
-    P::kPoly,      P::kGlide,    P::kBendRange,  P::kAux,
+    P::kPoly,      P::kGlide,    P::kBendRange,  P::kAux, P::kLevel,
     P::kEnvPitch,  P::kEnvTimbre, P::kEnvMorph,
 };
 // Where each group starts in kRows, and its heading (the amp's is its shape).
@@ -45,7 +45,7 @@ struct Group {
   int first, count;
   const char* heading;
 };
-const Group kGroups[] = {{3, 6, "amp"}, {9, 4, "low-pass gate"}, {13, 4, "voice"}, {17, 3, "decay envelope →"}};
+const Group kGroups[] = {{3, 6, "amp"}, {9, 4, "low-pass gate"}, {13, 5, "voice"}, {18, 3, "decay envelope →"}};
 constexpr int kRowCount = static_cast<int>(sizeof kRows / sizeof kRows[0]);
 
 Element signedBar(float v, int width, bool focused) {

@@ -16,10 +16,7 @@ namespace ion {
 // Synth_Dexed renders through a protected method; it expects to be subclassed.
 class DexedCore : public Dexed {
  public:
-  // Synth_Dexed leaves monoMode uninitialised, and setMonoMode() compares
-  // against it before setting it, so the first call can return early and
-  // leave a random value (UBSan: "load of value 190 … bool"). Set it here.
-  DexedCore(uint8_t maxNotes, uint32_t rate) : Dexed(maxNotes, rate) { monoMode = false; }
+  DexedCore(uint8_t maxNotes, uint32_t rate) : Dexed(maxNotes, rate) {}
   using Dexed::getSamples;
 
   // loadVoiceParameters() stops every voice, then flags a "refresh" for live
@@ -29,6 +26,9 @@ class DexedCore : public Dexed {
   void loadVoice(const syx::Voice& voice) {
     syx::Voice copy = voice;  // Dexed takes a non-const pointer
     loadVoiceParameters(copy.data());
+    // The upstream refresh also installs the patch's LFO. Do that part now
+    // before clearing refreshVoice so the very first note uses this patch.
+    lfo.reset(data + 137);
     refreshVoice = false;
   }
 
@@ -71,7 +71,7 @@ const std::array<ParamInfo, FmEngine::kParamCount> kParams = {{
     {"detune", "Detune", -7, 7, 0, Curve::Choice, Unit::Offset, 1, 2},
     {"velocity", "Velocity", -7, 7, 0, Curve::Choice, Unit::Offset, 1, 2},
     envelopeParam(false, kEnvAttack, kAmp), envelopeParam(false, kEnvHold, kAmp), envelopeParam(false, kEnvDecay, kAmp),
-    envelopeParam(false, kEnvSustain, kAmp), envelopeParam(false, kEnvRelease, kAmp), velAmpParam(0),
+    envelopeParam(false, kEnvSustain, kAmp), envelopeParam(false, kEnvRelease, kAmp), velAmpParam(0), kSynthLevel,
 }};
 
 }  // namespace
@@ -216,7 +216,12 @@ void FmEngine::setParam(int index, float value) {
   const int v = static_cast<int>(std::lround(value));
   int* macro = nullptr;
   switch (index) {
-    case kPoly: each([&](DexedCore& d) { d.setMaxNotes(static_cast<uint8_t>(v)); }); return;  // stops held notes
+    case kLevel: gain_.set(value); return;
+    case kPoly:  // stops held notes
+      if (poly_ == v) return;
+      poly_ = v;
+      each([&](DexedCore& d) { d.setMaxNotes(static_cast<uint8_t>(v)); });
+      return;
     case kBendRange: each([&](DexedCore& d) { d.setPitchbendRange(static_cast<uint8_t>(v)); }); return;
     case kMono: mono_ = v != 0; each([&](DexedCore& d) { d.setMonoMode(mono_); }); return;
     case kBright: macro = &macros_.bright; break;
@@ -273,7 +278,7 @@ void FmEngine::render(float* left, float* right, std::size_t frames) {
     }
     const std::size_t n = std::min(frames - done, kBlockSize - pos_);
     for (std::size_t i = 0; i < n; ++i) {
-      const float s = mix_[pos_ + i] * kOutputGain;
+      const float s = mix_[pos_ + i] * kOutputGain * gain_.tick();
       left[done + i] += s;
       right[done + i] += s;
     }

@@ -1,0 +1,24 @@
+ ion Browse› Libra Sampl Vers Inbox Set ↶ ↷     ●  no audio
+ PROPOSALS   Inbox 1   Archive                       Review
+╭ Review ──────────────────────────────────────────────────╮
+│ ‹  1/1  ›  Take levels                                   │
+│ 2000-01-01T00:00:00Z   ·   base bbbbbbbb                 │
+│ Overlapping edits · resolve before applying              │
+├──────────────────────────────────────────────────────────┤
+│ 5 changes                                     d  Details │
+│ Try lower input levels before recording.                 │
+│ ! song.bpm                                               │
+│ Tempo  120 → 108                                         │
+│ Track names  edited                                      │
+│ Song automation  0 → 1                                   │
+│ Pattern 01  notes  0 → 1                                 │
+│ Track 1  mixer  changed                                  │
+│                                                          │
+├──────────────────────────────────────────────────────────┤
+│ Spc Hear  a Base  b Proposal  m Match                    │
+│ t Song  f r0  − 4 bars +                       , . Move  │
+├──────────────────────────────────────────────────────────┤
+│ r  Refresh   x  Archive                       Esc  Close │
+╰──────────────────────────────────────────────────────────╯
+ midi MIDI off · nothing yet
+ Esc  Close   Tab  Archive   ^P  Refresh   ←→  Choose

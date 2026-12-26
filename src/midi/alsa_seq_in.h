@@ -2,7 +2,9 @@
 
 #include <atomic>
 #include <cstdint>
+#include <map>
 #include <mutex>
+#include <set>
 #include <string>
 #include <thread>
 #include <vector>
@@ -76,6 +78,10 @@ class AlsaSeqInput {
 
   mutable std::mutex mutex_;  // guards connected_ and options_.match
   std::vector<Port> connected_;
+  void releaseHeld(int client, int port);
+  void trackHeld(int client, int port, const MidiMessage& m);
+  // The input thread's own: what each source holds down, by (channel, key).
+  std::map<std::pair<int, int>, std::set<std::pair<uint8_t, uint8_t>>> held_;
   SpscQueue<MonitorEntry, 512> monitor_;
 };
 

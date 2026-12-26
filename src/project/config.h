@@ -12,12 +12,16 @@ namespace ion {
 struct Config {
   // [audio]
   unsigned latencyFrames = 128;
+  int audioThreads = 0;  // processors that render tracks; 0 decides by itself
+  BeatOptions guide;
+  std::string clickFile;
   // [midi]
   std::string midiInput = "OXI";  // connect inputs whose name contains this
   bool midiAcceptAll = false;     // …or every hardware input
   MidiTiming timing = MidiTiming::Tight;
   // [keyboard] — computer keyboard as piano (HANDOFF §8)
   int gateMs = 300;
+  bool letterNotes = true;  // letters play notes where there is something to play (Alt+letter is the shortcut)
   std::string lowerRow = "zsxdcvgbhnjm,l.;/";  // C … E, base octave
   std::string upperRow = "q2w3er5t6y7ui9o0p";  // C … E, one octave up
   // [fm]
@@ -30,6 +34,7 @@ struct Config {
   int previewLevelDb = -6;     // the preview's level into the master
   // [project]
   int autosaveMinutes = 2;
+  int previousSaves = 20;  // rolling project JSON history, 0 disables it
   bool openLastProject = true;
 
   // Missing file → defaults. Unknown or bad values are reported in `warnings`

@@ -1,14 +1,14 @@
- ion  Tracks Instr Mod Mixer Fx Rec Library  ↶ undo ↷ redo                                snapshot ● no clock   cpu 0%   no audio
-╭ Tracks ───────────────────────────────────────────────────────────────────────╮╭ Track 7 · PLTS ───────────────────────────────╮
-│ #  ch  engine  sound                                    level       dB        ││String machine                                 │
-│ 1  01  FM      SNAP TEST                                 ░░░░░░░░░░   0.0  ·  ││                                               │
-│ 2  02  CHIP    chip · pulse 25%                          ░░░░░░░░░░   0.0  ·  ││engine     PLTS                                │
-│ 3  03  FM      SYN-BAS 4                                 ░░░░░░░░░░  -9.0  · M││model      String machine                      │
-│ 4  04  DRUM    Garage 02                                 ░░░░░░░░░░   0.0  ·  ││harmonics  ███▊░░░░░░ 38%                      │
-│ 5  05  ACID    303-style bass                            ░░░░░░░░░░   0.0  ·  ││timbre     ██████┃░░░ 68%                      │
-│ 6  06  SMPL    chords_124bpm_4bar                        ░░░░░░░░░░   0.0  ·  ││morph      ████┃░░░░░ 40%                      │
-│ 7  07  PLTS    String machine                            ░░░░░░░░░░   0.0  ·  ││LPG decay  █████▌░░░░ 55%                      │
-│ 8  08  —       — empty —                                 ░░░░░░░░░░        ·  ││                                               │
+ ion  Song  Edit  Sound  Mix  Browse  │  Tracks  Instrument  Modulation  Fx  MIDI ^O  ↶ undo ↷ redo    snapshot ● cpu 0% no audio
+╭ Tracks ───────────────────────────────────────────────────────────────────────╮╭ Track 7 · Plaits ─────────────────────────────╮
+│ #  ch  instrument     sound                              level        dB      ││String machine                                 │
+│ 1  01  FM             SNAP TEST                          ░░░░░░░░░░   0.0  ·  ││                                               │
+│ 2  02  Chip           chip · pulse 25%                   ░░░░░░░░░░   0.0  ·  ││engine     Plaits                              │
+│ 3  03  FM             SYN-BAS 4                          ░░░░░░░░░░  -9.0  · M││model      String machine                      │
+│ 4  04  Drum Sampler   Garage 02                          ░░░░░░░░░░   0.0  ·  ││harmonics  ███▊░░░░░░ 38%                      │
+│ 5  05  Acid           303-style bass                     ░░░░░░░░░░   0.0  ·  ││timbre     ██████┃░░░ 68%                      │
+│ 6  06  Sampler        chords_124bpm_4bar                 ░░░░░░░░░░   0.0  ·  ││morph      ████┃░░░░░ 40%                      │
+│ 7  07  Plaits         String machine                     ░░░░░░░░░░   0.0  ·  ││LPG decay  █████▌░░░░ 55%                      │
+│ 8  08  —              — empty —                          ░░░░░░░░░░        ·  ││                                               │
 │                                                                               ││mixer                                          │
 │                                                                               ││fader      ███████▏░░ 0.0 dB                   │
 │                                                                               ││pan        █████░░░░░ C                        │
@@ -30,7 +30,7 @@
 │                                                                               ││                                               │
 │                                                                               ││                                               │
 ├───────────────────────────────────────────────────────────────────────────────┤├───────────────────────────────────────────────┤
-│ 7 of 8 tracks in use · 0 voices                                               ││midi ch 07 · 0 voices                          │
+│ 7 of 8 tracks in use · 0 voices                                               ││midi ch 7 · 0 voices                           │
 ╰───────────────────────────────────────────────────────────────────────────────╯╰───────────────────────────────────────────────╯
  midi MIDI off  ·  last: nothing yet
- 1-8  Track   ↑↓  Move   ←→  Fader   Tab  Pane   ⏎  Edit   m  Mute   s  Solo   Spc  Audition   ?  Help   q  Quit
+ ^K  Find   1-8  Track   ↑↓  Move   e  Instrument   ←→  Fader   Tab  Pane   ⏎  Edit   a  Add track   d  Duplicate   f  Freeze

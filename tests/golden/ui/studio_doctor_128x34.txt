@@ -1,0 +1,34 @@
+ ion  Song  Edit  Sound  Mix  Browse  │  Mixer  Bus  Check ^D  Export  ↶ undo ↷ redo             Project che… ● cpu 0% no audio
+ PROJECT DOCTOR   × 2 errors  ! 2 warnings  i 2 notes                                                                 Tab  All
+  0  All   1 8   2 0   3 0   4 0   5 0   6 0   7 0   8 0                                                       attacks + clips
+  /  auto▏                                                                                                                 1/5
+╭ Findings ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ › × T3  Song  ·1.5          Automation target is unavailable                                                                 │
+│   × T2  Song  ·2            Automation value falls outside the control                                                    ×2 │
+│   ! Song  ·64               The first point is on the end boundary                                                           │
+│   i T3  #01  ·0             Automation is bypassed                                                                           │
+│   i #01  ·0                 Automation has no points                                                                         │
+│                                                                                                                              │
+│                                                                                                                              │
+│                                                                                                                              │
+│                                                                                                                              │
+│                                                                                                                              │
+│                                                                                                                              │
+│                                                                                                                              │
+│                                                                                                                              │
+│                                                                                                                              │
+│                                                                                                                              │
+│                                                                                                                              │
+│                                                                                                                              │
+│                                                                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭ missing_control ─────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Automation target is unavailable                                                                                             │
+│ T3  Song  row 1.5  order 1.1                                                                                                 │
+│ track3.retired                                                                                                               │
+│ Choose a control on the current device, restore the original device or bypass this lane.                                     │
+│                                                                                                                              │
+│  Enter  Automation                                                                                                           │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ midi MIDI off  ·  last: nothing yet
+ ⏎  Keep filter   ^U  Clear   Esc  Cancel   ↑↓  Select

@@ -6,9 +6,14 @@
 #include <cstring>
 #include <ctime>
 #include <fstream>
+#include <cmath>
+#include <mutex>
+#include <thread>
 #include <unordered_map>
 
 #include <sqlite3.h>
+
+#include "library/fm_sound.h"
 
 namespace ion {
 namespace fs = std::filesystem;
@@ -25,6 +30,7 @@ class Stmt {
   Stmt& operator=(const Stmt&) = delete;
   bool ok() const { return s_ != nullptr; }
   Stmt& bind(int i, int64_t v) { sqlite3_bind_int64(s_, i, v); return *this; }
+  Stmt& bindReal(int i, double v) { sqlite3_bind_double(s_, i, v); return *this; }
   Stmt& bind(int i, const std::string& v) { sqlite3_bind_text(s_, i, v.c_str(), static_cast<int>(v.size()), SQLITE_TRANSIENT); return *this; }
   Stmt& bind(int i, const uint8_t* data, std::size_t n) { sqlite3_bind_blob(s_, i, data, static_cast<int>(n), SQLITE_TRANSIENT); return *this; }
   bool step() { return sqlite3_step(s_) == SQLITE_ROW; }
@@ -35,6 +41,7 @@ class Stmt {
   }
   void reset() { sqlite3_reset(s_); sqlite3_clear_bindings(s_); }
   int64_t i64(int c) const { return sqlite3_column_int64(s_, c); }
+  double f64(int c) const { return sqlite3_column_double(s_, c); }
   std::string text(int c) const {
     const auto* t = sqlite3_column_text(s_, c);
     return t ? reinterpret_cast<const char*>(t) : "";
@@ -83,6 +90,11 @@ CREATE TABLE IF NOT EXISTS tag (
   voice_id INTEGER NOT NULL REFERENCES voice(id) ON DELETE CASCADE,
   tag TEXT NOT NULL,
   UNIQUE (voice_id, tag)
+);
+CREATE TABLE IF NOT EXISTS voice_sound (
+  voice_id INTEGER PRIMARY KEY REFERENCES voice(id) ON DELETE CASCADE,
+  sound TEXT NOT NULL,              -- SampleSound::text() of C3
+  hold REAL NOT NULL                -- dB after a second, beside its loudest
 );
 CREATE TABLE IF NOT EXISTS import_run (
   id INTEGER PRIMARY KEY,
@@ -232,6 +244,125 @@ uint64_t fmVoiceHash(const syx::Voice& voice) {
   return h;
 }
 
+namespace {
+constexpr const char* kSoundWords[] = {"dark", "bright", "short", "sustained", "soft", "noisy", "low", "high", "silent"};
+int octaves(const SampleSound& s) {
+  return s.note >= 0 && s.clarity > 0.6f ? static_cast<int>(std::lround((s.note - 60) / 12)) : 0;
+}
+}  // namespace
+
+std::span<const char* const> fmSoundWords() { return kSoundWords; }
+
+std::string fmSoundText(const FmPatch& p) {
+  std::string out;
+  for (std::size_t i = 0; i < std::size(kSoundWords); ++i)
+    if (p.words >> i & 1) out += (out.empty() ? "" : " ") + std::string(kSoundWords[i]);
+  return out;
+}
+
+void FmLibrary::nameSounds() {
+  std::vector<float> bright;
+  for (const auto& p : patches_)
+    if (p.sound && p.sound->peakDb > -60) bright.push_back(p.sound->brightHz);
+  std::sort(bright.begin(), bright.end());
+  for (auto& p : patches_) {
+    p.words = 0;
+    if (!p.sound) continue;
+    const auto& s = *p.sound;
+    const auto set = [&](int bit, bool on) { p.words |= static_cast<uint16_t>(on << bit); };
+    if (s.peakDb <= -60) {
+      set(8, true);
+      continue;
+    }
+    set(0, s.brightHz <= bright[bright.size() / 4]);
+    set(1, s.brightHz >= bright[bright.size() - 1 - bright.size() / 4]);
+    set(2, s.decayMs < 450);
+    set(3, p.holdDb > -5);
+    set(4, s.attackMs > 70);
+    set(5, s.noise > 0.3f || s.clarity < 0.5f);
+    set(6, octaves(s) < 0);
+    set(7, octaves(s) > 0);
+  }
+}
+
+int FmLibrary::unheard() const {
+  return static_cast<int>(std::count_if(patches_.begin(), patches_.end(), [](const auto& p) { return !p.sound; }));
+}
+
+int FmLibrary::listen(const fs::path& dbPath, int threads, ImportProgress* progress) {
+  std::string error;
+  sqlite3* db = openDb(dbPath, error);
+  if (!db) return 0;
+  struct Row {
+    int64_t id;
+    syx::Voice voice;
+    std::string sound;
+    double hold = 0;
+  };
+  std::vector<Row> rows;
+  {
+    Stmt q(db, "SELECT id, data FROM voice WHERE id NOT IN (SELECT voice_id FROM voice_sound)");
+    while (q.step()) {
+      const auto blob = q.blob(1);
+      if (blob.size() != syx::kVoiceSize) continue;
+      auto& row = rows.emplace_back();
+      row.id = q.i64(0);
+      std::copy(blob.begin(), blob.end(), row.voice.begin());
+    }
+  }
+  if (progress) progress->filesTotal = static_cast<int>(rows.size()), progress->filesDone = 0;
+  std::atomic<std::size_t> next{0};
+  const auto work = [&] {
+    VoiceListener listener;
+    for (std::size_t i; (i = next++) < rows.size() && !(progress && progress->cancel);) {
+      const auto heard = listener.hear(rows[i].voice);
+      rows[i].sound = heard.sound.text();
+      rows[i].hold = heard.holdDb;
+      if (progress) ++progress->filesDone;
+    }
+  };
+  if (threads <= 0) threads = static_cast<int>(std::max(1u, std::thread::hardware_concurrency()));
+  {
+    std::vector<std::jthread> crew;
+    for (int i = 1; i < std::min<int>(threads, static_cast<int>(rows.size())); ++i) crew.emplace_back(work);
+    work();
+  }
+  int heard = 0;
+  exec(db, "BEGIN IMMEDIATE", error);
+  {
+    Stmt q(db, "INSERT OR REPLACE INTO voice_sound (voice_id, sound, hold) SELECT id, ?, ? FROM voice WHERE id = ?");
+    for (const auto& row : rows)
+      if (!row.sound.empty()) heard += q.bind(1, row.sound).bindReal(2, row.hold).bind(3, row.id).run();
+  }
+  exec(db, "COMMIT", error);
+  sqlite3_close(db);
+  return heard;
+}
+
+std::vector<int> FmLibrary::alike(int64_t id, std::vector<int> hits) const {
+  const auto* target = find(id);
+  if (!target || !target->sound) return hits;
+  const auto traits = [](const SampleSound& s, float hold) {
+    const auto lg = [](float v) { return std::log2(std::max(v, 1.f)); };
+    return std::array<float, 9>{std::max(-20.f, hold) / 4, lg(s.brightHz) * 1.5f, lg(s.decayMs), lg(s.attackMs) * 0.7f, s.noise * 4,
+                                s.low * 3,             s.mid * 3,     s.high * 3,            static_cast<float>(octaves(s)) * 2};
+  };
+  const auto want = traits(*target->sound, target->holdDb);
+  std::vector<std::pair<float, int>> order;
+  for (int i : hits) {
+    const auto& p = patches_[static_cast<std::size_t>(i)];
+    if (!p.sound || p.id == id || p.sound->peakDb <= -60) continue;
+    const auto have = traits(*p.sound, p.holdDb);
+    float far = 0;
+    for (std::size_t k = 0; k < want.size(); ++k) far += (want[k] - have[k]) * (want[k] - have[k]);
+    order.emplace_back(far, i);
+  }
+  std::stable_sort(order.begin(), order.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+  hits.clear();
+  for (const auto& [far, i] : order) hits.push_back(i);
+  return hits;
+}
+
 // ---- FmLibrary ------------------------------------------------------------------
 
 FmLibrary::~FmLibrary() { sqlite3_close(db_); }
@@ -280,7 +411,16 @@ bool FmLibrary::reload(std::string& error) {
     while (q.step())
       if (auto it = byId.find(q.i64(0)); it != byId.end()) out[it->second].tags.push_back(q.text(1));
   }
+  {
+    Stmt q(db_, "SELECT voice_id, sound, hold FROM voice_sound");
+    while (q.step())
+      if (auto it = byId.find(q.i64(0)); it != byId.end()) {
+        out[it->second].sound = SampleSound::parse(q.text(1));
+        out[it->second].holdDb = static_cast<float>(q.f64(2));
+      }
+  }
   patches_ = std::move(out);
+  nameSounds();
   sortPatches();
   ++generation_;
   return true;
@@ -331,10 +471,21 @@ std::vector<int> FmLibrary::filter(const std::string& text, const std::string& c
     if (!category.empty() && p.category != category) continue;
     const std::string name = lower(p.name), source = lower(p.source);
     bool all = true;
-    for (const std::string& w : words) {
+    for (std::string w : words) {
+      const bool without = w.size() > 1 && w[0] == '-';
+      if (without) w.erase(0, 1);
+      if (w.starts_with("is:")) {
+        const auto known = fmSoundWords();
+        const auto at = std::find(known.begin(), known.end(), w.substr(3)) - known.begin();
+        if ((p.words >> at & 1) == without) {
+          all = false;
+          break;
+        }
+        continue;
+      }
       bool hit = name.find(w) != std::string::npos || p.category == w || source.find(w) != std::string::npos;
       for (const std::string& t : p.tags) hit = hit || t.rfind(w, 0) == 0;
-      if (!hit) {
+      if (hit == without) {
         all = false;
         break;
       }

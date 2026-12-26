@@ -1,4 +1,4 @@
- ion  Tracks Instr Mod Mixer Fx Rec Library  ↶ ↷   no clock   cpu 0%   no audio
+ ion Song Edit Sound Mix Browse│ Tracks Instr Mod Fx MIDI ↶ ↷       ●  no audio
 ╭ Track 7 · routes · Tab ⇄ ────────────────────────────────────────────────────╮
 │ #  source        target                                 depth   now          │
 │ 1  LFO 1       → PLTS Timbre                            +30%    ████████▍░░░ │
@@ -21,4 +21,4 @@
 │                                                                              │
 ╰──────────────────────────────────────────────────────────────────────────────╯
  midi MIDI off  ·  last: nothing yet
- ↑↓  Route   ⏎  Target   [ ]  Source   ←→  Depth   x  Clear   Tab  Modulators
+ ^K  Find   ↑↓  Route   ⏎  Target   [ ]  Source   ←→  Depth   x  Clear

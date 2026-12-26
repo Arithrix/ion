@@ -18,6 +18,7 @@ class Session;
 class Module;
 class PipeWireOutput;
 class AlsaSeqInput;
+struct Finding;
 }  // namespace ion
 
 namespace ion::ui {
@@ -47,29 +48,60 @@ struct Hit {
   std::function<void(Context&)> pane;
   // Dragging with the button held presses → ← once per cell sideways, or ↑ ↓ once per row.
   enum class Drag : uint8_t { None, Horizontal, Vertical } drag = Drag::None;
+  // A 2-D surface can track a full gesture in the original local coordinates.
+  // The press uses at(), subsequent cells use stroke(). A release ends the drag.
+  std::function<void(Context&, int x, int y)> stroke;
+};
+
+struct StudioCursor {
+  uint64_t generation = 0;
+  int order = 0, repeat = 0, row = 0;
+  bool follow = true;
+  bool songClips = false;
+  bool moveAutomation = true;
+  std::string automationKey;
+  void sync(const Session& s);
+  int patternIndex(const Session& s) const;
+  int global(const Session& s) const;
+  void seek(const Session& s, int absolute);
+  void moveOrder(const Session& s, int delta);
 };
 
 // What every screen can see and do.
 struct Context {
   Context(Session& s, Module& m, PipeWireOutput* a, AlsaSeqInput* mi) : session(s), module(m), audio(a), midi(mi) {}
   Session& session;
+  StudioCursor cursor;
   Module& module;
   PipeWireOutput* audio = nullptr;  // null in tests and offline
   AlsaSeqInput* midi = nullptr;
   FmBrowse* fm = nullptr;  // the FM library browser's state, shared by Tracks and Instrument
   SampleBrowse* samples = nullptr;  // the sample browser's state
   int track = 0;        // selected track, 0-7
-  std::array<int, kTrackCount> pad{};  // selected pad on each drum track, 0-15 (Space plays it)
+  std::array<int, kMaxTracks> pad{};  // selected pad on each drum track, 0-15 (Space plays it)
   int width = 130;      // terminal size this frame
   int height = 36;
-  bool piano = false;   // piano mode on (pane borders change colour)
+  bool piano = false;   // letters play notes here: shortcuts need Alt (pane borders change colour)
+  int octave = 3, drumOctave = 1;  // where the Z row starts; drums have their pads from C1
+  int& octaveHere();               // the one for the selected track
 
   bool wide() const { return width >= 110; }
   bool narrow() const { return width < 80; }
 
   // Requests from screens to the app.
-  enum class Request { None, ChooseEngine, ShowMixer, ShowInstrument, ShowFx, Prompt, Audition, Import };
+  enum class Request { None, ShowHome, ChooseEngine, ChooseSound, ShowTracker, ShowArrange, ShowClips, ShowPunch, ShowChords, ShowAutomation, ShowMixer, ShowInstrument, ShowFx, FreezeTrack, Prompt, Audition, Import };
   Request request = Request::None;
+  // Setups can highlight a different strip. Keep the actual track selection
+  // untouched while the player looks through the instrument list.
+  int engineTrack = -1;
+  EngineType engineChoice = EngineType::None;
+  void chooseEngine(int destination, EngineType highlight = EngineType::None) {
+    request = Request::ChooseEngine;
+    engineTrack = destination;
+    engineChoice = highlight;
+  }
+  std::optional<std::pair<int,int>> punchRows;
+  int clipIndex = -1;  // ShowClips, select an existing clip when set
   std::string flash;  // a one-line message for the status line
 
   // For Request::Import: a folder or file to add to the FM library, on a worker thread.
@@ -113,6 +145,14 @@ struct Context {
     h.open = std::move(open);
     return hit(std::move(e), std::move(h));
   }
+  // A button that does something of its own, whatever the keyboard is doing.
+  ftxui::Element action(ftxui::Element e, std::function<void(Context&)> run) {
+    Hit h;
+    h.focus = std::move(run);
+    h.open.reset();
+    h.wheel = Hit::Wheel::None;
+    return hit(std::move(e), std::move(h));
+  }
   // A button: a click presses `key`.
   ftxui::Element button(ftxui::Element e, ftxui::Event key, std::function<void(Context&)> focus = {}) {
     Hit h;
@@ -134,6 +174,10 @@ inline const ftxui::Event kShiftRight = ftxui::Event::Special("\x1B[1;2C");
 inline const ftxui::Event kShiftUp = ftxui::Event::Special("\x1B[1;2A");
 inline const ftxui::Event kShiftDown = ftxui::Event::Special("\x1B[1;2B");
 
+inline const ftxui::Event kAltLeft = ftxui::Event::Special("\x1B[1;3D");
+inline const ftxui::Event kAltRight = ftxui::Event::Special("\x1B[1;3C");
+inline const ftxui::Event kAltO = ftxui::Event::Special("\x1BO");
+
 // ← → (Shift or Ctrl = coarse) as a step direction, or 0.
 struct Nudge {
   int direction = 0;
@@ -147,14 +191,43 @@ class Screen {
   virtual ftxui::Element render(Context& ctx) = 0;
   // Screen-local keys. Global keys never reach here (DECISIONS D-06).
   virtual bool onEvent(Context& ctx, const ftxui::Event& e) = 0;
+  virtual bool beforeGlobal(Context&, const ftxui::Event&) { return false; }
+  virtual void tick(Context&) {}
+  virtual void leave(Context&) {}
+  virtual void loadReference(Context&, const std::string&) {}
+  virtual void stopAudition(Context&) {}
+  virtual bool active() const { return false; }
+  // A temporary performance awaiting review handles shortcuts before they
+  // could replace the song, switch screens or invalidate its undo context.
+  virtual bool reviewing() const { return false; }
   virtual Hints hints(Context& ctx) = 0;
+  virtual Hints guide(Context& ctx) { return hints(ctx); }
   // The parameter `l` would learn a CC for.
   virtual std::optional<ParamRef> focusedParam(Context&) { return std::nullopt; }
   // The strip `m` and `s` act on, when it isn't the selected track (the Mixer's returns).
   virtual std::optional<int> focusedScope(Context&) { return std::nullopt; }
+  virtual void focusChannel(Context&, int) {}
+  // A report can send the user to a specific insert on the focused strip.
+  virtual std::optional<int> focusedInsert(Context&) { return std::nullopt; }
+  virtual void focusInsert(Context&, int, int) {}
+  // Open the source item identified by the project check, after the shared
+  // cursor has moved to the relevant arrangement occurrence.
+  virtual void locate(Context&, const Finding&) {}
   // True while the screen is taking typed text (a filter): letters, digits and
   // Backspace then go to onEvent instead of being shortcuts.
   virtual bool capturesText(Context&) { return false; }
+  // ---- the computer keyboard as a piano (the app plays the notes) ----
+  // True while notes played are also written, so letters are notes whatever the settings.
+  virtual bool writing() const { return false; }
+  // What to add to a key's pitch, and the velocity to play it with (−1 = the keyboard's own).
+  struct KeyPlay {
+    int transpose = 0, velocity = -1;
+  };
+  virtual KeyPlay keyPlay(Context&) { return {}; }
+  // A piano key went down or came up (`pitch` before KeyPlay's transpose).
+  virtual void key(Context&, int /*pitch*/, bool /*down*/) {}
+  // Keys that mean something else than a note while writing: digits for a value, `a` for note off.
+  virtual bool typesValue(Context&, const ftxui::Event&) { return false; }
   // Space, when the screen has something of its own to play (a slice); false
   // leaves it to the global audition.
   virtual bool audition(Context&) { return false; }
@@ -170,6 +243,13 @@ std::string insertSummary(const Session& s, int scope, int slot);
 // Asks for a folder and starts an FM library import (Instrument and Library screens).
 void requestImport(Context& ctx);
 
+std::unique_ptr<Screen> makeTrackerScreen();
+std::unique_ptr<Screen> makeArrangeScreen();
+std::unique_ptr<Screen> makeChordsScreen();
+std::unique_ptr<Screen> makeAutomationScreen();
+std::unique_ptr<Screen> makeClipsScreen();
+std::unique_ptr<Screen> makeMasterScreen();
+std::unique_ptr<Screen> makeExportScreen();
 std::unique_ptr<Screen> makeTracksScreen();
 std::unique_ptr<Screen> makeMixerScreen();
 std::unique_ptr<Screen> makeFxScreen();
@@ -186,6 +266,5 @@ std::unique_ptr<Screen> makeModScreen();       // Mod (O): modulation
 float modulatedAt(Context& ctx, ParamRef ref);
 std::unique_ptr<Screen> makeSettingsScreen();
 std::unique_ptr<Screen> makeLibraryScreen();
-std::unique_ptr<Screen> makePlaceholderScreen(std::string title, std::string message);
 
 }  // namespace ion::ui
