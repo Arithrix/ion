@@ -30,7 +30,7 @@
 │                                                                                           ││                                   │
 │                                                                                           ││                                   │
 ├───────────────────────────────────────────────────────────────────────────────────────────┤│                                   │
-│ ↑↓ Move   Tab Page   Reference                                                  Esc Close ││ ion 2.0.0-dev.1                   │
+│ ↑↓ Move   Tab Page   Reference                                                  Esc Close ││ ion VERSION │
 ╰───────────────────────────────────────────────────────────────────────────────────────────╯╰───────────────────────────────────╯
  midi MIDI off  ·  last: nothing yet
  F8  Stop   PgUp PgDn  Scroll   ^U  Clear search   Esc  Close

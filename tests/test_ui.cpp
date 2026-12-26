@@ -343,7 +343,14 @@ struct SnapshotRig {
   }
 };
 
-void checkSnapshot(const std::string& name, const std::string& frame) {
+// The help page shows ion's version, which changes with every release.
+std::string withoutVersion(const std::string& frame) {
+  static const std::regex version(R"(ion \d+\.\d+\.\d+(-dev\.\d+)? *)");
+  return std::regex_replace(frame, version, "ion VERSION ");
+}
+
+void checkSnapshot(const std::string& name, const std::string& shown) {
+  const std::string frame = withoutVersion(shown);
   const fs::path golden = fs::path(ION_TEST_DATA_DIR) / "ui" / (name + ".txt");
   const char* update = std::getenv("ION_UPDATE_GOLDEN");
   if ((update && *update == '1') || !fs::exists(golden)) {
