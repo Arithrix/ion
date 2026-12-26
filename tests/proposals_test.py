@@ -170,7 +170,7 @@ def exercise(build, root):
         term.expect("Reloaded")
         assert call("inspect")["revision"] == direct["revision"]
         term.send("q")
-        assert term.process.wait(timeout=5) == 0
+        assert term.finish(5) == 0
         print("Ctrl+G A/B preview, cancellation and reload passed")
     finally:
         term.close()

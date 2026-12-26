@@ -100,7 +100,7 @@ def run(build, home):
         t.expect("My key")
         send("e", "CHORDS")
         send("q")
-        assert t.process.wait(8) == 0
+        assert t.finish(8) == 0
     finally:
         t.close()
     result = cli("inspect")["chord_pads"]

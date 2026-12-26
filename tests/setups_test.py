@@ -111,7 +111,7 @@ def run(build, home):
         send(b"\x1a", "Studio setup")
         send(b"\x13", "saved Console")
         send("q")
-        assert t.process.wait(8) == 0
+        assert t.finish(8) == 0
     finally:
         t.close()
     current = cli("show")

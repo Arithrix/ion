@@ -111,7 +111,7 @@ def exercise(build, root):
         send(b"\x13","saved Handoff")
         send(b"\x1b", "TRACKER")
         send("q")
-        assert t.process.wait(8) == 0
+        assert t.finish(8) == 0
     finally:
         t.close()
 

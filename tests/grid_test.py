@@ -71,7 +71,7 @@ def run(build, folder):
         events = after["patterns"][0]["notes"]
         assert [(n["row"], n["velocity"]) for n in events] == [(1, 60), (2, 59), (3, 59), (4, 59)], events
         send("q")
-        assert t.process.wait(8) == 0
+        assert t.finish(8) == 0
     finally:
         t.close()
     print("Passed real mouse paint, grouped undo, transposed pad pitch, agent move, resize and grid field entry")

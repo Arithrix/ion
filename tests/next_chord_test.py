@@ -106,7 +106,7 @@ def run(build, home):
         send("w", "NEXT CHORD")
         send("e", "Edit this choice")
         send("q")
-        assert t.process.wait(8) == 0
+        assert t.finish(8) == 0
     finally:
         t.close()
     assert cli("inspect")["revision"] == result["revision"]

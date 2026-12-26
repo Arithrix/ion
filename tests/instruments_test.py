@@ -76,7 +76,7 @@ def exercise(build, root):
         assert Path(disk[0]["sampler"]["sample"]).name == "Probe.wav"
         assert Path(disk[3]["drum"]["pads"][0]["sample"]).name == "Probe.wav"
         send("q")
-        assert t.process.wait(timeout=8) == 0
+        assert t.finish(8) == 0
     finally:
         t.close()
     print("Both instrument editors loaded one file. No unrelated setup tracks were added.")
@@ -122,7 +122,7 @@ def exercise(build, root):
         assert [r["engine"] for r in after[4:6]] == ["drum", "sampler"]
         assert json.loads(saved.read_bytes())["tracks"][:4] == disk[:4]
         send("q")
-        assert t.process.wait(timeout=8) == 0
+        assert t.finish(8) == 0
     finally:
         t.close()
     print("Search, engine filters, cancellation, same-instrument settings and saved pad state passed.")
@@ -153,7 +153,7 @@ def exercise(build, root):
         send(b"\x13", "saved Agent samples")
         assert cli("inspect")["tracks"] == initial["tracks"]
         send("q")
-        assert t.process.wait(timeout=8) == 0
+        assert t.finish(8) == 0
     finally:
         t.close()
     print("The Tracks list, editor selection and undo preserved the agent's instruments.")

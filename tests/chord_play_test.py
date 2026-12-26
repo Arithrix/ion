@@ -86,7 +86,7 @@ def exercise(build, root):
         actual = cli("timeline", "--kind", "note")
         assert actual["events"] == planned["events"], actual
         send("q")
-        assert t.process.wait(8) == 0
+        assert t.finish(8) == 0
     finally:
         t.close()
     print("Chord grid kept the custom pattern across styles, undo, loop, resize and review")

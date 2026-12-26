@@ -92,7 +92,7 @@ def run(build, home):
         send(b"\x1b", "CHORDS")
         send(b"\x13")
         send("q")
-        assert t.process.wait(8) == 0
+        assert t.finish(8) == 0
     finally:
         t.close()
     current = cli("inspect")

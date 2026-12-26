@@ -190,7 +190,7 @@ def exercise(build, root):
         terminal.expect("row 6")
         terminal.expect("TRACKER")
         terminal.send("q")
-        assert terminal.process.wait(timeout=5) == 0
+        assert terminal.finish(5) == 0
     finally:
         terminal.close()
     assert Path(project["path"]).read_bytes() == initial

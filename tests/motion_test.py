@@ -86,7 +86,7 @@ def run(build, home):
         send("o")
         send(b"\x1b", "Kept the original automation")
         send("q")
-        assert t.process.wait(8) == 0
+        assert t.finish(8) == 0
     finally:
         t.close()
     assert cli("song")["patterns"][0]["automation"] == goal

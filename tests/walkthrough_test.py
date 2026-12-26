@@ -87,7 +87,7 @@ def walkthrough(root, home):
         term.expect("Analysis complete", 30)
         send("h", "PROFILE")
         send("q")
-        assert term.process.wait(timeout=8) == 0
+        assert term.finish(8) == 0
     finally:
         term.close()
     out = home / "test.wav"

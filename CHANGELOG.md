@@ -44,6 +44,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: HAND
 - Tracks show their names and which are audio.
 
 ### Safer
+- On a computer too slow to keep up with the screen, ion skips redraws instead of falling behind: keys, and quitting, still work at once.
 - Closing the terminal keeps unsaved work. Saves are complete or don't happen, a damaged file never replaces the open project, and earlier versions are kept (Ctrl+T).
 
 ### Changed from 1.0

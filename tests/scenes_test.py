@@ -94,7 +94,7 @@ def run(build, home):
         send(b"\x13","saved Scenes")
         assert call("song") == start
         send("q")
-        assert t.process.wait(timeout=6) == 0
+        assert t.finish(6) == 0
     finally:
         t.close()
     print("Terminal scene previews, local undo, movement, renamed section, link reuse, exact CLI match and undo passed")

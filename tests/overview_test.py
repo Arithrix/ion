@@ -93,7 +93,7 @@ def run(build, root):
         assert before == path.read_bytes()
         send(b"\x13", "saved View")
         send("q")
-        assert term.process.wait(6) == 0
+        assert term.finish(6) == 0
     finally:
         term.close()
     data = cli("song")

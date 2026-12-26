@@ -117,7 +117,7 @@ def run(build, root):
         assert Path(detail["patterns"][0]["clips"][0]["file"]).name == one.name
         send("S", "TRACKER")
         t.send("q")
-        assert t.process.wait(timeout=5) == 0
+        assert t.finish(5) == 0
         print("Marked drum assignment, undo, redo, occupied guard, sampler and clip handoff passed")
     finally:
         t.close()
@@ -186,7 +186,7 @@ def run(build, root):
         send(b"\x19", "redid")
         send(b"\x13", "saved Crate")
         t.send("q")
-        assert t.process.wait(timeout=5) == 0
+        assert t.finish(5) == 0
     finally:
         t.close()
     final = call("media", "Crate")

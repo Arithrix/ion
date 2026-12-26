@@ -142,7 +142,7 @@ def run(build, home):
         assert len(rolled["patterns"]) == 2 and len(rolled["order"]) == 2
         assert len(rolled["patterns"][1]["notes"]) == 19 and rolled["harmony"] == base["harmony"]
         send("q")
-        assert t.process.wait(8) == 0
+        assert t.finish(8) == 0
     finally:
         t.close()
     assert cli("validate")["valid"]

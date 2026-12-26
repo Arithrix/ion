@@ -109,7 +109,7 @@ def run(build, root):
         t.expect("Dynamics · row 2")
         t.expect("TRACKER")
         t.send("q")
-        assert t.process.wait(timeout=5) == 0
+        assert t.finish(5) == 0
     finally:
         t.close()
     assert call("inspect")["revision"] == saved["revision"]
@@ -149,7 +149,7 @@ def run(build, root):
         send(b"\x19","redid")
         send(b"\x13","saved Levels")
         t.send("q")
-        assert t.process.wait(timeout=5) == 0
+        assert t.finish(5) == 0
     finally:
         t.close()
     result = call("analyze","--tail","0")

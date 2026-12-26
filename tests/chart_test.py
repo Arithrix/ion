@@ -116,7 +116,7 @@ def run(build, home):
         send(b"\x13","saved Console")
         assert cli("song") == expected
         send("q")
-        assert t.process.wait(8) == 0
+        assert t.finish(8) == 0
     finally:
         t.close()
     assert cli("validate")["valid"]

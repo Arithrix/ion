@@ -118,7 +118,7 @@ def exercise(path: Path, root: Path, seconds: int, interval: float):
             if cycle % 180 == 0 or time.monotonic() - start >= seconds:
                 terminal.send(b"\x1b[19~")  # F8
                 terminal.send("q")
-                assert terminal.process.wait(timeout=5) == 0
+                assert terminal.finish(5) == 0
                 terminal.close()
                 terminal = None
         assert agent("inspect")["revision"] == info["revision"]

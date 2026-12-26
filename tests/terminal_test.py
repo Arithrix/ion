@@ -75,6 +75,13 @@ class Terminal:
         raise AssertionError(f"expected {pattern!r} in terminal output (exit {self.process.poll()})\n"
                              + self.plain()[-2600:])
 
+    def finish(self, seconds=8):
+        """Wait for the program to quit, reading its output: a full terminal would block it."""
+        end = time.monotonic() + seconds
+        while self.process.poll() is None and time.monotonic() < end:
+            self.pump(.05)
+        return self.process.wait(timeout=.5)
+
     def close(self):
         if self.process.poll() is None:
             self.process.terminate()
@@ -246,7 +253,7 @@ def exercise(build, root):
         terminal.expect("Reloaded Bridge")
         print("Agent chord cell → human voice edit → agent timeline passed")
         terminal.send("q")
-        assert terminal.process.wait(timeout=4) == 0
+        assert terminal.finish(4) == 0
         print("Agent edit → notice → reload → tracker edit → save → CLI inspect → UI export passed")
     finally:
         terminal.close()

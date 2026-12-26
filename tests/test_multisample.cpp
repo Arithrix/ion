@@ -127,7 +127,10 @@ TEST_CASE("multisample: a folder becomes one instrument, saved, undone and repla
   REQUIRE(d.s.waitForSamples(20000));
   CHECK(d.s.zoneCount(1) == 5);
   CHECK(d.s.track(1).pads[3].root == 54);
-  CHECK(d.s.toJson() == saved);
+  auto before = nlohmann::json::parse(saved), after = nlohmann::json::parse(d.s.toJson());
+  before.erase("saved_at");
+  after.erase("saved_at");
+  CHECK(after == before);
 
   // One file replaces them all, and undo brings them back.
   d.s.commitEdit();

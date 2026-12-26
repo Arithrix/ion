@@ -65,7 +65,7 @@ def exercise(build, root):
         t.send(b"\x13")
         t.expect("saved Cold")
         t.send("q")
-        assert t.process.wait(timeout=8) == 0
+        assert t.finish(8) == 0
     finally:
         t.close()
     assert state() == [None, True, None]

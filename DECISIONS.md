@@ -422,6 +422,7 @@ Measured first, changed second, measured again; anything that didn't help or cha
 - **Drive:** its oversampling done polyphase (the half-band's zero taps skipped, the antiderivative cached): 62 → 17 µs per buffer, the same output.
 - **Looked at and left:** the mixer (0.25% of the period when idle on the demo), memory (25 MB resident with the demo; no engine is large), Plaits' heaviest models (upstream DSP; the flags already help), the audio thread's live load in the header (4–5%, mostly PipeWire's own work and an efficiency core's clock).
 - `ion-bench` now also times each screen's frame and the cost of modulation.
+- **Added in 2.0:** a redraw tick is queued only once the last one has been drawn. FTXUI empties its queue before it draws or reads a key, so when ticks took longer than 33 ms the queue never emptied. In an overloaded ThreadSanitizer build a key could wait 11 s; now 0.3 s.
 
 ### D-63 · decided · The test sweep, and what it found
 - **New tests:**

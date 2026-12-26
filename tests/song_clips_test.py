@@ -99,7 +99,7 @@ def run(build, root):
         send("G", "AUDIO CLIPS")
         send("S", "TRACKER")
         send("q")
-        assert term.process.wait(6) == 0
+        assert term.finish(6) == 0
     finally:
         term.close()
     changed = cli("inspect")

@@ -1988,7 +1988,12 @@ int run(Session& session, Module& module, const RunOptions& options) {
   if (!options.notice.empty()) app.flash(options.notice);
   if (options.offerRecovery) app.offerRecovery();
 
+  // FTXUI empties its queue before it draws or reads a key. A tick that takes
+  // longer than the time between two would keep that queue full for good, so
+  // the next one waits until the last has been drawn.
+  std::atomic<bool> drawn{true};
   auto renderer = Renderer([&] {
+    drawn = true;
     const auto size = Terminal::Size();
     return app.render(size.dimx, size.dimy);
   });
@@ -2003,6 +2008,7 @@ int run(Session& session, Module& module, const RunOptions& options) {
   std::atomic<bool> running{true};
   std::atomic<int> intervalMs{33};
   std::atomic<bool> held{false};
+  std::atomic<bool> polled{true};
   auto root2 = CatchEvent(root, [&](Event e) {
     // A key or click may have started something: tick fast until the next tick says otherwise.
     intervalMs = e != Event::Custom || app.animating() ? 33 : 250;
@@ -2015,9 +2021,13 @@ int run(Session& session, Module& module, const RunOptions& options) {
       // While piano keys are down, look every few milliseconds whether they still are.
       for (int slept = 0; running && slept < intervalMs.load(); slept += held ? 8 : 33) {
         std::this_thread::sleep_for(std::chrono::milliseconds(held ? 8 : 33));
-        if (held) screen.Post([&] { app.pollKeys(); });
+        if (held && polled.exchange(false))
+          screen.Post([&] {
+            app.pollKeys();
+            polled = true;
+          });
       }
-      screen.PostEvent(Event::Custom);
+      if (drawn.exchange(false)) screen.PostEvent(Event::Custom);
     }
   });
   screen.Loop(root2);

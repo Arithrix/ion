@@ -59,7 +59,7 @@ def exercise(build, root, count):
         t.send("q")
         t.expect("TRACKER")
         t.send("q")
-        assert t.process.wait(10) == 0
+        assert t.finish(10) == 0
     finally:
         t.close()
 

@@ -191,7 +191,7 @@ def run(build, home):
         send(b"\r", "Printed")
         send(b"\x13", "saved Console")
         send("q")
-        assert t.process.wait(8) == 0
+        assert t.finish(8) == 0
     finally:
         t.close()
     assert cli("validate", name="Console")["valid"]

@@ -102,7 +102,7 @@ def exercise(build, root):
         assert combined["automation"][0]["points"][0]["row"] == 4
         assert cli("timeline", "--at", "17")["position"] == check["position"]
         send("q")
-        assert t.process.wait(8) == 0
+        assert t.finish(8) == 0
     finally:
         t.close()
     print("Terminal unlinked jump, loop compare, marked tracks, confirm, cancel, undo, save and agent parity passed")

@@ -109,7 +109,7 @@ def run(build, root):
         send("b", "B FILE")
         send("S", "TRACKER")
         send("q")
-        assert terminal.process.wait(8) == 0
+        assert terminal.finish(8) == 0
     finally:
         terminal.close()
     assert before == path.read_bytes() and ref.read_bytes() == original

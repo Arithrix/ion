@@ -129,7 +129,7 @@ def run(build, root):
         assert recording.read_bytes() == wav
         assert not list(root.rglob("*.writing-*"))
         t.send("q")
-        assert t.process.wait(5) == 0
+        assert t.finish(5) == 0
         print("Agent update, stale guard, reload, independent occurrence and unchanged underlying WAV passed")
     finally:
         t.close()

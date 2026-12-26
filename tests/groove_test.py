@@ -96,7 +96,7 @@ def run(build, home):
         send(b"\x19")
         send(b"\x1b", "Kept the original timing")
         send("q")
-        assert t.process.wait(8) == 0
+        assert t.finish(8) == 0
     finally:
         t.close()
     assert cli("song") == expected and cli("validate")["valid"]

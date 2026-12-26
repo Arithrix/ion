@@ -92,7 +92,7 @@ def exercise(build, root):
         assert after["harmony"]["ideas"][0]["draft"] == after["harmony"]["draft"]
         assert cli("inspect")["draft"][0]["pitches"] == first["draft"][0]["pitches"]
         send("q")
-        assert t.process.wait(8) == 0
+        assert t.finish(8) == 0
     finally:
         t.close()
     print("Controller-sized voicing, comparison, save as idea, undo, redo and exact tracker preservation passed")

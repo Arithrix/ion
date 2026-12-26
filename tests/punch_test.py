@@ -96,7 +96,7 @@ def run(build, root, long=False):
         send(b"\x19", "redid Punch recording")
         send(b"\x13", "saved Stage")
         send("q")
-        assert t.process.wait(10) == 0
+        assert t.finish(10) == 0
     finally:
         t.close()
     placed, = cli("song")["clips"]

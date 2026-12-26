@@ -54,7 +54,7 @@ def run(build, root):
         send(b"\x17", "Following MIDI clock")
         send(b"\x1b[21~", "Internal transport")
         send("q")
-        assert t.process.wait(6) == 0
+        assert t.finish(6) == 0
     finally:
         t.close()
     assert path.read_bytes() == original
@@ -74,7 +74,7 @@ def run(build, root):
         assert "COUNT IN" not in t.plain()
         send(b"\x1b[19~")
         send("q")
-        assert t.process.wait(6) == 0
+        assert t.finish(6) == 0
     finally:
         t.close()
     assert path.read_bytes() == original and cue.name not in cfg.read_text()

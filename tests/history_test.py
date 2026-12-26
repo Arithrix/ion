@@ -106,7 +106,7 @@ def exercise(build, root):
         send(b"\x1b", "TRACKER")
         send(b"\x13")
         t.send("q")
-        assert t.process.wait(8) == 0
+        assert t.finish(8) == 0
     finally:
         t.close()
 
@@ -151,7 +151,7 @@ def exercise(build, root):
         finally:
             os.close(handle)
         t.send("q")
-        assert t.process.wait(8) == 0 and autosave.is_file()
+        assert t.finish(8) == 0 and autosave.is_file()
     finally:
         t.close()
     t = Terminal(argv, env, 104, 30)
@@ -162,7 +162,7 @@ def exercise(build, root):
         send("d", "recovery file kept")
         assert autosave.read_bytes() == updated
         t.send("q")
-        assert t.process.wait(8) == 0
+        assert t.finish(8) == 0
     finally:
         t.close()
     t = Terminal(argv, env, 104, 30)
@@ -173,7 +173,7 @@ def exercise(build, root):
         assert not autosave.exists()
         assert cli("inspect", project="Rescued")["tracks"][0]["name"] == "Unsaved input"
         t.send("q")
-        assert t.process.wait(8) == 0
+        assert t.finish(8) == 0
     finally:
         t.close()
     print("Lock failure, retry and changed autosave protection at startup passed")

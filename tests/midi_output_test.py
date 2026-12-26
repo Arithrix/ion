@@ -94,7 +94,7 @@ def run(build, root):
         send("o", "CC 74")
         send(b"\x0f", "CHORDS")
         t.send("q")
-        assert t.process.wait(timeout=8) == 0
+        assert t.finish(8) == 0
         print("Offline route editor, channel guard, CC lane, chord audition, agent timing and readback passed")
     finally:
         t.close()

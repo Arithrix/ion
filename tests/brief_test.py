@@ -142,7 +142,7 @@ def run(build, home):
         t.send(b"\x1b")
         t.send(b"\x1b")
         t.send("q")
-        assert t.process.wait(8) == 0
+        assert t.finish(8) == 0
     finally:
         t.close()
     assert cli("brief","--cue","handoff")["cue"]["status"] == "done"

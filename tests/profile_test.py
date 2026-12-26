@@ -156,7 +156,7 @@ def exercise(build, root):
         t.expect("row 6")
         t.expect("TRACKER")
         t.send("q")
-        assert t.process.wait(timeout=5) == 0
+        assert t.finish(5) == 0
     finally:
         t.close()
     assert Path(project["path"]).read_bytes() == initial

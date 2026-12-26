@@ -56,7 +56,7 @@ def exercise(build, root):
         send(b"\x1b[21~","Internal transport")
         send(f4,"F4 shows")
         send("q")
-        assert t.process.wait(7)==0
+        assert t.finish(7) == 0
     finally:
         t.close()
     assert before == file.read_bytes()
@@ -73,7 +73,7 @@ def exercise(build, root):
         t.expect("e Instrument")
         t.expect("i Setups")
         send("q")
-        assert t.process.wait(7)==0
+        assert t.finish(7) == 0
     finally:
         t.close()
     print("New session setup and compact toolbar passed")

@@ -16,6 +16,10 @@ ctest --preset release
 
 Substitute `portable` or `sanitize` on all three lines for the corresponding build. Presets use twelve compile jobs. On a smaller machine append `--parallel 4` to the build line. The sanitizer preset enables AddressSanitizer, UndefinedBehaviorSanitizer and leak detection. Run it in a normal Linux process environment where LeakSanitizer can inspect its own process. Avoid benchmarking under sanitizers or on a busy machine.
 
+Reports from a sanitizer can go unseen: the screen tests read stderr as part of the picture, and CTest drops the output of tests that pass. Write them to files and look there afterwards: `ASAN_OPTIONS=log_path=/some/folder/asan` and `TSAN_OPTIONS=log_path=/some/folder/tsan`. UndefinedBehaviorSanitizer ignores `log_path` in GCC's builds, so use `UBSAN_OPTIONS=halt_on_error=1:abort_on_error=1`, or link in a `__ubsan_on_report` that writes to a file. Plant an error first to see that it arrives.
+
+A test that waits for ion to quit uses `Terminal.finish()`, which keeps reading its screen. A terminal nobody reads fills up, and ion then waits for it for good.
+
 `./run` builds missing binaries, then starts the program. Use `ION_REBUILD=1 ./run` after changing source. `ION_PRESET=portable ./run` uses the portable tree. To install elsewhere use `cmake --install build --prefix "$HOME/.local"`. Installation names the TUI `ion` and the CLI `ion-song`. Exports need both in the same directory. Installed applications can run without the source tree.
 
 ## Regenerate the tour

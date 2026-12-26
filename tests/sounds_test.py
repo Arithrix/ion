@@ -94,7 +94,7 @@ def exercise(build, root):
         send(b"\x19")
         send(b"\x13", "saved Patch")
         send("q")
-        assert t.process.wait(8) == 0
+        assert t.finish(8) == 0
     finally:
         t.close()
     changed = cli("inspect", name)
