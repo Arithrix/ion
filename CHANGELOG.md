@@ -5,6 +5,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: HAND
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-25
+
 ### ion 2.0: from a sound module to a place to make songs
 1.0 made the sounds for your OXI. 2.0 still does, and now writes, arranges and mixes too, on any number of tracks, with Claude if you like. It opens your 1.0 projects (and saves them in a new format 1.0 can't read, so copy one first if you want to go back).
 
