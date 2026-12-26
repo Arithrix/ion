@@ -1,7 +1,7 @@
 # Status
 
 **Phase:** 11 · ion 2.0 (D-65 to D-76): Studio became ion; approved by Michael on 2026-12-25 to be done in one go.
-**Branch:** `phase/11-ion2`, not pushed.
+**Release:** v2.0.0, merged to `main` and installed on Michael's laptop. Nothing is pushed to GitHub until Michael says so.
 **Updated:** 2026-12-25
 
 ## Done
@@ -11,7 +11,7 @@
 - **4 · Interface:** five workspaces, Ctrl+K for everything, letters as a piano, lists that scroll, merged panels, section names in the Song view.
 - **5 · Sampler and sounds:** instruments recorded note by note; 24 more factory sounds.
 - **Guides:** docs/SONGS.md with examples/song.json (both run as a test), a one-page AGENTS.md, a new README and tour.
-- **Tests:** 50 in CTest, the C++ suite with 667 cases among them.
+- **Tests:** 50 in CTest, the C++ suite with 667 cases among them. Both sanitizer builds ran without a report.
 
 ## Next
 - Michael tries it (TESTING.md), then the first real song together.
