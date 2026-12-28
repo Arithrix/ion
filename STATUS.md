@@ -10,7 +10,7 @@
 - **3 · Tracks:** up to 256, on several processors; freeze.
 - **4 · Interface:** five workspaces, Ctrl+K for everything, letters as a piano, lists that scroll, merged panels, section names in the Song view.
 - **5 · Sampler and sounds:** instruments recorded note by note; 24 more factory sounds.
-- **Guides:** docs/SONGS.md with examples/song.json (both run as a test), a one-page AGENTS.md, a new README and tour.
+- **Guides:** an example song that runs as a test, a new README and tour.
 - **Tests:** 50 in CTest, the C++ suite with 667 cases among them. Both sanitizer builds ran without a report.
 
 ## Next
@@ -21,6 +21,5 @@
 - A frozen track cuts its ring-out after the song's last row while you listen; exports don't.
 - Global default CC mappings (D-26). Near-duplicate FM patches aren't folded together (D-30).
 - arm64 (the Comet) hasn't been built since 1.0; the helper threads and X11 key state need checking there.
-- MIDI import and export and offline stretch are on the command line, not in the MCP server.
 
 Earlier phases are described in CHANGELOG.md and in this file at tag `v1.0.0`.

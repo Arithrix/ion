@@ -2,7 +2,7 @@
 
 **Make music in a terminal: synths, samples, a tracker and a mixer, on as many tracks as your computer can play.**
 
-ion is a complete program for writing songs on Linux. Play its instruments from a MIDI keyboard, a hardware sequencer or the computer's own keys; write notes in a tracker or a piano roll; drop in loops that follow the tempo; arrange, mix and export. An AI agent such as Claude can work on the same song: describe what you want, let it build a first version, then change anything in it yourself.
+ion is a complete program for writing songs on Linux. Play its instruments from a MIDI keyboard, a hardware sequencer or the computer's own keys; write notes in a tracker or a piano roll; drop in loops that follow the tempo; arrange, mix and export.
 
 ![A song in the tracker: drums by name, a bass, chords and a lead](docs/screens/drop.svg)
 
@@ -31,21 +31,11 @@ ion is a complete program for writing songs on Linux. Play its instruments from 
 - **Up to 256 tracks**, over several processors. Freeze the heavy ones.
 - **Undo for everything**, autosave, versions you can go back to, projects as readable JSON.
 
-## Making songs with an AI agent
-
-Start Claude Code (or any agent that can run commands) in this folder and describe a song:
-
-> Build me a late-night two-step garage track, warm electric piano, chopped vocal from my samples, about three minutes.
-
-It reads [AGENTS.md](AGENTS.md), chooses sounds and samples, writes the parts, balances and measures the mix, and tells you the project's name. Open it with `./run --project "the name"` and change what you like. While it's open, the agent's further edits appear as you listen, and each is one undo.
-
-For clients that speak MCP, see [Connect an agent](docs/MCP.md). Everything runs on your computer. What your agent reads (song data, file names) goes wherever that agent sends its messages.
-
 ## Getting it running
 
 You need Linux with **PipeWire**, a 64-bit x86 CPU from 2013 or later (use the `portable` preset for older ones), and a terminal with truecolor and a mouse, 80 × 24 or larger. 110 columns or more shows more at once. ion is developed on MX Linux (Debian 13).
 
-To build it: CMake 3.25+, Ninja, a C++20 compiler (GCC 14), and the PipeWire and ALSA headers. Everything else is in `third_party/`. Python 3 is used by the tests and the MCP server.
+To build it: CMake 3.25+, Ninja, a C++20 compiler (GCC 14), and the PipeWire and ALSA headers. Everything else is in `third_party/`. Python 3 is used by the tests.
 
 ```sh
 sudo apt install build-essential cmake ninja-build pkg-config libpipewire-0.3-dev libasound2-dev python3
@@ -97,7 +87,6 @@ The top line has five workspaces, and the pages of the open one:
 ## Documentation
 
 - [A tour with pictures](docs/TOUR.md) · [Editing and transport](docs/WORKFLOW.md) · [Chords](docs/CHORDS.md) · [Mixing and recording](docs/AUDIO.md)
-- For agents: [Build a song](docs/SONGS.md) · [The full editing contract](docs/AGENTS.md) · [MCP](docs/MCP.md)
 - [CHANGELOG](CHANGELOG.md): what changed, for the person playing it. [DECISIONS](DECISIONS.md): what was chosen and why. [STATUS](STATUS.md): where it stands and what's known to be missing.
 - [HANDOFF](HANDOFF.md) and [PLAN](PLAN.md): the design brief and plan of 1.0, which was a sound module for a hardware sequencer. [Building and testing](docs/TESTING.md).
 
@@ -120,4 +109,4 @@ It includes the work of others, each under its own license, kept in `third_party
 
 Rubber Band is loaded if it's installed on your system and isn't included.
 
-ion is an independent project. It isn't affiliated with or endorsed by OXI Instruments, Mutable Instruments, Yamaha, Roland or Anthropic. Product names are used only to describe compatibility and inspiration.
+ion is an independent project. It isn't affiliated with or endorsed by OXI Instruments, Mutable Instruments, Yamaha or Roland. Product names are used only to describe compatibility and inspiration.

@@ -237,7 +237,7 @@ A printed clip uses its destination strip's routing and processing. Printing a m
 2. **a** saves and analyzes the mix at the current normalization settings without creating an output file. Check integrated loudness, estimated true peak, sample peak and maximum reported limiter reduction. Listen to the original project and adjust as needed.
 3. Choose a fresh WAV path. Pick **24 PCM** or **16 PCM** for integer files with triangular dither. Choose **32 float** for further processing. Large WAV files use RF64. Use **Float files** to add mix stems, eight source files, or both beside the mix.
 4. Optional **Normalize** measures the mix once into temporary storage and applies a constant gain. **Cap only** can attenuate peaks without bringing up quiet material. **LUFS + cap** aims for the loudness target. The smaller of the gain needed to reach the target and that allowed by the estimated peak cap wins. Check the reported gain, final measurements and warnings. A short or quiet signal can lack a gated measurement. The peak cap still works if the loudness target cannot be measured. Measurements precede integer quantization and dither.
-5. Press **b** to save and render. Choose a new name for each pass. **i** exports MIDI notes and **Y** includes mapped CCs. See [MIDI file exchange](AGENTS.md#midi-file-exchange).
+5. Press **b** to save and render. Choose a new name for each pass. **i** exports MIDI notes and **Y** includes mapped CCs.
 
 All float files start at the first requested frame and run through the tail. They include panning, fader, mute and solo decisions. They omit master processing and final normalization. The stereo mix compensates the limiter's 1 ms delay.
 

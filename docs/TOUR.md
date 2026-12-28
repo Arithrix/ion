@@ -1,6 +1,6 @@
 # From one chord to a shared project
 
-This tour uses **Glass**, a one-bar sketch. It gives you a sound to play with, a strip to automate and an agent edit to try. The pictures are captures of Studio running in a truecolor terminal. They show **no audio** because the captures used the silent clock. For listening, start normally with PipeWire running.
+This tour uses **Glass**, a one-bar sketch. It gives you a sound to play with, a strip to automate and a scripted edit to try. The pictures are captures of Studio running in a truecolor terminal. They show **no audio** because the captures used the silent clock. For listening, start normally with PipeWire running.
 
 ## Open the sketch
 
@@ -29,9 +29,9 @@ The example starts with `Dbmaj9(#11)/Ab`. Try a name in **C J** or type a whole 
 
 ![Parts dividing the bass, inner voices and highest note of an extended chord](screens/parts.svg)
 
-## Let an agent build out the loop
+## Let a script build out the loop
 
-Return to the tracker and save with **Ctrl+S**. For the exact example below, keep the first section unchanged. Leave Studio open. In another terminal run the example from the repository root. This script uses Python 3 and the local CLI. It needs no account or model API.
+Return to the tracker and save with **Ctrl+S**. For the exact example below, keep the first section unchanged. Leave Studio open. In another terminal run the example from the repository root. The script uses Python 3 and `ion-song`, and runs on your computer.
 
 ```sh
 python3 examples/offer_sections.py Glass
@@ -42,11 +42,7 @@ In the bundle, the script is `source/examples/offer_sections.py`. The first comm
 
 Press **Ctrl+P**. **d** shows the details. **Space** starts playback, **m** matches levels, **a** selects the current version and **b** selects the proposal. **Enter** accepts it as one undoable edit. **Ctrl+S** saves. **Esc** keeps the proposal for later.
 
-![Local inbox showing an agent proposal to expand the loop into sections](screens/inbox.svg)
-
-To work with a real agent, give it [the short guide](../AGENTS.md) or [connect the local MCP server](MCP.md). Try this request.
-
-> Open Glass in ion. Keep the first chord's voicing. Develop the draft and offer two versions of the next section as unused patterns. Show me which strips and rows would change. Check playback and send a proposal so I can choose by ear.
+![Local inbox showing a proposal to expand the loop into sections](screens/inbox.svg)
 
 ## Shape sections yourself
 
@@ -74,4 +70,4 @@ Return to **E**. Choose your depth, tail and destination. **b** renders. See [mi
 
 ## What stays editable
 
-The [example JSON](../examples/first-loop.json) is an edit request. Both the player and the agent work in the resulting `project.json`. The draft, tracker voices, automation and instrument settings remain separate editable parts of that project. Changing the draft leaves your tracker edits in place until you write it again. The [example agent script](../examples/offer_sections.py) shows how to make a small revision-checked edit without replacing an entire song.
+The [example JSON](../examples/first-loop.json) is an edit for `ion-song`. The draft, tracker voices, automation and instrument settings remain separate editable parts of the project. Changing the draft leaves your tracker edits in place until you write it again. The [example script](../examples/offer_sections.py) shows how to make a small revision-checked edit without replacing an entire song.

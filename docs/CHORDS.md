@@ -40,7 +40,7 @@ A **|** anywhere switches to bars. For example, `| 1.9 |` is one full bar. Sever
 - **F7** plays just the chord at the caret. **F6** loops everything and switches to review. Where space allows, a keyboard shows the selected or playing chord and the change from the preceding keys. **F8** stops. On a vacant strip the sheet borrows Felt Tines for listening. **F4** can raise an assigned instrument's voice count immediately. This is a separate track edit.
 - During review, **↑ ↓** selects a chord and **z** plays it. **e** loops only the new slots, **o** plays the original and **b** switches the backing in or out. **Tab** goes back to typing. Move by character with **← →**, by word with **↑ ↓** or click to place the caret. Use **Ctrl+W** to erase a word, **Ctrl+U** to clear and **Ctrl+Z** or **Ctrl+Y** for local undo or redo.
 - Opening from the shape controls starts in Append. Opening from a draft slot starts in Replace for that slot. In review use **m** to cycle through appending, inserting before a position, replacing a slot or replacing everything. **[ ]** selects a position. **Ctrl+R** loads all existing slots for editing and sets Replace all. Slot references start at zero even though the display starts at one. Replacement asks you to repeat the keep command. Once accepted, the sheet is a single undo step.
-- A draft holds up to 128 slots of 1–512 rows each. Editing it leaves previously written patterns alone. An agent can use [the same syntax](AGENTS.md#read-and-edit-a-chord-sheet).
+- A draft holds up to 128 slots of 1–512 rows each. Editing it leaves previously written patterns alone.
 
 ## From audition to tracker
 
@@ -90,11 +90,11 @@ Start with **S i** if you want a set of sounds. Press **C**, keep at least one c
 - A **+** beside a sound means Studio can supply it on a vacant strip. One temporary instrument can be heard alongside the assigned ones. Solo works on each missing instrument. With several missing, **F4** loads the suggested sounds and tries to fit voice counts immediately. This instrument edit remains if you cancel the note transfer. Leave the panel to undo it. Hardware MIDI outputs and strips containing only recorded clips keep their routing.
 - Choose **!** for a first loop in a blank arrangement, **N** for new patterns after the current order entry, **i** for empty rows at the cursor or **X** to replace onsets on the selected strips. **r** switches whether global automation and cues follow changed sections. **Enter** writes. Studio asks before adding sounds, replacing notes or editing a linked pattern. **Esc** dismisses a confirmation or leaves. **Ctrl+Z** on the tracker undoes the transfer.
 
-Long drafts split between chords. Cursor writes compensate for the selected order's transpose. Repeated and linked patterns share the edit. To change only one repetition, isolate it with **S u** before opening Chords. The [agent operation](AGENTS.md#split-a-chord-draft-into-parts) uses the same voice and timing calculations.
+Long drafts split between chords. Cursor writes compensate for the selected order's transpose. Repeated and linked patterns share the edit. To change only one repetition, isolate it with **S u** before opening Chords.
 
 ## Read a tracker part back into Chords
 
-Press **Z** in Chords to bring notes from your controller recording, a MIDI import or an agent's tracker edit into the chord editor. The original notes stay in place.
+Press **Z** in Chords to bring notes from your controller recording or a MIDI import into the chord editor. The original notes stay in place.
 
 1. Start at the desired tracker row or press **0** for the whole pattern. **[ / ]** switches strip. **j** and **k** set the first row and the first row to leave out. The reader uses the selected section's transpose.
 2. Each row with at least two different keys becomes a slot. If a chord was rolled slowly, press **→** to group attacks across several rows, counted from the first attack. **←** narrows that window. Use **− / +** to change the minimum key count. A minimum of one includes isolated notes.
@@ -200,7 +200,7 @@ The finder checks what the chord will actually play after inversion, voicing and
 - **\*** pins or unpins a shape. Press **P** for up to 32 project favorites. A favorite stores the degree and settings relative to the current palette. Use a named draft when the original key also matters.
 - **J** accepts a chord name. For example, `Dbmaj9(#11)/Ab` selects the altered major ninth and adds a low A-flat. ASCII and Unicode sharps and flats are accepted. A slash followed by a number belongs to the quality, as in `6/9`. A slash followed by a letter chooses a bass. Accepting the prompt auditions, then Enter keeps the choice.
 - **j** takes an exact quality ID from `ion-song harmony`. This keeps the current root. **k** accepts 1–12 distinct semitone offsets from 0 to 36, separated by spaces. Include zero to hear the root. Omitting zero is useful when another instrument supplies the root.
-- The catalog has 110 choices including scale-dependent stacks, altered and extended shapes, suspended chords, added tones, quartal and quintal shapes and custom intervals. The 14 scales and eight spacing choices are available to agents and the terminal alike.
+- The catalog has 110 choices including scale-dependent stacks, altered and extended shapes, suspended chords, added tones, quartal and quintal shapes and custom intervals. The 14 scales and eight spacing choices are available in the terminal and in `ion-song`.
 
 ## Build a complex chord by ear
 
@@ -284,6 +284,6 @@ Each copy includes its key, scale, register, Smooth switch and slot settings. In
 - **N** inserts fresh patterns after the current order item, inheriting its tempo setting. Long drafts split at slot boundaries into patterns of at most 512 rows.
 - The result is regular polyphonic tracker data with velocity, gate and delay. Later changes to the draft leave previously written notes alone. Editing the tracker also leaves the draft intact.
 
-## Agent interchange
+## Chords on the command line
 
-`ion-song chord 'Dbmaj9(#11)/Ab'` resolves one symbol to relative settings, intervals and pitches. Supply `--key`, `--scale`, `--octave`, `--inversion` or `--voicing` to inspect it in context. Use `ion-song identify` with a single group of held MIDI pitches to check names and possible scales. See the [agent reference](AGENTS.md) for draft edits and project handoff.
+`ion-song chord 'Dbmaj9(#11)/Ab'` resolves one symbol to relative settings, intervals and pitches. Supply `--key`, `--scale`, `--octave`, `--inversion` or `--voicing` to inspect it in context. Use `ion-song identify` with a single group of held MIDI pitches to check names and possible scales.

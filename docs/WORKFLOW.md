@@ -29,7 +29,7 @@ The top bar is clickable. Click a value to focus it, use the wheel or a horizont
 | D | Audio clips |
 | T · I · O | Tracks, instrument editing and modulation |
 | Ctrl+O | Send tracks, automation and clock to an external instrument |
-| Ctrl+N | Cues, range loops and notes for an agent. **B** shows a handoff request |
+| Ctrl+N | Cues, tasks and range loops |
 | M · F · B | Mixer, effects and bus processing |
 | R · E | Recording and export |
 | L | Project and sound library |
@@ -48,7 +48,7 @@ To put one instrument on the highlighted track, use the **Track only** buttons b
 4. A filled circle marks a track that will load. **x** toggles one track. **s** selects only the highlighted track and **a** selects all free tracks. **b** switches between starting levels, pan and sends or your current mix. Even with balance on, only controls still at the default value can change.
 5. **Enter** loads the selection and returns to the tracker. **C** loads it and opens Chords. **Esc** cancels. **Ctrl+Z** undoes the setup as one step. After loading you can adjust each sound in **I** or change the whole drum kit with **S K**.
 
-Studio skips channels that already have an instrument, an audio clip in any pattern or on the song timeline, or an active hardware MIDI output. You can add an instrument to a strip containing tracker notes. Existing names, MIDI input channels, effects and routing stay. A setup does not add music or change the tempo, scale or structure. An agent can [use the same setup](AGENTS.md#start-with-a-set-of-instruments).
+Studio skips channels that already have an instrument, an audio clip in any pattern or on the song timeline, or an active hardware MIDI output. You can add an instrument to a strip containing tracker notes. Existing names, MIDI input channels, effects and routing stay. A setup does not add music or change the tempo, scale or structure.
 
 ## Choose and play an instrument
 
@@ -71,7 +71,7 @@ Use [**Ctrl+B**](#search-the-sample-library) to scan a folder, hear the files an
 
 ### Find a sound for a chord
 
-From any track, including an empty one, press **I h**. Sounds lists both sampler editors, 72 built-in synth presets and your saved Studio sounds. Pick a row with **↑ ↓**, or scroll and double-click. For synth presets the right side shows the sound ID an agent can use, the engine, the voice count and a sketch of the amp envelope. The sketch compresses long times. FM operator envelopes, the low-pass gate and other parts of the synth can also shape a note.
+From any track, including an empty one, press **I h**. Sounds lists both sampler editors, 72 built-in synth presets and your saved Studio sounds. Pick a row with **↑ ↓**, or scroll and double-click. For synth presets the right side shows the sound's ID, the engine, the voice count and a sketch of the amp envelope. The sketch compresses long times. FM operator envelopes, the low-pass gate and other parts of the synth can also shape a note.
 
 1. Use **Tab** to browse families, **← →** to filter by engine and **/** for words such as `warm` or `soft keys`. Press **0** to clear filters. **v** only shows sounds that can play the largest stack in the current chord draft. This is conservative when a slot is arpeggiated.
 2. Press **Space** to try the sound. With transport stopped you hear a short local test key. During playback you hear the selected synth in place of the track instrument. **l** listens to the controller without striking a test key. **F5 / F6 / F7** try the sound in the song, from the cursor or in a pattern loop.
@@ -85,7 +85,7 @@ Use **\*** to star a sound, **f** to filter to stars, and **u** for your own sou
 
 ### Play a drum kit
 
-On the desired strip press **S K** or **I K**. Choose between Arc, Sub, Dust, Wire, Room and Glass with **← →**. The 96 one-shots are synthesized in Studio. They travel with the software and need no sample folder. Click or play the squares on the right. Studio remembers the last pad for that track. The selected square shows its actual MIDI trigger and the sound ID an agent can use.
+On the desired strip press **S K** or **I K**. Choose between Arc, Sub, Dust, Wire, Room and Glass with **← →**. The 96 one-shots are synthesized in Studio. They travel with the software and need no sample folder. Click or play the squares on the right. Studio remembers the last pad for that track. The selected square shows its actual MIDI trigger and the sound's ID.
 
 | Keys | Pads | Factory MIDI notes | Pieces |
 | --- | --- | --- | --- |
@@ -99,7 +99,7 @@ On the desired strip press **S K** or **I K**. Choose between Arc, Sub, Dust, Wi
 3. **m** or **Tab** cycles four ways to load. **Full kit** replaces pad sounds and settings while keeping the MIDI trigger map on an existing drum track. **t** optionally resets those keys to 36–51. **Sounds** switches all samples and keeps existing pad controls. **Fill empty** sets up only vacant pads. **i** goes directly to **One pad**, where **, .** choose the destination. Play any of the 96 pieces to try it on that pad, including its current tuning, trim and choke group.
 4. **Enter** loads the choice. If Studio asks to replace an occupied instrument or pad, press **Enter** again. **Esc** dismisses the question, then leaves without applying. **Ctrl+Z** restores the previous instrument after a load. Use **S G** to program the drum grid, or **S t** for a line of hits.
 
-A newly created drum track starts with the factory key map. If you've mapped two pads to the same key they play together. The original sample may still be loading on an unchanged pad when listening starts. Press **b** to refresh its sound and apply recent knob movements to the preview. Built-in and custom audio can share one kit. See [the agent controls](AGENTS.md#load-a-drum-kit) for IDs.
+A newly created drum track starts with the factory key map. If you've mapped two pads to the same key they play together. The original sample may still be loading on an unchanged pad when listening starts. Press **b** to refresh its sound and apply recent knob movements to the preview. Built-in and custom audio can share one kit.
 
 ### Edit a synth and use the controller
 
@@ -134,7 +134,7 @@ Press **Ctrl+D** to check your current work, including edits you have yet to sav
 
 On a voice warning, **F4** raises the limit and switches out of mono when needed. The repair keeps the original notes, gate lengths and voicing. **Ctrl+Z** reverses it. If voice count or mono is automated, or the shape exceeds the instrument's maximum, inspect the gates, automation and instrument instead.
 
-The scan uses nominal arrangement time. It checks mutes, solos and routes at each attack or clip start. A later change to an already sounding note, release tails, controller overrides and audible output levels need a separate listening check. Use **E a** to measure the export. For the same scan in a script see [Project checks](AGENTS.md#project-checks).
+The scan uses nominal arrangement time. It checks mutes, solos and routes at each attack or clip start. A later change to an already sounding note, release tails, controller overrides and audible output levels need a separate listening check. Use **E a** to measure the export. `ion-song doctor NAME` does the same scan in a script.
 
 ## Save, reopen and recover
 
@@ -146,11 +146,11 @@ Press **L** to open the library. It starts in the project list. **↑ / ↓** se
 
 The default periodic autosave interval is two minutes. Change it under **,** in Settings. Zero disables the periodic timer. An orderly exit still checks for unsaved work. The next launch offers **r** to recover, **d** to discard or **Esc** to decide later. A changed recovery file prevents the old prompt from discarding or silently loading the replacement. After recovery, check the project, then press **Ctrl+S**.
 
-When an agent changes the saved file while you're working, **Ctrl+G** compares the new file with your edits. **Enter** accepts a compatible merge. **Ctrl+R** reloads directly if your working copy is clean. If your edits overlap, use **W** to keep the current version as a separate project. On an autosave conflict, Studio preserves a separate `project.conflict-….json` in the project folder. Load the latest project and open **Ctrl+T** to review it.
+When another program changes the saved file while you're working, **Ctrl+G** compares the new file with your edits. **Enter** accepts a compatible merge. **Ctrl+R** reloads directly if your working copy is clean. If your edits overlap, use **W** to keep the current version as a separate project. On an autosave conflict, Studio preserves a separate `project.conflict-….json` in the project folder. Load the latest project and open **Ctrl+T** to review it.
 
 ## Versions and checkpoints
 
-Use **Ctrl+T** to check a previous arrangement or rescue one part of it. Try **n**, type a name, then press **Enter** before letting an agent work on a wide edit. The checkpoint includes the current working copy, even edits you have yet to save. **Ctrl+S** is still how you hand those edits to an agent.
+Use **Ctrl+T** to check a previous arrangement or rescue one part of it. Try **n**, type a name, then press **Enter** before a wide edit. The checkpoint includes the current working copy, even edits you have yet to save.
 
 | Key | Action |
 | --- | --- |
@@ -170,7 +170,7 @@ An earlier pattern appears in every section that uses its ID. A change in row co
 
 Each version is an ordinary project document in `versions/`. Recordings and samples stay shared. A checkpoint cannot recreate a removed audio file. Automatic history retains up to 20 previous saves by default, within a 256 MiB budget. The newest previous save stays even when it alone exceeds the budget. Adjust **save history** from 0 to 100 in Settings. Zero stops automatic archiving and leaves existing files in place. Named checkpoints are exempt from rotation. Move their files to a backup folder if needed. Save a full copy with its media for an independent backup.
 
-If a project file becomes unreadable, [fork a version into a new project](AGENTS.md#compare-and-restore-versions). This recovery path works with a missing or damaged `project.json`.
+If a project file becomes unreadable, fork a version into a new project with `ion-song`. This recovery path works with a missing or damaged `project.json`.
 
 ## Mark a passage or leave a task
 
@@ -193,15 +193,13 @@ Select a cue with **↑ / ↓**. **Tab** cycles All, Open, Markers, Done and Inb
 
 Outside the panel, **F11 / F12** or **Ctrl+Left / Right** visit the previous or next placed cue. During internal playback this jumps the transport and leaves a running loop. If recording or following another clock, only the cursor moves. A diamond by a section on Arrange means it has a cue. The tracker shows the start of each marker or task in the row margin.
 
-Press **B** in the cue list. The Agent Handoff page shows the selected task and a short request, a local command for use from the repository and the call for a connected MCP client. It works from the current row when there is no selected cue. **Ctrl+S** saves any pending changes to the project. The page sends nothing. Give your agent the request or the command. The [brief](AGENTS.md#pick-up-a-passage) includes the saved thread and a way to edit one repeat independently. **Esc** returns to the list. Close Cues before opening **Ctrl+P**.
-
 With **k** on in Arrange, the first row of a cue follows its section and repetition. Its length stays the same up to the end of the arrangement. Deleting its anchor moves the item into the inbox, including all replies. Copying a section keeps a single conversation on the original. With **k** off, cues remain at their absolute rows. Shortening past a fixed cue requires moving or unpinning it first.
 
-For an agent handoff, **a** starts a task, **o** assigns it and **e** adds detail. Save, then ask the agent to read [the open tasks](AGENTS.md#project-cues-and-replies). The agent can reply in the same proposal as a mix or arrangement change. Review that proposal with **Ctrl+P**. Owner and author names are project labels. Nothing here sends a message or starts an agent.
+**a** starts a task, **o** assigns it and **e** adds detail. Owner and author names are project labels. Nothing here sends a message.
 
-## Review agent proposals
+## Review proposals
 
-An agent can use [`ion-song propose`](AGENTS.md#submit-a-proposal-for-the-player) to send a choice to the project inbox while you keep working. A pending count appears near the bottom. The proposal has its own file in the project folder. Opening it leaves the saved version alone.
+A proposal is a change that waits until you accept it. `ion-song propose` sends one to the project inbox while you keep working. A pending count appears near the bottom. The proposal has its own file in the project folder. Opening it leaves the saved version alone.
 
 1. Press **Ctrl+P** or click the inbox count. In a wide window, click a title in the list. **← / →** or the chevrons choose between proposals at any size. **Ctrl+P** or **r** refreshes. Finish any audio recording or chord take first.
 2. Check the title, message, date in UTC, base revision and change list. **d** toggles individual fields and tracker cells, up to 2,048 changes. A cell shows strip, zero-based row, pitches, velocity, gate, optional delay, probability and retriggers. Use **↑ / ↓**, **Page Up / Down**, **Home / End** or the mouse wheel to scroll.
@@ -332,7 +330,7 @@ Press **S t** outside note entry to type or paste a tracker line. It starts at t
 - A space separates steps. **C3** and **60** are the same key. **.** leaves a step empty. **-** extends the previous attack by a step. **!** sends a release for the whole strip. A vertical bar separates groups visually without taking a step.
 - **x** plays the chosen hit key, **X** accents it. You can run these letters, dots, releases and ties together. **\*N** at the end of one word repeats the word N times.
 - **+** stacks notes. Square brackets around a [chord symbol](CHORDS.md#more-complex-symbols) expand the whole shape. Try `[Dbmaj9(#11)/Ab]` for one extended chord. `@0` takes the first chord of the current draft with voice leading. `@0.low`, `@0.high` and `@0.2` select its lowest, highest and second-lowest voices respectively. Draft slots start at 0. Voice positions start at 1. These are the keys in the chord, independent of its play style. The tracker stores the resolved notes.
-- Attach `:v` for velocity, `:g` for gate in rows, `:d` for delay, `:p` for chance and `:r` for ratchets. `60:v82:g1.5` sets a single note's velocity and length. In a stack these suffixes apply to the preceding voice or bracketed chord. See the [complete format](AGENTS.md#compact-tracker-lines).
+- Attach `:v` for velocity, `:g` for gate in rows, `:d` for delay, `:p` for chance and `:r` for ratchets. `60:v82:g1.5` sets a single note's velocity and length. In a stack these suffixes apply to the preceding voice or bracketed chord.
 - **← →** moves the caret, **↑ ↓** moves between words, **Ctrl+W** deletes the preceding word and **Ctrl+U** clears the field. Use **Ctrl+Z** and **Ctrl+Y** for local undo and redo. Unicode flats and sharps work in the editor.
 
 Press **Enter** or **Tab** to review. Adjust the hit key, stride in rows, repetitions or note defaults with **↑ ↓** then **← →**. Press **/** for an exact value. Gate set to Auto gives 90% of the stride. **[ ]** and **Page Up/Down** scroll individual events. **Space** loops the result with other parts and **o** loops the unedited range. **F8** stops. **F6** jumps from typing to the edited loop.
@@ -433,7 +431,7 @@ Up and Down select a section. Left and Right choose an available pattern. **Tab*
 - **x** removes the selected entries. The patterns stay in the pool, available to Left and Right. **P** removes unused patterns. Use Ctrl+Z to undo.
 - **k** switches between moving global automation with sections and keeping fixed song rows. The initial setting follows sections. Points on a boundary belong to the following section. A final endpoint stays at the end. Removing sections, reducing repeat counts or shortening patterns removes points on the lost rows. Copy and clone include points in the selected rows. The order and curve changes undo together.
 
-Use **i** on Arrange for a Standard MIDI File, or **Y** to include CCs mapped to controls. Imported sections are appended to existing work. Review the assigned channels and any warning, then Ctrl+Z if needed. See the [MIDI file reference](AGENTS.md#midi-file-exchange) for details and supported event types.
+Use **i** on Arrange for a Standard MIDI File, or **Y** to include CCs mapped to controls. Imported sections are appended to existing work. Review the assigned channels and any warning, then Ctrl+Z if needed.
 
 ## Turn a loop into sections
 
@@ -453,7 +451,7 @@ Try **A f** on a pattern with several parts. On a repeated section use **[ ]** t
 
 **Enter** previews the pattern IDs. Check what will be linked before writing. **Esc** from the review returns to editing. **Esc** from the editor discards the list. **Enter** again from review writes ordinary tracker patterns in one undoable step. Press **S** to edit the result. **F2** still has the original pattern. To change a single repeat later, isolate it in Arrange with **e**.
 
-A layer carries its notes, releases, pattern clips and local track automation. Group, return and master pattern lanes stay in every scene. Each new section inherits the original section's tempo override and transposition. Absolute song clips stay at their original rows. A scene without layers can still have earlier releases and absolute audio. This tool builds up to 32 sections per edit. An agent can use [the same operation](AGENTS.md#build-sections-from-a-loop).
+A layer carries its notes, releases, pattern clips and local track automation. Group, return and master pattern lanes stay in every scene. Each new section inherits the original section's tempo override and transposition. Absolute song clips stay at their original rows. A scene without layers can still have earlier releases and absolute audio. This tool builds up to 32 sections per edit.
 
 ## Song View
 
@@ -496,7 +494,7 @@ A track transfer includes notes, cuts, clips and local automation addressed to t
 
 ## Program automation with U
 
-1. On Mixer, Instrument, Mod, Master or FX, focus a control and press **U**. On Automation, use **n** or **/** to browse. You can type a name, a track name, an agent key such as `master.fader`, a mapped number such as `cc21` or several search words. **Tab** changes the control group. Left and Right filter by strip, including master and returns. **Ctrl+U** resets the filters. Enter or a double-click selects the control. Esc closes the browser.
+1. On Mixer, Instrument, Mod, Master or FX, focus a control and press **U**. On Automation, use **n** or **/** to browse. You can type a name, a track name, a control's key such as `master.fader`, a mapped number such as `cc21` or several search words. **Tab** changes the control group. Left and Right filter by strip, including master and returns. **Ctrl+U** resets the filters. Enter or a double-click selects the control. Esc closes the browser.
 2. **g** switches between pattern rows and absolute song rows. A pattern curve applies every time that pattern plays. The song curve applies until the first enabled pattern point takes over. Before either starts, the underlying stored value applies. Switching between the two keeps the same parameter selected. Use **Tab** and **Shift+Tab** for existing lanes in the current view. **f** targets the selected track's fader.
 3. Up and Down move one row. **Q** cycles the drawing and controller grid between one row, a half, a quarter and an eighth. Shift with Up or Down moves by that grid. **j** accepts a fractional row. Page Up and Page Down jump between points. **<** and **>** select sections. Home and End include the final boundary, where a ramp can end.
 4. Press **a** to insert the displayed value. Left and Right change it and add a point if necessary. Shift makes larger changes. Enter accepts a number in native units. A percentage knob usually takes 0–1. **c** cycles through linear, hold and smooth for the segment after the point. Switches and lists of choices always hold. **x** deletes a point, **b** bypasses the lane and **X** removes the whole lane. Undo with **Ctrl+Z**.
